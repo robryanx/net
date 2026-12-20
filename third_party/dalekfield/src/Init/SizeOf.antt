@@ -1,0 +1,20 @@
+from Dalek.Base.Cases use eq-along
+from Dalek.Base.Data use ℕ, ℕ_coded
+from Dalek.Base.Explicit use ≡ᵖ_elim
+from Dalek.Base.Notation use ◌<◌
+from Dalek.Init.Prelude use Fin, inst_lt_nat
+from std.Path use ◌≡◌
+
+abbrev pub Fin-mk-congr_simp :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (n : ℕ) → (val : ℕ) →
+    let s2 = s1 val n in
+    (val' : ℕ) → (e_val : ◌≡◌ {0} {A = ℕ} val val') → (isLt : s2) → ◌≡◌ {0} {A = Fin n} (record {
+    val = val; is_lt = isLt }) (record { val = val'; is_lt = coe 0 1 (i. s1 (e_val i) n) isLt })
+Fin-mk-congr_simp =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ n. λ val.
+  let s2 = s1 val n in
+  λ val'. λ e_val. λ isLt. (coe 0 1 (i. (isLt1 : s2) → ◌≡◌ {0} {A = Fin n} (record { val = val; is_lt = isLt1 })
+  (record { val = e_val i; is_lt = coe 0 1 (i1. s1 (≡ᵖ_elim {0} ℕ ℕ_coded val (e_val i) (eq-along {0} ℕ
+  val val' e_val i) i1) n) isLt1 })) (λ isLt1 _. record { val = val; is_lt = isLt1 })) isLt

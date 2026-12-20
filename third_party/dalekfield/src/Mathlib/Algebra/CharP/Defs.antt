@@ -1,0 +1,141 @@
+from Dalek.Base.Cases use ex_recᵖ, or_rec, path-prop
+from Dalek.Base.Data use ℕ, ℕ_coded
+from Dalek.Base.Explicit use Eqᵖ, Iffᵖ, Trueᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from Dalek.Base.Int use ℤ, ℤ_coded
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Lemmas use Iff-rfl, eq_self
+from Dalek.Base.Notation use ◌<◌, ◌∣◌
+from Dalek.Base.Primitives use propext
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Int.Basic use Int-cast, Int-inst_dvd, Int-inst_lt_int, Int-neg, inst_nat_cast_int
+from Dalek.Init.Data.Int.DivMod.Bootstrap use Int-dvd-neg, Int-dvd-zero-simp_1
+from Dalek.Init.Data.Int.DivMod.Lemmas use Int-nat_cast-dvd-nat_cast
+from Dalek.Init.Data.Int.Order use Int-neg_nonneg
+from Dalek.Init.Data.Nat.Div.Basic use Nat-inst_dvd
+from Dalek.Init.SimpLemmas use iff_self
+from Dalek.Mathlib.Algebra.Divisibility.Basic use dvd_rfl
+from Dalek.Mathlib.Algebra.Group.Basic use neg-eq-zero
+from Dalek.Mathlib.Algebra.Group.Defs use AddGroup-to_subtraction_monoid
+from Dalek.Mathlib.Algebra.Group.Nat.Defs use Nat-inst_monoid
+from Dalek.Mathlib.Data.Int.Cast.Basic use Int-cast-nat_cast, Int-cast-neg, Int-cast-zero
+from Dalek.Mathlib.Data.Int.Cast.Defs use AddGroupWithOne, AddGroupWithOne-to_add_group
+from Dalek.Mathlib.Data.Int.Order.Basic use Int-inst_linear_order, Int-inst_preorder
+from Dalek.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne
+from Dalek.Mathlib.Order.Defs.LinearOrder use lt_trichotomy
+from Dalek.Mathlib.Order.Defs.PartialOrder use le_of_lt
+from Dalek.Mathlib.Tactic.Lift use inst_can_lift_int_nat_cast_le_of_nat
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+pub record CharP {ℓu_2} (R : Type ℓu_2) ⦃i1 : AddMonoidWithOne {ℓu_2} R⦄ (p : ℕ) : Type 0 where
+  pub cast_eq_zero_iff : (x : ℕ) → El (Iffᵖ (Eqᵖ {ℓu_2} R (Nat-cast {ℓu_2} {R = R} ⦃i1 = i1.to_nat_cast⦄
+      x) i1.to_add_monoid.to_zero.zero) ((Nat-inst_dvd).dvd p x))
+
+abbrev pub CharP-mk {ℓu_2} : {R : Type ℓu_2} ⦃i1 : AddMonoidWithOne {ℓu_2} R⦄ {p : ℕ} (cast_eq_zero_iff : (x : ℕ) →
+    El (Iffᵖ (Eqᵖ {ℓu_2} R (Nat-cast {ℓu_2} {R = R} ⦃i1 = i1.to_nat_cast⦄ x) i1.to_add_monoid.to_zero.zero)
+    ((Nat-inst_dvd).dvd p x))) → CharP {ℓu_2} R ⦃i1 = i1⦄ p
+CharP-mk {R} ⦃i1⦄ {p} cast_eq_zero_iff = record { cast_eq_zero_iff = cast_eq_zero_iff }
+
+abbrev pub CharP-int_cast-eq-zero_iff {ℓu_1} :
+    let s1 = ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ in
+    let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddGroupWithOne {ℓu_1} R) →
+    let s3 : AddMonoidWithOne {ℓu_1} R = i1.to_add_monoid_with_one in
+    let s4 = Int-cast {ℓu_1} {R = R} ⦃i1 = i1.to_int_cast⦄ in
+    let s5 : R = s3.to_add_monoid.to_zero.zero in
+    (p : ℕ) →
+    let s6 : ℤ = s2 p in
+    (i2 : CharP {ℓu_1} R ⦃i1 = s3⦄ p) → (a : ℤ) →
+    let s7 : R = s4 a in
+    let s8 = ◌≡◌ {ℓu_1} {A = R} s7 s5 in
+    let s9 = ◌↔◌ {ℓu_1, 0} s8 (s1 s6 a) in
+    s9
+CharP-int_cast-eq-zero_iff =
+  let s1 = ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ in
+  let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ R. λ cR. λ i1.
+  let s3 : AddMonoidWithOne {ℓu_1} R = i1.to_add_monoid_with_one in
+  let s4 = Int-cast {ℓu_1} {R = R} ⦃i1 = i1.to_int_cast⦄ in
+  let s5 : R = s3.to_add_monoid.to_zero.zero in
+  λ p.
+  let s6 : ℤ = s2 p in
+  λ i2. λ a.
+  let s7 : R = s4 a in
+  let s8 = ◌≡◌ {ℓu_1} {A = R} s7 s5 in
+  let s9 = ◌↔◌ {ℓu_1, 0} s8 (s1 s6 a) in
+  let s10 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+  let s11 = ℤ.of_nat 0 in
+  let s12 : ℤ → ℤ → Ω = (Int-inst_dvd).dvd in
+  let s13 = λ (a1 : Ω) (x : Ω). propext {a = a1} {b = x} in
+  let s14 = Nat-cast {ℓu_1} {R = R} ⦃i1 = s3.to_nat_cast⦄ in
+  let s15 : R = s4 s11 in
+  let s16 : Ω = Eqᵖ {ℓu_1} R s15 s5 in
+  let s17 : Ω = s12 s6 s11 in
+  let s18 = coe 1 0 (i. El (Iffᵖ ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s16 (eq_self {ℓu_1} {α = R} s5 i3))
+  (λ i3. Eqᵖ {ℓu_1} R (Int-cast-zero {ℓu_1} R cR i1 i3) s5)) i) (Int-dvd-zero-simp_1 s6 i))) (coe 1 0 (i. El
+  (iff_self Trueᵖ i)) ⊤ᵖ_intro) in
+  let s19 = ◌≡◌ {0} {A = ℤ} a s11 in
+  let s20 = s10 s11 a in
+  let s21 : Ω = Eqᵖ {ℓu_1} R s7 s5 in
+  let s22 : Ω = s12 s6 a in
+  let s23 : R = i1.to_neg.neg s7 in
+  let s24 : ◌↔◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1} {A = R} s23 s5) s8 = neg-eq-zero {ℓu_1} R cR (AddGroup-to_subtraction_monoid {ℓu_1}
+  {G = R} ⦃cG = cR⦄ ⦃i1 = AddGroupWithOne-to_add_group {ℓu_1} {R = R} ⦃self = i1⦄⦄) s7 in
+  let s25 : Ω = Eqᵖ {ℓu_1} R (s4 (Int-neg a)) s5 in
+  let s26 : Ω = s12 s6 (Int-neg a) in
+  or_rec {0, 0, ℓu_1} (s10 a s11) (◌∨₁◌ {0, 0} s19 s20) s9 (λ u v i. (u.0, λ x. path-prop {ℓu_1} R
+  cR s7 s5 (u.1 x) (v.1 x) i)) (lt_trichotomy {0} ℤ ℤ_coded Int-inst_linear_order a s11) (λ h.
+  let s27 = coe 0 1 (i. El (Iffᵖ (s13 (Eqᵖ {ℓu_1} R s23 s5) s21 (λ x. ≡ᵖ_intro {ℓu_1} R s7 s5 (s24.0
+  (≡ᵖ_elim {ℓu_1} R cR s23 s5 x)), λ x. ≡ᵖ_intro {ℓu_1} R s23 s5 (s24.1 (≡ᵖ_elim {ℓu_1} R cR
+  s7 s5 x))) i) s22)) (coe 0 1 (i. El (Iffᵖ (Eqᵖ {ℓu_1} R (Int-cast-neg {ℓu_1} R cR i1 a i) s5) s22)) (coe 0 1 (i. El
+  (Iffᵖ s25 (s13 s26 s22 (λ x. ((Int-dvd-neg s6 a).0 (record { out = x })).out, λ x. ((Int-dvd-neg s6 a).1 (record {
+  out = x })).out) i))) (ex_recᵖ {0, 0} ℕ (λ y. Eqᵖ {0} ℤ (s2 y) (Int-neg a)) (El (Iffᵖ s25 s26)) (λ x _ _. x)
+  ((inst_can_lift_int_nat_cast_le_of_nat).prf (Int-neg a) ((Int-neg_nonneg a).1 (le_of_lt {0} ℤ Int-inst_preorder
+  a s11 h)).out) (λ b tmpVar.
+  let s28 : ℤ = s2 b in
+  let s29 : Ω = s12 s6 s28 in
+  let s30 : Ω = Eqᵖ {ℓu_1} R (s14 b) s5 in
+  let s31 : Ω = (Nat-inst_dvd).dvd p b in
+  coe 0 1 (i.
+  let s32 = ≡ᵖ_elim {0} ℤ ℤ_coded s28 (Int-neg a) tmpVar i in
+  El (Iffᵖ (Eqᵖ {ℓu_1} R (s4 s32) s5) (s12 s6 s32))) (coe 1 0 (i. El (Iffᵖ (Eqᵖ {ℓu_1} R (Int-cast-nat_cast {ℓu_1}
+  R cR i1 b i) s5) s29)) (coe 1 0 (i. El (Iffᵖ (s13 s30 s31 (↔ᵖ_mp s30 s31 (i2.cast_eq_zero_iff b), ↔ᵖ_mpr
+  s30 s31 (i2.cast_eq_zero_iff b)) i) s29)) (coe 1 0 (i. El (Iffᵖ s31 (s13 s29 s31 (λ x. ((Int-nat_cast-dvd-nat_cast
+  p b).0 (record { out = x })).out, λ x. ((Int-nat_cast-dvd-nat_cast p b).1 (record { out = x })).out) i))) (↔ᵖ_intro
+  s31 s31 (Iff-rfl {a = s31}).0 (Iff-rfl {a = s31}).1)))))))) in
+  (λ x. record { out = ↔ᵖ_mp s21 s22 s27 (≡ᵖ_intro {ℓu_1} R s7 s5 x) }, λ x. ≡ᵖ_elim {ℓu_1} R
+  cR s7 s5 (↔ᵖ_mpr s21 s22 s27 x.out))) (λ h. or_rec {0, 0, ℓu_1} s19 s20 s9 (λ u v i. (u.0, λ x. path-prop {ℓu_1}
+  R cR s7 s5 (u.1 x) (v.1 x) i)) h (λ h1. coe 1 0 (i. ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = R} (s4 (h1
+  i)) s5) (s1 s6 (h1 i))) (λ x. record { out = ↔ᵖ_mp s16 s17 s18 (≡ᵖ_intro {ℓu_1} R s15 s5 x) }, λ x. ≡ᵖ_elim {ℓu_1}
+  R cR s15 s5 (↔ᵖ_mpr s16 s17 s18 x.out))) (λ h1. ex_recᵖ {0, ℓu_1} ℕ (λ y. Eqᵖ {0} ℤ (s2 y) a)
+  s9 (λ u v i. (u.0, λ x. path-prop {ℓu_1} R cR s7 s5 (u.1 x) (v.1 x) i)) ((inst_can_lift_int_nat_cast_le_of_nat).prf
+  a (le_of_lt {0} ℤ Int-inst_preorder s11 a h1).out) (λ b tmpVar.
+  let s27 : ℤ = s2 b in
+  let s28 : R = s14 b in
+  let s29 : Ω = Eqᵖ {ℓu_1} R s28 s5 in
+  let s30 : Ω = s12 s6 s27 in
+  let s31 : Ω = (Nat-inst_dvd).dvd p b in
+  let s32 = coe 1 0 (i. El (Iffᵖ (s13 s29 s31 (↔ᵖ_mp s29 s31 (i2.cast_eq_zero_iff b), ↔ᵖ_mpr s29 s31 (i2.cast_eq_zero_iff
+  b)) i) s30)) (coe 1 0 (i. El (Iffᵖ s31 (s13 s30 s31 (λ x. ((Int-nat_cast-dvd-nat_cast p b).0 (record { out = x })).out,
+  λ x. ((Int-nat_cast-dvd-nat_cast p b).1 (record { out = x })).out) i))) (↔ᵖ_intro s31 s31 (Iff-rfl {a = s31}).0
+  (Iff-rfl {a = s31}).1)) in
+  coe 0 1 (i.
+  let s33 = ≡ᵖ_elim {0} ℤ ℤ_coded s27 a tmpVar i in
+  ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = R} (s4 s33) s5) (s1 s6 s33)) (coe 1 0 (i. ◌↔◌ {ℓu_1, 0}
+  (◌≡◌ {ℓu_1} {A = R} (Int-cast-nat_cast {ℓu_1} R cR i1 b i) s5) (s1 s6 s27)) (λ x. record { out = ↔ᵖ_mp
+  s29 s30 s32 (≡ᵖ_intro {ℓu_1} R s28 s5 x) }, λ x. ≡ᵖ_elim {ℓu_1} R cR s28 s5 (↔ᵖ_mpr s29 s30 s32
+  x.out))))))
+
+abbrev pub CharP-cast-eq-zero {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) →
+    let s1 : R = i1.to_add_monoid.to_zero.zero in
+    (p : ℕ) →
+    let s2 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ p in
+    (i2 : CharP {ℓu_1} R ⦃i1 = i1⦄ p) → ◌≡◌ {ℓu_1} {A = R} s2 s1
+CharP-cast-eq-zero = λ R. λ cR. λ i1.
+  let s1 : R = i1.to_add_monoid.to_zero.zero in
+  λ p.
+  let s2 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ p in
+  λ i2. ≡ᵖ_elim {ℓu_1} R cR s2 s1 (↔ᵖ_mpr (Eqᵖ {ℓu_1} R s2 s1) ((Nat-inst_dvd).dvd p p) (i2.cast_eq_zero_iff
+  p) (dvd_rfl {0} ℕ ℕ_coded Nat-inst_monoid p).out)

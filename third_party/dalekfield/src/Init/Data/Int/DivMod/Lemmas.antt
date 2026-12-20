@@ -1,0 +1,321 @@
+from Dalek.Base.Cases use by_contra, ex_recᵖ, heq-any, or_rec, path-prop, void
+from Dalek.Base.Data use Bool, Bool-coded, true, ℕ, ℕ_coded
+from Dalek.Base.Explicit use El-coded', Eqᵖ, Falseᵖ, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from Dalek.Base.Int use ℤ, ℤ_coded
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Lemmas use Eq-symm, Iff-symm, Iff-trans, eq_false, le_of_le_of_eq, no_confusion_of_nat
+from Dalek.Base.Logic use Allᵖ, HEqᵖ
+from Dalek.Base.Nat use Nat-mul
+from Dalek.Base.Notation use ◌<◌, ◌>◌, ◌∣◌, ◌≤◌
+from Dalek.Base.Primitives use Exists-intro, HEq-refl, propext
+from Dalek.Base.Prop use El, Ω
+from Dalek.Base.Short use ∃ᵖ_of
+from Dalek.Init.Classical use prop_decidable
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Int.Basic use Int-NonNeg-cases_on, Int-NonNeg-mk, Int-NonNegᵖ, Int-add, Int-cases_on, Int-ctor_idx, Int-inst_dvd, Int-inst_le_int, Int-inst_lt_int, Int-mul, Int-neg, Int-sub, inst_nat_cast_int
+from Dalek.Init.Data.Int.DivMod.Basic use Int-emod
+from Dalek.Init.Data.Int.DivMod.Bootstrap use Int-dvd-mul_right-simp_1, Int-emod-add_cancel_right
+from Dalek.Init.Data.Int.Lemmas use Int-mul-add, Int-of_nat_inj-simp_1, Int-sub-eq-zero_of_eq, Int-sub_self, Int-zero-mul
+from Dalek.Init.Data.Int.Order use Int-add-one-le_of_lt, Int-lt_or_gt_of_ne, Int-mul-neg_of_pos_of_neg, Int-nat_cast_nonneg, Int-nat_cast_pos, Int-not_lt, Int-sub_nonneg_of_le
+from Dalek.Init.Data.Nat.Basic use Nat-eq-zero_or_pos, Nat-lt_or_gt_of_ne
+from Dalek.Init.Data.Nat.Div.Basic use Nat-inst_dvd
+from Dalek.Init.Data.Nat.Dvd use Nat-zero-dvd-simp_1
+from Dalek.Init.Data.Nat.Gcd use Nat-gcd
+from Dalek.Init.Omega.Coeffs use Coeffs-of_list
+from Dalek.Init.Omega.Constraint use Constraint, Constraint-add_equality_sat, Constraint-add_inequality_sat, Constraint-is_impossible, Constraint-not_sat'_of_is_impossible, Constraint-sat', combo-sat', tidy-sat
+from Dalek.Init.Omega.Int use Int-of_nat-lt_of_lt
+from Dalek.Init.Omega.LinearCombo use LinearCombo, LinearCombo-add, LinearCombo-add-eval, LinearCombo-coordinate, LinearCombo-coordinate-eval_0, LinearCombo-eval, LinearCombo-sub, LinearCombo-sub-eval
+from Dalek.Init.Omega.Logic use Decidable-and_not_or_not_and_of_not_iff
+from Dalek.Init.Prelude use List, List-cons-con, List-nil-con, Option-none-con, Option-some-con, inst_decidable_eq_bool, inst_lt_nat, of_decide-eq_true
+from Dalek.Init.SimpLemmas use iff_self
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub Int-nat_cast-eq-zero-proof_1_1 : (n : ℕ) → (◌↔◌ {0, 0} (◌≡◌ {0} {A = ℤ} (Nat-cast {0} {R = ℤ}
+    ⦃i1 = inst_nat_cast_int⦄ n) (ℤ.of_nat 0)) (◌≡◌ {0} {A = ℕ} n 0) → ⊥) → El Falseᵖ
+unfolding Nat-gcd
+Int-nat_cast-eq-zero-proof_1_1 n =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s2 : ℤ = s1 n in
+  let s3 = ℤ.of_nat 0 in
+  let s4 : Ω = Eqᵖ {0} ℤ s2 s3 in
+  let s5 = El s4 in
+  let s6 : Ω = Eqᵖ {0} ℕ n 0 in
+  let s7 = El s6 in
+  let s8 = ℤ.of_nat 1 in
+  let s9 : Constraint = record { lower_bound = Option-some-con s8; upper_bound = Option-some-con s3 } in
+  let s10 : Bool = Constraint-is_impossible s9 in
+  let s11 : List {0} ℤ = Coeffs-of_list (List-cons-con s2 List-nil-con) in
+  let s12 = Constraint-not_sat'_of_is_impossible s9 (≡ᵖ_elim {0} Bool Bool-coded s10 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s10 true) (inst_decidable_eq_bool s10 true) (λ _. true))) (List-cons-con s3 List-nil-con) s11 in
+  let s13 : Constraint = record { lower_bound = Option-some-con s8; upper_bound = Option-none-con } in
+  let s14 = tidy-sat s13 (List-cons-con s3 List-nil-con) s11 in
+  let s15 : Constraint = record { lower_bound = Option-some-con s3; upper_bound = Option-some-con s3 } in
+  let s16 : ℤ = Int-neg s8 in
+  let s17 = ◌≡◌ {0} {A = Bool} (Constraint-sat' s15 (List-cons-con s8 List-nil-con) s11) true in
+  let s18 = Constraint-add_equality_sat s3 (List-cons-con s8 List-nil-con) s11 in
+  let s19 : ℤ = LinearCombo-eval (LinearCombo-coordinate 0) s11 in
+  let s20 = λ (a : ℤ) (b : ℤ). Eq-symm {0} {α = ℤ} {a = a} {b = b} in
+  let s21 = LinearCombo-coordinate-eval_0 s2 List-nil-con in
+  let s22 : ℤ = s1 0 in
+  let s23 : ℤ = Int-add s2 s8 in
+  let s24 : ℤ = Int-sub s22 s23 in
+  let s25 : LinearCombo = record { const = s8; coeffs = List-cons-con s8 List-nil-con } in
+  let s26 : ℤ = LinearCombo-eval (LinearCombo-sub (record { const = s3; coeffs = List-nil-con }) s25) s11 in
+  let s27 = λ (a : ℤ) (b : ℤ). Int-sub_nonneg_of_le a b in
+  let s28 = λ (a : ℤ) (b : ℤ). Int-add-one-le_of_lt a b in
+  let s29 : LinearCombo = record { const = s3; coeffs = List-cons-con s8 List-nil-con } in
+  let s30 : ◌≡◌ {0} {A = ℤ} s23 (LinearCombo-eval (LinearCombo-add s29 (record { const = s8; coeffs = List-nil-con }))
+  s11) = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s23 (LinearCombo-add-eval s29 (record { const = s8; coeffs = List-nil-con })
+  s11 i)) (λ i. Int-add (s20 s19 s2 s21 i) s8) in
+  let s31 : ℤ = Int-add s22 s8 in
+  let s32 : ℤ = Int-sub s2 s31 in
+  let s33 : ℤ = LinearCombo-eval (LinearCombo-sub s29 (record { const = s8; coeffs = List-nil-con })) s11 in
+  let s34 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+  let s35 : ℤ = LinearCombo-eval (LinearCombo-sub s29 (record { const = s3; coeffs = List-nil-con })) s11 in
+  let s36 : ℤ = Int-sub s2 s22 in
+  let s37 : ℤ = Int-sub s3 s23 in
+  let s38 : ℤ = Int-add s3 s8 in
+  let s39 : ℤ = Int-sub s2 s38 in
+  λ a. or_rec {0, 0, 0} (s5 × (s7 → ⊥)) ((s5 → ⊥) × s7) (El Falseᵖ) (λ x _ _. x) (Decidable-and_not_or_not_and_of_not_iff
+  s4 s6 (prop_decidable s4) (prop_decidable s6) (λ x. a (λ x1. ≡ᵖ_elim {0} ℕ ℕ_coded n 0 (x.0 (≡ᵖ_intro {0}
+  ℤ s2 s3 x1)), λ x1. ≡ᵖ_elim {0} ℤ ℤ_coded s2 s3 (x.1 (≡ᵖ_intro {0} ℕ n 0 x1))))) (λ h₁.
+  let s40 : s17 = s18 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s19 (≡ᵖ_elim {0} ℤ ℤ_coded s2 s3 h₁.0 i)) (s20
+  s2 s19 (s20 s19 s2 s21))) in
+  or_rec {0, 0, 0} (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ n 0) (◌>◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+  n 0) (El Falseᵖ) (λ x _ _. x) (Nat-lt_or_gt_of_ne n 0 (λ x. h₁.1 (≡ᵖ_intro {0} ℕ n 0 x))) (λ h₁1. ⊥ᵖ_intro
+  (s12 (s14 (combo-sat' s15 s13 s8 (List-cons-con s8 List-nil-con) s8 (List-cons-con s16 List-nil-con) s11 s40 (Constraint-add_inequality_sat
+  s16 (List-cons-con s16 List-nil-con) s11 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s3} {b = s24} {c = s26}
+  ⦃i = Int-inst_le_int⦄ (s27 s22 s23 (s28 s2 s22 (Int-of_nat-lt_of_lt n 0 h₁1))) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s24 (LinearCombo-sub-eval (record { const = s3; coeffs = List-nil-con }) s25 s11 i)) (λ i. Int-sub
+  s22 (s30 i)))).out })))))) (λ h₂. ⊥ᵖ_intro (s12 (s14 (combo-sat' s15 s13 s16 (List-cons-con s8 List-nil-con)
+  s8 (List-cons-con s8 List-nil-con) s11 s40 (Constraint-add_inequality_sat s16 (List-cons-con s8 List-nil-con)
+  s11 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s3} {b = s32} {c = s33} ⦃i = Int-inst_le_int⦄ (s27
+  s2 s31 (s28 s22 s2 (Int-of_nat-lt_of_lt 0 n (record { out = h₂.out })))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ}
+  s32 (LinearCombo-sub-eval s29 (record { const = s8; coeffs = List-nil-con }) s11 i)) (λ i. Int-sub (s20 s19 s2
+  s21 i) s31))).out }))))))) (λ h₂.
+  let s40 : s17 = s18 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s35 (Int-sub-eq-zero_of_eq s2 s22 (λ i1. s1 (≡ᵖ_elim {0}
+  ℕ ℕ_coded n 0 h₂.1 i1)) i)) (s20 s36 s35 (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s36 (LinearCombo-sub-eval
+  s29 (record { const = s3; coeffs = List-nil-con }) s11 i)) (λ i. Int-sub (s20 s19 s2 s21 i) s22)))) in
+  or_rec {0, 0, 0} (s34 s2 s3) (s34 s3 s2) (El Falseᵖ) (λ x _ _. x) (Int-lt_or_gt_of_ne s2 s3 (λ x. h₂.0 (≡ᵖ_intro {0}
+  ℤ s2 s3 x))) (λ h₁. ⊥ᵖ_intro (s12 (s14 (combo-sat' s15 s13 s8 (List-cons-con s8 List-nil-con) s8 (List-cons-con
+  s16 List-nil-con) s11 s40 (Constraint-add_inequality_sat s16 (List-cons-con s16 List-nil-con) s11 (record { out = (le_of_le_of_eq {0}
+  {α = ℤ} {a = s3} {b = s37} {c = s26} ⦃i = Int-inst_le_int⦄ (s27 s3 s23 (s28 s2 s3 h₁)) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s37 (LinearCombo-sub-eval (record { const = s3; coeffs = List-nil-con }) s25 s11 i)) (λ i. Int-sub
+  s3 (s30 i)))).out })))))) (λ h₂1. ⊥ᵖ_intro (s12 (s14 (combo-sat' s15 s13 s16 (List-cons-con s8 List-nil-con)
+  s8 (List-cons-con s8 List-nil-con) s11 s40 (Constraint-add_inequality_sat s16 (List-cons-con s8 List-nil-con)
+  s11 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s3} {b = s39} {c = s33} ⦃i = Int-inst_le_int⦄ (s27
+  s2 s38 (s28 s3 s2 h₂1)) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s39 (LinearCombo-sub-eval s29 (record { const = s8;
+  coeffs = List-nil-con }) s11 i)) (λ i. Int-sub (s20 s19 s2 s21 i) s38))).out })))))))
+
+abbrev pub Int-nat_cast-eq-zero : (n : ℕ) →
+    let s1 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n in
+    let s2 = ◌↔◌ {0, 0} (◌≡◌ {0} {A = ℤ} s1 (ℤ.of_nat 0)) (◌≡◌ {0} {A = ℕ} n 0) in
+    s2
+Int-nat_cast-eq-zero = λ n.
+  let s1 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n in
+  let s2 = ◌↔◌ {0, 0} (◌≡◌ {0} {A = ℤ} s1 (ℤ.of_nat 0)) (◌≡◌ {0} {A = ℕ} n 0) in
+  by_contra {0} s2 (λ u v i. (λ x. path-prop {0} ℕ ℕ_coded n 0 (u.0 x) (v.0 x) i, λ x. path-prop {0} ℤ
+  ℤ_coded s1 (ℤ.of_nat 0) (u.1 x) (v.1 x) i)) (λ a. ⊥ᵖ_elim (Int-nat_cast-eq-zero-proof_1_1 n a))
+
+abbrev pub Int-nat_cast-eq-zero-simp_1 :
+    let s1 = ℤ.of_nat 0 in
+    (n : ℕ) →
+    let s2 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n in
+    let s3 : Ω = Eqᵖ {0} ℤ s2 s1 in
+    ◌≡◌ {0} {A = Ω} s3 (Eqᵖ {0} ℕ n 0)
+Int-nat_cast-eq-zero-simp_1 =
+  let s1 = ℤ.of_nat 0 in
+  λ n.
+  let s2 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n in
+  let s3 : Ω = Eqᵖ {0} ℤ s2 s1 in
+  propext {a = s3} {b = Eqᵖ {0} ℕ n 0} (λ x. ≡ᵖ_intro {0} ℕ n 0 ((Int-nat_cast-eq-zero n).0 (≡ᵖ_elim {0}
+  ℤ ℤ_coded s2 s1 x)), λ x. ≡ᵖ_intro {0} ℤ s2 s1 ((Int-nat_cast-eq-zero n).1 (≡ᵖ_elim {0} ℕ ℕ_coded
+  n 0 x)))
+
+abbrev pub Int-dvd-add-match_1_1 :
+    let s1 = ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ in
+    (motive : (x1 : ℤ) → (x2 : ℤ) → (x'1 : ℤ) → El ((Int-inst_dvd).dvd x1 x2) → El ((Int-inst_dvd).dvd
+    x1 x'1) → Ω) → (x : ℤ) → (x' : ℤ) → (x'' : ℤ) → (x''' : s1 x x') → (x'''' : s1 x x'') →
+    let s2 = El (motive x x' x'' x'''.out x''''.out) in
+    (h_1 : (x1 : ℤ) → (x'1 : ℤ) →
+    let s3 : ℤ = Int-mul x1 x'1 in
+    (x''1 : ℤ) →
+    let s4 : ℤ = Int-mul x1 x''1 in
+    El (motive x1 s3 s4 (∃ᵖ_intro {0, 0} ℤ (λ x''2. Eqᵖ {0} ℤ s3 (Int-mul x1 x''2)) (λ x''2. El (Eqᵖ {0}
+    ℤ s3 (Int-mul x1 x''2))) (λ _ x2. x2) (Exists-intro {0} {α = ℤ} {p = λ x''2. Eqᵖ {0} ℤ s3 (Int-mul
+    x1 x''2)} x'1 (≡ᵖ_intro {0} ℤ s3 s3 (λ _. s3)))) (∃ᵖ_intro {0, 0} ℤ (λ c. Eqᵖ {0} ℤ s4 (Int-mul
+    x1 c)) (λ c. El (Eqᵖ {0} ℤ s4 (Int-mul x1 c))) (λ _ x2. x2) (Exists-intro {0} {α = ℤ} {p = λ c. Eqᵖ {0}
+    ℤ s4 (Int-mul x1 c)} x''1 (≡ᵖ_intro {0} ℤ s4 s4 (λ _. s4)))))) → s2
+Int-dvd-add-match_1_1 =
+  let s1 = ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ in
+  λ motive. λ x. λ x'. λ x''. λ x'''. λ x''''.
+  let s2 = El (motive x x' x'' x'''.out x''''.out) in
+  λ h_1.
+  let s3 : Ω = Eqᵖ {0} ℤ x' x' in
+  let s4 = El s3 in
+  let s5 : s4 = ≡ᵖ_intro {0} ℤ x' x' (λ _. x') in
+  let s6 : Ω = Eqᵖ {0} ℤ x'' x'' in
+  let s7 = El s6 in
+  let s8 : s7 = ≡ᵖ_intro {0} ℤ x'' x'' (λ _. x'') in
+  ex_recᵖ {0, 0} ℤ (λ x''1. Eqᵖ {0} ℤ x' (Int-mul x x''1)) s2 (λ x1 _ _. x1) x'''.out (λ w h.
+  let s9 : ℤ = Int-mul x w in
+  let s10 : Ω = Eqᵖ {0} ℤ x' s9 in
+  let h1 : El (HEqᵖ {0} {α = El s10} ⦃c = El-coded' s10⦄ h {β = s4} ⦃d = El-coded' s3⦄ s5) = heq-any
+  s10 h s3 s5 in (coe 1 0 (i.
+  let s11 = ≡ᵖ_elim {0} ℤ ℤ_coded x' s9 h i in
+  let s12 = Eqᵖ {0} ℤ s11 s9 in
+  let s13 = Eqᵖ {0} ℤ s11 s11 in
+  (h2 : ◌≡◌ {0} {A = ℤ} s11 s9) →
+  let s14 = ≡ᵖ_intro {0} ℤ s11 s9 h2 in
+  El (HEqᵖ {0} {α = El s12} ⦃c = El-coded' s12⦄ s14 {β = El s13} ⦃d = El-coded' s13⦄ (≡ᵖ_intro {0}
+  ℤ s11 s11 (λ _. s11))) → El (motive x s11 x'' (∃ᵖ_of {0} ℤ (λ c. Eqᵖ {0} ℤ s11 (Int-mul x c))
+  w s14) x''''.out)) (λ h2 _. ex_recᵖ {0, 0} ℤ (λ c. Eqᵖ {0} ℤ x'' (Int-mul x c)) (El (motive x s9 x''
+  (∃ᵖ_of {0} ℤ (λ c. Eqᵖ {0} ℤ s9 (Int-mul x c)) w (≡ᵖ_intro {0} ℤ s9 s9 h2)) x''''.out)) (λ x1 _ _. x1)
+  x''''.out (λ w1 h3.
+  let s11 : ℤ = Int-mul x w1 in
+  let s12 : Ω = Eqᵖ {0} ℤ x'' s11 in
+  let h4 : El (HEqᵖ {0} {α = El s12} ⦃c = El-coded' s12⦄ h3 {β = s7} ⦃d = El-coded' s6⦄ s8) = heq-any
+  s12 h3 s6 s8 in (coe 1 0 (i.
+  let s13 = ≡ᵖ_elim {0} ℤ ℤ_coded x'' s11 h3 i in
+  let s14 = Eqᵖ {0} ℤ s13 s11 in
+  let s15 = Eqᵖ {0} ℤ s13 s13 in
+  (h5 : ◌≡◌ {0} {A = ℤ} s13 s11) →
+  let s16 = ≡ᵖ_intro {0} ℤ s13 s11 h5 in
+  El (HEqᵖ {0} {α = El s14} ⦃c = El-coded' s14⦄ s16 {β = El s15} ⦃d = El-coded' s15⦄ (≡ᵖ_intro {0}
+  ℤ s13 s13 (λ _. s13))) → El (motive x s9 s13 (∃ᵖ_of {0} ℤ (λ c. Eqᵖ {0} ℤ s9 (Int-mul x c)) w
+  (≡ᵖ_intro {0} ℤ s9 s9 (λ _. s9))) (∃ᵖ_of {0} ℤ (λ c. Eqᵖ {0} ℤ s13 (Int-mul x c)) w1 s16)))
+  (λ _ _. h_1 x w w1)) (≡ᵖ_elim {0} ℤ ℤ_coded x'' s11 h3) h4))) (≡ᵖ_elim {0} ℤ ℤ_coded x' s9 h)
+  h1)
+
+abbrev pub Int-emod-sub_cancel_right : (m n k i : ℤ) → ◌↔◌ {0, 0} (◌≡◌ {0} {A = ℤ} (Int-emod (Int-sub
+    m i) n) (Int-emod (Int-sub k i) n)) (◌≡◌ {0} {A = ℤ} (Int-emod m n) (Int-emod k n))
+Int-emod-sub_cancel_right m n k i = Int-emod-add_cancel_right m n k (Int-neg i)
+
+abbrev pub Int-nat_cast-dvd-nat_cast-match_1_1 :
+    let s1 = ℤ.of_nat 0 in
+    let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    let s3 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (m : ℕ) →
+    let s4 : ℤ = s2 m in
+    (n : ℕ) →
+    let s5 : ℤ = s2 n in
+    (motive : (a1 : ℤ) → El ((Int-inst_le_int).le s1 a1) → El (Eqᵖ {0} ℤ s5 (Int-mul s4 a1)) → Ω) →
+    (a : ℤ) →
+    let s6 : ℤ = Int-mul s4 a in
+    (ha : s3 s1 a) → (h : ◌≡◌ {0} {A = ℤ} s5 s6) → (h_1 : (a1 : ℕ) →
+    let s7 : ℤ = s2 a1 in
+    let s8 : ℤ = Int-mul s4 s7 in
+    (x : s3 s1 s7) → (h1 : ◌≡◌ {0} {A = ℤ} s5 s8) → El (motive (ℤ.of_nat a1) x.out (≡ᵖ_intro {0}
+    ℤ s5 s8 h1))) → El (motive a ha.out (≡ᵖ_intro {0} ℤ s5 s6 h))
+Int-nat_cast-dvd-nat_cast-match_1_1 =
+  let s1 = ℤ.of_nat 0 in
+  let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s3 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ m.
+  let s4 : ℤ = s2 m in
+  λ n.
+  let s5 : ℤ = s2 n in
+  λ motive. λ a.
+  let s6 : ℤ = Int-mul s4 a in
+  λ ha. λ h. λ h_1. Int-cases_on {0} {motive = λ a1.
+  let s7 : ℤ = Int-mul s4 a1 in
+  (ha1 : s3 s1 a1) → (h1 : ◌≡◌ {0} {A = ℤ} s5 s7) → El (motive a1 ha1.out (≡ᵖ_intro {0} ℤ s5 s7
+  h1))} a h_1 (λ a1 ha1 h1.
+  let s7 = ℤ.neg_succ a1 in
+  let s8 : Ω = (Int-inst_le_int).le s1 s7 in
+  let s9 = El s8 in
+  let s10 : Coded {0} s9 = El-coded' s8 in
+  let s11 : ℤ = Int-sub s7 s1 in
+  let s12 : Ω = Int-NonNegᵖ s11 in
+  let s13 = El (HEqᵖ {0} {α = s9} ⦃c = s10⦄ ha1.out {β = El s12} ⦃d = El-coded' s12⦄ ha1.out) in
+  void {0} (El (motive s7 ha1.out (≡ᵖ_intro {0} ℤ s5 (Int-mul s4 s7) h1))) (⊥ᵖ_elim (∀ᵖ_elim {0} s13
+  (λ _. Falseᵖ) (∀ᵖ_elim {0} (El (Eqᵖ {0} ℤ s11 s11)) (λ _. Allᵖ {0} s13 (λ _. Falseᵖ)) (Int-NonNeg-cases_on
+  (λ a2 x. Allᵖ {0} (El (Eqᵖ {0} ℤ s11 a2)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s9} ⦃c = s10⦄ ha1.out
+  {β = El (Int-NonNegᵖ a2)} ⦃d = El-coded' (Int-NonNegᵖ a2)⦄ x)) (λ _. Falseᵖ))) s11 (record { out = ha1.out })
+  (λ n1.
+  let s14 = ℤ.of_nat n1 in
+  let s15 : Ω = Int-NonNegᵖ s14 in
+  let s16 : Ω = Allᵖ {0} (El (HEqᵖ {0} {α = s9} ⦃c = s10⦄ ha1.out {β = El s15} ⦃d = El-coded' s15⦄
+  (Int-NonNeg-mk n1).out)) (λ _. Falseᵖ) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℤ s11 s14)) (λ _. s16) (λ h2. void {0} (El s16) (⊥ᵖ_elim (no_confusion_of_nat {0}
+  {α = ℤ} Int-ctor_idx {a = s7} {b = s14} (≡ᵖ_elim {0} ℤ ℤ_coded s7 s14 h2)))))) (≡ᵖ_intro {0} ℤ
+  s11 s11 (λ _. s11))) (HEq-refl {0} {α = s9} ⦃cα = s10⦄ ha1.out)))) ha h
+
+abbrev pub Int-emod-eq-emod_iff_emod-sub-eq-zero :
+    let s1 = ℤ.of_nat 0 in
+    (m : ℤ) → (n : ℤ) →
+    let s2 : ℤ = Int-emod m n in
+    (k : ℤ) →
+    let s3 : ℤ = Int-emod k n in
+    let s4 : ℤ = Int-emod (Int-sub m k) n in
+    ◌↔◌ {0, 0} (◌≡◌ {0} {A = ℤ} s2 s3) (◌≡◌ {0} {A = ℤ} s4 s1)
+Int-emod-eq-emod_iff_emod-sub-eq-zero =
+  let s1 = ℤ.of_nat 0 in
+  λ m. λ n.
+  let s2 : ℤ = Int-emod m n in
+  λ k.
+  let s3 : ℤ = Int-emod k n in
+  let s4 : ℤ = Int-emod (Int-sub m k) n in
+  let s5 : Ω = Eqᵖ {0} ℤ s2 s3 in
+  let s6 : Ω = Eqᵖ {0} ℤ s4 s1 in
+  let s7 = El s6 in
+  let s8 : ℤ = Int-emod (Int-sub k k) n in
+  let s9 : Ω = Eqᵖ {0} ℤ s4 s8 in
+  let s10 : Ω = Eqᵖ {0} ℤ s4 (Int-emod s1 n) in
+  let s11 = coe 1 0 (i. El (iff_self s6 i)) ⊤ᵖ_intro in
+  let s12 : ◌↔◌ {0, 0} (El s5) s7 = Iff-trans {a = s5} {b = s9} {c = s6} (Iff-symm {a = s9} {b = s5} (λ x. ≡ᵖ_intro {0}
+  ℤ s2 s3 ((Int-emod-sub_cancel_right m n k k).0 (≡ᵖ_elim {0} ℤ ℤ_coded s4 s8 x)), λ x. ≡ᵖ_intro {0}
+  ℤ s4 s8 ((Int-emod-sub_cancel_right m n k k).1 (≡ᵖ_elim {0} ℤ ℤ_coded s2 s3 x)))) (coe 1 0 (i. ◌↔◌ {0, 0}
+  (El (Eqᵖ {0} ℤ s4 (Int-emod (Int-sub_self k i) n))) s7) (↔ᵖ_mp s10 s6 s11, ↔ᵖ_mpr s10 s6 s11)) in
+  (λ x. ≡ᵖ_elim {0} ℤ ℤ_coded s4 s1 (s12.0 (≡ᵖ_intro {0} ℤ s2 s3 x)), λ x. ≡ᵖ_elim {0} ℤ ℤ_coded
+  s2 s3 (s12.1 (≡ᵖ_intro {0} ℤ s4 s1 x)))
+
+abbrev pub Int-dvd-add :
+    let s1 = ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ in
+    (a : ℤ) → (b : ℤ) → (c : ℤ) → (a' : s1 a b) → (a'' : s1 a c) → s1 a (Int-add b c)
+Int-dvd-add =
+  let s1 = ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ in
+  λ a. λ b. λ c. λ a'. λ a''. record { out = Int-dvd-add-match_1_1 (λ a1 b1 c1 _ _. (Int-inst_dvd).dvd a1
+  (Int-add b1 c1)) a b c a' a'' (λ a1 b1 c1.
+  let s2 : ℤ = Int-add (Int-mul a1 b1) (Int-mul a1 c1) in
+  ∃ᵖ_of {0} ℤ (λ c2. Eqᵖ {0} ℤ s2 (Int-mul a1 c2)) (Int-add b1 c1) (coe 1 0 (i. El (Eqᵖ {0} ℤ s2
+  (Int-mul-add a1 b1 c1 i))) (≡ᵖ_intro {0} ℤ s2 s2 (λ _. s2)))) }
+
+abbrev pub Int-nat_cast-dvd-nat_cast :
+    let s1 = ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ in
+    let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    let s3 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ in
+    (m : ℕ) →
+    let s4 : ℤ = s2 m in
+    (n : ℕ) →
+    let s5 : ℤ = s2 n in
+    let s6 = s1 s4 s5 in
+    let s7 = s3 m n in
+    ◌↔◌ {0, 0} s6 s7
+Int-nat_cast-dvd-nat_cast =
+  let s1 = ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ in
+  let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s3 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ in
+  λ m.
+  let s4 : ℤ = s2 m in
+  λ n.
+  let s5 : ℤ = s2 n in
+  let s6 = s1 s4 s5 in
+  let s7 = s3 m n in
+  let s8 = ℤ.of_nat 0 in
+  (λ a. ex_recᵖ {0, 0} ℤ (λ a1. Eqᵖ {0} ℤ s5 (Int-mul s4 a1)) s7 (λ x _ _. x) a.out (λ a1 h.
+  let s9 : ℤ = Int-mul s4 a1 in
+  let s10 : ◌≡◌ {0} {A = ℤ} s5 s9 = ≡ᵖ_elim {0} ℤ ℤ_coded s5 s9 h in
+  or_rec {0, 0, 0} (◌≡◌ {0} {A = ℕ} m 0) (◌>◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ m 0) s7 (λ x _ _. x)
+  (Nat-eq-zero_or_pos m) (λ h1. (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s5 (Int-mul (s2 (h1 i)) a1) → s3 (h1 i)
+  n) (λ h2. record { out = coe 1 0 (i. El (Nat-zero-dvd-simp_1 n i)) (coe 0 1 (i. El (Int-nat_cast-eq-zero-simp_1
+  n i)) (coe 0 1 (i. El (Eqᵖ {0} ℤ s5 (Int-zero-mul a1 i))) (≡ᵖ_intro {0} ℤ s5 (Int-mul (s2 0) a1) h2))) }))
+  s10) (λ hm. record { out = Int-nat_cast-dvd-nat_cast-match_1_1 m n (λ _ _ _. (Nat-inst_dvd).dvd m n) a1 ((Int-not_lt
+  a1 s8).0 (λ ha. ⊥ᵖ_elim (coe 0 1 (i. El (eq_false {p = (Int-inst_lt_int).lt s5 s8} (λ x. (Int-not_lt s5
+  s8).1 (Int-nat_cast_nonneg n) (record { out = x })) i)) (coe 1 0 (i. El ((Int-inst_lt_int).lt (≡ᵖ_elim {0}
+  ℤ ℤ_coded s5 s9 h i) s8)) (Int-mul-neg_of_pos_of_neg s4 a1 ((Int-nat_cast_pos m).1 (record { out = hm.out }))
+  ha).out)))) s10 (λ a2 _ h1. ∃ᵖ_of {0} ℕ (λ a3. Eqᵖ {0} ℕ n (Nat-mul m a3)) a2 (coe 0 1 (i. El (Int-of_nat_inj-simp_1
+  n (Nat-mul m a2) i)) (≡ᵖ_intro {0} ℤ s5 (Int-mul s4 (s2 a2)) h1))) })), λ a. ex_recᵖ {0, 0} ℕ (λ a1. Eqᵖ {0}
+  ℕ n (Nat-mul m a1)) s6 (λ x _ _. x) a.out (λ a1 h. coe 1 0 (i. s1 s4 (s2 (≡ᵖ_elim {0} ℕ ℕ_coded n
+  (Nat-mul m a1) h i))) (record { out = coe 1 0 (i. El (Int-dvd-mul_right-simp_1 s4 (s2 a1) i)) ⊤ᵖ_intro })))

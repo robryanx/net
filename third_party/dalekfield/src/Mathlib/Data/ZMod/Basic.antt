@@ -1,0 +1,113 @@
+from Dalek.Base.Data use ℕ, ℕ_coded
+from Dalek.Base.Explicit use Eqᵖ, Iffᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from Dalek.Base.Int use ℤ
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Nat use Nat-add
+from Dalek.Base.Notation use ◌∣◌
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Int.Basic use Int-cast, inst_nat_cast_int
+from Dalek.Init.Data.Nat.Basic use Nat-cases_aux_on, Nat-inst_ne_zero_succ
+from Dalek.Init.Data.Nat.Div.Basic use Nat-inst_dvd
+from Dalek.Init.Prelude use Nat-mod
+from Dalek.Init.SimpLemmas use iff_self
+from Dalek.Mathlib.Algebra.CharP.Basic use CharP-int_cast-eq-int_cast
+from Dalek.Mathlib.Algebra.CharP.Defs use CharP, CharP-mk
+from Dalek.Mathlib.Algebra.CharZero.Defs use CharZero, Nat-cast-eq-zero-simp_1
+from Dalek.Mathlib.Algebra.GroupWithZero.Divisibility use zero-dvd_iff-simp_1
+from Dalek.Mathlib.Algebra.GroupWithZero.Nat use Nat-inst_semigroup_with_zero
+from Dalek.Mathlib.Algebra.Ring.Defs use Ring, Ring-to_add_group_with_one, Semiring
+from Dalek.Mathlib.Algebra.Ring.Int.Defs use Int-inst_char_zero
+from Dalek.Mathlib.Data.Fin.Basic use Fin-nat_cast-eq-zero
+from Dalek.Mathlib.Data.Int.Cast.Basic use Int-cast-nat_cast
+from Dalek.Mathlib.Data.Int.ModEq use Int-ModEq, Int-ModEqᵖ, Int-nat_cast-ModEq_iff-simp_1
+from Dalek.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne
+from Dalek.Mathlib.Data.Nat.ModEq use Nat-ModEq, Nat-ModEqᵖ
+from Dalek.Mathlib.Data.ZMod.Defs use ZMod, ZMod-CommRing, ZMod-coded
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub ZMod-CharZero : CharZero {0} (ZMod 0) ⦃i1 = (Ring-to_add_group_with_one {0} {R = ZMod 0} ⦃self = (ZMod-CommRing
+    0).to_ring⦄).to_add_monoid_with_one⦄
+ZMod-CharZero = Int-inst_char_zero
+
+abbrev pub ZMod-CharP : (n : ℕ) →
+    let s1 : Ring {0} (ZMod n) = (ZMod-CommRing n).to_ring in
+    let s2 : AddMonoidWithOne {0} (ZMod n) = (Ring-to_add_group_with_one {0} {R = ZMod n} ⦃self = s1⦄).to_add_monoid_with_one in
+    CharP {0} (ZMod n) ⦃i1 = s2⦄ n
+ZMod-CharP = λ n.
+  let s1 : Ring {0} (ZMod n) = (ZMod-CommRing n).to_ring in
+  let s2 : AddMonoidWithOne {0} (ZMod n) = (Ring-to_add_group_with_one {0} {R = ZMod n} ⦃self = s1⦄).to_add_monoid_with_one in
+  let s3 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ in
+  let s4 : Ring {0} (ZMod 0) = (ZMod-CommRing 0).to_ring in
+  let s5 : Semiring {0} (ZMod 0) = s4.to_semiring in
+  let s6 : ZMod 0 = s5.to_add_comm_monoid.to_add_monoid.to_zero.zero in
+  let s7 : Semiring {0} (ZMod n) = s1.to_semiring in
+  let s8 : ZMod n = s7.to_add_comm_monoid.to_add_monoid.to_zero.zero in
+  CharP-mk {0} {R = ZMod n} ⦃i1 = s2⦄ {p = n} (λ k.
+  let s9 : ZMod n = Nat-cast {0} {R = ZMod n} ⦃i1 = s7.to_nat_cast⦄ k in
+  let s10 : ZMod 0 = Nat-cast {0} {R = ZMod 0} ⦃i1 = s5.to_nat_cast⦄ k in
+  let s11 : Ω = Eqᵖ {0} (ZMod 0) s10 s6 in
+  let s12 : Ω = (Nat-inst_dvd).dvd 0 k in
+  let s13 = coe 1 0 (i. El (Iffᵖ (Nat-cast-eq-zero-simp_1 {0} (ZMod 0) (ZMod-coded {a = 0}) (Ring-to_add_group_with_one {0}
+  {R = ZMod 0} ⦃self = s4⦄).to_add_monoid_with_one ZMod-CharZero k i) (zero-dvd_iff-simp_1 {0} ℕ ℕ_coded
+  Nat-inst_semigroup_with_zero k i))) (coe 1 0 (i. El (iff_self (Eqᵖ {0} ℕ k 0) i)) ⊤ᵖ_intro) in
+  let s14 : ◌↔◌ {0, 0} (◌≡◌ {0} {A = ZMod n} s9 s8) (s3 n k) = Nat-cases_aux_on {0} {motive = λ x.
+  let s15 : Semiring {0} (ZMod x) = (ZMod-CommRing x).to_ring.to_semiring in
+  ◌↔◌ {0, 0} (◌≡◌ {0} {A = ZMod x} (Nat-cast {0} {R = ZMod x} ⦃i1 = s15.to_nat_cast⦄ k) s15.to_add_comm_monoid.to_add_monoid.to_zero.zero)
+  (s3 x k)} n (λ x. record { out = ↔ᵖ_mp s11 s12 s13 (≡ᵖ_intro {0} (ZMod 0) s10 s6 x) }, λ x. ≡ᵖ_elim {0}
+  (ZMod 0) (ZMod-coded {a = 0}) s10 s6 (↔ᵖ_mpr s11 s12 s13 x.out)) (λ x. Fin-nat_cast-eq-zero k (Nat-add x
+  1) (Nat-inst_ne_zero_succ x)) in
+  ↔ᵖ_intro (Eqᵖ {0} (ZMod n) s9 s8) ((Nat-inst_dvd).dvd n k) (λ x. (s14.0 (≡ᵖ_elim {0} (ZMod n) (ZMod-coded
+  {a = n}) s9 s8 x)).out) (λ x. ≡ᵖ_intro {0} (ZMod n) s9 s8 (s14.1 (record { out = x }))))
+
+abbrev pub ZMod-int_cast-eq-int_cast_iff : (a : ℤ) → (b : ℤ) → (c : ℕ) →
+    let s1 : Ring {0} (ZMod c) = (ZMod-CommRing c).to_ring in
+    let s2 = Int-cast {0} {R = ZMod c} ⦃i1 = s1.to_int_cast⦄ in
+    ◌↔◌ {0, 0} (◌≡◌ {0} {A = ZMod c} (s2 a) (s2 b)) (Int-ModEq (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+    c) a b)
+ZMod-int_cast-eq-int_cast_iff = λ a. λ b. λ c.
+  let s1 : Ring {0} (ZMod c) = (ZMod-CommRing c).to_ring in
+  let s2 = Int-cast {0} {R = ZMod c} ⦃i1 = s1.to_int_cast⦄ in
+  CharP-int_cast-eq-int_cast {0} (ZMod c) (ZMod-coded {a = c}) (Ring-to_add_group_with_one {0} {R = ZMod c} ⦃self = s1⦄)
+  c (ZMod-CharP c) a b
+
+abbrev pub ZMod-nat_cast-eq-nat_cast_iff : (a : ℕ) → (b : ℕ) → (c : ℕ) →
+    let s1 : Ring {0} (ZMod c) = (ZMod-CommRing c).to_ring in
+    let s2 = Nat-cast {0} {R = ZMod c} ⦃i1 = s1.to_semiring.to_nat_cast⦄ in
+    let s3 : ZMod c = s2 a in
+    let s4 : ZMod c = s2 b in
+    ◌↔◌ {0, 0} (◌≡◌ {0} {A = ZMod c} s3 s4) (Nat-ModEq c a b)
+ZMod-nat_cast-eq-nat_cast_iff = λ a. λ b. λ c.
+  let s1 : Ring {0} (ZMod c) = (ZMod-CommRing c).to_ring in
+  let s2 = Nat-cast {0} {R = ZMod c} ⦃i1 = s1.to_semiring.to_nat_cast⦄ in
+  let s3 : ZMod c = s2 a in
+  let s4 : ZMod c = s2 b in
+  let s5 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s6 : ℤ = s5 a in
+  let s7 : ℤ = s5 b in
+  let s8 : Ω = Eqᵖ {0} (ZMod c) s3 s4 in
+  let s9 : Ω = Nat-ModEqᵖ c a b in
+  let s10 : Coded {0} (ZMod c) = ZMod-coded {a = c} in
+  let s11 = Int-cast-nat_cast {0} (ZMod c) s10 (Ring-to_add_group_with_one {0} {R = ZMod c} ⦃self = s1⦄) in
+  let s12 = Int-cast {0} {R = ZMod c} ⦃i1 = s1.to_int_cast⦄ in
+  let s13 : ZMod c = s12 s6 in
+  let s14 : ZMod c = s12 s7 in
+  let s15 = coe 0 1 (i. El (Iffᵖ (Eqᵖ {0} (ZMod c) (s11 a i) (s11 b i)) (Int-nat_cast-ModEq_iff-simp_1 a b c
+  i))) (↔ᵖ_intro (Eqᵖ {0} (ZMod c) s13 s14) (Int-ModEqᵖ (s5 c) s6 s7) (λ x. ((ZMod-int_cast-eq-int_cast_iff
+  s6 s7 c).0 (≡ᵖ_elim {0} (ZMod c) s10 s13 s14 x)).out) (λ x. ≡ᵖ_intro {0} (ZMod c) s13 s14 ((ZMod-int_cast-eq-int_cast_iff
+  s6 s7 c).1 (record { out = x })))) in
+  (λ x. record { out = ↔ᵖ_mp s8 s9 s15 (≡ᵖ_intro {0} (ZMod c) s3 s4 x) }, λ x. ≡ᵖ_elim {0} (ZMod c)
+  s10 s3 s4 (↔ᵖ_mpr s8 s9 s15 x.out))
+
+abbrev pub ZMod-nat_cast-eq-nat_cast_iff' : (a : ℕ) → (b : ℕ) → (c : ℕ) →
+    let s1 = Nat-cast {0} {R = ZMod c} ⦃i1 = (ZMod-CommRing c).to_ring.to_semiring.to_nat_cast⦄ in
+    let s2 : ℕ = Nat-mod a c in
+    let s3 : ℕ = Nat-mod b c in
+    ◌↔◌ {0, 0} (◌≡◌ {0} {A = ZMod c} (s1 a) (s1 b)) (◌≡◌ {0} {A = ℕ} s2 s3)
+ZMod-nat_cast-eq-nat_cast_iff' = λ a. λ b. λ c.
+  let s1 = Nat-cast {0} {R = ZMod c} ⦃i1 = (ZMod-CommRing c).to_ring.to_semiring.to_nat_cast⦄ in
+  let s2 : ℕ = Nat-mod a c in
+  let s3 : ℕ = Nat-mod b c in
+  (λ x. ≡ᵖ_elim {0} ℕ ℕ_coded s2 s3 ((ZMod-nat_cast-eq-nat_cast_iff a b c).0 x).out, λ x. (ZMod-nat_cast-eq-nat_cast_iff
+  a b c).1 (record { out = ≡ᵖ_intro {0} ℕ s2 s3 x }))

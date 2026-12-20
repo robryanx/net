@@ -1,0 +1,23 @@
+from Dalek.Base.Explicit use Trueᵖ, ⊤ᵖ_intro
+from Dalek.Base.Lemmas use eq_true
+from Dalek.Base.Notation use LE, ◌≤◌
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Core use Refl-mk, Std-Refl
+from Dalek.Init.Data.Order.Classes use Std-IsPreorder
+from std.Path use ◌≡◌
+
+abbrev pub inst_refl_le_of_is_preorder {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : Std-IsPreorder {ℓu}
+    α ⦃i1 = i1⦄) → Std-Refl {ℓu} {α = α} i1.le
+inst_refl_le_of_is_preorder α i1 i2 = Refl-mk {ℓu} {α = α} {r = i1.le} (λ a. (i2.le_refl a).out)
+
+abbrev pub le_refl-simp_1_1 {ℓu} : (α : Type ℓu) (r : α → α → Ω) (self : Std-Refl {ℓu} {α = α} r)
+    (a : α) → ◌≡◌ {0} {A = Ω} (r a a) Trueᵖ
+le_refl-simp_1_1 α r self a = eq_true {p = r a a} (self.refl a)
+
+abbrev pub le_refl {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : Std-Refl {ℓu} {α = α} i1.le) (a : α) →
+    ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ a a
+le_refl α i1 i2 a = record { out = coe 1 0 (i. El (le_refl-simp_1_1 {ℓu} α i1.le i2 a i)) ⊤ᵖ_intro }
+
+abbrev pub le_refl-simp_1 {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : Std-Refl {ℓu} {α = α} i1.le) (a : α) →
+    ◌≡◌ {0} {A = Ω} (i1.le a a) Trueᵖ
+le_refl-simp_1 α i1 i2 a = eq_true {p = i1.le a a} (le_refl {ℓu} α i1 i2 a).out

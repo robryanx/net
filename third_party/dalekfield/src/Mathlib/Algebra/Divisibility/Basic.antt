@@ -1,0 +1,107 @@
+from Dalek.Base.Cases use ex_recᵖ
+from Dalek.Base.Explicit use Eqᵖ, Existsᵖ, ∃ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Lemmas use Eq-symm, Eq-trans
+from Dalek.Base.Notation use Dvd, ◌∣◌
+from Dalek.Base.Primitives use Exists-intro
+from Dalek.Base.Prop use El, Ω
+from Dalek.Base.Short use ∃ᵖ_of
+from Dalek.Mathlib.Algebra.Group.Monoid use Monoid, Monoid-to_mul_one_class, Monoid-to_semigroup, mul-one
+from Dalek.Mathlib.Algebra.Group.Semigroup use CommSemigroup, CommSemigroup-to_comm_magma, Semigroup, mul_assoc, mul_comm
+from std.Path use ◌≡◌
+
+abbrev pub semigroup_dvd {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Semigroup {ℓu_1} α⦄ → Dvd {ℓu_1} α
+semigroup_dvd {α} ⦃i1⦄ = record { dvd = λ a b. Existsᵖ {ℓu_1} α (λ c. Eqᵖ {ℓu_1} α b (i1.to_mul.mul
+  a c)) }
+
+abbrev pub Dvd-intro {ℓu_1} : (α : Type ℓu_1) → (i1 : Semigroup {ℓu_1} α) → (a : α) → (b : α) →
+    (c : α) →
+    let s1 : α = i1.to_mul.mul a c in
+    (h : ◌≡◌ {ℓu_1} {A = α} s1 b) → ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α}
+    ⦃i1 = i1⦄⦄ a b
+Dvd-intro = λ α. λ i1. λ a. λ b. λ c.
+  let s1 : α = i1.to_mul.mul a c in
+  λ h. record { out = ∃ᵖ_of {ℓu_1} α (λ c1. Eqᵖ {ℓu_1} α b (i1.to_mul.mul a c1)) c (≡ᵖ_intro {ℓu_1}
+  α b s1 (Eq-symm {ℓu_1} {α = α} {a = s1} {b = b} h)) }
+
+abbrev pub dvd-mul_left {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : CommSemigroup {ℓu_1}
+    α) →
+    let s1 : Semigroup {ℓu_1} α = i1.to_semigroup in
+    (a : α) → (b : α) →
+    let s2 : α = s1.to_mul.mul b a in
+    ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = s1⦄⦄ a s2
+dvd-mul_left = λ α. λ cα. λ i1.
+  let s1 : Semigroup {ℓu_1} α = i1.to_semigroup in
+  λ a. λ b.
+  let s2 : α = s1.to_mul.mul b a in
+  Dvd-intro {ℓu_1} α s1 a s2 b (mul_comm {ℓu_1} α cα (CommSemigroup-to_comm_magma {ℓu_1} {G = α} ⦃self = i1⦄)
+  a b)
+
+abbrev pub dvd_trans-match_1_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Semigroup {ℓu_1}
+    α) →
+    let s1 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+    let s2 : α → α → α = i1.to_mul.mul in
+    (a : α) → (b : α) → (c : α) → (motive : El (s1.dvd a b) → El (s1.dvd b c) → Ω) → (x : ◌∣◌ {ℓu_1}
+    {α = α} ⦃i = s1⦄ a b) → (x' : ◌∣◌ {ℓu_1} {α = α} ⦃i = s1⦄ b c) →
+    let s3 = El (motive x.out x'.out) in
+    (h_1 : (d : α) →
+    let s4 : α = s2 a d in
+    (h₁ : ◌≡◌ {ℓu_1} {A = α} b s4) → (e : α) →
+    let s5 : α = s2 b e in
+    (h₂ : ◌≡◌ {ℓu_1} {A = α} c s5) → El (motive (∃ᵖ_intro {ℓu_1, 0} α (λ c1. Eqᵖ {ℓu_1}
+    α b (s2 a c1)) (λ c1. El (Eqᵖ {ℓu_1} α b (s2 a c1))) (λ _ x1. x1) (Exists-intro {ℓu_1} {α = α} {p = λ c1. Eqᵖ {ℓu_1}
+    α b (s2 a c1)} d (≡ᵖ_intro {ℓu_1} α b s4 h₁))) (∃ᵖ_intro {ℓu_1, 0} α (λ c1. Eqᵖ {ℓu_1}
+    α c (s2 b c1)) (λ c1. El (Eqᵖ {ℓu_1} α c (s2 b c1))) (λ _ x1. x1) (Exists-intro {ℓu_1} {α = α} {p = λ c1. Eqᵖ {ℓu_1}
+    α c (s2 b c1)} e (≡ᵖ_intro {ℓu_1} α c s5 h₂))))) → s3
+dvd_trans-match_1_1 = λ α. λ cα. λ i1.
+  let s1 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  let s2 : α → α → α = i1.to_mul.mul in
+  λ a. λ b. λ c. λ motive. λ x. λ x'.
+  let s3 = El (motive x.out x'.out) in
+  λ h_1. ex_recᵖ {ℓu_1, 0} α (λ c1. Eqᵖ {ℓu_1} α b (s2 a c1)) s3 (λ x1 _ _. x1) x.out (λ w h. ex_recᵖ {ℓu_1, 0}
+  α (λ c1. Eqᵖ {ℓu_1} α c (s2 b c1)) s3 (λ x1 _ _. x1) x'.out (λ w1 h1. h_1 w (≡ᵖ_elim {ℓu_1} α
+  cα b (s2 a w) h) w1 (≡ᵖ_elim {ℓu_1} α cα c (s2 b w1) h1)))
+
+abbrev pub dvd_trans {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Semigroup {ℓu_1} α) →
+    let s1 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+    let s2 = ◌∣◌ {ℓu_1} {α = α} ⦃i = s1⦄ in
+    (a : α) → (b : α) → (c : α) → (a' : s2 a b) → (a'' : s2 b c) → s2 a c
+dvd_trans = λ α. λ cα. λ i1.
+  let s1 : Dvd {ℓu_1} α = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  let s2 = ◌∣◌ {ℓu_1} {α = α} ⦃i = s1⦄ in
+  λ a. λ b. λ c. λ a'. λ a''.
+  let s3 : α → α → α = i1.to_mul.mul in
+  record { out = dvd_trans-match_1_1 {ℓu_1} α cα i1 a b c (λ _ _. s1.dvd a c) a' a'' (λ d h₁ e h₂.
+  let s4 : α = s3 d e in
+  let s5 : α = s3 a s4 in
+  ∃ᵖ_of {ℓu_1} α (λ d1. Eqᵖ {ℓu_1} α c (s3 a d1)) s4 (≡ᵖ_intro {ℓu_1} α c s5 ((coe 0 1 (i. ◌≡◌ {ℓu_1}
+  {A = α} (s3 (h₁ i) e) s5 → ◌≡◌ {ℓu_1} {A = α} c s5) (Eq-trans {ℓu_1} {α = α} {a = c} {b = s3
+  b e} {c = s5} h₂)) (mul_assoc {ℓu_1} α cα i1 a d e)))) }
+
+abbrev pub dvd_refl {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Monoid {ℓu_1} α) →
+    let s1 : Semigroup {ℓu_1} α = Monoid-to_semigroup {ℓu_1} {M = α} ⦃self = i1⦄ in
+    (a : α) → ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = s1⦄⦄ a a
+dvd_refl = λ α. λ cα. λ i1.
+  let s1 : Semigroup {ℓu_1} α = Monoid-to_semigroup {ℓu_1} {M = α} ⦃self = i1⦄ in
+  λ a. Dvd-intro {ℓu_1} α s1 a a i1.to_one.one (mul-one {ℓu_1} α cα (Monoid-to_mul_one_class {ℓu_1} {M = α}
+  ⦃self = i1⦄) a)
+
+abbrev pub Dvd-elim {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Semigroup {ℓu_1} α) →
+    let s1 : α → α → α = i1.to_mul.mul in
+    (P : Ω) → (a : α) → (b : α) → (H₁ : ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α}
+    ⦃i1 = i1⦄⦄ a b) → (H₂ : (c : α) → ◌≡◌ {ℓu_1} {A = α} b (s1 a c) → El P) → El P
+Dvd-elim = λ α. λ cα. λ i1.
+  let s1 : α → α → α = i1.to_mul.mul in
+  λ P. λ a. λ b. λ H₁. λ H₂. ex_recᵖ {ℓu_1, 0} α (λ c. Eqᵖ {ℓu_1} α b (s1 a c)) (El P) (λ x _ _. x)
+  H₁.out (λ x x1. H₂ x (≡ᵖ_elim {ℓu_1} α cα b (s1 a x) x1))
+
+abbrev pub Dvd-Dvd-trans {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : Semigroup {ℓu_1} α) (a b c : α)
+    (a' : ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = i1⦄⦄ a b) (a'' : ◌∣◌ {ℓu_1}
+    {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = i1⦄⦄ b c) → ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1}
+    {α = α} ⦃i1 = i1⦄⦄ a c
+Dvd-Dvd-trans α cα i1 a b c a' a'' = dvd_trans {ℓu_1} α cα i1 a b c a' a''
+
+abbrev pub dvd_rfl {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : Monoid {ℓu_1} α) (a : α) →
+    ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = Monoid-to_semigroup {ℓu_1} {M = α}
+    ⦃self = i1⦄⦄⦄ a a
+dvd_rfl α cα i1 a = dvd_refl {ℓu_1} α cα i1 a

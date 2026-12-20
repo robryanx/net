@@ -1,0 +1,72 @@
+from Dalek.Base.Data use ℕ
+from Dalek.Base.Explicit use Eqᵖ
+from Dalek.Base.Int use ℤ
+from Dalek.Base.Logic use Allᵖ
+from Dalek.Base.Notation use ◌∣◌
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Int.Basic use Int-add, Int-inst_dvd, Int-mul, inst_nat_cast_int
+from Dalek.Init.Data.Int.DivMod.Basic use Int-ediv
+from Dalek.Init.Data.List.Basic use List-inst_membership
+from Dalek.Init.Omega.IntList use IntList-add, IntList-combo, IntList-combo-eq-smul-add-smul, IntList-dot, IntList-dot-sdiv_left, IntList-dot-smul_left, IntList-dot_distrib_left, IntList-gcd, IntList-gcd-dvd-dot_left, IntList-get, IntList-leading, IntList-neg, IntList-sdiv, IntList-set, IntList-smul, IntList-sub, IntList-sub-eq-add-neg
+from Dalek.Init.Prelude use List
+from std.Path use ◌≡◌
+
+abbrev pub Coeffs-sdiv : (xs : List {0} ℤ) (g : ℤ) → List {0} ℤ
+Coeffs-sdiv xs g = IntList-sdiv xs g
+
+abbrev pub Coeffs-gcd : (xs : List {0} ℤ) → ℕ
+Coeffs-gcd xs = IntList-gcd xs
+
+abbrev pub Coeffs-dot : (xs ys : List {0} ℤ) → ℤ
+Coeffs-dot xs ys = IntList-dot xs ys
+
+abbrev pub Coeffs-dot-sdiv_left : (xs ys : List {0} ℤ) (d : ℤ) (h : ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄
+    d (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (Coeffs-gcd xs))) → ◌≡◌ {0} {A = ℤ} (Coeffs-dot
+    (Coeffs-sdiv xs d) ys) (Int-ediv (Coeffs-dot xs ys) d)
+Coeffs-dot-sdiv_left xs ys d h = IntList-dot-sdiv_left xs ys d h
+
+abbrev pub Coeffs-combo : (a : ℤ) (xs : List {0} ℤ) (b : ℤ) (ys : List {0} ℤ) → List {0} ℤ
+Coeffs-combo a xs b ys = IntList-combo a xs b ys
+
+abbrev pub Coeffs-IsZeroᵖ : (xs : List {0} ℤ) → Ω
+Coeffs-IsZeroᵖ xs = Allᵖ {0} ℤ (λ x. Allᵖ {0} (El ((List-inst_membership {0} {α = ℤ}).mem xs x)) (λ _. Eqᵖ {0}
+  ℤ x (ℤ.of_nat 0)))
+
+pub record Coeffs-IsZero (xs : List {0} ℤ) : Type 0 where
+  pub out : El (Coeffs-IsZeroᵖ xs)
+
+abbrev pub Coeffs-smul : (xs : List {0} ℤ) (g : ℤ) → List {0} ℤ
+Coeffs-smul xs g = IntList-smul xs g
+
+abbrev pub Coeffs-dot-smul_left : (xs ys : List {0} ℤ) (i : ℤ) → ◌≡◌ {0} {A = ℤ} (Coeffs-dot (IntList-smul
+    xs i) ys) (Int-mul i (Coeffs-dot xs ys))
+Coeffs-dot-smul_left xs ys i = IntList-dot-smul_left xs ys i
+
+abbrev pub Coeffs-set : (xs : List {0} ℤ) (i : ℕ) (y : ℤ) → List {0} ℤ
+Coeffs-set xs i y = IntList-set xs i y
+
+abbrev pub Coeffs-combo-eq-smul-add-smul : (a : ℤ) (xs : List {0} ℤ) (b : ℤ) (ys : List {0} ℤ) → ◌≡◌ {0}
+    {A = List {0} ℤ} (Coeffs-combo a xs b ys) (IntList-add (IntList-smul xs a) (IntList-smul ys b))
+Coeffs-combo-eq-smul-add-smul a xs b ys = IntList-combo-eq-smul-add-smul a xs b ys
+
+abbrev pub Coeffs-sub-eq-add-neg : (xs ys : List {0} ℤ) → ◌≡◌ {0} {A = List {0} ℤ} (IntList-sub xs ys)
+    (IntList-add xs (IntList-neg ys))
+Coeffs-sub-eq-add-neg xs ys = IntList-sub-eq-add-neg xs ys
+
+abbrev pub Coeffs-of_list : (xs : List {0} ℤ) → List {0} ℤ
+Coeffs-of_list xs = xs
+
+abbrev pub Coeffs-gcd-dvd-dot_left : (xs ys : List {0} ℤ) → ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄
+    (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (Coeffs-gcd xs)) (Coeffs-dot xs ys)
+Coeffs-gcd-dvd-dot_left xs ys = IntList-gcd-dvd-dot_left xs ys
+
+abbrev pub Coeffs-dot_distrib_left : (xs ys zs : List {0} ℤ) → ◌≡◌ {0} {A = ℤ} (Coeffs-dot (IntList-add
+    xs ys) zs) (Int-add (Coeffs-dot xs zs) (Coeffs-dot ys zs))
+Coeffs-dot_distrib_left xs ys zs = IntList-dot_distrib_left xs ys zs
+
+abbrev pub Coeffs-get : (xs : List {0} ℤ) (i : ℕ) → ℤ
+Coeffs-get xs i = IntList-get xs i
+
+abbrev pub Coeffs-leading : (xs : List {0} ℤ) → ℤ
+Coeffs-leading xs = IntList-leading xs

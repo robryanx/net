@@ -1,0 +1,7 @@
+pub mod CharP
+pub mod CharZero
+pub mod Divisibility
+pub mod Group
+pub mod GroupWithZero
+pub mod Regular
+pub mod Ring

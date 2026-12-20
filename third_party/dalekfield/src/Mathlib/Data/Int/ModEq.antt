@@ -1,0 +1,133 @@
+from Dalek.Base.Data use ℕ, ℕ_coded
+from Dalek.Base.Explicit use Eqᵖ, Iffᵖ, ↔ᵖ_mp, ↔ᵖ_mpr, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from Dalek.Base.Int use ℤ, ℤ_coded
+from Dalek.Base.Lemmas use eq_comm
+from Dalek.Base.Notation use ◌∣◌
+from Dalek.Base.Primitives use propext
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Int.Basic use Int-inst_dvd, Int-sub, inst_nat_cast_int
+from Dalek.Init.Data.Int.DivMod.Basic use Int-emod
+from Dalek.Init.Data.Int.DivMod.Bootstrap use Int-dvd_iff_emod-eq-zero
+from Dalek.Init.Data.Int.DivMod.Lemmas use Int-emod-eq-emod_iff_emod-sub-eq-zero
+from Dalek.Init.Data.Int.Lemmas use Int-of_nat_inj
+from Dalek.Init.Prelude use Nat-mod
+from Dalek.Init.SimpLemmas use iff_self
+from Dalek.Mathlib.Data.Nat.ModEq use Nat-ModEq, Nat-ModEqᵖ
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Int-ModEqᵖ : (n a b : ℤ) → Ω
+Int-ModEqᵖ n a b = Eqᵖ {0} ℤ (Int-emod a n) (Int-emod b n)
+
+pub record Int-ModEq (n a b : ℤ) : Type 0 where
+  pub out : El (Int-ModEqᵖ n a b)
+
+abbrev pub Int-nat_cast-ModEq_iff :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℕ) →
+    let s2 : ℤ = s1 a in
+    (b : ℕ) →
+    let s3 : ℤ = s1 b in
+    (n : ℕ) →
+    let s4 : ℤ = s1 n in
+    ◌↔◌ {0, 0} (Int-ModEq s4 s2 s3) (Nat-ModEq n a b)
+Int-nat_cast-ModEq_iff =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a.
+  let s2 : ℤ = s1 a in
+  λ b.
+  let s3 : ℤ = s1 b in
+  λ n.
+  let s4 : ℤ = s1 n in
+  let s5 : ℤ = Int-emod s2 s4 in
+  let s6 : ℤ = Int-emod s3 s4 in
+  let s7 = ◌≡◌ {0} {A = ℤ} s5 s6 in
+  let s8 : ℕ = Nat-mod a n in
+  let s9 : ℕ = Nat-mod b n in
+  let s10 : Ω = Eqᵖ {0} ℕ s8 s9 in
+  let s11 : ℤ = s1 s8 in
+  let s12 : ℤ = s1 s9 in
+  let s13 : Ω = Eqᵖ {0} ℤ s11 s12 in
+  let s14 : Ω = Eqᵖ {0} ℤ s5 s6 in
+  let s15 = coe 1 0 (i. El (iff_self s14 i)) ⊤ᵖ_intro in
+  let s16 : ◌↔◌ {0, 0} s7 (El s10) = coe 0 1 (i. ◌↔◌ {0, 0} s7 (El (propext {a = s13} {b = s10} (λ x. ≡ᵖ_intro {0}
+  ℕ s8 s9 ((Int-of_nat_inj s8 s9).0 (≡ᵖ_elim {0} ℤ ℤ_coded s11 s12 x)), λ x. ≡ᵖ_intro {0} ℤ s11
+  s12 ((Int-of_nat_inj s8 s9).1 (≡ᵖ_elim {0} ℕ ℕ_coded s8 s9 x))) i))) (λ x. ↔ᵖ_mp s14 s13 s15 (≡ᵖ_intro {0}
+  ℤ s5 s6 x), λ x. ≡ᵖ_elim {0} ℤ ℤ_coded s5 s6 (↔ᵖ_mpr s14 s13 s15 x)) in
+  (λ x. record { out = s16.0 (≡ᵖ_elim {0} ℤ ℤ_coded s5 s6 x.out) }, λ x. record { out = ≡ᵖ_intro {0}
+  ℤ s5 s6 (s16.1 x.out) })
+
+abbrev pub Int-nat_cast-ModEq_iff-simp_1 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℕ) → (b : ℕ) → (n : ℕ) →
+    let s2 : Ω = Int-ModEqᵖ (s1 n) (s1 a) (s1 b) in
+    let s3 : Ω = Nat-ModEqᵖ n a b in
+    ◌≡◌ {0} {A = Ω} s2 s3
+Int-nat_cast-ModEq_iff-simp_1 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. λ b. λ n.
+  let s2 : Ω = Int-ModEqᵖ (s1 n) (s1 a) (s1 b) in
+  let s3 : Ω = Nat-ModEqᵖ n a b in
+  propext {a = s2} {b = s3} (λ x. ((Int-nat_cast-ModEq_iff a b n).0 (record { out = x })).out, λ x. ((Int-nat_cast-ModEq_iff
+  a b n).1 (record { out = x })).out)
+
+abbrev pub Int-ModEq-eq_1 : (n a b : ℤ) → ◌≡◌ {0} {A = Ω} (Int-ModEqᵖ n a b) (Eqᵖ {0} ℤ (Int-emod
+    a n) (Int-emod b n))
+Int-ModEq-eq_1 n a b = λ _. Int-ModEqᵖ n a b
+
+abbrev pub Int-ModEq_iff_dvd-simp_1_3 :
+    let s1 = ℤ.of_nat 0 in
+    (a : ℤ) → (b : ℤ) →
+    let s2 : Ω = (Int-inst_dvd).dvd a b in
+    let s3 : ℤ = Int-emod b a in
+    let s4 : Ω = Eqᵖ {0} ℤ s3 s1 in
+    ◌≡◌ {0} {A = Ω} s2 s4
+Int-ModEq_iff_dvd-simp_1_3 =
+  let s1 = ℤ.of_nat 0 in
+  λ a. λ b.
+  let s2 : Ω = (Int-inst_dvd).dvd a b in
+  let s3 : ℤ = Int-emod b a in
+  let s4 : Ω = Eqᵖ {0} ℤ s3 s1 in
+  propext {a = s2} {b = s4} (λ x. ≡ᵖ_intro {0} ℤ s3 s1 ((Int-dvd_iff_emod-eq-zero a b).0 (record { out = x })),
+  λ x. ((Int-dvd_iff_emod-eq-zero a b).1 (≡ᵖ_elim {0} ℤ ℤ_coded s3 s1 x)).out)
+
+abbrev pub Int-ModEq_iff_dvd-simp_1_2 :
+    let s1 = ℤ.of_nat 0 in
+    (m : ℤ) → (n : ℤ) →
+    let s2 : ℤ = Int-emod m n in
+    (k : ℤ) →
+    let s3 : ℤ = Int-emod k n in
+    let s4 : Ω = Eqᵖ {0} ℤ s2 s3 in
+    let s5 : ℤ = Int-emod (Int-sub m k) n in
+    let s6 : Ω = Eqᵖ {0} ℤ s5 s1 in
+    ◌≡◌ {0} {A = Ω} s4 s6
+Int-ModEq_iff_dvd-simp_1_2 =
+  let s1 = ℤ.of_nat 0 in
+  λ m. λ n.
+  let s2 : ℤ = Int-emod m n in
+  λ k.
+  let s3 : ℤ = Int-emod k n in
+  let s4 : Ω = Eqᵖ {0} ℤ s2 s3 in
+  let s5 : ℤ = Int-emod (Int-sub m k) n in
+  let s6 : Ω = Eqᵖ {0} ℤ s5 s1 in
+  propext {a = s4} {b = s6} (λ x. ≡ᵖ_intro {0} ℤ s5 s1 ((Int-emod-eq-emod_iff_emod-sub-eq-zero m n k).0 (≡ᵖ_elim {0}
+  ℤ ℤ_coded s2 s3 x)), λ x. ≡ᵖ_intro {0} ℤ s2 s3 ((Int-emod-eq-emod_iff_emod-sub-eq-zero m n k).1 (≡ᵖ_elim {0}
+  ℤ ℤ_coded s5 s1 x)))
+
+abbrev pub Int-ModEq_iff_dvd : (n : ℤ) → (a : ℤ) → (b : ℤ) →
+    let s1 : ℤ = Int-sub b a in
+    ◌↔◌ {0, 0} (Int-ModEq n a b) (◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ n s1)
+Int-ModEq_iff_dvd = λ n. λ a. λ b.
+  let s1 : ℤ = Int-sub b a in
+  let s2 : ℤ = Int-emod a n in
+  let s3 : Ω = Int-ModEqᵖ n a b in
+  let s4 : Ω = (Int-inst_dvd).dvd n s1 in
+  let s5 : ℤ = Int-emod b n in
+  let s6 = coe 1 0 (i. El (Iffᵖ (Int-ModEq-eq_1 n a b i) s4)) (coe 1 0 (i. El (Iffᵖ (propext {a = Eqᵖ {0}
+  ℤ s2 s5} {b = Eqᵖ {0} ℤ s5 s2} (λ x. ≡ᵖ_intro {0} ℤ s5 s2 ((eq_comm {0} {α = ℤ} {a = s2} {b = s5}).0
+  (≡ᵖ_elim {0} ℤ ℤ_coded s2 s5 x)), λ x. ≡ᵖ_intro {0} ℤ s2 s5 ((eq_comm {0} {α = ℤ} {a = s2} {b = s5}).1
+  (≡ᵖ_elim {0} ℤ ℤ_coded s5 s2 x))) i) s4)) (coe 1 0 (i. El (Iffᵖ (Int-ModEq_iff_dvd-simp_1_2 b n a i)
+  (Int-ModEq_iff_dvd-simp_1_3 n s1 i))) (coe 1 0 (i. El (iff_self (Eqᵖ {0} ℤ (Int-emod s1 n) (ℤ.of_nat 0))
+  i)) ⊤ᵖ_intro))) in
+  (λ x. record { out = ↔ᵖ_mp s3 s4 s6 x.out }, λ x. record { out = ↔ᵖ_mpr s3 s4 s6 x.out })

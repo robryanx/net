@@ -1,0 +1,69 @@
+from Dalek.Base.Data use ℕ, ℕ_coded
+from Dalek.Base.Explicit use Eqᵖ, Iffᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ≡ᵖ_elim, ≡ᵖ_intro
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Lemmas use Iff-rfl
+from Dalek.Base.Primitives use propext
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Function use Injective, Injective-eq_iff
+from Dalek.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne, Nat-cast-zero
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record CharZero {ℓu_1} (R : Type ℓu_1) ⦃i1 : AddMonoidWithOne {ℓu_1} R⦄ : Type 0 where
+  pub cast_injective : Injective {0, ℓu_1} {α = ℕ} {β = R} (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄)
+
+abbrev pub CharZero-mk {ℓu_1} : {R : Type ℓu_1} ⦃i1 : AddMonoidWithOne {ℓu_1} R⦄ (cast_injective : Injective {0, ℓu_1}
+    {α = ℕ} {β = R} (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄)) → CharZero {ℓu_1} R ⦃i1 = i1⦄
+CharZero-mk {R} ⦃i1⦄ cast_injective = record { cast_injective = cast_injective }
+
+abbrev pub Nat-cast_injective {ℓu_1} : (R : Type ℓu_1) (i1 : AddMonoidWithOne {ℓu_1} R) (i2 : CharZero {ℓu_1}
+    R ⦃i1 = i1⦄) → Injective {0, ℓu_1} {α = ℕ} {β = R} (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄)
+Nat-cast_injective R i1 i2 = i2.cast_injective
+
+abbrev pub Nat-cast_inj {ℓu_1} : (R : Type ℓu_1) → (i1 : AddMonoidWithOne {ℓu_1} R) →
+    let s1 : ℕ → R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+    (i2 : CharZero {ℓu_1} R ⦃i1 = i1⦄) → (m : ℕ) → (n : ℕ) → ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1}
+    {A = R} (s1 m) (s1 n)) (◌≡◌ {0} {A = ℕ} m n)
+Nat-cast_inj = λ R. λ i1.
+  let s1 : ℕ → R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+  λ i2. λ m. λ n. Injective-eq_iff {0, ℓu_1} ℕ ℕ_coded R s1 (Nat-cast_injective {ℓu_1} R i1 i2) m n
+
+abbrev pub Nat-cast-eq-zero {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) →
+    let s1 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+    (i2 : CharZero {ℓu_1} R ⦃i1 = i1⦄) → (n : ℕ) →
+    let s2 : R = s1 n in
+    let s3 = ◌≡◌ {0} {A = ℕ} n 0 in
+    ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = R} s2 i1.to_add_monoid.to_zero.zero) s3
+Nat-cast-eq-zero = λ R. λ cR. λ i1.
+  let s1 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+  λ i2. λ n.
+  let s2 : R = s1 n in
+  let s3 = ◌≡◌ {0} {A = ℕ} n 0 in
+  let s4 : R = s1 0 in
+  let s5 : Ω = Eqᵖ {ℓu_1} R s2 s4 in
+  let s6 : Ω = Eqᵖ {0} ℕ n 0 in
+  let s7 : ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = R} s2 s4) s3 = Nat-cast_inj {ℓu_1} R i1 i2 n 0 in
+  let s8 = coe 1 0 (i. El (Iffᵖ (propext {a = s5} {b = s6} (λ x. ≡ᵖ_intro {0} ℕ n 0 (s7.0 (≡ᵖ_elim {ℓu_1}
+  R cR s2 s4 x)), λ x. ≡ᵖ_intro {ℓu_1} R s2 s4 (s7.1 (≡ᵖ_elim {0} ℕ ℕ_coded n 0 x))) i) s6)) (↔ᵖ_intro
+  s6 s6 (Iff-rfl {a = s6}).0 (Iff-rfl {a = s6}).1) in
+  coe 0 1 (i. ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = R} s2 (Nat-cast-zero {ℓu_1} R cR i1 i)) s3) (λ x. ≡ᵖ_elim {0}
+  ℕ ℕ_coded n 0 (↔ᵖ_mp s5 s6 s8 (≡ᵖ_intro {ℓu_1} R s2 s4 x)), λ x. ≡ᵖ_elim {ℓu_1} R cR s2 s4
+  (↔ᵖ_mpr s5 s6 s8 (≡ᵖ_intro {0} ℕ n 0 x)))
+
+abbrev pub Nat-cast-eq-zero-simp_1 {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) →
+    let s1 : R = i1.to_add_monoid.to_zero.zero in
+    (i2 : CharZero {ℓu_1} R ⦃i1 = i1⦄) → (n : ℕ) →
+    let s2 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+    let s3 : Ω = Eqᵖ {ℓu_1} R s2 s1 in
+    ◌≡◌ {0} {A = Ω} s3 (Eqᵖ {0} ℕ n 0)
+Nat-cast-eq-zero-simp_1 = λ R. λ cR. λ i1.
+  let s1 : R = i1.to_add_monoid.to_zero.zero in
+  λ i2. λ n.
+  let s2 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ n in
+  let s3 : Ω = Eqᵖ {ℓu_1} R s2 s1 in
+  propext {a = s3} {b = Eqᵖ {0} ℕ n 0} (λ x. ≡ᵖ_intro {0} ℕ n 0 ((Nat-cast-eq-zero {ℓu_1} R cR i1 i2
+  n).0 (≡ᵖ_elim {ℓu_1} R cR s2 s1 x)), λ x. ≡ᵖ_intro {ℓu_1} R s2 s1 ((Nat-cast-eq-zero {ℓu_1} R cR
+  i1 i2 n).1 (≡ᵖ_elim {0} ℕ ℕ_coded n 0 x)))

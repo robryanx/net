@@ -1,0 +1,54 @@
+from Dalek.Base.Data use ℕ, ℕ_coded
+from Dalek.Base.Explicit use Eqᵖ, Iffᵖ, ↔ᵖ_mp, ↔ᵖ_mpr, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from Dalek.Base.Notation use ◌∣◌
+from Dalek.Base.Primitives use propext
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Fin.Basic use Fin-of_nat
+from Dalek.Init.Data.Fin.Lemmas use Fin-NatCast-inst_nat_cast, Fin-ext_iff
+from Dalek.Init.Data.Nat.Div.Basic use Nat-inst_dvd
+from Dalek.Init.Data.Nat.Dvd use Nat-dvd_iff_mod-eq-zero
+from Dalek.Init.Data.NeZero use NeZero
+from Dalek.Init.Data.Zero use closed-0b6aa586508d
+from Dalek.Init.Prelude use Fin, Fin-coded, Nat-mod
+from Dalek.Init.SimpLemmas use iff_self
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Fin-nat_cast-eq-zero-simp_1_1 : (n : ℕ) → (a : Fin n) → (b : Fin n) →
+    let s1 : Ω = Eqᵖ {0} (Fin n) a b in
+    let s2 : Ω = Eqᵖ {0} ℕ a.val b.val in
+    ◌≡◌ {0} {A = Ω} s1 s2
+Fin-nat_cast-eq-zero-simp_1_1 = λ n. λ a. λ b.
+  let s1 : Ω = Eqᵖ {0} (Fin n) a b in
+  let s2 : Ω = Eqᵖ {0} ℕ a.val b.val in
+  propext {a = s1} {b = s2} (λ x. ≡ᵖ_intro {0} ℕ a.val b.val ((Fin-ext_iff n a b).0 (≡ᵖ_elim {0} (Fin
+  n) (Fin-coded {n = n}) a b x)), λ x. ≡ᵖ_intro {0} (Fin n) a b ((Fin-ext_iff n a b).1 (≡ᵖ_elim {0} ℕ
+  ℕ_coded a.val b.val x)))
+
+abbrev pub Fin-nat_cast-eq-zero-simp_1_2 : (m : ℕ) → (n : ℕ) →
+    let s1 : Ω = (Nat-inst_dvd).dvd m n in
+    let s2 : ℕ = Nat-mod n m in
+    let s3 : Ω = Eqᵖ {0} ℕ s2 0 in
+    ◌≡◌ {0} {A = Ω} s1 s3
+Fin-nat_cast-eq-zero-simp_1_2 = λ m. λ n.
+  let s1 : Ω = (Nat-inst_dvd).dvd m n in
+  let s2 : ℕ = Nat-mod n m in
+  let s3 : Ω = Eqᵖ {0} ℕ s2 0 in
+  propext {a = s1} {b = s3} (λ x. ≡ᵖ_intro {0} ℕ s2 0 ((Nat-dvd_iff_mod-eq-zero m n).0 (record { out = x })),
+  λ x. ((Nat-dvd_iff_mod-eq-zero m n).1 (≡ᵖ_elim {0} ℕ ℕ_coded s2 0 x)).out)
+
+abbrev pub Fin-nat_cast-eq-zero : (a : ℕ) → (n : ℕ) → (i1 : NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄
+    n) →
+    let s1 : Fin n = Nat-cast {0} {R = Fin n} ⦃i1 = Fin-NatCast-inst_nat_cast n ⦃i1 = i1⦄⦄ a in
+    let s2 : Fin n = Fin-of_nat n ⦃i1 = i1⦄ 0 in
+    ◌↔◌ {0, 0} (◌≡◌ {0} {A = Fin n} s1 s2) (◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ n a)
+Fin-nat_cast-eq-zero = λ a. λ n. λ i1.
+  let s1 : Fin n = Nat-cast {0} {R = Fin n} ⦃i1 = Fin-NatCast-inst_nat_cast n ⦃i1 = i1⦄⦄ a in
+  let s2 : Fin n = Fin-of_nat n ⦃i1 = i1⦄ 0 in
+  let s3 : Ω = (Nat-inst_dvd).dvd n a in
+  let s4 : Ω = Eqᵖ {0} (Fin n) s1 s2 in
+  let s5 = coe 1 0 (i. El (Iffᵖ (Fin-nat_cast-eq-zero-simp_1_1 n s1 s2 i) (Fin-nat_cast-eq-zero-simp_1_2 n a i)))
+  (coe 1 0 (i. El (iff_self (Eqᵖ {0} ℕ (Nat-mod a n) 0) i)) ⊤ᵖ_intro) in
+  (λ x. record { out = ↔ᵖ_mp s4 s3 s5 (≡ᵖ_intro {0} (Fin n) s1 s2 x) }, λ x. ≡ᵖ_elim {0} (Fin n) (Fin-coded
+  {n = n}) s1 s2 (↔ᵖ_mpr s4 s3 s5 x.out))

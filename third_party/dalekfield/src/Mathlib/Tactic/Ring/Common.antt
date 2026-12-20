@@ -1,0 +1,630 @@
+from Dalek.Base.Data use ℕ, ℕ_coded
+from Dalek.Base.Explicit use Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Lemmas use Eq-symm
+from Dalek.Base.Nat use Nat-add
+from Dalek.Base.Notation use Add, Mul
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Mathlib.Algebra.Group.Basic use SubtractionMonoid-to_sub_neg_zero_monoid, add-add-add_comm, add_left_comm, mul_left_comm
+from Dalek.Mathlib.Algebra.Group.Defs use AddCommGroup-to_division_add_comm_monoid
+from Dalek.Mathlib.Algebra.Group.DivInvMonoid use SubNegZeroMonoid-to_neg_zero_class, neg-add_rev, neg-zero, sub-eq-add-neg
+from Dalek.Mathlib.Algebra.Group.Monoid use AddCommMonoid, AddCommMonoid-to_add_comm_semigroup, AddMonoid, AddMonoid-to_add_semigroup, AddMonoid-to_add_zero_class, AddZeroClass, Monoid, NPow, NPow-to_pow, add-zero, mul-one, pow-add, pow-one, pow-zero, zero-add
+from Dalek.Mathlib.Algebra.Group.Semigroup use AddCommSemigroup-to_add_comm_magma, AddSemigroup, add_assoc, add_comm, mul_assoc
+from Dalek.Mathlib.Algebra.Ring.Defs use CommRing, CommRing-to_non_unital_comm_ring, CommSemiring, CommSemiring-to_non_unital_comm_semiring, Distrib-LeftDistribClass, Distrib-RightDistribClass, LeftDistribClass, NonAssocSemiring-to_add_comm_monoid_with_one, NonUnitalCommSemiring-to_comm_semigroup, NonUnitalNonAssocRing-to_has_distrib_neg, NonUnitalSemiring-to_semigroup_with_zero, Ring-to_add_comm_group, Ring-to_add_group_with_one, Semiring, Semiring-to_non_assoc_semiring, add-mul, inst_distrib_of_semiring, inst_mul_zero_class_of_semiring, inst_mul_zero_one_class_of_semiring, mul-add, mul-neg
+from Dalek.Mathlib.Algebra.Ring.Nat use Nat-inst_add_monoid_with_one
+from Dalek.Mathlib.Data.Int.Cast.Defs use AddGroupWithOne-to_add_group
+from Dalek.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne, Nat-cast-one, Nat-cast-zero
+from Dalek.Mathlib.Tactic.NormNum.Result use IsNat, IsNat-dec, IsNat-enc, IsNat-mk, IsNatᵖ, Nat-raw_cast
+from std.Path use ◌≡◌
+
+abbrev pub Ring-neg-add {ℓu_2} : (R : Type ℓu_2) → (cR : Coded {ℓu_2} R) → (i1 : CommRing {ℓu_2} R) →
+    let s1 : R → R = i1.to_ring.to_neg.neg in
+    let s2 : AddCommMonoid {ℓu_2} R = i1.to_ring.to_semiring.to_add_comm_monoid in
+    let s3 : R → R → R = s2.to_add_monoid.to_add.add in
+    (a₁ : R) →
+    let s4 : R = s1 a₁ in
+    (a₂ : R) →
+    let s5 : R = s1 a₂ in
+    let s6 : R = s1 (s3 a₁ a₂) in
+    (b₁ : R) → (b₂ : R) → (x : ◌≡◌ {ℓu_2} {A = R} s4 b₁) → (x' : ◌≡◌ {ℓu_2} {A = R}
+    s5 b₂) → ◌≡◌ {ℓu_2} {A = R} s6 (s3 b₁ b₂)
+Ring-neg-add = λ R. λ cR. λ i1.
+  let s1 : R → R = i1.to_ring.to_neg.neg in
+  let s2 : AddCommMonoid {ℓu_2} R = i1.to_ring.to_semiring.to_add_comm_monoid in
+  let s3 : R → R → R = s2.to_add_monoid.to_add.add in
+  λ a₁.
+  let s4 : R = s1 a₁ in
+  λ a₂.
+  let s5 : R = s1 a₂ in
+  let s6 : R = s1 (s3 a₁ a₂) in
+  λ b₁. λ b₂. λ x. λ x'.
+  let s7 : R = s3 s4 s5 in
+  coe 0 1 (i. ◌≡◌ {ℓu_2} {A = R} s6 (s3 (x i) b₂)) (coe 0 1 (i. ◌≡◌ {ℓu_2} {A = R} s6 (s3 s4 (x'
+  i))) (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = R} ((coe 0 1 (i2. ◌≡◌ {ℓu_2} {A = R} s6 (add_comm {ℓu_2} R
+  cR (AddCommSemigroup-to_add_comm_magma {ℓu_2} {G = R} ⦃self = AddCommMonoid-to_add_comm_semigroup {ℓu_2}
+  {M = R} ⦃self = s2⦄⦄) s5 s4 i2)) (neg-add_rev {ℓu_2} R cR (AddCommGroup-to_division_add_comm_monoid {ℓu_2}
+  {G = R} ⦃cG = cR⦄ ⦃i1 = Ring-to_add_comm_group {ℓu_2} {R = R} ⦃self = i1.to_ring⦄⦄).to_subtraction_monoid
+  a₁ a₂)) i) s7) (λ _. s7)))
+
+abbrev pub Ring-add_overlap_pf {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+    let s2 : Add {ℓu_1} R = s1.to_add_comm_monoid.to_add_monoid.to_add in
+    let s3 : R → R → R = s2.add in
+    let s4 : Monoid {ℓu_1} R = s1.to_monoid in
+    let s5 : Mul {ℓu_1} R = s4.to_mul in
+    let s6 : R → R → R = s5.mul in
+    (a : R) → (b : R) → (c : R) → (x : R) → (e : ℕ) →
+    let s7 : R = s4.to_n_pow.npow e x in
+    let s8 : R = s3 (s6 s7 a) (s6 s7 b) in
+    (pq_pf : ◌≡◌ {ℓu_1} {A = R} (s3 a b) c) → ◌≡◌ {ℓu_1} {A = R} s8 (s6 s7 c)
+Ring-add_overlap_pf = λ R. λ cR. λ i1.
+  let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+  let s2 : Add {ℓu_1} R = s1.to_add_comm_monoid.to_add_monoid.to_add in
+  let s3 : R → R → R = s2.add in
+  let s4 : Monoid {ℓu_1} R = s1.to_monoid in
+  let s5 : Mul {ℓu_1} R = s4.to_mul in
+  let s6 : R → R → R = s5.mul in
+  λ a. λ b. λ c. λ x. λ e.
+  let s7 : R = s4.to_n_pow.npow e x in
+  let s8 : R = s3 (s6 s7 a) (s6 s7 b) in
+  λ pq_pf. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = R} s8 (s6 s7 (pq_pf i))) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R}
+  s8 (mul-add {ℓu_1} R cR s5 s2 (Distrib-LeftDistribClass {ℓu_1} R (inst_distrib_of_semiring {ℓu_1} {α = R}
+  ⦃i1 = s1⦄)) s7 a b i)) (λ _. s8))
+
+abbrev pub Ring-add_overlap_pf_zero-match_1_1 {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+    let s2 : AddMonoidWithOne {ℓu_1} R = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+    {α = R} ⦃self = s1⦄⦄).to_add_monoid_with_one in
+    let s3 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = s1.to_nat_cast⦄ 0 in
+    (a : R) → (b : R) →
+    let s4 : R = s1.to_add_comm_monoid.to_add_monoid.to_add.add a b in
+    (motive : El (IsNatᵖ {ℓu_1} {α = R} ⦃i1 = s2⦄ s4 0) → Ω) → (x : IsNat {ℓu_1} {α = R} ⦃i1 = s2⦄
+    s4 0) → (h_1 : (h : ◌≡◌ {ℓu_1} {A = R} s4 s3) → El (motive (IsNat-enc {ℓu_1} {α = R} ⦃i1 = s2⦄
+    s4 0 (IsNat-mk {ℓu_1} {α = R} ⦃i1 = s2⦄ {a = s4} {n = 0} (≡ᵖ_intro {ℓu_1} R s4 s3 h))))) → El
+    (motive (IsNat-enc {ℓu_1} {α = R} ⦃i1 = s2⦄ s4 0 x))
+Ring-add_overlap_pf_zero-match_1_1 = λ R. λ cR. λ i1.
+  let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+  let s2 : AddMonoidWithOne {ℓu_1} R = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+  {α = R} ⦃self = s1⦄⦄).to_add_monoid_with_one in
+  let s3 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = s1.to_nat_cast⦄ 0 in
+  λ a. λ b.
+  let s4 : R = s1.to_add_comm_monoid.to_add_monoid.to_add.add a b in
+  λ motive. λ x. λ h_1. h_1 (≡ᵖ_elim {ℓu_1} R cR s4 s3 x.out)
+
+abbrev pub Ring-mul-add {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+    let s2 : Mul {ℓu_1} R = s1.to_monoid.to_mul in
+    let s3 : R → R → R = s2.mul in
+    let s4 : AddMonoid {ℓu_1} R = s1.to_add_comm_monoid.to_add_monoid in
+    let s5 : Add {ℓu_1} R = s4.to_add in
+    let s6 : R → R → R = s5.add in
+    let s7 : R = s4.to_zero.zero in
+    (a : R) → (b₁ : R) →
+    let s8 : R = s3 a b₁ in
+    (b₂ : R) →
+    let s9 : R = s3 a b₂ in
+    let s10 : R = s3 a (s6 b₁ b₂) in
+    (c₁ : R) → (c₂ : R) → (d : R) →
+    let s11 = ◌≡◌ {ℓu_1} {A = R} s10 d in
+    (x : ◌≡◌ {ℓu_1} {A = R} s8 c₁) → (x' : ◌≡◌ {ℓu_1} {A = R} s9 c₂) → (x'' : ◌≡◌ {ℓu_1}
+    {A = R} (s6 (s6 c₁ s7) c₂) d) → s11
+Ring-mul-add = λ R. λ cR. λ i1.
+  let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+  let s2 : Mul {ℓu_1} R = s1.to_monoid.to_mul in
+  let s3 : R → R → R = s2.mul in
+  let s4 : AddMonoid {ℓu_1} R = s1.to_add_comm_monoid.to_add_monoid in
+  let s5 : Add {ℓu_1} R = s4.to_add in
+  let s6 : R → R → R = s5.add in
+  let s7 : R = s4.to_zero.zero in
+  λ a. λ b₁.
+  let s8 : R = s3 a b₁ in
+  λ b₂.
+  let s9 : R = s3 a b₂ in
+  let s10 : R = s3 a (s6 b₁ b₂) in
+  λ c₁. λ c₂. λ d.
+  let s11 = ◌≡◌ {ℓu_1} {A = R} s10 d in
+  λ x. λ x'. λ x''. (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = R} (s6 (s6 (x i) s7) c₂) d → s11) (λ x1. (coe 0 1 (i. ◌≡◌ {ℓu_1}
+  {A = R} (s6 (s6 s8 s7) (x' i)) d → s11) (λ x2. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = R} s10 (x2 i)) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = R} (mul-add {ℓu_1} R cR s2 s5 (Distrib-LeftDistribClass {ℓu_1} R (inst_distrib_of_semiring {ℓu_1} {α = R}
+  ⦃i1 = s1⦄)) a b₁ b₂ i) (s6 (add-zero {ℓu_1} R cR (AddMonoid-to_add_zero_class {ℓu_1} {M = R} ⦃self = s4⦄)
+  s8 i) s9)) (λ _. s6 s8 s9)))) x1)) x''
+
+abbrev pub Ring-add_pf_add-zero {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : AddMonoid {ℓu_1} R = i1.to_semiring.to_add_comm_monoid.to_add_monoid in
+    (a : R) → ◌≡◌ {ℓu_1} {A = R} (s1.to_add.add a s1.to_zero.zero) a
+Ring-add_pf_add-zero = λ R. λ cR. λ i1.
+  let s1 : AddMonoid {ℓu_1} R = i1.to_semiring.to_add_comm_monoid.to_add_monoid in
+  λ a. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} (add-zero {ℓu_1} R cR (AddMonoid-to_add_zero_class {ℓu_1} {M = R}
+  ⦃self = s1⦄) a i) a) (λ _. a)
+
+abbrev pub Ring-neg-zero {ℓu_2} : (R : Type ℓu_2) → (cR : Coded {ℓu_2} R) → (i1 : CommRing {ℓu_2} R) →
+    let s1 : R = i1.to_ring.to_semiring.to_add_comm_monoid.to_add_monoid.to_zero.zero in
+    ◌≡◌ {ℓu_2} {A = R} (i1.to_ring.to_neg.neg s1) s1
+Ring-neg-zero = λ R. λ cR. λ i1.
+  let s1 : R = i1.to_ring.to_semiring.to_add_comm_monoid.to_add_monoid.to_zero.zero in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = R} (neg-zero {ℓu_2} R cR (SubNegZeroMonoid-to_neg_zero_class {ℓu_2} {G = R}
+  ⦃self = SubtractionMonoid-to_sub_neg_zero_monoid {ℓu_2} {α = R} ⦃cα = cR⦄ ⦃i1 = (AddCommGroup-to_division_add_comm_monoid {ℓu_2}
+  {G = R} ⦃cG = cR⦄ ⦃i1 = Ring-to_add_comm_group {ℓu_2} {R = R} ⦃self = i1.to_ring⦄⦄).to_subtraction_monoid⦄⦄)
+  i) s1) (λ _. s1)
+
+abbrev pub Ring-mul_pf_left {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : Monoid {ℓu_1} R = i1.to_semiring.to_monoid in
+    let s2 : R → R → R = s1.to_mul.mul in
+    (a₃ : R) → (b : R) → (c : R) → (a₁ : R) → (a₂ : ℕ) →
+    let s3 : R = s1.to_n_pow.npow a₂ a₁ in
+    let s4 : R = s2 (s2 s3 a₃) b in
+    (x : ◌≡◌ {ℓu_1} {A = R} (s2 a₃ b) c) → ◌≡◌ {ℓu_1} {A = R} s4 (s2 s3 c)
+Ring-mul_pf_left = λ R. λ cR. λ i1.
+  let s1 : Monoid {ℓu_1} R = i1.to_semiring.to_monoid in
+  let s2 : R → R → R = s1.to_mul.mul in
+  λ a₃. λ b. λ c. λ a₁. λ a₂.
+  let s3 : R = s1.to_n_pow.npow a₂ a₁ in
+  let s4 : R = s2 (s2 s3 a₃) b in
+  λ x. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = R} s4 (s2 s3 (x i))) (mul_assoc {ℓu_1} R cR (NonUnitalSemiring-to_semigroup_with_zero {ℓu_1}
+  {α = R} ⦃self = (CommSemiring-to_non_unital_comm_semiring {ℓu_1} {α = R} ⦃i1 = i1⦄).to_non_unital_semiring⦄).to_semigroup
+  s3 a₃ b)
+
+abbrev pub Ring-add_overlap_pf_zero-simp_1_3 {ℓv} : (R : Type ℓv) → (cR : Coded {ℓv} R) → (i1 : Mul {ℓv}
+    R) → (i2 : Add {ℓv} R) → (i3 : LeftDistribClass {ℓv} R ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (a : R) →
+    (b : R) → (c : R) →
+    let s1 : R = i2.add (i1.mul a b) (i1.mul a c) in
+    let s2 : R = i1.mul a (i2.add b c) in
+    ◌≡◌ {ℓv} {A = R} s1 s2
+Ring-add_overlap_pf_zero-simp_1_3 = λ R. λ cR. λ i1. λ i2. λ i3. λ a. λ b. λ c.
+  let s1 : R = i2.add (i1.mul a b) (i1.mul a c) in
+  let s2 : R = i1.mul a (i2.add b c) in
+  Eq-symm {ℓv} {α = R} {a = s2} {b = s1} (mul-add {ℓv} R cR i1 i2 i3 a b c)
+
+abbrev pub Ring-add_overlap_pf_zero {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+    let s2 : AddMonoidWithOne {ℓu_1} R = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+    {α = R} ⦃self = s1⦄⦄).to_add_monoid_with_one in
+    let s3 : AddMonoid {ℓu_1} R = s1.to_add_comm_monoid.to_add_monoid in
+    let s4 : Add {ℓu_1} R = s3.to_add in
+    let s5 : R → R → R = s4.add in
+    let s6 : Monoid {ℓu_1} R = s1.to_monoid in
+    let s7 : Mul {ℓu_1} R = s6.to_mul in
+    let s8 : R → R → R = s7.mul in
+    (a : R) → (b : R) →
+    let s9 : R = s5 a b in
+    (x : R) → (e : ℕ) →
+    let s10 : R = s6.to_n_pow.npow e x in
+    let s11 : R = s5 (s8 s10 a) (s8 s10 b) in
+    (a' : IsNat {ℓu_1} {α = R} ⦃i1 = s2⦄ s9 0) → IsNat {ℓu_1} {α = R} ⦃i1 = s2⦄ s11 0
+Ring-add_overlap_pf_zero = λ R. λ cR. λ i1.
+  let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+  let s2 : AddMonoidWithOne {ℓu_1} R = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+  {α = R} ⦃self = s1⦄⦄).to_add_monoid_with_one in
+  let s3 : AddMonoid {ℓu_1} R = s1.to_add_comm_monoid.to_add_monoid in
+  let s4 : Add {ℓu_1} R = s3.to_add in
+  let s5 : R → R → R = s4.add in
+  let s6 : Monoid {ℓu_1} R = s1.to_monoid in
+  let s7 : Mul {ℓu_1} R = s6.to_mul in
+  let s8 : R → R → R = s7.mul in
+  λ a. λ b.
+  let s9 : R = s5 a b in
+  λ x. λ e.
+  let s10 : R = s6.to_n_pow.npow e x in
+  let s11 : R = s5 (s8 s10 a) (s8 s10 b) in
+  λ a'.
+  let s12 : R = s3.to_zero.zero in
+  IsNat-dec {ℓu_1} {α = R} ⦃i1 = s2⦄ s11 0 (Ring-add_overlap_pf_zero-match_1_1 {ℓu_1} R cR i1 a b (λ _. IsNatᵖ {ℓu_1}
+  {α = R} ⦃i1 = s2⦄ s11 0) a' (λ h. IsNat-enc {ℓu_1} {α = R} ⦃i1 = s2⦄ s11 0 (IsNat-mk {ℓu_1} {α = R}
+  ⦃i1 = s2⦄ {a = s11} {n = 0} (coe 1 0 (i. El (Eqᵖ {ℓu_1} R ((coe 1 0 (i2. ◌≡◌ {ℓu_1} {A = R} (Ring-add_overlap_pf_zero-simp_1_3 {ℓu_1}
+  R cR s7 s4 (Distrib-LeftDistribClass {ℓu_1} R (inst_distrib_of_semiring {ℓu_1} {α = R} ⦃i1 = s1⦄)) s10
+  a b i2) s12) (coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = R} (s8 s10 s9) (≡ᵖ_elim {ℓu_1} R cR (s8 s10 s12) s12
+  ((inst_mul_zero_class_of_semiring {ℓu_1} {α = R} ⦃i1 = s1⦄).mul_zero s10) i2)) (λ i2. s8 s10 ((coe 0 1 (i3. ◌≡◌ {ℓu_1}
+  {A = R} s9 (Nat-cast-zero {ℓu_1} R cR s2 i3)) h) i2)))) i) (Nat-cast-zero {ℓu_1} R cR s2 i))) (≡ᵖ_intro {ℓu_1}
+  R s12 s12 (λ _. s12))))))
+
+abbrev pub Ring-add_congr {ℓu_1} : (R : Type ℓu_1) → (i1 : CommSemiring {ℓu_1} R) →
+    let s1 : R → R → R = i1.to_semiring.to_add_comm_monoid.to_add_monoid.to_add.add in
+    (a : R) → (a' : R) → (b : R) → (b' : R) → (c : R) → (x : ◌≡◌ {ℓu_1} {A = R} a a') → (x' : ◌≡◌ {ℓu_1}
+    {A = R} b b') → (x'' : ◌≡◌ {ℓu_1} {A = R} (s1 a' b') c) → ◌≡◌ {ℓu_1} {A = R} (s1 a b) c
+Ring-add_congr = λ R. λ i1.
+  let s1 : R → R → R = i1.to_semiring.to_add_comm_monoid.to_add_monoid.to_add.add in
+  λ a. λ a'. λ b. λ b'. λ c. λ x. λ x'. λ x''. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} (s1 (x i) b) c) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = R} (s1 a' (x' i)) c) x'')
+
+abbrev pub Ring-add_pf_add-lt {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : AddMonoid {ℓu_1} R = i1.to_semiring.to_add_comm_monoid.to_add_monoid in
+    let s2 : R → R → R = s1.to_add.add in
+    (a₂ : R) → (b : R) → (c : R) → (a₁ : R) →
+    let s3 : R = s2 (s2 a₁ a₂) b in
+    let s4 : R = s2 a₁ c in
+    (x : ◌≡◌ {ℓu_1} {A = R} (s2 a₂ b) c) → ◌≡◌ {ℓu_1} {A = R} s3 s4
+Ring-add_pf_add-lt = λ R. λ cR. λ i1.
+  let s1 : AddMonoid {ℓu_1} R = i1.to_semiring.to_add_comm_monoid.to_add_monoid in
+  let s2 : R → R → R = s1.to_add.add in
+  λ a₂. λ b. λ c. λ a₁.
+  let s3 : R = s2 (s2 a₁ a₂) b in
+  let s4 : R = s2 a₁ c in
+  λ x. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = R} s3 (s2 a₁ (x i2))) (add_assoc {ℓu_1}
+  R cR (AddMonoid-to_add_semigroup {ℓu_1} {M = R} ⦃self = s1⦄) a₁ a₂ b)) i) s4) (λ _. s4)
+
+abbrev pub Ring-single_pow {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : NPow {ℓu_1} R = i1.to_semiring.to_monoid.to_n_pow in
+    let s2 : AddMonoid {ℓu_1} R = i1.to_semiring.to_add_comm_monoid.to_add_monoid in
+    let s3 : R → R → R = s2.to_add.add in
+    let s4 : R = s2.to_zero.zero in
+    (a : R) → (c : R) → (b : ℕ) →
+    let s5 : R = s1.npow b (s3 a s4) in
+    (x : ◌≡◌ {ℓu_1} {A = R} (s1.npow b a) c) → ◌≡◌ {ℓu_1} {A = R} s5 (s3 c s4)
+Ring-single_pow = λ R. λ cR. λ i1.
+  let s1 : NPow {ℓu_1} R = i1.to_semiring.to_monoid.to_n_pow in
+  let s2 : AddMonoid {ℓu_1} R = i1.to_semiring.to_add_comm_monoid.to_add_monoid in
+  let s3 : R → R → R = s2.to_add.add in
+  let s4 : R = s2.to_zero.zero in
+  λ a. λ c. λ b.
+  let s5 : R = s1.npow b (s3 a s4) in
+  λ x.
+  let s6 : AddZeroClass {ℓu_1} R = AddMonoid-to_add_zero_class {ℓu_1} {M = R} ⦃self = s2⦄ in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = R} s5 (x i2)) (λ i2. (NPow-to_pow {ℓu_1}
+  {M = R} ⦃i1 = s1⦄).pow (add-zero {ℓu_1} R cR s6 a i2) b)) i) (add-zero {ℓu_1} R cR s6 c i)) (λ _. c)
+
+abbrev pub Ring-pow-zero {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+    let s2 : AddMonoidWithOne {ℓu_1} R = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+    {α = R} ⦃self = s1⦄⦄).to_add_monoid_with_one in
+    let s3 : R = Nat-raw_cast {ℓu_1} {α = R} ⦃i1 = s2⦄ 1 in
+    let s4 : Monoid {ℓu_1} R = s1.to_monoid in
+    let s5 : AddMonoid {ℓu_1} R = s1.to_add_comm_monoid.to_add_monoid in
+    let s6 : R → R → R = s5.to_add.add in
+    let s7 : R = s5.to_zero.zero in
+    (a : R) → (e : R) →
+    let s8 : R = s6 e s7 in
+    (h : ◌≡◌ {ℓu_1} {A = R} s3 e) → ◌≡◌ {ℓu_1} {A = R} (s4.to_n_pow.npow 0 a) s8
+Ring-pow-zero = λ R. λ cR. λ i1.
+  let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+  let s2 : AddMonoidWithOne {ℓu_1} R = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+  {α = R} ⦃self = s1⦄⦄).to_add_monoid_with_one in
+  let s3 : R = Nat-raw_cast {ℓu_1} {α = R} ⦃i1 = s2⦄ 1 in
+  let s4 : Monoid {ℓu_1} R = s1.to_monoid in
+  let s5 : AddMonoid {ℓu_1} R = s1.to_add_comm_monoid.to_add_monoid in
+  let s6 : R → R → R = s5.to_add.add in
+  let s7 : R = s5.to_zero.zero in
+  λ a. λ e.
+  let s8 : R = s6 e s7 in
+  λ h.
+  let s9 : R = s4.to_one.one in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} (pow-zero {ℓu_1} R cR s4 a i) ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = R}
+  s8 (add-zero {ℓu_1} R cR (AddMonoid-to_add_zero_class {ℓu_1} {M = R} ⦃self = s5⦄) s9 i2)) (λ i2. s6 ((coe 0 1 (i3. ◌≡◌ {ℓu_1}
+  {A = R} e (Nat-cast-one {ℓu_1} R cR s2 i3)) (Eq-symm {ℓu_1} {α = R} {a = s3} {b = e} h)) i2) s7)) i)) (λ _. s9)
+
+abbrev pub Ring-sub_congr {ℓu_2} : (R : Type ℓu_2) → (i1 : CommRing {ℓu_2} R) →
+    let s1 : R → R → R = i1.to_ring.to_sub.sub in
+    (a : R) → (a' : R) → (b : R) → (b' : R) → (c : R) → (x : ◌≡◌ {ℓu_2} {A = R} a a') → (x' : ◌≡◌ {ℓu_2}
+    {A = R} b b') → (x'' : ◌≡◌ {ℓu_2} {A = R} (s1 a' b') c) → ◌≡◌ {ℓu_2} {A = R} (s1 a b) c
+Ring-sub_congr = λ R. λ i1.
+  let s1 : R → R → R = i1.to_ring.to_sub.sub in
+  λ a. λ a'. λ b. λ b'. λ c. λ x. λ x'. λ x''. coe 1 0 (i. ◌≡◌ {ℓu_2} {A = R} (s1 (x i) b) c) (coe 1 0 (i. ◌≡◌ {ℓu_2}
+  {A = R} (s1 a' (x' i)) c) x'')
+
+abbrev pub Ring-mul-zero {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+    let s2 : R = s1.to_add_comm_monoid.to_add_monoid.to_zero.zero in
+    (a : R) →
+    let s3 : R = s1.to_monoid.to_mul.mul a s2 in
+    ◌≡◌ {ℓu_1} {A = R} s3 s2
+Ring-mul-zero = λ R. λ cR. λ i1.
+  let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+  let s2 : R = s1.to_add_comm_monoid.to_add_monoid.to_zero.zero in
+  λ a.
+  let s3 : R = s1.to_monoid.to_mul.mul a s2 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} (≡ᵖ_elim {ℓu_1} R cR s3 s2 ((inst_mul_zero_class_of_semiring {ℓu_1}
+  {α = R} ⦃i1 = s1⦄).mul_zero a) i) s2) (λ _. s2)
+
+abbrev pub Ring-pow-add {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : Monoid {ℓu_1} R = i1.to_semiring.to_monoid in
+    let s2 : ℕ → R → R = s1.to_n_pow.npow in
+    let s3 : R → R → R = s1.to_mul.mul in
+    (a : R) → (c₁ : R) → (c₂ : R) → (b₁ : ℕ) →
+    let s4 : R = s2 b₁ a in
+    (b₂ : ℕ) →
+    let s5 : R = s2 b₂ a in
+    let s6 : R = s2 (Nat-add b₁ b₂) a in
+    (d : R) →
+    let s7 = ◌≡◌ {ℓu_1} {A = R} s6 d in
+    (x : ◌≡◌ {ℓu_1} {A = R} s4 c₁) → (x' : ◌≡◌ {ℓu_1} {A = R} s5 c₂) → (x'' : ◌≡◌ {ℓu_1}
+    {A = R} (s3 c₁ c₂) d) → s7
+Ring-pow-add = λ R. λ cR. λ i1.
+  let s1 : Monoid {ℓu_1} R = i1.to_semiring.to_monoid in
+  let s2 : ℕ → R → R = s1.to_n_pow.npow in
+  let s3 : R → R → R = s1.to_mul.mul in
+  λ a. λ c₁. λ c₂. λ b₁.
+  let s4 : R = s2 b₁ a in
+  λ b₂.
+  let s5 : R = s2 b₂ a in
+  let s6 : R = s2 (Nat-add b₁ b₂) a in
+  λ d.
+  let s7 = ◌≡◌ {ℓu_1} {A = R} s6 d in
+  λ x. λ x'. λ x''.
+  let s8 : R = s3 s4 s5 in
+  (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = R} (s3 (x i) c₂) d → s7) (λ x1. (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = R}
+  (s3 s4 (x' i)) d → s7) (λ x2. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = R} s6 (x2 i)) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = R} (pow-add {ℓu_1} R cR s1 a b₁ b₂ i) s8) (λ _. s8)))) x1)) x''
+
+abbrev pub Ring-pow_congr {ℓu_1} : (R : Type ℓu_1) → (i1 : CommSemiring {ℓu_1} R) →
+    let s1 : ℕ → R → R = i1.to_semiring.to_monoid.to_n_pow.npow in
+    (a : R) → (a' : R) → (c : R) → (b : ℕ) → (b' : ℕ) → (x : ◌≡◌ {ℓu_1} {A = R} a a') →
+    (x' : ◌≡◌ {0} {A = ℕ} b b') → (x'' : ◌≡◌ {ℓu_1} {A = R} (s1 b' a') c) → ◌≡◌ {ℓu_1}
+    {A = R} (s1 b a) c
+Ring-pow_congr = λ R. λ i1.
+  let s1 : ℕ → R → R = i1.to_semiring.to_monoid.to_n_pow.npow in
+  λ a. λ a'. λ c. λ b. λ b'. λ x. λ x'. λ x''. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} (s1 b (x i)) c) (coe 0 1 (i. ◌≡◌ {ℓu_1}
+  {A = R} (s1 b a') (x'' i)) (λ i. s1 (x' i) a'))
+
+abbrev pub Ring-add-mul {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+    let s2 : Mul {ℓu_1} R = s1.to_monoid.to_mul in
+    let s3 : R → R → R = s2.mul in
+    let s4 : Add {ℓu_1} R = s1.to_add_comm_monoid.to_add_monoid.to_add in
+    let s5 : R → R → R = s4.add in
+    (a₁ : R) → (a₂ : R) → (b : R) →
+    let s6 : R = s3 a₁ b in
+    let s7 : R = s3 a₂ b in
+    let s8 : R = s3 (s5 a₁ a₂) b in
+    (c₁ : R) → (c₂ : R) → (d : R) →
+    let s9 = ◌≡◌ {ℓu_1} {A = R} s8 d in
+    (x : ◌≡◌ {ℓu_1} {A = R} s6 c₁) → (x' : ◌≡◌ {ℓu_1} {A = R} s7 c₂) → (x'' : ◌≡◌ {ℓu_1}
+    {A = R} (s5 c₁ c₂) d) → s9
+Ring-add-mul = λ R. λ cR. λ i1.
+  let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+  let s2 : Mul {ℓu_1} R = s1.to_monoid.to_mul in
+  let s3 : R → R → R = s2.mul in
+  let s4 : Add {ℓu_1} R = s1.to_add_comm_monoid.to_add_monoid.to_add in
+  let s5 : R → R → R = s4.add in
+  λ a₁. λ a₂. λ b.
+  let s6 : R = s3 a₁ b in
+  let s7 : R = s3 a₂ b in
+  let s8 : R = s3 (s5 a₁ a₂) b in
+  λ c₁. λ c₂. λ d.
+  let s9 = ◌≡◌ {ℓu_1} {A = R} s8 d in
+  λ x. λ x'. λ x''.
+  let s10 : R = s5 s6 s7 in
+  (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = R} (s5 (x i) c₂) d → s9) (λ x1. (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = R}
+  (s5 s6 (x' i)) d → s9) (λ x2. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = R} s8 (x2 i)) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = R} (add-mul {ℓu_1} R cR s2 s4 (Distrib-RightDistribClass {ℓu_1} R (inst_distrib_of_semiring {ℓu_1}
+  {α = R} ⦃i1 = s1⦄)) a₁ a₂ b i) s10) (λ _. s10)))) x1)) x''
+
+abbrev pub Ring-atom_pf {ℓu_1} :
+    let s1 : ℕ = Nat-raw_cast {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ 1 in
+    (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1} R) →
+    let s2 : Semiring {ℓu_1} R = i1.to_semiring in
+    let s3 : Monoid {ℓu_1} R = s2.to_monoid in
+    let s4 : R → R → R = s3.to_mul.mul in
+    let s5 : NPow {ℓu_1} R = s3.to_n_pow in
+    let s6 : AddMonoidWithOne {ℓu_1} R = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+    {α = R} ⦃self = s2⦄⦄).to_add_monoid_with_one in
+    let s7 : AddMonoid {ℓu_1} R = s2.to_add_comm_monoid.to_add_monoid in
+    let s8 : R → R → R = s7.to_add.add in
+    let s9 : R = s7.to_zero.zero in
+    (b : R) →
+    let s10 : R = s8 b s9 in
+    (a : R) → (e : ℕ) →
+    let s11 : R = s5.npow e a in
+    let s12 : R = s4 s11 (Nat-raw_cast {ℓu_1} {α = R} ⦃i1 = s6⦄ 1) in
+    (hone : ◌≡◌ {0} {A = ℕ} s1 e) → (hb : ◌≡◌ {ℓu_1} {A = R} s12 b) → ◌≡◌ {ℓu_1} {A = R}
+    a s10
+Ring-atom_pf =
+  let s1 : ℕ = Nat-raw_cast {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ 1 in
+  λ R. λ cR. λ i1.
+  let s2 : Semiring {ℓu_1} R = i1.to_semiring in
+  let s3 : Monoid {ℓu_1} R = s2.to_monoid in
+  let s4 : R → R → R = s3.to_mul.mul in
+  let s5 : NPow {ℓu_1} R = s3.to_n_pow in
+  let s6 : AddMonoidWithOne {ℓu_1} R = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+  {α = R} ⦃self = s2⦄⦄).to_add_monoid_with_one in
+  let s7 : AddMonoid {ℓu_1} R = s2.to_add_comm_monoid.to_add_monoid in
+  let s8 : R → R → R = s7.to_add.add in
+  let s9 : R = s7.to_zero.zero in
+  λ b.
+  let s10 : R = s8 b s9 in
+  λ a. λ e.
+  let s11 : R = s5.npow e a in
+  let s12 : R = s4 s11 (Nat-raw_cast {ℓu_1} {α = R} ⦃i1 = s6⦄ 1) in
+  λ hone. λ hb. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} a ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = R} s10 (add-zero {ℓu_1}
+  R cR (AddMonoid-to_add_zero_class {ℓu_1} {M = R} ⦃self = s7⦄) a i2)) (λ i2. s8 ((coe 0 1 (i3. ◌≡◌ {ℓu_1}
+  {A = R} (hb i3) a) (coe 0 1 (i3. ◌≡◌ {ℓu_1} {A = R} s12 (mul-one {ℓu_1} R cR (inst_mul_zero_one_class_of_semiring {ℓu_1}
+  {α = R} ⦃i1 = s2⦄).to_mul_one_class a i3)) (λ i3. s4 ((coe 0 1 (i4. ◌≡◌ {ℓu_1} {A = R} s11 (pow-one {ℓu_1}
+  R cR s3 a i4)) (λ i4. (NPow-to_pow {ℓu_1} {M = R} ⦃i1 = s5⦄).pow a ((coe 0 1 (i5. ◌≡◌ {0} {A = ℕ}
+  e (Nat-cast-one {0} ℕ ℕ_coded Nat-inst_add_monoid_with_one i5)) (Eq-symm {0} {α = ℕ} {a = s1} {b = e} hone))
+  i4))) i3) (Nat-cast-one {ℓu_1} R cR s6 i3)))) i2) s9)) i)) (λ _. a)
+
+abbrev pub Ring-add_pf_add_overlap {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : AddCommMonoid {ℓu_1} R = i1.to_semiring.to_add_comm_monoid in
+    let s2 : AddMonoid {ℓu_1} R = s1.to_add_monoid in
+    let s3 : R → R → R = s2.to_add.add in
+    (a₁ : R) → (a₂ : R) →
+    let s4 : R = s3 a₁ a₂ in
+    (b₁ : R) →
+    let s5 : R = s3 a₁ b₁ in
+    (b₂ : R) →
+    let s6 : R = s3 a₂ b₂ in
+    let s7 : R = s3 b₁ b₂ in
+    let s8 : R = s3 s4 s7 in
+    (c₁ : R) → (c₂ : R) → (x : ◌≡◌ {ℓu_1} {A = R} s5 c₁) → (x' : ◌≡◌ {ℓu_1} {A = R}
+    s6 c₂) → ◌≡◌ {ℓu_1} {A = R} s8 (s3 c₁ c₂)
+Ring-add_pf_add_overlap = λ R. λ cR. λ i1.
+  let s1 : AddCommMonoid {ℓu_1} R = i1.to_semiring.to_add_comm_monoid in
+  let s2 : AddMonoid {ℓu_1} R = s1.to_add_monoid in
+  let s3 : R → R → R = s2.to_add.add in
+  λ a₁. λ a₂.
+  let s4 : R = s3 a₁ a₂ in
+  λ b₁.
+  let s5 : R = s3 a₁ b₁ in
+  λ b₂.
+  let s6 : R = s3 a₂ b₂ in
+  let s7 : R = s3 b₁ b₂ in
+  let s8 : R = s3 s4 s7 in
+  λ c₁. λ c₂. λ x. λ x'.
+  let s9 = add_left_comm {ℓu_1} R cR (AddCommMonoid-to_add_comm_semigroup {ℓu_1} {M = R} ⦃self = s1⦄) in
+  let s10 : AddSemigroup {ℓu_1} R = AddMonoid-to_add_semigroup {ℓu_1} {M = R} ⦃self = s2⦄ in
+  let s11 : R = s3 a₁ (s3 a₂ s7) in
+  let s12 : R = s3 b₁ (s3 s4 b₂) in
+  coe 0 1 (i. ◌≡◌ {ℓu_1} {A = R} s8 (s3 (x i) c₂)) (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = R} s8 (s3 s5 (x'
+  i))) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} ((coe 1 0 (i2. ◌≡◌ {ℓu_1} {A = R} (s9 s4 b₁ b₂ i2) s11)
+  (coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = R} s12 (s3 a₁ (s9 b₁ a₂ b₂ i2))) (coe 0 1 (i2. ◌≡◌ {ℓu_1}
+  {A = R} s12 (s9 b₁ a₁ s6 i2)) (λ i2. s3 b₁ (add_assoc {ℓu_1} R cR s10 a₁ a₂ b₂ i2))))) i) ((coe 1 0 (i2. ◌≡◌ {ℓu_1}
+  {A = R} (s9 s5 a₂ b₂ i2) s11) (coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = R} (s3 a₂ (s3 s5 b₂)) (s9 a₂ a₁
+  s7 i2)) (λ i2. s3 a₂ (add_assoc {ℓu_1} R cR s10 a₁ b₁ b₂ i2)))) i)) (λ _. s11)))
+
+abbrev pub Ring-add_pf_zero-add {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : AddMonoid {ℓu_1} R = i1.to_semiring.to_add_comm_monoid.to_add_monoid in
+    (b : R) → ◌≡◌ {ℓu_1} {A = R} (s1.to_add.add s1.to_zero.zero b) b
+Ring-add_pf_zero-add = λ R. λ cR. λ i1.
+  let s1 : AddMonoid {ℓu_1} R = i1.to_semiring.to_add_comm_monoid.to_add_monoid in
+  λ b. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} (zero-add {ℓu_1} R cR (AddMonoid-to_add_zero_class {ℓu_1} {M = R}
+  ⦃self = s1⦄) b i) b) (λ _. b)
+
+abbrev pub Ring-add_pf_add_overlap_zero {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+    let s2 : AddMonoidWithOne {ℓu_1} R = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+    {α = R} ⦃self = s1⦄⦄).to_add_monoid_with_one in
+    let s3 : AddCommMonoid {ℓu_1} R = s1.to_add_comm_monoid in
+    let s4 : R → R → R = s3.to_add_monoid.to_add.add in
+    (a₁ : R) → (a₂ : R) → (b₁ : R) →
+    let s5 : R = s4 a₁ b₁ in
+    (b₂ : R) →
+    let s6 : R = s4 a₂ b₂ in
+    let s7 : R = s4 (s4 a₁ a₂) (s4 b₁ b₂) in
+    (c : R) → (h : IsNat {ℓu_1} {α = R} ⦃i1 = s2⦄ s5 0) → (h₄ : ◌≡◌ {ℓu_1} {A = R} s6 c) →
+    ◌≡◌ {ℓu_1} {A = R} s7 c
+Ring-add_pf_add_overlap_zero = λ R. λ cR. λ i1.
+  let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+  let s2 : AddMonoidWithOne {ℓu_1} R = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+  {α = R} ⦃self = s1⦄⦄).to_add_monoid_with_one in
+  let s3 : AddCommMonoid {ℓu_1} R = s1.to_add_comm_monoid in
+  let s4 : R → R → R = s3.to_add_monoid.to_add.add in
+  λ a₁. λ a₂. λ b₁.
+  let s5 : R = s4 a₁ b₁ in
+  λ b₂.
+  let s6 : R = s4 a₂ b₂ in
+  let s7 : R = s4 (s4 a₁ a₂) (s4 b₁ b₂) in
+  λ c. λ h. λ h₄. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = R} s7 (h₄ i)) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R}
+  (add-add-add_comm {ℓu_1} R cR (AddCommMonoid-to_add_comm_semigroup {ℓu_1} {M = R} ⦃self = s3⦄) a₁ a₂
+  b₁ b₂ i) s6) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} (s4 (≡ᵖ_elim {ℓu_1} R cR s5 (Nat-cast {ℓu_1}
+  {R = R} ⦃i1 = s1.to_nat_cast⦄ 0) h.out i) s6) s6) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} (s4 (Nat-cast-zero {ℓu_1}
+  R cR s2 i) s6) s6) (Ring-add_pf_zero-add {ℓu_1} R cR i1 s6))))
+
+abbrev pub Ring-mul_pf_right {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : Monoid {ℓu_1} R = i1.to_semiring.to_monoid in
+    let s2 : R → R → R = s1.to_mul.mul in
+    (a : R) → (b₃ : R) → (c : R) → (b₁ : R) → (b₂ : ℕ) →
+    let s3 : R = s1.to_n_pow.npow b₂ b₁ in
+    let s4 : R = s2 a (s2 s3 b₃) in
+    (x : ◌≡◌ {ℓu_1} {A = R} (s2 a b₃) c) → ◌≡◌ {ℓu_1} {A = R} s4 (s2 s3 c)
+Ring-mul_pf_right = λ R. λ cR. λ i1.
+  let s1 : Monoid {ℓu_1} R = i1.to_semiring.to_monoid in
+  let s2 : R → R → R = s1.to_mul.mul in
+  λ a. λ b₃. λ c. λ b₁. λ b₂.
+  let s3 : R = s1.to_n_pow.npow b₂ b₁ in
+  let s4 : R = s2 a (s2 s3 b₃) in
+  λ x. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = R} s4 (s2 s3 (x i))) (mul_left_comm {ℓu_1} R cR (NonUnitalCommSemiring-to_comm_semigroup {ℓu_1}
+  {α = R} ⦃self = CommSemiring-to_non_unital_comm_semiring {ℓu_1} {α = R} ⦃i1 = i1⦄⦄) a s3 b₃)
+
+abbrev pub Ring-mul_congr {ℓu_1} : (R : Type ℓu_1) → (i1 : CommSemiring {ℓu_1} R) →
+    let s1 : R → R → R = i1.to_semiring.to_monoid.to_mul.mul in
+    (a : R) → (a' : R) → (b : R) → (b' : R) → (c : R) → (x : ◌≡◌ {ℓu_1} {A = R} a a') → (x' : ◌≡◌ {ℓu_1}
+    {A = R} b b') → (x'' : ◌≡◌ {ℓu_1} {A = R} (s1 a' b') c) → ◌≡◌ {ℓu_1} {A = R} (s1 a b) c
+Ring-mul_congr = λ R. λ i1.
+  let s1 : R → R → R = i1.to_semiring.to_monoid.to_mul.mul in
+  λ a. λ a'. λ b. λ b'. λ c. λ x. λ x'. λ x''. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} (s1 (x i) b) c) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = R} (s1 a' (x' i)) c) x'')
+
+abbrev pub Ring-zero-mul {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+    let s2 : R = s1.to_add_comm_monoid.to_add_monoid.to_zero.zero in
+    (b : R) →
+    let s3 : R = s1.to_monoid.to_mul.mul s2 b in
+    ◌≡◌ {ℓu_1} {A = R} s3 s2
+Ring-zero-mul = λ R. λ cR. λ i1.
+  let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+  let s2 : R = s1.to_add_comm_monoid.to_add_monoid.to_zero.zero in
+  λ b.
+  let s3 : R = s1.to_monoid.to_mul.mul s2 b in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} (≡ᵖ_elim {ℓu_1} R cR s3 s2 ((inst_mul_zero_class_of_semiring {ℓu_1}
+  {α = R} ⦃i1 = s1⦄).zero_mul b) i) s2) (λ _. s2)
+
+abbrev pub Ring-neg_congr {ℓu_2} : (R : Type ℓu_2) (i1 : CommRing {ℓu_2} R) (a a' b : R) (x : ◌≡◌ {ℓu_2}
+    {A = R} a a') (x' : ◌≡◌ {ℓu_2} {A = R} (i1.to_ring.to_neg.neg a') b) → ◌≡◌ {ℓu_2} {A = R}
+    (i1.to_ring.to_neg.neg a) b
+Ring-neg_congr R i1 a a' b x x' = coe 1 0 (i. ◌≡◌ {ℓu_2} {A = R} (i1.to_ring.to_neg.neg (x i)) b) x'
+
+abbrev pub Ring-sub_pf {ℓu_2} : (R : Type ℓu_2) → (cR : Coded {ℓu_2} R) → (i1 : CommRing {ℓu_2} R) →
+    let s1 : R → R → R = i1.to_ring.to_semiring.to_add_comm_monoid.to_add_monoid.to_add.add in
+    (a : R) → (b : R) →
+    let s2 : R = i1.to_ring.to_neg.neg b in
+    let s3 : R = i1.to_ring.to_sub.sub a b in
+    (c : R) → (d : R) →
+    let s4 = ◌≡◌ {ℓu_2} {A = R} s3 d in
+    (x : ◌≡◌ {ℓu_2} {A = R} s2 c) → (x' : ◌≡◌ {ℓu_2} {A = R} (s1 a c) d) → s4
+Ring-sub_pf = λ R. λ cR. λ i1.
+  let s1 : R → R → R = i1.to_ring.to_semiring.to_add_comm_monoid.to_add_monoid.to_add.add in
+  λ a. λ b.
+  let s2 : R = i1.to_ring.to_neg.neg b in
+  let s3 : R = i1.to_ring.to_sub.sub a b in
+  λ c. λ d.
+  let s4 = ◌≡◌ {ℓu_2} {A = R} s3 d in
+  λ x. λ x'.
+  let s5 : R = s1 a s2 in
+  (coe 0 1 (i. ◌≡◌ {ℓu_2} {A = R} (s1 a (x i)) d → s4) (λ x1. coe 0 1 (i. ◌≡◌ {ℓu_2} {A = R}
+  s3 (x1 i)) (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = R} (sub-eq-add-neg {ℓu_2} R cR (AddGroupWithOne-to_add_group {ℓu_2}
+  {R = R} ⦃self = Ring-to_add_group_with_one {ℓu_2} {R = R} ⦃self = i1.to_ring⦄⦄).to_sub_neg_monoid a
+  b i) s5) (λ _. s5)))) x'
+
+abbrev pub Ring-neg-mul {ℓu_2} : (R : Type ℓu_2) → (cR : Coded {ℓu_2} R) → (i1 : CommRing {ℓu_2} R) →
+    let s1 : R → R = i1.to_ring.to_neg.neg in
+    let s2 : Monoid {ℓu_2} R = i1.to_ring.to_semiring.to_monoid in
+    let s3 : Mul {ℓu_2} R = s2.to_mul in
+    let s4 : R → R → R = s3.mul in
+    (a₁ : R) → (a₂ : ℕ) →
+    let s5 : R = s2.to_n_pow.npow a₂ a₁ in
+    (a₃ : R) →
+    let s6 : R = s1 (s4 s5 a₃) in
+    (b : R) → (x : ◌≡◌ {ℓu_2} {A = R} (s1 a₃) b) → ◌≡◌ {ℓu_2} {A = R} s6 (s4 s5 b)
+Ring-neg-mul = λ R. λ cR. λ i1.
+  let s1 : R → R = i1.to_ring.to_neg.neg in
+  let s2 : Monoid {ℓu_2} R = i1.to_ring.to_semiring.to_monoid in
+  let s3 : Mul {ℓu_2} R = s2.to_mul in
+  let s4 : R → R → R = s3.mul in
+  λ a₁. λ a₂.
+  let s5 : R = s2.to_n_pow.npow a₂ a₁ in
+  λ a₃.
+  let s6 : R = s1 (s4 s5 a₃) in
+  λ b. λ x. coe 0 1 (i. ◌≡◌ {ℓu_2} {A = R} s6 (s4 s5 (x i))) (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = R} s6
+  (mul-neg {ℓu_2} R cR s3 (NonUnitalNonAssocRing-to_has_distrib_neg {ℓu_2} {α = R} ⦃cα = cR⦄ ⦃i1 = (CommRing-to_non_unital_comm_ring {ℓu_2}
+  {α = R} ⦃s = i1⦄).to_non_unital_ring.to_non_unital_non_assoc_ring⦄) s5 a₃ i)) (λ _. s6))
+
+abbrev pub Ring-add_pf_add-gt {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : AddCommMonoid {ℓu_1} R = i1.to_semiring.to_add_comm_monoid in
+    let s2 : R → R → R = s1.to_add_monoid.to_add.add in
+    (a : R) → (b₂ : R) → (c : R) → (b₁ : R) →
+    let s3 : R = s2 a (s2 b₁ b₂) in
+    (x : ◌≡◌ {ℓu_1} {A = R} (s2 a b₂) c) → ◌≡◌ {ℓu_1} {A = R} s3 (s2 b₁ c)
+Ring-add_pf_add-gt = λ R. λ cR. λ i1.
+  let s1 : AddCommMonoid {ℓu_1} R = i1.to_semiring.to_add_comm_monoid in
+  let s2 : R → R → R = s1.to_add_monoid.to_add.add in
+  λ a. λ b₂. λ c. λ b₁.
+  let s3 : R = s2 a (s2 b₁ b₂) in
+  λ x. coe 0 1 (i. ◌≡◌ {ℓu_1} {A = R} s3 (s2 b₁ (x i))) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} s3 (add_left_comm {ℓu_1}
+  R cR (AddCommMonoid-to_add_comm_semigroup {ℓu_1} {M = R} ⦃self = s1⦄) b₁ a b₂ i)) (λ _. s3))

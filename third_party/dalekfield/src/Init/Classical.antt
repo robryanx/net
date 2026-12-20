@@ -1,0 +1,28 @@
+from Dalek.Base.Cases use or_rec
+from Dalek.Base.Explicit use Notᵖ, Orᵖ, ¬ᵖ_intro, ∨ᵖ_intro
+from Dalek.Base.Lemmas use Classical-em
+from Dalek.Base.Logic use Nonemptyᵖ
+from Dalek.Base.Primitives use Classical-choice, Nonempty-intro, Or-inl, Or-inr
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Prelude use Decidable, Decidable-coded, Decidable-is_false, Decidable-is_true
+from std.Logic use ◌∨₁◌
+
+abbrev pub prop_decidable-match_1 : (a : Ω) →
+    let s1 = El a → ⊥ in
+    (motive : El (Orᵖ a (Notᵖ a)) → Ω) → (x : ◌∨₁◌ {0, 0} (El a) s1) →
+    let s2 = El (motive (∨ᵖ_intro {0, 0} a (Notᵖ a) (El a) s1 (λ x1. x1) (λ x1. ¬ᵖ_intro a x1) x)) in
+    (h_1 : (h : El a) → El (motive (∨ᵖ_intro {0, 0} a (Notᵖ a) (El a) (El (Notᵖ a)) (λ x1. x1) (λ x1. x1)
+    (Or-inl {a = a} {b = Notᵖ a} h)))) → (h_2 : (h : s1) → El (motive (∨ᵖ_intro {0, 0} a (Notᵖ a) (El
+    a) (El (Notᵖ a)) (λ x1. x1) (λ x1. x1) (Or-inr {a = a} {b = Notᵖ a} (¬ᵖ_intro a h))))) → s2
+prop_decidable-match_1 = λ a.
+  let s1 = El a → ⊥ in
+  λ motive. λ x.
+  let s2 = El (motive (∨ᵖ_intro {0, 0} a (Notᵖ a) (El a) s1 (λ x1. x1) (λ x1. ¬ᵖ_intro a x1) x)) in
+  λ h_1. λ h_2. or_rec {0, 0, 0} (El a) s1 s2 (λ x1 _ _. x1) x h_1 h_2
+
+abbrev pub prop_decidable : (a : Ω) → Decidable a
+prop_decidable a =
+  let s1 = Decidable a in
+  Classical-choice {0} {α = s1} ⦃cα = Decidable-coded {p = a}⦄ (prop_decidable-match_1 a (λ _. Nonemptyᵖ {0}
+  s1) (Classical-em a) (λ h. Nonempty-intro {0} {α = s1} (Decidable-is_true {p = a} h)) (λ h. Nonempty-intro {0}
+  {α = s1} (Decidable-is_false {p = a} h)))

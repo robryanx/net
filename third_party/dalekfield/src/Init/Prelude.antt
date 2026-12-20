@@ -1,0 +1,2353 @@
+from Dalek.Base.Cases use heq-any, or-prop, or_rec, or_recᵖ, void
+from Dalek.Base.Codes use U, U-coded
+from Dalek.Base.Data use Bool, Bool-coded, Nat-rec, Prod, Prod-rec, false, suc, true, zero, ℕ, ℕ_coded
+from Dalek.Base.Explicit use Andᵖ, El-coded', Eqᵖ, Falseᵖ, Notᵖ, Orᵖ, ¬ᵖ_elim, ¬ᵖ_intro, Π_coded', Σ_coded', ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from Dalek.Base.Inductive use ind_field, ind_nil, ind_pair, ind_tag, same_apart, same_field, same_fst, same_refl, same_snd, same_untag
+from Dalek.Base.Iter use Coded, V⁰
+from Dalek.Base.Lemmas use Eq-symm, False-elim, absurd⁰, eq_of_heq, heq_of_eq, no_confusion_of_nat, rfl
+from Dalek.Base.Logic use Allᵖ, HEqᵖ, Nonemptyᵖ
+from Dalek.Base.Nat use Nat-add, Nat-beq, Nat-ble, Nat-div, Nat-mod_core, Nat-mul, Nat-pow, Nat-pred, Nat-sub
+from Dalek.Base.NatLaws use Nat-ble-nat, Nat-ble-nat_eq, Nat-pow-nat, Nat-pow-nat_eq, mod_below
+from Dalek.Base.Notation use Add, Div, LE, LT, Max, Min, Mul, OfNat, Sub, ◌<◌, ◌≤◌, ◌≥ᵖ◌, ◌≥◌
+from Dalek.Base.Paths use P-sym
+from Dalek.Base.Primitives use And-intro, Eq-ndrec, Eq-rec⁰, HEq-refl, Nonempty-intro, Or-inl, Or-inr
+from Dalek.Base.Prop use El, Prf, Ω
+from Dalek.Base.Short use ∨ᵖ_left
+from std.Logic use ◌∨₁◌
+from std.Path use ◌≡◌
+
+pub record PUnit {ℓu} : Type ℓu where
+
+abbrev pub PUnit-coded {ℓu} : Coded {ℓu} (PUnit {ℓu})
+PUnit-coded = record { code = λ _. ind_nil {ℓu}; inj = λ s _ _. same_refl {ℓu} (PUnit {ℓu}) s }
+
+abbrev pub PUnit-unit {ℓu} : PUnit {ℓu}
+PUnit-unit = record {}
+
+pub record PProd {ℓu ℓv} (α : Type ℓu) (β : Type ℓv) : Type (ℓu ⊔ ℓv) where
+  pub fst : α
+  pub snd : β
+
+abbrev pub PProd-coded {ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {β : Type ℓv} ⦃cβ : Coded {ℓv}
+    β⦄ → Coded {ℓu ⊔ ℓv} (PProd {ℓu, ℓv} α β)
+PProd-coded {α} ⦃cα⦄ {β} ⦃cβ⦄ =
+  let s1 = Σ_coded' {ℓu, ℓv} α (λ _. β) cα (λ _. cβ) in
+  let s2 = PProd {ℓu, ℓv} α β in
+  record { code = λ s. ind_field {ℓu ⊔ ℓv, ℓu ⊔ ℓv} (α × β) s1 (s.fst, s.snd); inj = λ s t p. J {ℓu ⊔ ℓv, ℓu ⊔ ℓv}
+  (α × β) (s.fst, s.snd) (λ w _. Id {ℓu ⊔ ℓv} s2 s (record { fst = w.0; snd = w.1 })) (same_refl {ℓu ⊔ ℓv}
+  s2 s) (t.fst, t.snd) (same_field {ℓu ⊔ ℓv, ℓu ⊔ ℓv} (α × β) s1 (s.fst, s.snd) (t.fst, t.snd) p) }
+
+abbrev pub Nat-Below {ℓu} : {motive : ℕ → Type ℓu} ⦃cmotive : (t : ℕ) → Coded {ℓu} (motive t)⦄
+    (t : ℕ) → Type ℓu
+Nat-Below {motive} ⦃cmotive⦄ t = (Nat-rec {ℓu + 1} {motive = λ _. U {ℓu}} (record { carrier = PUnit {ℓu};
+  coded = PUnit-coded {ℓu} }) (λ t1 n_ih. record { carrier = PProd {ℓu, ℓu} (motive t1) n_ih.carrier; coded = PProd-coded {ℓu, ℓu}
+  {α = motive t1} ⦃cα = cmotive t1⦄ {β = n_ih.carrier} ⦃cβ = n_ih.coded⦄ }) t).carrier
+
+abbrev pub Nat-cases_on {ℓu} : {motive : ℕ → Type ℓu} (t : ℕ) (zero' : motive zero) (succ : (t1 : ℕ) →
+    motive (suc t1)) → motive t
+Nat-cases_on {motive} t zero' succ = elim t as (λ t1. motive t1) [ zero ↦ zero' | suc t1 ↦ succ t1 ]
+
+pub record HSub {ℓu ℓv ℓw} (α : Type ℓu) (β : Type ℓv) (γ : Type ℓw) : Type (ℓu ⊔ ℓv ⊔ ℓw) where
+  pub h_sub : α → β → γ
+
+abbrev pub inst_h_sub {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Sub {ℓu_1} α⦄ → HSub {ℓu_1, ℓu_1, ℓu_1}
+    α α α
+inst_h_sub {α} ⦃i1⦄ = record { h_sub = i1.sub }
+
+unfoldable pub Nat-Leᵖ : (n a : ℕ) → Ω
+Nat-Leᵖ n a = Allᵖ {0} (ℕ → Ω) (λ x. Allᵖ {0} (El (x n)) (λ _. Allᵖ {0} (El (Allᵖ {0} ℕ (λ a1. Allᵖ {0}
+  (El (x a1)) (λ _. x (suc a1))))) (λ _. x a)))
+
+pub record Nat-Le (n a : ℕ) : Type 0 where
+  pub out : El (Nat-Leᵖ n a)
+
+pub Nat-Le-fold : (n : ℕ) → (a : ℕ) → ((x : ℕ → Ω) → El (x n) → ((a1 : ℕ) → El (x a1) → El
+    (x (suc a1))) → El (x a)) → El (Nat-Leᵖ n a)
+unfolding Nat-Leᵖ
+Nat-Le-fold n = λ a x. ∀ᵖ_intro {0} (ℕ → Ω) (λ x1. Allᵖ {0} (El (x1 n)) (λ _. Allᵖ {0} (El (Allᵖ {0}
+  ℕ (λ m. Allᵖ {0} (El (x1 m)) (λ _. x1 (suc m))))) (λ _. x1 a))) (λ x1.
+  let s1 = El (Allᵖ {0} ℕ (λ m. Allᵖ {0} (El (x1 m)) (λ _. x1 (suc m)))) in
+  ∀ᵖ_intro {0} (El (x1 n)) (λ _. Allᵖ {0} s1 (λ _. x1 a)) (λ x2. ∀ᵖ_intro {0} s1 (λ _. x1 a) (λ x3. x
+  x1 x2 (λ m a1. ∀ᵖ_elim {0} (El (x1 m)) (λ _. x1 (suc m)) (∀ᵖ_elim {0} ℕ (λ m1. Allᵖ {0} (El (x1
+  m1)) (λ _. x1 (suc m1))) x3 m) a1))))
+
+pub Nat-Le-unfold : (n : ℕ) → (a : ℕ) → El (Nat-Leᵖ n a) → (x : ℕ → Ω) → El (x n) → ((a1 : ℕ) →
+    El (x a1) → El (x (suc a1))) → El (x a)
+unfolding Nat-Leᵖ
+Nat-Le-unfold n = λ a x x1 x2 x3.
+  let s1 = El (Allᵖ {0} ℕ (λ m. Allᵖ {0} (El (x1 m)) (λ _. x1 (suc m)))) in
+  ∀ᵖ_elim {0} s1 (λ _. x1 a) (∀ᵖ_elim {0} (El (x1 n)) (λ _. Allᵖ {0} s1 (λ _. x1 a)) (∀ᵖ_elim {0}
+  (ℕ → Ω) (λ x4. Allᵖ {0} (El (x4 n)) (λ _. Allᵖ {0} (El (Allᵖ {0} ℕ (λ m. Allᵖ {0} (El (x4 m))
+  (λ _. x4 (suc m))))) (λ _. x4 a))) x x1) x2) (∀ᵖ_intro {0} ℕ (λ m. Allᵖ {0} (El (x1 m)) (λ _. x1 (suc
+  m))) (λ m. ∀ᵖ_intro {0} (El (x1 m)) (λ _. x1 (suc m)) (x3 m)))
+
+abbrev pub Nat-Le-refl : {n : ℕ} → Nat-Le n n
+Nat-Le-refl {n} = record { out = Nat-Le-fold n n (λ _ x _. x) }
+
+abbrev pub Nat-Le-step : {n m : ℕ} (a : Nat-Le n m) → Nat-Le n (suc m)
+Nat-Le-step {n} {m} a = record { out = Nat-Le-fold n (suc m) (λ x x1 x2. x2 m (Nat-Le-unfold n m a.out x x1 x2)) }
+
+abbrev pub Nat-Le-rec : {n : ℕ} {motive : (a : ℕ) → El (Nat-Leᵖ n a) → Ω} (refl' : El (motive n (Nat-Le-refl
+    {n = n}).out)) (step : (x : ℕ) → (a : Nat-Le n x) → El (motive x a.out) → El (motive (suc x) (Nat-Le-step
+    {n = n} {m = x} a).out)) {a : ℕ} (t : Nat-Le n a) → El (motive a t.out)
+Nat-Le-rec {n} {motive} refl' step {a} t =
+  let s1 = Nat-Leᵖ n a in
+  let s2 = Nat-Leᵖ n n in
+  let s3 = Allᵖ {0} (El s2) (λ x. motive n x) in
+  let s4 = And-intro {a = s2} {b = s3} (Nat-Le-refl {n = n}).out (∀ᵖ_intro {0} (El s2) (λ x. motive n x) (λ _. refl')) in
+  ∀ᵖ_elim {0} (El s1) (λ x. motive a x) (∧ᵖ_right s1 (Allᵖ {0} (El s1) (λ x. motive a x)) (Nat-Le-unfold
+  n a t.out (λ x. Andᵖ (Nat-Leᵖ n x) (Allᵖ {0} (El (Nat-Leᵖ n x)) (λ x1. motive x x1))) (∧ᵖ_intro
+  s2 s3 s4.0 s4.1) (λ a1 x.
+  let s5 = Nat-Leᵖ n (suc a1) in
+  let s6 = El s5 in
+  let s7 = Allᵖ {0} s6 (λ x1. motive (suc a1) x1) in
+  let s8 = Nat-Leᵖ n a1 in
+  let s9 = Allᵖ {0} (El s8) (λ x1. motive a1 x1) in
+  let s10 = ∧ᵖ_left s8 s9 x in
+  let s11 : Nat-Le n a1 = record { out = s10 } in
+  let s12 = And-intro {a = s5} {b = s7} (Nat-Le-step {n = n} {m = a1} s11).out (∀ᵖ_intro {0} s6 (λ x1. motive
+  (suc a1) x1) (λ _. step a1 s11 (∀ᵖ_elim {0} (El s8) (λ x1. motive a1 x1) (∧ᵖ_right s8 s9 x) s10))) in
+  ∧ᵖ_intro s5 s7 s12.0 s12.1))) t.out
+
+abbrev pub Nat-Ltᵖ : (n m : ℕ) → Ω
+Nat-Ltᵖ n m = Nat-Leᵖ (suc n) m
+
+abbrev pub inst_lt_nat : LT {0} ℕ
+inst_lt_nat = record { lt = Nat-Ltᵖ }
+
+pub record Fin (n : ℕ) : Type 0 where
+  pub val : ℕ
+  pub is_lt : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ val n
+
+abbrev pub Fin-coded : {n : ℕ} → Coded {0} (Fin n)
+Fin-coded {n} = record { code = λ s. ind_field {0, 0} ℕ ℕ_coded s.val; inj = λ s t p. J {0, 0} ℕ s.val (λ w _. (h : ◌<◌ {0}
+  {α = ℕ} ⦃i = inst_lt_nat⦄ w n) → Id {0} (Fin n) s (record { val = w; is_lt = h })) (λ _. same_refl {0}
+  (Fin n) s) t.val (same_field {0, 0} ℕ ℕ_coded s.val t.val p) t.is_lt }
+
+abbrev pub Fin-mk : {n : ℕ} (val : ℕ) (isLt : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ val n) → Fin n
+Fin-mk {n} val isLt = record { val = val; is_lt = isLt }
+
+abbrev pub Fin-rec {ℓu} : {n : ℕ} {motive : Fin n → Type ℓu} (mk : (val : ℕ) → (isLt : El ((inst_lt_nat).lt
+    val n)) → motive (record { val = val; is_lt = record { out = isLt } })) (t : Fin n) → motive t
+Fin-rec {n} {motive} mk t = mk t.val t.is_lt.out
+
+abbrev pub Nat-brec_on-go {ℓu} : {motive : ℕ → Type ℓu} ⦃cmotive : (t : ℕ) → Coded {ℓu} (motive
+    t)⦄ (t : ℕ) (F_1 : (t1 : ℕ) → Nat-Below {ℓu} {motive = motive} ⦃cmotive = cmotive⦄ t1 → motive
+    t1) → PProd {ℓu, ℓu} (motive t) (Nat-Below {ℓu} {motive = motive} ⦃cmotive = cmotive⦄ t)
+Nat-brec_on-go {motive} ⦃cmotive⦄ t F_1 = elim t as (λ t1. PProd {ℓu, ℓu} (motive t1) (Nat-Below {ℓu}
+  {motive = motive} ⦃cmotive = cmotive⦄ t1)) [ zero ↦ record { fst = F_1 zero (PUnit-unit {ℓu}); snd = PUnit-unit {ℓu} }
+  | suc (t1 → n_ih) ↦ record { fst = F_1 (suc t1) n_ih; snd = n_ih } ]
+
+abbrev pub Nat-brec_on {ℓu} : {motive : ℕ → Type ℓu} ⦃cmotive : (t : ℕ) → Coded {ℓu} (motive t)⦄
+    (t : ℕ) (F_1 : (t1 : ℕ) → Nat-Below {ℓu} {motive = motive} ⦃cmotive = cmotive⦄ t1 → motive t1) →
+    motive t
+Nat-brec_on {motive} ⦃cmotive⦄ t F_1 = (Nat-brec_on-go {ℓu} {motive = motive} ⦃cmotive = cmotive⦄ t F_1).fst
+
+abbrev pub inst_of_nat_nat : (n : ℕ) → OfNat {0} ℕ n
+inst_of_nat_nat n = record { of_nat = n }
+
+abbrev pub Unit-unit : PUnit {0}
+Unit-unit = PUnit-unit {0}
+
+pub record BitVec (w : ℕ) : Type 0 where
+  pub to_fin : Fin (Nat-pow 2 w)
+
+abbrev pub BitVec-coded : {w : ℕ} → Coded {0} (BitVec w)
+BitVec-coded {w} =
+  let s1 = Fin (Nat-pow 2 w) in
+  let s2 = Fin-coded {n = Nat-pow 2 w} in
+  record { code = λ s. ind_field {0, 0} s1 s2 s.to_fin; inj = λ s t p. J {0, 0} s1 s.to_fin (λ w1 _. Id {0} (BitVec
+  w) s (record { to_fin = w1 })) (same_refl {0} (BitVec w) s) t.to_fin (same_field {0, 0} s1 s2 s.to_fin t.to_fin
+  p) }
+
+pub record UInt32 : Type 0 where
+  pub to_bit_vec : BitVec 32
+
+abbrev pub UInt32-coded : Coded {0} UInt32
+UInt32-coded = record { code = λ s. ind_field {0, 0} (BitVec 32) (BitVec-coded {w = 32}) s.to_bit_vec; inj = λ s t p. J {0, 0}
+  (BitVec 32) s.to_bit_vec (λ w _. Id {0} UInt32 s (record { to_bit_vec = w })) (same_refl {0} UInt32 s) t.to_bit_vec
+  (same_field {0, 0} (BitVec 32) (BitVec-coded {w = 32}) s.to_bit_vec t.to_bit_vec p) }
+
+pub data List {ℓu} (α : Type ℓu) : Type ℓu where
+  List-nil-con : List α
+  List-cons-con : α → List α → List α
+
+abbrev pub List-vcode {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ → List {ℓu} α → V⁰ {ℓu}
+List-vcode {α} ⦃cα⦄ = λ x. elim x as (λ _. V⁰ {ℓu}) [ List-nil-con ↦ ind_tag {ℓu} 0 (ind_nil {ℓu})
+  | List-cons-con head (_ → ih) ↦ ind_tag {ℓu} 1 (ind_pair {ℓu} (ind_field {ℓu, ℓu} α cα head) ih) ]
+
+abbrev pub List-vinj {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ → (x : List {ℓu} α) → (x1 : List {ℓu}
+    α) → Prf {ℓu + 1} (◌≡◌ {ℓu + 1} {A = V⁰ {ℓu}} (List-vcode {ℓu} {α = α} ⦃cα = cα⦄
+    x) (List-vcode {ℓu} {α = α} ⦃cα = cα⦄ x1)) → Id {ℓu} (List {ℓu} α) x x1
+List-vinj {α} ⦃cα⦄ =
+  let s1 = List {ℓu} α in
+  let s2 = List-vcode {ℓu} {α = α} ⦃cα = cα⦄ in
+  λ x. elim x as (λ x1. (x2 : s1) → Prf {ℓu + 1} (◌≡◌ {ℓu + 1} {A = V⁰ {ℓu}} (s2 x1) (s2 x2)) →
+  Id {ℓu} s1 x1 x2) [ List-nil-con ↦ λ x1. elim x1 as (λ x2. Prf {ℓu + 1} (◌≡◌ {ℓu + 1} {A = V⁰ {ℓu}}
+  (s2 List-nil-con) (s2 x2)) → Id {ℓu} s1 List-nil-con x2) [ List-nil-con ↦ λ _. same_refl {ℓu} s1 List-nil-con
+  | _ ↦ λ p. same_apart _ _ _ _ _ p tt ] | List-cons-con head (tail → ih) ↦ λ x1. elim x1 as (λ x2. Prf {ℓu + 1}
+  (◌≡◌ {ℓu + 1} {A = V⁰ {ℓu}} (s2 (List-cons-con head tail)) (s2 x2)) → Id {ℓu} s1 (List-cons-con
+  head tail) x2) [ List-cons-con head1 tail1 ↦ λ p.
+  let p1 = same_untag {ℓu} _ _ _ p in J {ℓu, ℓu} α head (λ w _. Id {ℓu} s1 (List-cons-con head tail) (List-cons-con
+  w tail1)) (J {ℓu, ℓu} s1 tail (λ u _. Id {ℓu} s1 (List-cons-con head tail) (List-cons-con head u)) (same_refl {ℓu}
+  s1 (List-cons-con head tail)) tail1 (ih tail1 (same_snd {ℓu} _ _ _ _ p1))) head1 (same_field {ℓu, ℓu} α
+  cα head head1 (same_fst {ℓu} _ _ _ _ p1)) | _ ↦ λ p. same_apart _ _ _ _ _ p tt ] ]
+
+abbrev pub List-coded {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ → Coded {ℓu} (List {ℓu} α)
+List-coded {α} ⦃cα⦄ = record { code = List-vcode {ℓu} {α = α} ⦃cα = cα⦄; inj = List-vinj {ℓu}
+  {α = α} ⦃cα = cα⦄ }
+
+abbrev pub List-nil {ℓu} : {α : Type ℓu} → List {ℓu} α
+List-nil {α} = List-nil-con
+
+abbrev pub List-cons {ℓu} : {α : Type ℓu} (head : α) (tail : List {ℓu} α) → List {ℓu} α
+List-cons {α} head tail = List-cons-con head tail
+
+abbrev pub List-rec {ℓu_1 ℓu} : {α : Type ℓu} {motive : List {ℓu} α → Type ℓu_1} (nil' : motive List-nil-con)
+    (cons' : (head : α) → (tail : List {ℓu} α) → motive tail → motive (List-cons-con head tail)) (t : List {ℓu}
+    α) → motive t
+List-rec {α} {motive} nil' cons' t = elim t as (λ t1. motive t1) [ List-nil-con ↦ nil' | List-cons-con head (tail → tail_ih) ↦ cons'
+  head tail tail_ih ]
+
+pub record Array {ℓu} (α : Type ℓu) : Type ℓu where
+  pub to_list : List {ℓu} α
+
+abbrev pub Array-coded {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ → Coded {ℓu} (Array {ℓu} α)
+Array-coded {α} ⦃cα⦄ =
+  let s1 = List {ℓu} α in
+  let s2 = List-coded {ℓu} {α = α} ⦃cα = cα⦄ in
+  record { code = λ s. ind_field {ℓu, ℓu} s1 s2 s.to_list; inj = λ s t p. J {ℓu, ℓu} s1 s.to_list (λ w _. Id {ℓu}
+  (Array {ℓu} α) s (record { to_list = w })) (same_refl {ℓu} (Array {ℓu} α) s) t.to_list (same_field {ℓu, ℓu}
+  s1 s2 s.to_list t.to_list p) }
+
+pub record Trans-ˢˢ⁰ˢˢˢ {ℓu ℓv ℓu_1 ℓu_2 ℓu_3} {α : Type ℓu_1} {β : Type ℓu_2} {γ : Type ℓu_3}
+    (r : α → β → Type ℓu) (s : β → γ → Type ℓv) (t : α → γ → Ω) : Type (ℓu ⊔ ℓu_1 ⊔ ℓu_2 ⊔ ℓu_3 ⊔ ℓv) where
+  pub trans : (a : α) → (b : β) → (c : γ) → r a b → s b c → El (t a c)
+
+pub record UInt8 : Type 0 where
+  pub to_bit_vec : BitVec 8
+
+abbrev pub UInt8-coded : Coded {0} UInt8
+UInt8-coded = record { code = λ s. ind_field {0, 0} (BitVec 8) (BitVec-coded {w = 8}) s.to_bit_vec; inj = λ s t p. J {0, 0}
+  (BitVec 8) s.to_bit_vec (λ w _. Id {0} UInt8 s (record { to_bit_vec = w })) (same_refl {0} UInt8 s) t.to_bit_vec
+  (same_field {0, 0} (BitVec 8) (BitVec-coded {w = 8}) s.to_bit_vec t.to_bit_vec p) }
+
+pub record ByteArray : Type 0 where
+  pub data' : Array {0} UInt8
+
+abbrev pub ByteArray-coded : Coded {0} ByteArray
+ByteArray-coded =
+  let s1 = Array {0} UInt8 in
+  let s2 = Array-coded {0} {α = UInt8} ⦃cα = UInt8-coded⦄ in
+  record { code = λ s. ind_field {0, 0} s1 s2 s.data'; inj = λ s t p. J {0, 0} s1 s.data' (λ w _. Id {0} ByteArray
+  s (record { data' = w })) (same_refl {0} ByteArray s) t.data' (same_field {0, 0} s1 s2 s.data' t.data' p) }
+
+abbrev pub Array-empty_with_capacity {ℓu} : {α : Type ℓu} (c : ℕ) → Array {ℓu} α
+Array-empty_with_capacity {α} c = record { to_list = List-nil-con }
+
+abbrev pub Array-empty {ℓu} : {α : Type ℓu} → Array {ℓu} α
+Array-empty {α} = Array-empty_with_capacity {ℓu} {α = α} 0
+
+abbrev pub ByteArray-empty_with_capacity : (c : ℕ) → ByteArray
+ByteArray-empty_with_capacity c = record { data' = Array-empty {0} {α = UInt8} }
+
+abbrev pub ByteArray-empty : ByteArray
+ByteArray-empty = ByteArray-empty_with_capacity 0
+
+abbrev pub Bool-cases_on {ℓu} : {motive : Bool → Type ℓu} (t : Bool) (false' : motive false) (true' : motive
+    true) → motive t
+Bool-cases_on {motive} t false' true' = elim t as (λ t1. motive t1) [ false ↦ false' | true ↦ true' ]
+
+abbrev pub Bool-NoConfusionType-⁰ᵖ : (P : Ω) (t t' : Bool) → Ω
+Bool-NoConfusionType-⁰ᵖ P t t' = elim t as (λ _. Ω) [ false ↦ elim t' as (λ _. Ω) [ false ↦ Allᵖ {0}
+  (El P) (λ _. P) | true ↦ P ] | true ↦ elim t' as (λ _. Ω) [ false ↦ P | true ↦ Allᵖ {0} (El P) (λ _. P) ] ]
+
+pub record Bool-NoConfusionType-⁰ (P : Ω) (t t' : Bool) : Type 0 where
+  pub out : El (Bool-NoConfusionType-⁰ᵖ P t t')
+
+abbrev pub Bool-no_confusion-⁰ : (P : Ω) → (t : Bool) → (t' : Bool) → (eq' : ◌≡◌ {0} {A = Bool} t
+    t') → Bool-NoConfusionType-⁰ P t t'
+Bool-no_confusion-⁰ = λ P. λ t. λ t'. λ eq'.
+  let s1 = ∀ᵖ_intro {0} (El P) (λ _. P) (λ k. k) in
+  coe 0 1 (i. Bool-NoConfusionType-⁰ P t (eq' i)) (Bool-cases_on {0} {motive = λ t1. Bool-NoConfusionType-⁰
+  P t1 t1} t (record { out = s1 }) (record { out = s1 }))
+
+abbrev pub Bool-and : (x y : Bool) → Bool
+Bool-and x y = elim x as (λ _. Bool) [ false ↦ false | true ↦ y ]
+
+abbrev pub List-cases_on {ℓu_1 ℓu} : {α : Type ℓu} {motive : List {ℓu} α → Type ℓu_1} (t : List {ℓu}
+    α) (nil' : motive List-nil-con) (cons' : (head : α) → (tail : List {ℓu} α) → motive (List-cons-con
+    head tail)) → motive t
+List-cases_on {α} {motive} t nil' cons' = elim t as (λ t1. motive t1) [ List-nil-con ↦ nil' | List-cons-con head tail ↦ cons'
+  head tail ]
+
+abbrev pub Nat-Le-cases_on : (n : ℕ) (motive : (a : ℕ) → El (Nat-Leᵖ n a) → Ω) (a : ℕ) (t : Nat-Le
+    n a) (refl' : El (motive n (Nat-Le-refl {n = n}).out)) (step : (a1 : ℕ) → (t1 : Nat-Le n a1) → El (motive
+    (suc a1) (Nat-Le-step {n = n} {m = a1} t1).out)) → El (motive a t.out)
+Nat-Le-cases_on n motive a t refl' step = Nat-Le-rec {n = n} {motive = motive} refl' (λ m a1 _. step m a1) {a = a}
+  t
+
+abbrev pub Nat-ctor_idx : (x : ℕ) → ℕ
+Nat-ctor_idx x = elim x as (λ _. ℕ) [ zero ↦ 0 | suc _ ↦ 1 ]
+
+abbrev pub Nat-mod-lt-match_1_3 :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (motive : ℕ → (x1 : ℕ) → El ((inst_lt_nat).lt 0 x1) → Ω) → (x : ℕ) → (x' : ℕ) → (x'' : s1
+    0 x') → (h_1 : (x1 : ℕ) → (x2 : s1 0 (suc x1)) → El (motive 0 (suc x1) x2.out)) → (h_2 : (x1 : ℕ) →
+    (x'1 : ℕ) → (x''1 : s1 0 x'1) → El (motive (suc x1) x'1 x''1.out)) → El (motive x x' x''.out)
+Nat-mod-lt-match_1_3 =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ motive. λ x. λ x'. λ x''. λ h_1. λ h_2.
+  let s2 : Ω = (inst_lt_nat).lt 0 zero in
+  let s3 = El s2 in
+  let s4 : Coded {0} s3 = El-coded' s2 in
+  let s5 : Ω = Nat-Leᵖ (suc 0) zero in
+  let s6 : Ω = Nat-Leᵖ (suc 0) (suc 0) in
+  Nat-cases_on {0} {motive = λ x1. El (motive x1 x' x''.out)} x (Nat-cases_on {0} {motive = λ x1. (x2 : s1 0 x1) →
+  El (motive zero x1 x2.out)} x' (λ x1.
+  let s7 = El (HEqᵖ {0} {α = s3} ⦃c = s4⦄ x1.out {β = El s5} ⦃d = El-coded' s5⦄ x1.out) in
+  let s8 : Ω = Allᵖ {0} (El (HEqᵖ {0} {α = s3} ⦃c = s4⦄ x1.out {β = El s6} ⦃d = El-coded' s6⦄ (Nat-Le-refl
+  {n = suc 0}).out)) (λ _. Falseᵖ) in
+  void {0} (El (motive zero zero x1.out)) (⊥ᵖ_elim (∀ᵖ_elim {0} s7 (λ _. Falseᵖ) (∀ᵖ_elim {0} (El
+  (Eqᵖ {0} ℕ zero zero)) (λ _. Allᵖ {0} s7 (λ _. Falseᵖ)) (Nat-Le-cases_on (suc 0) (λ x'1 x2. Allᵖ {0}
+  (El (Eqᵖ {0} ℕ zero x'1)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s3} ⦃c = s4⦄ x1.out {β = El (Nat-Leᵖ
+  (suc 0) x'1)} ⦃d = El-coded' (Nat-Leᵖ (suc 0) x'1)⦄ x2)) (λ _. Falseᵖ))) zero (record { out = x1.out })
+  (∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ zero (suc 0))) (λ _. s8) (λ h. void {0} (El s8) (⊥ᵖ_elim (no_confusion_of_nat {0}
+  {α = ℕ} Nat-ctor_idx {a = zero} {b = suc 0} (≡ᵖ_elim {0} ℕ ℕ_coded zero (suc 0) h))))) (λ x'1 a.
+  let s9 : Ω = Nat-Leᵖ (suc 0) (suc x'1) in
+  let s10 : Ω = Allᵖ {0} (El (HEqᵖ {0} {α = s3} ⦃c = s4⦄ x1.out {β = El s9} ⦃d = El-coded' s9⦄ (Nat-Le-step
+  {n = suc 0} {m = x'1} a).out)) (λ _. Falseᵖ) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ zero (suc x'1))) (λ _. s10) (λ h. void {0} (El s10) (⊥ᵖ_elim (no_confusion_of_nat {0}
+  {α = ℕ} Nat-ctor_idx {a = zero} {b = suc x'1} (≡ᵖ_elim {0} ℕ ℕ_coded zero (suc x'1) h)))))) (≡ᵖ_intro {0}
+  ℕ zero zero (λ _. zero))) (HEq-refl {0} {α = s3} ⦃cα = s4⦄ x1.out)))) h_1 x'') (λ n. h_2 n x' x'')
+
+abbrev pub Nat-IsValidCharᵖ : (n : ℕ) → Ω
+Nat-IsValidCharᵖ n = Orᵖ ((inst_lt_nat).lt n 55296) (Andᵖ ((inst_lt_nat).lt 57343 n) ((inst_lt_nat).lt n 1114112))
+
+pub record Nat-IsValidChar (n : ℕ) : Type 0 where
+  pub out : El (Nat-IsValidCharᵖ n)
+
+abbrev pub BitVec-to_nat : {w : ℕ} (x : BitVec w) → ℕ
+BitVec-to_nat {w} x = x.to_fin.val
+
+abbrev pub UInt32-to_nat : (n : UInt32) → ℕ
+UInt32-to_nat n = BitVec-to_nat {w = 32} n.to_bit_vec
+
+abbrev pub UInt32-IsValidCharᵖ : (n : UInt32) → Ω
+UInt32-IsValidCharᵖ n = Nat-IsValidCharᵖ (UInt32-to_nat n)
+
+pub record UInt32-IsValidChar (n : UInt32) : Type 0 where
+  pub out : El (UInt32-IsValidCharᵖ n)
+
+pub record Char : Type 0 where
+  pub val : UInt32
+  pub valid : UInt32-IsValidChar val
+
+abbrev pub Char-coded : Coded {0} Char
+Char-coded = record { code = λ s. ind_field {0, 0} UInt32 UInt32-coded s.val; inj = λ s t p. J {0, 0} UInt32 s.val
+  (λ w _. (h : UInt32-IsValidChar w) → Id {0} Char s (record { val = w; valid = h })) (λ _. same_refl {0} Char
+  s) t.val (same_field {0, 0} UInt32 UInt32-coded s.val t.val p) t.valid }
+
+abbrev pub Bool-Reflectsᵖ : (a : Bool) (a' : Ω) → Ω
+Bool-Reflectsᵖ a a' = elim a as (λ _. Ω) [ false ↦ Notᵖ a' | true ↦ a' ]
+
+pub record Bool-Reflects (a : Bool) (a' : Ω) : Type 0 where
+  pub out : El (Bool-Reflectsᵖ a a')
+
+pub record Decidable (p : Ω) : Type 0 where
+  pub decide : Bool
+  pub reflects_decide : Bool-Reflects decide p
+
+abbrev pub Decidable-coded : {p : Ω} → Coded {0} (Decidable p)
+Decidable-coded {p} = record { code = λ s. ind_field {0, 0} Bool Bool-coded s.decide; inj = λ s t p1. J {0, 0}
+  Bool s.decide (λ w _. (h : Bool-Reflects w p) → Id {0} (Decidable p) s (record { decide = w; reflects_decide = h }))
+  (λ _. same_refl {0} (Decidable p) s) t.decide (same_field {0, 0} Bool Bool-coded s.decide t.decide p1) t.reflects_decide }
+
+abbrev pub DecidableRel {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} (r : α → β → Ω) → Type (ℓu ⊔ ℓv)
+DecidableRel {α} {β} r = (a : α) → (b : β) → Decidable (r a b)
+
+abbrev pub Nat-mul_pos-match_1_1 :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (motive : (x1 : ℕ) → (x2 : ℕ) → El ((inst_lt_nat).lt 0 x1) → El ((inst_lt_nat).lt 0 x2) → Ω) →
+    (x : ℕ) → (x' : ℕ) → (x'' : s1 0 x) → (x''' : s1 0 x') → (h_1 : (x1 : ℕ) → (x2 : s1 0 x1) →
+    (hb : s1 0 zero) → El (motive x1 zero x2.out hb.out)) → (h_2 : (x1 : ℕ) → (x'1 : ℕ) → (x''1 : s1
+    0 x1) → (x2 : s1 0 (suc x'1)) → El (motive x1 (suc x'1) x''1.out x2.out)) → El (motive x x' x''.out x'''.out)
+Nat-mul_pos-match_1_1 =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ motive. λ x. λ x'. λ x''. λ x'''. λ h_1. λ h_2. Nat-cases_on {0} {motive = λ x1. (x2 : s1 0 x1) →
+  El (motive x x1 x''.out x2.out)} x' (h_1 x x'') (λ n. h_2 x n x'') x'''
+
+pub data Option {ℓu} (α : Type ℓu) : Type ℓu where
+  Option-none-con : Option α
+  Option-some-con : α → Option α
+
+abbrev pub Option-vcode {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ → Option {ℓu} α → V⁰ {ℓu}
+Option-vcode {α} ⦃cα⦄ = λ x. elim x as (λ _. V⁰ {ℓu}) [ Option-none-con ↦ ind_tag {ℓu} 0 (ind_nil {ℓu})
+  | Option-some-con val ↦ ind_tag {ℓu} 1 (ind_field {ℓu, ℓu} α cα val) ]
+
+abbrev pub Option-vinj {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ → (x : Option {ℓu} α) → (x1 : Option {ℓu}
+    α) → Prf {ℓu + 1} (◌≡◌ {ℓu + 1} {A = V⁰ {ℓu}} (Option-vcode {ℓu} {α = α} ⦃cα = cα⦄
+    x) (Option-vcode {ℓu} {α = α} ⦃cα = cα⦄ x1)) → Id {ℓu} (Option {ℓu} α) x x1
+Option-vinj {α} ⦃cα⦄ =
+  let s1 = Option {ℓu} α in
+  let s2 = Option-vcode {ℓu} {α = α} ⦃cα = cα⦄ in
+  λ x. elim x as (λ x1. (x2 : s1) → Prf {ℓu + 1} (◌≡◌ {ℓu + 1} {A = V⁰ {ℓu}} (s2 x1) (s2 x2)) →
+  Id {ℓu} s1 x1 x2) [ Option-none-con ↦ λ x1. elim x1 as (λ x2. Prf {ℓu + 1} (◌≡◌ {ℓu + 1} {A = V⁰ {ℓu}}
+  (s2 Option-none-con) (s2 x2)) → Id {ℓu} s1 Option-none-con x2) [ Option-none-con ↦ λ _. same_refl {ℓu}
+  s1 Option-none-con | _ ↦ λ p. same_apart _ _ _ _ _ p tt ] | Option-some-con val ↦ λ x1. elim x1 as (λ x2. Prf {ℓu + 1}
+  (◌≡◌ {ℓu + 1} {A = V⁰ {ℓu}} (s2 (Option-some-con val)) (s2 x2)) → Id {ℓu} s1 (Option-some-con
+  val) x2) [ Option-some-con val1 ↦ λ p. J {ℓu, ℓu} α val (λ w _. Id {ℓu} s1 (Option-some-con val) (Option-some-con
+  w)) (same_refl {ℓu} s1 (Option-some-con val)) val1 (same_field {ℓu, ℓu} α cα val val1 (same_untag {ℓu}
+  _ _ _ p)) | _ ↦ λ p. same_apart _ _ _ _ _ p tt ] ]
+
+abbrev pub Option-coded {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ → Coded {ℓu} (Option {ℓu} α)
+Option-coded {α} ⦃cα⦄ = record { code = Option-vcode {ℓu} {α = α} ⦃cα = cα⦄; inj = Option-vinj {ℓu}
+  {α = α} ⦃cα = cα⦄ }
+
+abbrev pub Option-rec {ℓu_1 ℓu} : {α : Type ℓu} {motive : Option {ℓu} α → Type ℓu_1} (none' : motive
+    Option-none-con) (some' : (val : α) → motive (Option-some-con val)) (t : Option {ℓu} α) → motive t
+Option-rec {α} {motive} none' some' t = elim t as (λ t1. motive t1) [ Option-none-con ↦ none' | Option-some-con val ↦ some'
+  val ]
+
+abbrev pub Option-cases_on {ℓu_1 ℓu} : {α : Type ℓu} {motive : Option {ℓu} α → Type ℓu_1} (t : Option {ℓu}
+    α) (none' : motive Option-none-con) (some' : (val : α) → motive (Option-some-con val)) → motive t
+Option-cases_on {α} {motive} t none' some' = elim t as (λ t1. motive t1) [ Option-none-con ↦ none' | Option-some-con val ↦ some'
+  val ]
+
+abbrev pub Option-get_d {ℓu_1} : {α : Type ℓu_1} (opt : Option {ℓu_1} α) (dflt : α) → α
+Option-get_d {α} opt dflt = elim opt as (λ _. α) [ Option-none-con ↦ dflt | Option-some-con x ↦ x ]
+
+abbrev pub dite' {ℓu} : {α : Type ℓu} (c : Ω) ⦃h : Decidable c⦄ (t : El c → α) (e : El (Notᵖ c) →
+    α) → α
+dite' {α} c ⦃h⦄ t e = (elim h.decide as (λ t1. El (Bool-Reflectsᵖ t1 c) → α) [ false ↦ e | true ↦ t ])
+  h.reflects_decide.out
+
+abbrev pub inst_le_nat : LE {0} ℕ
+inst_le_nat = record { le = Nat-Leᵖ }
+
+abbrev pub Nat-dec_eq-match_1 : (motive : Bool → Ω) (x : Bool) (h_1 : ◌≡◌ {0} {A = Bool} x true → El
+    (motive true)) (h_2 : ◌≡◌ {0} {A = Bool} x false → El (motive false)) → El (motive x)
+Nat-dec_eq-match_1 motive x h_1 h_2 = Bool-cases_on {0} {motive = λ x1. ◌≡◌ {0} {A = Bool} x x1 → El (motive
+  x1)} x h_2 h_1 (λ _. x)
+
+abbrev pub Bool-ctor_idx : (x : Bool) → ℕ
+Bool-ctor_idx x = elim x as (λ _. ℕ) [ false ↦ 0 | true ↦ 1 ]
+
+abbrev pub Nat-le_of_ble-eq_true-match_1_1 : (motive : (n1 : ℕ) → (n2 : ℕ) → El (Eqᵖ {0} Bool (Nat-ble
+    n1 n2) true) → Ω) → (n : ℕ) → (m : ℕ) → (h : ◌≡◌ {0} {A = Bool} (Nat-ble n m) true) → (h_1 : (n1 : ℕ) →
+    (h1 : ◌≡◌ {0} {A = Bool} (Nat-ble 0 n1) true) → El (motive 0 n1 (≡ᵖ_intro {0} Bool (Nat-ble 0 n1)
+    true h1))) → (h_2 : (n1 : ℕ) → (m1 : ℕ) →
+    let s1 : Bool = Nat-ble (suc n1) (suc m1) in
+    (h1 : ◌≡◌ {0} {A = Bool} s1 true) → El (motive (suc n1) (suc m1) (≡ᵖ_intro {0} Bool s1 true h1))) →
+    El (motive n m (≡ᵖ_intro {0} Bool (Nat-ble n m) true h))
+Nat-le_of_ble-eq_true-match_1_1 = λ motive. λ n. λ m. λ h. λ h_1. λ h_2. Nat-cases_on {0} {motive = λ x. (h1 : ◌≡◌ {0}
+  {A = Bool} (Nat-ble x m) true) → El (motive x m (≡ᵖ_intro {0} Bool (Nat-ble x m) true h1))} n (h_1 m) (λ n1. Nat-cases_on {0}
+  {motive = λ x. (h1 : ◌≡◌ {0} {A = Bool} (Nat-ble (suc n1) x) true) → El (motive (suc n1) x (≡ᵖ_intro {0}
+  Bool (Nat-ble (suc n1) x) true h1))} m (λ h1. void {0} (El (motive (suc n1) zero (≡ᵖ_intro {0} Bool (Nat-ble
+  (suc n1) zero) true h1))) (⊥ᵖ_elim (no_confusion_of_nat {0} {α = Bool} Bool-ctor_idx {a = true} {b = false}
+  (Eq-symm {0} {α = Bool} {a = Nat-ble (suc n1) zero} {b = true} h1)))) (h_2 n1)) h
+
+abbrev pub Nat-zero-le-f :
+    let s1 = (inst_le_nat).le in
+    let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (x : ℕ) → (f : Nat-Below {0} {motive = λ x1. El (s1 0 x1)} ⦃cmotive = λ x1. El-coded' (s1 0 x1)⦄ x) →
+    s2 0 x
+Nat-zero-le-f =
+  let s1 = (inst_le_nat).le in
+  let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ x. λ f. Nat-cases_on {0} {motive = λ x1. Nat-Below {0} {motive = λ x2. El (s1 0 x2)} ⦃cmotive = λ x2. El-coded'
+  (s1 0 x2)⦄ x1 → s2 0 x1} x (λ _. record { out = (Nat-Le-refl {n = 0}).out }) (λ x1 x2. record { out = (Nat-Le-step
+  {n = 0} {m = x1} (record { out = x2.fst })).out }) f
+
+abbrev pub Nat-zero-le : (n : ℕ) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ 0 n
+Nat-zero-le = λ n. record { out = Nat-brec_on {0} {motive = λ n1. El ((inst_le_nat).le 0 n1)} ⦃cmotive = λ n1. El-coded'
+  ((inst_le_nat).le 0 n1)⦄ n (λ n1 f. (Nat-zero-le-f n1 f).out) }
+
+unfoldable pub Nat-Le-Belowᵖ : {n : ℕ} {motive : (a : ℕ) → El (Nat-Leᵖ n a) → Ω} (a : ℕ) (t : El
+    (Nat-Leᵖ n a)) → Ω
+Nat-Le-Belowᵖ {n} {motive} a t = Allᵖ {0} ((a1 : ℕ) → El (Nat-Leᵖ n a1) → Ω) (λ x. Allᵖ {0} (El
+  (x n (Nat-Le-refl {n = n}).out)) (λ _. Allᵖ {0} (El (Allᵖ {0} ℕ (λ a1. Allᵖ {0} (El (Nat-Leᵖ n a1))
+  (λ t1. Allᵖ {0} (El (x a1 t1)) (λ _. Allᵖ {0} (El (motive a1 t1)) (λ _. x (suc a1) (Nat-Le-step {n = n}
+  {m = a1} (record { out = t1 })).out)))))) (λ _. x a t)))
+
+pub record Nat-Le-Below {n : ℕ} {motive : (a : ℕ) → El (Nat-Leᵖ n a) → Ω} (a : ℕ) (t : El (Nat-Leᵖ
+    n a)) : Type 0 where
+  pub out : El (Nat-Le-Belowᵖ {n = n} {motive = motive} a t)
+
+pub Nat-Le-Below-fold : {n : ℕ} {motive : (a : ℕ) → El (Nat-Leᵖ n a) → Ω} → (a : ℕ) → (t : El (Nat-Leᵖ
+    n a)) → ((x : (a1 : ℕ) → El (Nat-Leᵖ n a1) → Ω) → El (x n (Nat-Le-refl {n = n}).out) → ((a1 : ℕ) →
+    (t1 : El (Nat-Leᵖ n a1)) → El (x a1 t1) → El (motive a1 t1) → El (x (suc a1) (Nat-Le-step {n = n} {m = a1}
+    (record { out = t1 })).out)) → El (x a t)) → El (Nat-Le-Belowᵖ {n = n} {motive = motive} a t)
+unfolding Nat-Le-Belowᵖ
+Nat-Le-Below-fold {n} {motive} =
+  let s1 = (Nat-Le-refl {n = n}).out in
+  λ a t x. ∀ᵖ_intro {0} ((a1 : ℕ) → El (Nat-Leᵖ n a1) → Ω) (λ x1. Allᵖ {0} (El (x1 n s1)) (λ _. Allᵖ {0}
+  (El (Allᵖ {0} ℕ (λ m. Allᵖ {0} (El (Nat-Leᵖ n m)) (λ a1. Allᵖ {0} (El (x1 m a1)) (λ _. Allᵖ {0}
+  (El (motive m a1)) (λ _. x1 (suc m) (Nat-Le-step {n = n} {m = m} (record { out = a1 })).out)))))) (λ _. x1 a
+  t))) (λ x1.
+  let s2 = El (Allᵖ {0} ℕ (λ m. Allᵖ {0} (El (Nat-Leᵖ n m)) (λ a1. Allᵖ {0} (El (x1 m a1)) (λ _. Allᵖ {0}
+  (El (motive m a1)) (λ _. x1 (suc m) (Nat-Le-step {n = n} {m = m} (record { out = a1 })).out))))) in
+  ∀ᵖ_intro {0} (El (x1 n s1)) (λ _. Allᵖ {0} s2 (λ _. x1 a t)) (λ x2. ∀ᵖ_intro {0} s2 (λ _. x1 a t)
+  (λ x3. x x1 x2 (λ m a1 ih a_ih.
+  let s3 = x1 (suc m) (Nat-Le-step {n = n} {m = m} (record { out = a1 })).out in
+  ∀ᵖ_elim {0} (El (motive m a1)) (λ _. s3) (∀ᵖ_elim {0} (El (x1 m a1)) (λ _. Allᵖ {0} (El (motive m
+  a1)) (λ _. s3)) (∀ᵖ_elim {0} (El (Nat-Leᵖ n m)) (λ a2. Allᵖ {0} (El (x1 m a2)) (λ _. Allᵖ {0} (El
+  (motive m a2)) (λ _. x1 (suc m) (Nat-Le-step {n = n} {m = m} (record { out = a2 })).out))) (∀ᵖ_elim {0} ℕ
+  (λ m1. Allᵖ {0} (El (Nat-Leᵖ n m1)) (λ a2. Allᵖ {0} (El (x1 m1 a2)) (λ _. Allᵖ {0} (El (motive m1 a2))
+  (λ _. x1 (suc m1) (Nat-Le-step {n = n} {m = m1} (record { out = a2 })).out)))) x3 m) a1) ih) a_ih))))
+
+pub Nat-Le-Below-unfold : {n : ℕ} {motive : (a : ℕ) → El (Nat-Leᵖ n a) → Ω} → (a : ℕ) → (t : El
+    (Nat-Leᵖ n a)) → El (Nat-Le-Belowᵖ {n = n} {motive = motive} a t) → (x : (a1 : ℕ) → El (Nat-Leᵖ
+    n a1) → Ω) → El (x n (Nat-Le-refl {n = n}).out) → ((a1 : ℕ) → (t1 : El (Nat-Leᵖ n a1)) → El (x
+    a1 t1) → El (motive a1 t1) → El (x (suc a1) (Nat-Le-step {n = n} {m = a1} (record { out = t1 })).out)) →
+    El (x a t)
+unfolding Nat-Le-Belowᵖ
+Nat-Le-Below-unfold {n} {motive} =
+  let s1 = (Nat-Le-refl {n = n}).out in
+  λ a t x x1 x2 x3.
+  let s2 = El (Allᵖ {0} ℕ (λ m. Allᵖ {0} (El (Nat-Leᵖ n m)) (λ a1. Allᵖ {0} (El (x1 m a1)) (λ _. Allᵖ {0}
+  (El (motive m a1)) (λ _. x1 (suc m) (Nat-Le-step {n = n} {m = m} (record { out = a1 })).out))))) in
+  ∀ᵖ_elim {0} s2 (λ _. x1 a t) (∀ᵖ_elim {0} (El (x1 n s1)) (λ _. Allᵖ {0} s2 (λ _. x1 a t)) (∀ᵖ_elim {0}
+  ((a1 : ℕ) → El (Nat-Leᵖ n a1) → Ω) (λ x4. Allᵖ {0} (El (x4 n s1)) (λ _. Allᵖ {0} (El (Allᵖ {0}
+  ℕ (λ m. Allᵖ {0} (El (Nat-Leᵖ n m)) (λ a1. Allᵖ {0} (El (x4 m a1)) (λ _. Allᵖ {0} (El (motive m a1))
+  (λ _. x4 (suc m) (Nat-Le-step {n = n} {m = m} (record { out = a1 })).out)))))) (λ _. x4 a t))) x x1) x2) (∀ᵖ_intro {0}
+  ℕ (λ m. Allᵖ {0} (El (Nat-Leᵖ n m)) (λ a1. Allᵖ {0} (El (x1 m a1)) (λ _. Allᵖ {0} (El (motive m a1))
+  (λ _. x1 (suc m) (Nat-Le-step {n = n} {m = m} (record { out = a1 })).out)))) (λ m. ∀ᵖ_intro {0} (El (Nat-Leᵖ
+  n m)) (λ a1. Allᵖ {0} (El (x1 m a1)) (λ _. Allᵖ {0} (El (motive m a1)) (λ _. x1 (suc m) (Nat-Le-step {n = n}
+  {m = m} (record { out = a1 })).out))) (λ a1.
+  let s3 = x1 (suc m) (Nat-Le-step {n = n} {m = m} (record { out = a1 })).out in
+  ∀ᵖ_intro {0} (El (x1 m a1)) (λ _. Allᵖ {0} (El (motive m a1)) (λ _. s3)) (λ ih. ∀ᵖ_intro {0} (El
+  (motive m a1)) (λ _. s3) (x3 m a1 ih)))))
+
+abbrev pub Nat-Le-Below-refl : {n : ℕ} {motive : (a : ℕ) → El (Nat-Leᵖ n a) → Ω} → Nat-Le-Below {n = n}
+    {motive = motive} n (Nat-Le-refl {n = n}).out
+Nat-Le-Below-refl {n} {motive} = record { out = Nat-Le-Below-fold {n = n} {motive = motive} n (Nat-Le-refl {n = n}).out
+  (λ _ x _. x) }
+
+abbrev pub Nat-Le-Below-step : {n : ℕ} {motive : (a : ℕ) → El (Nat-Leᵖ n a) → Ω} {m : ℕ} (a : Nat-Le
+    n m) (ih : Nat-Le-Below {n = n} {motive = motive} m a.out) (a_ih : El (motive m a.out)) → Nat-Le-Below {n = n}
+    {motive = motive} (suc m) (Nat-Le-step {n = n} {m = m} a).out
+Nat-Le-Below-step {n} {motive} {m} a ih a_ih = record { out = Nat-Le-Below-fold {n = n} {motive = motive} (suc m)
+  (Nat-Le-step {n = n} {m = m} a).out (λ x x1 x2. x2 m a.out (Nat-Le-Below-unfold {n = n} {motive = motive} m a.out
+  ih.out x x1 x2) a_ih) }
+
+abbrev pub Nat-Le-Below-rec : {n : ℕ} {motive : (a : ℕ) → El (Nat-Leᵖ n a) → Ω} {motive' : (a : ℕ) →
+    (t : El (Nat-Leᵖ n a)) → El (Nat-Le-Belowᵖ {n = n} {motive = motive} a t) → Ω} (refl' : El (motive'
+    n (Nat-Le-refl {n = n}).out (Nat-Le-Below-refl {n = n} {motive = motive}).out)) (step : (x : ℕ) → (a : Nat-Le
+    n x) → (ih : Nat-Le-Below {n = n} {motive = motive} x a.out) → (a_ih : El (motive x a.out)) → El (motive'
+    x a.out ih.out) → El (motive' (suc x) (Nat-Le-step {n = n} {m = x} a).out (Nat-Le-Below-step {n = n} {motive = motive}
+    {m = x} a ih a_ih).out)) {a : ℕ} {t : Nat-Le n a} (t' : Nat-Le-Below {n = n} {motive = motive} a t.out) →
+    El (motive' a t.out t'.out)
+Nat-Le-Below-rec {n} {motive} {motive'} refl' step {a} {t} t' =
+  let s1 = Nat-Le-Belowᵖ {n = n} {motive = motive} in
+  let s2 = s1 a t.out in
+  let s3 = El s2 in
+  let s4 = (Nat-Le-refl {n = n}).out in
+  let s5 = s1 n s4 in
+  let s6 = El s5 in
+  let s7 = Allᵖ {0} s6 (λ x. motive' n s4 x) in
+  let s8 = And-intro {a = s5} {b = s7} (Nat-Le-Below-refl {n = n} {motive = motive}).out (∀ᵖ_intro {0} s6 (λ x. motive'
+  n s4 x) (λ _. refl')) in
+  ∀ᵖ_elim {0} s3 (λ x. motive' a t.out x) (∧ᵖ_right s2 (Allᵖ {0} s3 (λ x. motive' a t.out x)) (Nat-Le-Below-unfold
+  {n = n} {motive = motive} a t.out t'.out (λ x x1.
+  let s9 = s1 x x1 in
+  Andᵖ s9 (Allᵖ {0} (El s9) (λ x2. motive' x x1 x2))) (∧ᵖ_intro s5 s7 s8.0 s8.1) (λ a1 x x1 x2.
+  let s9 = (Nat-Le-step {n = n} {m = a1} (record { out = x })).out in
+  let s10 = s1 (suc a1) s9 in
+  let s11 = El s10 in
+  let s12 = Allᵖ {0} s11 (λ x3. motive' (suc a1) s9 x3) in
+  let s13 = s1 a1 x in
+  let s14 = El s13 in
+  let s15 = Allᵖ {0} s14 (λ x3. motive' a1 x x3) in
+  let s16 = ∧ᵖ_left s13 s15 x1 in
+  let s17 : Nat-Le-Below {n = n} {motive = motive} a1 x = record { out = s16 } in
+  let s18 = And-intro {a = s10} {b = s12} (Nat-Le-Below-step {n = n} {motive = motive} {m = a1} (record { out = x })
+  s17 x2).out (∀ᵖ_intro {0} s11 (λ x3. motive' (suc a1) s9 x3) (λ _. step a1 (record { out = x }) s17 x2 (∀ᵖ_elim {0}
+  s14 (λ x3. motive' a1 x x3) (∧ᵖ_right s13 s15 x1) s16))) in
+  ∧ᵖ_intro s10 s12 s18.0 s18.1))) t'.out
+
+abbrev pub Nat-Le-brec_on : (n : ℕ) → (motive : (a1 : ℕ) → El (Nat-Leᵖ n a1) → Ω) → (a : ℕ) →
+    (t : Nat-Le n a) → (F_1 : (a1 : ℕ) → (t1 : Nat-Le n a1) → Nat-Le-Below {n = n} {motive = motive} a1
+    t1.out → El (motive a1 t1.out)) → El (motive a t.out)
+Nat-Le-brec_on = λ n. λ motive. λ a. λ t. λ F_1. F_1 a t (record { out = Nat-Le-rec {n = n} {motive = Nat-Le-Belowᵖ
+  {n = n} {motive = motive}} (Nat-Le-Below-refl {n = n} {motive = motive}).out (λ m a1 ih. (Nat-Le-Below-step {n = n}
+  {motive = motive} {m = m} a1 (record { out = ih }) (F_1 m a1 (record { out = ih }))).out) {a = a} t })
+
+abbrev pub Nat-Le-Below-cases_on : (n : ℕ) (motive : (a : ℕ) → El (Nat-Leᵖ n a) → Ω) (motive' : (a : ℕ) →
+    (t : El (Nat-Leᵖ n a)) → El (Nat-Le-Belowᵖ {n = n} {motive = motive} a t) → Ω) (a : ℕ) (t : Nat-Le
+    n a) (t' : Nat-Le-Below {n = n} {motive = motive} a t.out) (refl' : El (motive' n (Nat-Le-refl {n = n}).out
+    (Nat-Le-Below-refl {n = n} {motive = motive}).out)) (step : (a1 : ℕ) → (t1 : Nat-Le n a1) → (t'1 : Nat-Le-Below
+    {n = n} {motive = motive} a1 t1.out) → (a_ih : El (motive a1 t1.out)) → El (motive' (suc a1) (Nat-Le-step
+    {n = n} {m = a1} t1).out (Nat-Le-Below-step {n = n} {motive = motive} {m = a1} t1 t'1 a_ih).out)) → El (motive'
+    a t.out t'.out)
+Nat-Le-Below-cases_on n motive motive' a t t' refl' step = Nat-Le-Below-rec {n = n} {motive = motive} {motive' = motive'}
+  refl' (λ m a1 ih a_ih _. step m a1 ih a_ih) {a = a} {t = t} t'
+
+abbrev pub Nat-succ-le-succ-match_1_7 :
+    let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+    let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (n : ℕ) →
+    let s3 : El (s1 n n) = (Nat-Le-refl {n = n}).out in
+    (funType_1 : (m1 : ℕ) → El (s1 n m1) → Ω) →
+    let s4 = Nat-Le-Belowᵖ {n = n} {motive = funType_1} in
+    let s5 = Nat-Le-Below {n = n} {motive = funType_1} in
+    let s6 : Ω = s4 n s3 in
+    let s7 = El s6 in
+    let s8 : s7 = (Nat-Le-Below-refl {n = n} {motive = funType_1}).out in
+    (motive : (m1 : ℕ) → (x1 : El (s1 n m1)) → El (s4 m1 x1) → Ω) → (m : ℕ) → (x : s2 n m) → (below : s5
+    m x.out) →
+    let s9 : Ω = motive m x.out below.out in
+    (h_1 : PUnit {0} → El (motive n s3 s8)) → (h_2 : (m1 : ℕ) → (a : Nat-Le n m1) → (ih : s5 m1 a.out) →
+    (a_ih : El (funType_1 m1 a.out)) → El (motive (suc m1) (Nat-Le-step {n = n} {m = m1} a).out (Nat-Le-Below-step
+    {n = n} {motive = funType_1} {m = m1} a ih a_ih).out)) → El s9
+Nat-succ-le-succ-match_1_7 =
+  let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ n.
+  let s3 : El (s1 n n) = (Nat-Le-refl {n = n}).out in
+  λ funType_1.
+  let s4 = Nat-Le-Belowᵖ {n = n} {motive = funType_1} in
+  let s5 = Nat-Le-Below {n = n} {motive = funType_1} in
+  let s6 : Ω = s4 n s3 in
+  let s7 = El s6 in
+  let s8 : s7 = (Nat-Le-Below-refl {n = n} {motive = funType_1}).out in
+  λ motive. λ m. λ x. λ below.
+  let s9 : Ω = motive m x.out below.out in
+  λ h_1. λ h_2.
+  let s10 = El (Nat-Leᵖ n n) in
+  let s11 : Coded {0} s10 = El-coded' (Nat-Leᵖ n n) in
+  let s12 : Coded {0} s7 = El-coded' s6 in
+  let s13 : Ω = s1 n m in
+  let s14 = El s13 in
+  let s15 : Coded {0} s14 = El-coded' s13 in
+  let s16 : Ω = s4 m x.out in
+  let s17 = El s16 in
+  let s18 : Coded {0} s17 = El-coded' s16 in
+  let s19 = El (HEqᵖ {0} {α = s14} ⦃c = s15⦄ x.out {β = El (Nat-Leᵖ n m)} ⦃d = El-coded' (Nat-Leᵖ
+  n m)⦄ x.out) in
+  let s20 = El (HEqᵖ {0} {α = s14} ⦃c = s15⦄ x.out {β = s10} ⦃d = s11⦄ s3) in
+  let s21 = El (HEqᵖ {0} {α = s17} ⦃c = s18⦄ below.out {β = s17} ⦃d = s18⦄ below.out) in
+  let s22 : Ω = Allᵖ {0} s21 (λ _. s9) in
+  let s23 = El (HEqᵖ {0} {α = s17} ⦃c = s18⦄ below.out {β = s7} ⦃d = s12⦄ s8) in
+  let s24 : Ω = Allᵖ {0} s23 (λ _. s9) in
+  ∀ᵖ_elim {0} s21 (λ _. s9) (∀ᵖ_elim {0} s19 (λ _. s22) (∀ᵖ_elim {0} (El (Eqᵖ {0} ℕ m m)) (λ _. Allᵖ {0}
+  s19 (λ _. s22)) (Nat-Le-Below-cases_on n funType_1 (λ a t x1.
+  let s25 : Ω = s4 a t in
+  Allᵖ {0} (El (Eqᵖ {0} ℕ m a)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s14} ⦃c = s15⦄ x.out {β = El
+  (Nat-Leᵖ n a)} ⦃d = El-coded' (Nat-Leᵖ n a)⦄ t)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s17} ⦃c = s18⦄
+  below.out {β = El s25} ⦃d = El-coded' s25⦄ x1)) (λ _. s9)))) m (record { out = x.out }) below (∀ᵖ_intro {0}
+  (El (Eqᵖ {0} ℕ m n)) (λ _. Allᵖ {0} s20 (λ _. s24)) (λ h. ∀ᵖ_intro {0} s20 (λ _. s24) (λ h1. ∀ᵖ_intro {0}
+  s23 (λ _. s9) ((coe 1 0 (i.
+  let s25 = ≡ᵖ_elim {0} ℕ ℕ_coded m n h i in
+  let s26 = s1 n s25 in
+  (x1 : s2 n s25) →
+  let s27 = s4 s25 x1.out in
+  (below1 : s5 s25 x1.out) → El (HEqᵖ {0} {α = El s26} ⦃c = El-coded' s26⦄ x1.out {β = s10} ⦃d = s11⦄
+  s3) → El (HEqᵖ {0} {α = El s27} ⦃c = El-coded' s27⦄ below1.out {β = s7} ⦃d = s12⦄ s8) → El (motive
+  s25 x1.out below1.out)) (λ _ below1 _.
+  let below2 : s5 n s3 = below1 in λ _. h_1 Unit-unit)) x below h1)))) (λ m1 a ih a_ih.
+  let s25 = El (Nat-Leᵖ n (suc m1)) in
+  let s26 : Coded {0} s25 = El-coded' (Nat-Leᵖ n (suc m1)) in
+  let s27 : s25 = (Nat-Le-step {n = n} {m = m1} a).out in
+  let s28 = El (HEqᵖ {0} {α = s14} ⦃c = s15⦄ x.out {β = s25} ⦃d = s26⦄ s27) in
+  let s29 : Ω = s4 (suc m1) s27 in
+  let s30 = El s29 in
+  let s31 : Coded {0} s30 = El-coded' s29 in
+  let s32 : s30 = (Nat-Le-Below-step {n = n} {motive = funType_1} {m = m1} a ih a_ih).out in
+  let s33 = El (HEqᵖ {0} {α = s17} ⦃c = s18⦄ below.out {β = s30} ⦃d = s31⦄ s32) in
+  let s34 : Ω = Allᵖ {0} s33 (λ _. s9) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ m (suc m1))) (λ _. Allᵖ {0} s28 (λ _. s34)) (λ h. ∀ᵖ_intro {0} s28
+  (λ _. s34) (λ h1. ∀ᵖ_intro {0} s33 (λ _. s9) ((coe 1 0 (i.
+  let s35 = ≡ᵖ_elim {0} ℕ ℕ_coded m (suc m1) h i in
+  let s36 = s1 n s35 in
+  (x1 : s2 n s35) →
+  let s37 = s4 s35 x1.out in
+  (below1 : s5 s35 x1.out) → El (HEqᵖ {0} {α = El s36} ⦃c = El-coded' s36⦄ x1.out {β = s25} ⦃d = s26⦄
+  s27) → El (HEqᵖ {0} {α = El s37} ⦃c = El-coded' s37⦄ below1.out {β = s30} ⦃d = s31⦄ s32) → El
+  (motive s35 x1.out below1.out)) (λ _ below1 _.
+  let below2 : s5 (suc m1) s27 = below1 in λ _. h_2 m1 a ih a_ih)) x below h1))))) (≡ᵖ_intro {0} ℕ m m (λ _. m)))
+  (HEq-refl {0} {α = s14} ⦃cα = s15⦄ x.out)) (HEq-refl {0} {α = s17} ⦃cα = s18⦄ below.out)
+
+pub record HAdd {ℓu ℓv ℓw} (α : Type ℓu) (β : Type ℓv) (γ : Type ℓw) : Type (ℓu ⊔ ℓv ⊔ ℓw) where
+  pub h_add : α → β → γ
+
+abbrev pub inst_h_add {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Add {ℓu_1} α⦄ → HAdd {ℓu_1, ℓu_1, ℓu_1}
+    α α α
+inst_h_add {α} ⦃i1⦄ = record { h_add = i1.add }
+
+abbrev pub inst_add_nat : Add {0} ℕ
+inst_add_nat = record { add = Nat-add }
+
+abbrev pub Nat-succ-le-succ :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (n : ℕ) → (m : ℕ) → (a : s1 n m) → s1 (suc n) (suc m)
+Nat-succ-le-succ =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ n. λ m. λ a.
+  let s2 = (inst_le_nat).le in
+  record { out = Nat-Le-brec_on n (λ m1 _. s2 (suc n) (suc m1)) m (record { out = a.out }) (λ m1 x x1. Nat-succ-le-succ-match_1_7
+  n (λ m2 _. s2 (suc n) (suc m2)) (λ m2 _ _. s2 (suc n) (suc m2)) m1 (record { out = x.out }) x1 (λ _. (Nat-Le-refl
+  {n = suc n}).out) (λ m2 _ _ a_ih. (Nat-Le-step {n = suc n} {m = Nat-add m2 1} (record { out = a_ih })).out)) }
+
+abbrev pub Nat-le_of_ble-eq_true-f :
+    let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+    (n : ℕ) →
+    let s2 = Nat-Below {0} {motive = λ n1. El (Allᵖ {0} ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble n1
+    m1) true)) (λ _. s1 n1 m1)))} ⦃cmotive = λ n1. El-coded' (Allᵖ {0} ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0}
+    Bool (Nat-ble n1 m1) true)) (λ _. s1 n1 m1)))⦄ n in
+    (f : s2) → (m : ℕ) → (h : ◌≡◌ {0} {A = Bool} (Nat-ble n m) true) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄
+    n m
+Nat-le_of_ble-eq_true-f =
+  let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  λ n.
+  let s2 = Nat-Below {0} {motive = λ n1. El (Allᵖ {0} ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble n1
+  m1) true)) (λ _. s1 n1 m1)))} ⦃cmotive = λ n1. El-coded' (Allᵖ {0} ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0}
+  Bool (Nat-ble n1 m1) true)) (λ _. s1 n1 m1)))⦄ n in
+  λ f. λ m. λ h. record { out = ∀ᵖ_elim {0} s2 (λ _. s1 n m) (Nat-le_of_ble-eq_true-match_1_1 (λ n1 m1 _. Allᵖ {0}
+  (Nat-Below {0} {motive = λ n2. El (Allᵖ {0} ℕ (λ m2. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble n2 m2) true))
+  (λ _. s1 n2 m2)))} ⦃cmotive = λ n2. El-coded' (Allᵖ {0} ℕ (λ m2. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble
+  n2 m2) true)) (λ _. s1 n2 m2)))⦄ n1) (λ _. s1 n1 m1)) n m h (λ n1 _. ∀ᵖ_intro {0} (Nat-Below {0} {motive = λ n2. El
+  (Allᵖ {0} ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble n2 m1) true)) (λ _. s1 n2 m1)))} ⦃cmotive = λ n2. El-coded'
+  (Allᵖ {0} ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble n2 m1) true)) (λ _. s1 n2 m1)))⦄ 0) (λ _. s1
+  0 n1) (λ _. (Nat-zero-le n1).out)) (λ n1 m1 h1. ∀ᵖ_intro {0} (Nat-Below {0} {motive = λ n2. El (Allᵖ {0}
+  ℕ (λ m2. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble n2 m2) true)) (λ _. s1 n2 m2)))} ⦃cmotive = λ n2. El-coded'
+  (Allᵖ {0} ℕ (λ m2. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble n2 m2) true)) (λ _. s1 n2 m2)))⦄ (suc n1))
+  (λ _. s1 (suc n1) (suc m1)) (λ x. (Nat-succ-le-succ n1 m1 (record { out = ∀ᵖ_elim {0} (El (Eqᵖ {0} Bool
+  (Nat-ble n1 m1) true)) (λ _. s1 n1 m1) (∀ᵖ_elim {0} ℕ (λ m2. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble n1
+  m2) true)) (λ _. s1 n1 m2)) x.fst m1) (≡ᵖ_intro {0} Bool (Nat-ble (suc n1) (suc m1)) true h1) })).out)))
+  f }
+
+abbrev pub Nat-le_of_ble-eq_true :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (n : ℕ) → (m : ℕ) →
+    let s2 : Bool = Nat-ble n m in
+    (h : ◌≡◌ {0} {A = Bool} s2 true) → s1 n m
+Nat-le_of_ble-eq_true =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ n. λ m.
+  let s2 : Bool = Nat-ble n m in
+  λ h.
+  let s3 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  record { out = ∀ᵖ_elim {0} (El (Eqᵖ {0} Bool s2 true)) (λ _. s3 n m) (∀ᵖ_elim {0} ℕ (λ m1. Allᵖ {0}
+  (El (Eqᵖ {0} Bool (Nat-ble n m1) true)) (λ _. s3 n m1)) (Nat-brec_on {0} {motive = λ n1. El (Allᵖ {0} ℕ
+  (λ m1. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble n1 m1) true)) (λ _. s3 n1 m1)))} ⦃cmotive = λ n1. El-coded'
+  (Allᵖ {0} ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble n1 m1) true)) (λ _. s3 n1 m1)))⦄ n (λ n1 f. ∀ᵖ_intro {0}
+  ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble n1 m1) true)) (λ _. s3 n1 m1)) (λ m1. ∀ᵖ_intro {0} (El
+  (Eqᵖ {0} Bool (Nat-ble n1 m1) true)) (λ _. s3 n1 m1) (λ h1. ((let a : (n2 : ℕ) → Nat-Below {0} {motive = λ n3. El
+  (Allᵖ {0} ℕ (λ m2. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble n3 m2) true)) (λ _. s3 n3 m2)))} ⦃cmotive = λ n3. El-coded'
+  (Allᵖ {0} ℕ (λ m2. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble n3 m2) true)) (λ _. s3 n3 m2)))⦄ n2 → (m2 : ℕ) →
+  ◌≡◌ {0} {A = Bool} (Nat-ble n2 m2) true → s1 n2 m2 = λ n2 f1 m2. Nat-le_of_ble-eq_true-f n2 f1 m2 in a)
+  n1 f m1 (≡ᵖ_elim {0} Bool Bool-coded (Nat-ble n1 m1) true h1)).out)))) m) (≡ᵖ_intro {0} Bool s2 true h) }
+
+abbrev pub Nat-ble-eq_true_of_le-match_1_7 :
+    let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+    let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (n : ℕ) →
+    let s3 : El (s1 n n) = (Nat-Le-refl {n = n}).out in
+    (funType_1 : (m1 : ℕ) → El (s1 n m1) → Ω) →
+    let s4 = Nat-Le-Belowᵖ {n = n} {motive = funType_1} in
+    let s5 = Nat-Le-Below {n = n} {motive = funType_1} in
+    let s6 : Ω = s4 n s3 in
+    let s7 = El s6 in
+    let s8 : s7 = (Nat-Le-Below-refl {n = n} {motive = funType_1}).out in
+    (motive : (m1 : ℕ) → (x : El (s1 n m1)) → El (s4 m1 x) → Ω) → (m : ℕ) → (h : s2 n m) → (below : s5
+    m h.out) →
+    let s9 : Ω = motive m h.out below.out in
+    (h_1 : PUnit {0} → El (motive n s3 s8)) → (h_2 : (m1 : ℕ) → (h1 : Nat-Le n m1) → (ih : s5 m1 h1.out) →
+    (a_ih : El (funType_1 m1 h1.out)) → El (motive (suc m1) (Nat-Le-step {n = n} {m = m1} h1).out (Nat-Le-Below-step
+    {n = n} {motive = funType_1} {m = m1} h1 ih a_ih).out)) → El s9
+Nat-ble-eq_true_of_le-match_1_7 =
+  let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ n.
+  let s3 : El (s1 n n) = (Nat-Le-refl {n = n}).out in
+  λ funType_1.
+  let s4 = Nat-Le-Belowᵖ {n = n} {motive = funType_1} in
+  let s5 = Nat-Le-Below {n = n} {motive = funType_1} in
+  let s6 : Ω = s4 n s3 in
+  let s7 = El s6 in
+  let s8 : s7 = (Nat-Le-Below-refl {n = n} {motive = funType_1}).out in
+  λ motive. λ m. λ h. λ below.
+  let s9 : Ω = motive m h.out below.out in
+  λ h_1. λ h_2.
+  let s10 = El (Nat-Leᵖ n n) in
+  let s11 : Coded {0} s10 = El-coded' (Nat-Leᵖ n n) in
+  let s12 : Coded {0} s7 = El-coded' s6 in
+  let s13 : Ω = s1 n m in
+  let s14 = El s13 in
+  let s15 : Coded {0} s14 = El-coded' s13 in
+  let s16 : Ω = s4 m h.out in
+  let s17 = El s16 in
+  let s18 : Coded {0} s17 = El-coded' s16 in
+  let s19 = El (HEqᵖ {0} {α = s14} ⦃c = s15⦄ h.out {β = El (Nat-Leᵖ n m)} ⦃d = El-coded' (Nat-Leᵖ
+  n m)⦄ h.out) in
+  let s20 = El (HEqᵖ {0} {α = s14} ⦃c = s15⦄ h.out {β = s10} ⦃d = s11⦄ s3) in
+  let s21 = El (HEqᵖ {0} {α = s17} ⦃c = s18⦄ below.out {β = s17} ⦃d = s18⦄ below.out) in
+  let s22 : Ω = Allᵖ {0} s21 (λ _. s9) in
+  let s23 = El (HEqᵖ {0} {α = s17} ⦃c = s18⦄ below.out {β = s7} ⦃d = s12⦄ s8) in
+  let s24 : Ω = Allᵖ {0} s23 (λ _. s9) in
+  ∀ᵖ_elim {0} s21 (λ _. s9) (∀ᵖ_elim {0} s19 (λ _. s22) (∀ᵖ_elim {0} (El (Eqᵖ {0} ℕ m m)) (λ _. Allᵖ {0}
+  s19 (λ _. s22)) (Nat-Le-Below-cases_on n funType_1 (λ a t x.
+  let s25 : Ω = s4 a t in
+  Allᵖ {0} (El (Eqᵖ {0} ℕ m a)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s14} ⦃c = s15⦄ h.out {β = El
+  (Nat-Leᵖ n a)} ⦃d = El-coded' (Nat-Leᵖ n a)⦄ t)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s17} ⦃c = s18⦄
+  below.out {β = El s25} ⦃d = El-coded' s25⦄ x)) (λ _. s9)))) m (record { out = h.out }) below (∀ᵖ_intro {0}
+  (El (Eqᵖ {0} ℕ m n)) (λ _. Allᵖ {0} s20 (λ _. s24)) (λ h1. ∀ᵖ_intro {0} s20 (λ _. s24) (λ h2. ∀ᵖ_intro {0}
+  s23 (λ _. s9) ((coe 1 0 (i.
+  let s25 = ≡ᵖ_elim {0} ℕ ℕ_coded m n h1 i in
+  let s26 = s1 n s25 in
+  (h3 : s2 n s25) →
+  let s27 = s4 s25 h3.out in
+  (below1 : s5 s25 h3.out) → El (HEqᵖ {0} {α = El s26} ⦃c = El-coded' s26⦄ h3.out {β = s10} ⦃d = s11⦄
+  s3) → El (HEqᵖ {0} {α = El s27} ⦃c = El-coded' s27⦄ below1.out {β = s7} ⦃d = s12⦄ s8) → El (motive
+  s25 h3.out below1.out)) (λ _ below1 _.
+  let below2 : s5 n s3 = below1 in λ _. h_1 Unit-unit)) h below h2)))) (λ m1 a ih a_ih.
+  let s25 = El (Nat-Leᵖ n (suc m1)) in
+  let s26 : Coded {0} s25 = El-coded' (Nat-Leᵖ n (suc m1)) in
+  let s27 : s25 = (Nat-Le-step {n = n} {m = m1} a).out in
+  let s28 = El (HEqᵖ {0} {α = s14} ⦃c = s15⦄ h.out {β = s25} ⦃d = s26⦄ s27) in
+  let s29 : Ω = s4 (suc m1) s27 in
+  let s30 = El s29 in
+  let s31 : Coded {0} s30 = El-coded' s29 in
+  let s32 : s30 = (Nat-Le-Below-step {n = n} {motive = funType_1} {m = m1} a ih a_ih).out in
+  let s33 = El (HEqᵖ {0} {α = s17} ⦃c = s18⦄ below.out {β = s30} ⦃d = s31⦄ s32) in
+  let s34 : Ω = Allᵖ {0} s33 (λ _. s9) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ m (suc m1))) (λ _. Allᵖ {0} s28 (λ _. s34)) (λ h1. ∀ᵖ_intro {0} s28
+  (λ _. s34) (λ h2. ∀ᵖ_intro {0} s33 (λ _. s9) ((coe 1 0 (i.
+  let s35 = ≡ᵖ_elim {0} ℕ ℕ_coded m (suc m1) h1 i in
+  let s36 = s1 n s35 in
+  (h3 : s2 n s35) →
+  let s37 = s4 s35 h3.out in
+  (below1 : s5 s35 h3.out) → El (HEqᵖ {0} {α = El s36} ⦃c = El-coded' s36⦄ h3.out {β = s25} ⦃d = s26⦄
+  s27) → El (HEqᵖ {0} {α = El s37} ⦃c = El-coded' s37⦄ below1.out {β = s30} ⦃d = s31⦄ s32) → El
+  (motive s35 h3.out below1.out)) (λ _ below1 _.
+  let below2 : s5 (suc m1) s27 = below1 in λ _. h_2 m1 a ih a_ih)) h below h2))))) (≡ᵖ_intro {0} ℕ m m (λ _. m)))
+  (HEq-refl {0} {α = s14} ⦃cα = s15⦄ h.out)) (HEq-refl {0} {α = s17} ⦃cα = s18⦄ below.out)
+
+abbrev pub Nat-ble_self_eq_true-f : (x : ℕ) → (f : Nat-Below {0} {motive = λ x1. El (Eqᵖ {0} Bool (Nat-ble
+    x1 x1) true)} ⦃cmotive = λ x1. El-coded' (Eqᵖ {0} Bool (Nat-ble x1 x1) true)⦄ x) → ◌≡◌ {0} {A = Bool}
+    (Nat-ble x x) true
+Nat-ble_self_eq_true-f = λ x. λ f. Nat-cases_on {0} {motive = λ x1. Nat-Below {0} {motive = λ x2. El (Eqᵖ {0}
+  Bool (Nat-ble x2 x2) true)} ⦃cmotive = λ x2. El-coded' (Eqᵖ {0} Bool (Nat-ble x2 x2) true)⦄ x1 → ◌≡◌ {0}
+  {A = Bool} (Nat-ble x1 x1) true} x (λ _ _. Nat-ble 0 0) (λ x1 x2. ≡ᵖ_elim {0} Bool Bool-coded (Nat-ble (suc
+  x1) (suc x1)) true x2.fst) f
+
+abbrev pub Nat-ble_self_eq_true : (n : ℕ) → ◌≡◌ {0} {A = Bool} (Nat-ble n n) true
+Nat-ble_self_eq_true = λ n. ≡ᵖ_elim {0} Bool Bool-coded (Nat-ble n n) true (Nat-brec_on {0} {motive = λ n1. El
+  (Eqᵖ {0} Bool (Nat-ble n1 n1) true)} ⦃cmotive = λ n1. El-coded' (Eqᵖ {0} Bool (Nat-ble n1 n1) true)⦄
+  n (λ n1 f. ≡ᵖ_intro {0} Bool (Nat-ble n1 n1) true (Nat-ble_self_eq_true-f n1 f)))
+
+abbrev pub Nat-ble-succ-eq_true-match_1_1 : (motive : (n : ℕ) → (x1 : ℕ) → El (Eqᵖ {0} Bool (Nat-ble n
+    x1) true) → Ω) → (x : ℕ) → (x' : ℕ) → (x'' : ◌≡◌ {0} {A = Bool} (Nat-ble x x') true) →
+    (h_1 : (x1 : ℕ) → (h : ◌≡◌ {0} {A = Bool} (Nat-ble 0 x1) true) → El (motive 0 x1 (≡ᵖ_intro {0}
+    Bool (Nat-ble 0 x1) true h))) → (h_2 : (x1 : ℕ) → (x'1 : ℕ) →
+    let s1 : Bool = Nat-ble (suc x1) (suc x'1) in
+    (h : ◌≡◌ {0} {A = Bool} s1 true) → El (motive (suc x1) (suc x'1) (≡ᵖ_intro {0} Bool s1 true h))) →
+    El (motive x x' (≡ᵖ_intro {0} Bool (Nat-ble x x') true x''))
+Nat-ble-succ-eq_true-match_1_1 = λ motive. λ x. λ x'. λ x''. λ h_1. λ h_2. Nat-cases_on {0} {motive = λ x1. (h : ◌≡◌ {0}
+  {A = Bool} (Nat-ble x1 x') true) → El (motive x1 x' (≡ᵖ_intro {0} Bool (Nat-ble x1 x') true h))} x (h_1
+  x') (λ n. Nat-cases_on {0} {motive = λ x1. (h : ◌≡◌ {0} {A = Bool} (Nat-ble (suc n) x1) true) → El (motive
+  (suc n) x1 (≡ᵖ_intro {0} Bool (Nat-ble (suc n) x1) true h))} x' (λ h. void {0} (El (motive (suc n) zero (≡ᵖ_intro {0}
+  Bool (Nat-ble (suc n) zero) true h))) (⊥ᵖ_elim (no_confusion_of_nat {0} {α = Bool} Bool-ctor_idx {a = true}
+  {b = false} (Eq-symm {0} {α = Bool} {a = Nat-ble (suc n) zero} {b = true} h)))) (h_2 n)) x''
+
+abbrev pub Nat-ble-succ-eq_true-f : (x : ℕ) →
+    let s1 = Nat-Below {0} {motive = λ x1. El (Allᵖ {0} ℕ (λ x2. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble x1
+    x2) true)) (λ _. Eqᵖ {0} Bool (Nat-ble x1 (suc x2)) true)))} ⦃cmotive = λ x1. El-coded' (Allᵖ {0} ℕ
+    (λ x2. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble x1 x2) true)) (λ _. Eqᵖ {0} Bool (Nat-ble x1 (suc x2)) true)))⦄
+    x in
+    (f : s1) → (x' : ℕ) →
+    let s2 : Bool = Nat-ble x (suc x') in
+    (x'' : ◌≡◌ {0} {A = Bool} (Nat-ble x x') true) → ◌≡◌ {0} {A = Bool} s2 true
+Nat-ble-succ-eq_true-f = λ x.
+  let s1 = Nat-Below {0} {motive = λ x1. El (Allᵖ {0} ℕ (λ x2. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble x1
+  x2) true)) (λ _. Eqᵖ {0} Bool (Nat-ble x1 (suc x2)) true)))} ⦃cmotive = λ x1. El-coded' (Allᵖ {0} ℕ
+  (λ x2. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble x1 x2) true)) (λ _. Eqᵖ {0} Bool (Nat-ble x1 (suc x2)) true)))⦄
+  x in
+  λ f. λ x'.
+  let s2 : Bool = Nat-ble x (suc x') in
+  λ x''. ≡ᵖ_elim {0} Bool Bool-coded s2 true (∀ᵖ_elim {0} s1 (λ _. Eqᵖ {0} Bool s2 true) (Nat-ble-succ-eq_true-match_1_1
+  (λ x1 x2 _. Allᵖ {0} (Nat-Below {0} {motive = λ x3. El (Allᵖ {0} ℕ (λ x4. Allᵖ {0} (El (Eqᵖ {0} Bool
+  (Nat-ble x3 x4) true)) (λ _. Eqᵖ {0} Bool (Nat-ble x3 (suc x4)) true)))} ⦃cmotive = λ x3. El-coded' (Allᵖ {0}
+  ℕ (λ x4. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble x3 x4) true)) (λ _. Eqᵖ {0} Bool (Nat-ble x3 (suc x4))
+  true)))⦄ x1) (λ _. Eqᵖ {0} Bool (Nat-ble x1 (suc x2)) true)) x x' x'' (λ x1 _.
+  let s3 : Bool = Nat-ble 0 (suc x1) in
+  ∀ᵖ_intro {0} (Nat-Below {0} {motive = λ x2. El (Allᵖ {0} ℕ (λ x3. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble
+  x2 x3) true)) (λ _. Eqᵖ {0} Bool (Nat-ble x2 (suc x3)) true)))} ⦃cmotive = λ x2. El-coded' (Allᵖ {0} ℕ
+  (λ x3. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble x2 x3) true)) (λ _. Eqᵖ {0} Bool (Nat-ble x2 (suc x3)) true)))⦄
+  0) (λ _. Eqᵖ {0} Bool s3 true) (λ _. ≡ᵖ_intro {0} Bool s3 true (λ _. s3))) (λ x1 x2 h. ∀ᵖ_intro {0}
+  (Nat-Below {0} {motive = λ x3. El (Allᵖ {0} ℕ (λ x4. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble x3 x4) true))
+  (λ _. Eqᵖ {0} Bool (Nat-ble x3 (suc x4)) true)))} ⦃cmotive = λ x3. El-coded' (Allᵖ {0} ℕ (λ x4. Allᵖ {0}
+  (El (Eqᵖ {0} Bool (Nat-ble x3 x4) true)) (λ _. Eqᵖ {0} Bool (Nat-ble x3 (suc x4)) true)))⦄ (suc x1)) (λ _. Eqᵖ {0}
+  Bool (Nat-ble (suc x1) (suc (suc x2))) true) (λ x3. ∀ᵖ_elim {0} (El (Eqᵖ {0} Bool (Nat-ble x1 x2) true))
+  (λ _. Eqᵖ {0} Bool (Nat-ble x1 (suc x2)) true) (∀ᵖ_elim {0} ℕ (λ x4. Allᵖ {0} (El (Eqᵖ {0} Bool
+  (Nat-ble x1 x4) true)) (λ _. Eqᵖ {0} Bool (Nat-ble x1 (suc x4)) true)) x3.fst x2) (≡ᵖ_intro {0} Bool (Nat-ble
+  (suc x1) (suc x2)) true h)))) f)
+
+abbrev pub Nat-ble-succ-eq_true : (n : ℕ) → (m : ℕ) →
+    let s1 : Bool = Nat-ble n m in
+    let s2 : Bool = Nat-ble n (suc m) in
+    (a : ◌≡◌ {0} {A = Bool} s1 true) → ◌≡◌ {0} {A = Bool} s2 true
+Nat-ble-succ-eq_true = λ n. λ m.
+  let s1 : Bool = Nat-ble n m in
+  let s2 : Bool = Nat-ble n (suc m) in
+  λ a. ≡ᵖ_elim {0} Bool Bool-coded s2 true (∀ᵖ_elim {0} (El (Eqᵖ {0} Bool s1 true)) (λ _. Eqᵖ {0}
+  Bool s2 true) (∀ᵖ_elim {0} ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble n m1) true)) (λ _. Eqᵖ {0}
+  Bool (Nat-ble n (suc m1)) true)) (Nat-brec_on {0} {motive = λ n1. El (Allᵖ {0} ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0}
+  Bool (Nat-ble n1 m1) true)) (λ _. Eqᵖ {0} Bool (Nat-ble n1 (suc m1)) true)))} ⦃cmotive = λ n1. El-coded'
+  (Allᵖ {0} ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble n1 m1) true)) (λ _. Eqᵖ {0} Bool (Nat-ble n1
+  (suc m1)) true)))⦄ n (λ n1 f. ∀ᵖ_intro {0} ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-ble n1 m1) true))
+  (λ _. Eqᵖ {0} Bool (Nat-ble n1 (suc m1)) true)) (λ x. ∀ᵖ_intro {0} (El (Eqᵖ {0} Bool (Nat-ble n1 x)
+  true)) (λ _. Eqᵖ {0} Bool (Nat-ble n1 (suc x)) true) (λ x1. ≡ᵖ_intro {0} Bool (Nat-ble n1 (suc x)) true
+  (Nat-ble-succ-eq_true-f n1 f x (≡ᵖ_elim {0} Bool Bool-coded (Nat-ble n1 x) true x1)))))) m) (≡ᵖ_intro {0}
+  Bool s1 true a))
+
+abbrev pub Nat-ble-eq_true_of_le : (n : ℕ) → (m : ℕ) → (h : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄
+    n m) → ◌≡◌ {0} {A = Bool} (Nat-ble n m) true
+Nat-ble-eq_true_of_le = λ n. λ m. λ h. ≡ᵖ_elim {0} Bool Bool-coded (Nat-ble n m) true (Nat-Le-brec_on n (λ m1 _. Eqᵖ {0}
+  Bool (Nat-ble n m1) true) m (record { out = h.out }) (λ m1 h1 x. Nat-ble-eq_true_of_le-match_1_7 n (λ m2 _. Eqᵖ {0}
+  Bool (Nat-ble n m2) true) (λ m2 _ _. Eqᵖ {0} Bool (Nat-ble n m2) true) m1 (record { out = h1.out }) x (λ _. ≡ᵖ_intro {0}
+  Bool (Nat-ble n n) true (Nat-ble_self_eq_true n)) (λ m2 _ _ x1. ≡ᵖ_intro {0} Bool (Nat-ble n (suc m2)) true
+  (Nat-ble-succ-eq_true n m2 (≡ᵖ_elim {0} Bool Bool-coded (Nat-ble n m2) true x1)))))
+
+abbrev pub Nat-not_le_of_not_ble-eq_true : (n m : ℕ) (h : ◌≡◌ {0} {A = Bool} (Nat-ble n m) true → ⊥) →
+    ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ n m → ⊥
+Nat-not_le_of_not_ble-eq_true n m h = λ h'. h (Nat-ble-eq_true_of_le n m h')
+
+abbrev pub Nat-dec_le : (n m : ℕ) → Decidable ((inst_le_nat).le n m)
+Nat-dec_le n m =
+  let s1 = (inst_le_nat).le n m in
+  record { decide = Nat-ble n m; reflects_decide = record { out = Nat-dec_eq-match_1 (λ x. Bool-Reflectsᵖ x s1)
+  (Nat-ble n m) (λ h. (Nat-le_of_ble-eq_true n m h).out) (λ h. ¬ᵖ_intro s1 (λ x. Nat-not_le_of_not_ble-eq_true
+  n m (λ h'. ⊥ᵖ_elim (Bool-no_confusion-⁰ Falseᵖ true false (coe 0 1 (i. ◌≡◌ {0} {A = Bool} (h' i)
+  false) h)).out) (record { out = x }))) } }
+
+abbrev pub Nat-le_trans-match_1_10 :
+    let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+    let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (n : ℕ) → (m : ℕ) →
+    let s3 = El (s1 n m) in
+    let s4 = s2 n m in
+    let s5 : El (s1 m m) = (Nat-Le-refl {n = m}).out in
+    (funType_1 : (k1 : ℕ) → s3 → El (s1 m k1) → Ω) →
+    let s6 : (k1 : ℕ) → El (Nat-Leᵖ m k1) → Ω = λ k1 x1. Allᵖ {0} s3 (λ x2. funType_1 k1 x2 x1) in
+    let s7 : Ω = Nat-Le-Belowᵖ {n = m} {motive = s6} m s5 in
+    let s8 = El s7 in
+    let s9 : s8 = (Nat-Le-Below-refl {n = m} {motive = s6}).out in
+    (motive : (k1 : ℕ) → s3 → (x1 : El (s1 m k1)) → El (Nat-Le-Belowᵖ {n = m} {motive = s6} k1 x1) →
+    Ω) → (k : ℕ) → (x : s4) → (x' : s2 m k) → (below : Nat-Le-Below {n = m} {motive = s6} k x'.out) →
+    let s10 : Ω = motive k x.out x'.out below.out in
+    (h_1 : (h : s4) → El (motive m h.out s5 s9)) → (h_2 : (h : s4) → (m1 : ℕ) → (h₂ : Nat-Le m m1) →
+    (ih : Nat-Le-Below {n = m} {motive = s6} m1 h₂.out) → (a_ih : (x1 : s4) → El (funType_1 m1 x1.out h₂.out)) →
+    El (motive (suc m1) h.out (Nat-Le-step {n = m} {m = m1} h₂).out (Nat-Le-Below-step {n = m} {motive = s6} {m = m1}
+    h₂ ih (∀ᵖ_intro {0} s3 (λ x1. funType_1 m1 x1 h₂.out) (λ x1. a_ih (record { out = x1 })))).out)) →
+    El s10
+Nat-le_trans-match_1_10 =
+  let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ n. λ m.
+  let s3 = El (s1 n m) in
+  let s4 = s2 n m in
+  let s5 : El (s1 m m) = (Nat-Le-refl {n = m}).out in
+  λ funType_1.
+  let s6 : (k1 : ℕ) → El (Nat-Leᵖ m k1) → Ω = λ k1 x1. Allᵖ {0} s3 (λ x2. funType_1 k1 x2 x1) in
+  let s7 : Ω = Nat-Le-Belowᵖ {n = m} {motive = s6} m s5 in
+  let s8 = El s7 in
+  let s9 : s8 = (Nat-Le-Below-refl {n = m} {motive = s6}).out in
+  λ motive. λ k. λ x. λ x'. λ below.
+  let s10 : Ω = motive k x.out x'.out below.out in
+  λ h_1. λ h_2.
+  let s11 = El (Nat-Leᵖ m m) in
+  let s12 : Coded {0} s11 = El-coded' (Nat-Leᵖ m m) in
+  let s13 : Coded {0} s8 = El-coded' s7 in
+  let s14 : Ω = s1 m k in
+  let s15 = El s14 in
+  let s16 : Coded {0} s15 = El-coded' s14 in
+  let s17 : Ω = Nat-Le-Belowᵖ {n = m} {motive = s6} k x'.out in
+  let s18 = El s17 in
+  let s19 : Coded {0} s18 = El-coded' s17 in
+  let s20 = El (HEqᵖ {0} {α = s15} ⦃c = s16⦄ x'.out {β = El (Nat-Leᵖ m k)} ⦃d = El-coded' (Nat-Leᵖ
+  m k)⦄ x'.out) in
+  let s21 = El (HEqᵖ {0} {α = s15} ⦃c = s16⦄ x'.out {β = s11} ⦃d = s12⦄ s5) in
+  let s22 = El (HEqᵖ {0} {α = s18} ⦃c = s19⦄ below.out {β = s18} ⦃d = s19⦄ below.out) in
+  let s23 : Ω = Allᵖ {0} s22 (λ _. s10) in
+  let s24 = El (HEqᵖ {0} {α = s18} ⦃c = s19⦄ below.out {β = s8} ⦃d = s13⦄ s9) in
+  let s25 : Ω = Allᵖ {0} s24 (λ _. s10) in
+  ∀ᵖ_elim {0} s22 (λ _. s10) (∀ᵖ_elim {0} s20 (λ _. s23) (∀ᵖ_elim {0} (El (Eqᵖ {0} ℕ k k)) (λ _. Allᵖ {0}
+  s20 (λ _. s23)) (Nat-Le-Below-cases_on m s6 (λ a t x1.
+  let s26 : Ω = Nat-Le-Belowᵖ {n = m} {motive = s6} a t in
+  Allᵖ {0} (El (Eqᵖ {0} ℕ k a)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s15} ⦃c = s16⦄ x'.out {β = El
+  (Nat-Leᵖ m a)} ⦃d = El-coded' (Nat-Leᵖ m a)⦄ t)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s18} ⦃c = s19⦄
+  below.out {β = El s26} ⦃d = El-coded' s26⦄ x1)) (λ _. s10)))) k (record { out = x'.out }) below (∀ᵖ_intro {0}
+  (El (Eqᵖ {0} ℕ k m)) (λ _. Allᵖ {0} s21 (λ _. s25)) (λ h. ∀ᵖ_intro {0} s21 (λ _. s25) (λ h1. ∀ᵖ_intro {0}
+  s24 (λ _. s10) ((coe 1 0 (i.
+  let s26 = ≡ᵖ_elim {0} ℕ ℕ_coded k m h i in
+  let s27 = s1 m s26 in
+  (x1 : s2 m s26) →
+  let s28 = Nat-Le-Belowᵖ {n = m} {motive = s6} s26 x1.out in
+  (below1 : Nat-Le-Below {n = m} {motive = s6} s26 x1.out) → El (HEqᵖ {0} {α = El s27} ⦃c = El-coded' s27⦄
+  x1.out {β = s11} ⦃d = s12⦄ s5) → El (HEqᵖ {0} {α = El s28} ⦃c = El-coded' s28⦄ below1.out {β = s8}
+  ⦃d = s13⦄ s9) → El (motive s26 x.out x1.out below1.out)) (λ _ below1 _.
+  let below2 : Nat-Le-Below {n = m} {motive = s6} m s5 = below1 in λ _. h_1 x)) x' below h1)))) (λ m1 a ih a_ih.
+  let s26 = El (Nat-Leᵖ m (suc m1)) in
+  let s27 : Coded {0} s26 = El-coded' (Nat-Leᵖ m (suc m1)) in
+  let s28 : s26 = (Nat-Le-step {n = m} {m = m1} a).out in
+  let s29 = El (HEqᵖ {0} {α = s15} ⦃c = s16⦄ x'.out {β = s26} ⦃d = s27⦄ s28) in
+  let s30 : Ω = Nat-Le-Belowᵖ {n = m} {motive = s6} (suc m1) s28 in
+  let s31 = El s30 in
+  let s32 : Coded {0} s31 = El-coded' s30 in
+  let s33 : s31 = (Nat-Le-Below-step {n = m} {motive = s6} {m = m1} a ih a_ih).out in
+  let s34 = El (HEqᵖ {0} {α = s18} ⦃c = s19⦄ below.out {β = s31} ⦃d = s32⦄ s33) in
+  let s35 : Ω = Allᵖ {0} s34 (λ _. s10) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ k (suc m1))) (λ _. Allᵖ {0} s29 (λ _. s35)) (λ h. ∀ᵖ_intro {0} s29
+  (λ _. s35) (λ h1. ∀ᵖ_intro {0} s34 (λ _. s10) ((coe 1 0 (i.
+  let s36 = ≡ᵖ_elim {0} ℕ ℕ_coded k (suc m1) h i in
+  let s37 = s1 m s36 in
+  (x1 : s2 m s36) →
+  let s38 = Nat-Le-Belowᵖ {n = m} {motive = s6} s36 x1.out in
+  (below1 : Nat-Le-Below {n = m} {motive = s6} s36 x1.out) → El (HEqᵖ {0} {α = El s37} ⦃c = El-coded' s37⦄
+  x1.out {β = s26} ⦃d = s27⦄ s28) → El (HEqᵖ {0} {α = El s38} ⦃c = El-coded' s38⦄ below1.out {β = s31}
+  ⦃d = s32⦄ s33) → El (motive s36 x.out x1.out below1.out)) (λ _ below1 _.
+  let below2 : Nat-Le-Below {n = m} {motive = s6} (suc m1) s28 = below1 in λ _. h_2 x m1 a ih (λ x1. ∀ᵖ_elim {0}
+  s3 (λ x2. funType_1 m1 x2 a.out) a_ih x1.out))) x' below h1))))) (≡ᵖ_intro {0} ℕ k k (λ _. k))) (HEq-refl {0}
+  {α = s15} ⦃cα = s16⦄ x'.out)) (HEq-refl {0} {α = s18} ⦃cα = s19⦄ below.out)
+
+abbrev pub Nat-le_trans :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (n : ℕ) → (m : ℕ) → (k : ℕ) → (a : s1 n m) → (a' : s1 m k) → s1 n k
+Nat-le_trans =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ n. λ m. λ k. λ a. λ a'.
+  let s2 = El ((inst_le_nat).le n m) in
+  record { out = ∀ᵖ_elim {0} s2 (λ _. (inst_le_nat).le n k) (Nat-Le-brec_on m (λ k1 _. Allᵖ {0} s2 (λ _. (inst_le_nat).le
+  n k1)) k (record { out = a'.out }) (λ k1 x x1. ∀ᵖ_intro {0} s2 (λ _. (inst_le_nat).le n k1) (λ x2. Nat-le_trans-match_1_10
+  n m (λ k2 _ _. (inst_le_nat).le n k2) (λ k2 _ _ _. (inst_le_nat).le n k2) k1 (record { out = x2 }) (record {
+  out = x.out }) x1 (λ h. h.out) (λ h m1 _ _ a_ih. (Nat-Le-step {n = n} {m = m1} (record { out = a_ih h })).out))))
+  a.out }
+
+abbrev pub Nat-lt_of_lt_of_le : (n m k : ℕ) (a : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ n m) (a' : ◌≤◌ {0}
+    {α = ℕ} ⦃i = inst_le_nat⦄ m k) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ n k
+Nat-lt_of_lt_of_le n m k a a' = record { out = (Nat-le_trans (suc n) m k (record { out = a.out }) a').out }
+
+abbrev pub Nat-div_rec_lemma-match_1_1 : (x y : ℕ) (motive : El (Andᵖ ((inst_lt_nat).lt 0 y) ((inst_le_nat).le
+    y x)) → Ω) (x' : (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 y) × ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄
+    y x) (h_1 : (ypos : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 y) → (ylex : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄
+    y x) → El (motive (∧ᵖ_intro ((inst_lt_nat).lt 0 y) ((inst_le_nat).le y x) (And-intro {a = (inst_lt_nat).lt
+    0 y} {b = (inst_le_nat).le y x} ypos.out ylex.out).0 (And-intro {a = (inst_lt_nat).lt 0 y} {b = (inst_le_nat).le
+    y x} ypos.out ylex.out).1))) → El (motive (∧ᵖ_intro ((inst_lt_nat).lt 0 y) ((inst_le_nat).le y x) x'.0.out
+    x'.1.out))
+Nat-div_rec_lemma-match_1_1 x y motive x' h_1 = h_1 x'.0 x'.1
+
+abbrev pub Nat-sub-lt-match_1_1 :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    let s2 = s1 0 0 in
+    (motive : (x1 : ℕ) → (x2 : ℕ) → El ((inst_lt_nat).lt 0 x1) → El ((inst_lt_nat).lt 0 x2) → Ω) →
+    (x : ℕ) → (x' : ℕ) → (x'' : s1 0 x) → (x''' : s1 0 x') → (h_1 : (x1 : ℕ) → (h1 : s2) → (x''1 : s1
+    0 x1) → El (motive 0 x1 h1.out x''1.out)) → (h_2 : (x1 : ℕ) → (x2 : s1 0 (suc x1)) → (h2 : s2) →
+    El (motive (suc x1) 0 x2.out h2.out)) → (h_3 : (x1 : ℕ) → (x'1 : ℕ) → (x2 : s1 0 (suc x1)) → (x3 : s1
+    0 (suc x'1)) → El (motive (suc x1) (suc x'1) x2.out x3.out)) → El (motive x x' x''.out x'''.out)
+Nat-sub-lt-match_1_1 =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s2 = s1 0 0 in
+  λ motive. λ x. λ x'. λ x''. λ x'''. λ h_1. λ h_2. λ h_3. Nat-cases_on {0} {motive = λ x1. (x2 : s1 0
+  x1) → El (motive x1 x' x2.out x'''.out)} x (λ x1. h_1 x' x1 x''') (λ n x1. Nat-cases_on {0} {motive = λ x2. (x3 : s1
+  0 x2) → El (motive (suc n) x2 x1.out x3.out)} x' (h_2 n x1) (λ x2. h_3 n x2 x1) x''') x''
+
+abbrev pub Nat-NoConfusionType-⁰ᵖ : (P : Ω) (t t' : ℕ) → Ω
+Nat-NoConfusionType-⁰ᵖ P t t' = elim t as (λ _. Ω) [ zero ↦ elim t' as (λ _. Ω) [ zero ↦ Allᵖ {0}
+  (El P) (λ _. P) | suc _ ↦ P ] | suc t1 ↦ elim t' as (λ _. Ω) [ zero ↦ P | suc t2 ↦ Allᵖ {0} (El (Allᵖ {0}
+  (El (Eqᵖ {0} ℕ t1 t2)) (λ _. P))) (λ _. P) ] ]
+
+pub record Nat-NoConfusionType-⁰ (P : Ω) (t t' : ℕ) : Type 0 where
+  pub out : El (Nat-NoConfusionType-⁰ᵖ P t t')
+
+abbrev pub Nat-no_confusion-⁰ : (P : Ω) → (t : ℕ) → (t' : ℕ) → (eq' : ◌≡◌ {0} {A = ℕ} t t') →
+    Nat-NoConfusionType-⁰ P t t'
+Nat-no_confusion-⁰ = λ P. λ t. λ t'. λ eq'. coe 0 1 (i. Nat-NoConfusionType-⁰ P t (eq' i)) (Nat-cases_on {0}
+  {motive = λ t1. Nat-NoConfusionType-⁰ P t1 t1} t (record { out = ∀ᵖ_intro {0} (El P) (λ _. P) (λ k. k) })
+  (λ t1.
+  let s1 = El (Eqᵖ {0} ℕ t1 t1) in
+  record { out = ∀ᵖ_intro {0} (El (Allᵖ {0} s1 (λ _. P))) (λ _. P) (λ k. ∀ᵖ_elim {0} s1 (λ _. P) k
+  (≡ᵖ_intro {0} ℕ t1 t1 (λ _. t1))) }))
+
+abbrev pub Nat-not_succ-le-zero :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (n : ℕ) → (a : s1 (suc n) 0) → ⊥
+Nat-not_succ-le-zero =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ n. λ a. (let a1 : (m : ℕ) → ◌≡◌ {0} {A = ℕ} m 0 → s1 (suc n) m → ⊥ = λ m a2 hle. ⊥ᵖ_elim
+  (∀ᵖ_elim {0} (El (Eqᵖ {0} ℕ m 0)) (λ _. Falseᵖ) (Nat-Le-cases_on (suc n) (λ m1 _. Allᵖ {0} (El (Eqᵖ {0}
+  ℕ m1 0)) (λ _. Falseᵖ)) m (record { out = hle.out }) (∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ (suc n) 0)) (λ _. Nat-NoConfusionType-⁰ᵖ
+  Falseᵖ (suc n) 0) (λ eq'. (Nat-no_confusion-⁰ Falseᵖ (suc n) 0 (≡ᵖ_elim {0} ℕ ℕ_coded (suc n) 0
+  eq')).out)) (λ m1 _. ∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ (suc m1) 0)) (λ _. Nat-NoConfusionType-⁰ᵖ Falseᵖ
+  (suc m1) 0) (λ eq'. (Nat-no_confusion-⁰ Falseᵖ (suc m1) 0 (≡ᵖ_elim {0} ℕ ℕ_coded (suc m1) 0 eq')).out)))
+  (≡ᵖ_intro {0} ℕ m 0 a2)) in a1) 0 (λ _. 0) a
+
+abbrev pub Nat-pred-le-pred-match_1_1 :
+    let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+    let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (motive : (x1 : ℕ) → (x2 : ℕ) → El (s1 x1 x2) → Ω) → (x : ℕ) → (x' : ℕ) → (x'' : s2 x x') →
+    let s3 : Ω = motive x x' x''.out in
+    (h_1 : (x1 : ℕ) → El (motive x1 x1 (Nat-Le-refl {n = x1}).out)) → (h_2 : (x1 : ℕ) → (h : Nat-Le 0
+    x1) → El (motive 0 (suc x1) (Nat-Le-step {n = 0} {m = x1} h).out)) → (h_3 : (x1 : ℕ) → (x'1 : ℕ) →
+    (h : Nat-Le (suc x1) x'1) → El (motive (suc x1) (suc x'1) (Nat-Le-step {n = suc x1} {m = x'1} h).out)) →
+    El s3
+Nat-pred-le-pred-match_1_1 =
+  let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ motive. λ x. λ x'. λ x''.
+  let s3 : Ω = motive x x' x''.out in
+  λ h_1. λ h_2. λ h_3.
+  let s4 = El (Nat-Leᵖ x x) in
+  let s5 : Coded {0} s4 = El-coded' (Nat-Leᵖ x x) in
+  let s6 : El (s1 x x) = (Nat-Le-refl {n = x}).out in
+  let s7 : Ω = s1 x x' in
+  let s8 = El s7 in
+  let s9 : Coded {0} s8 = El-coded' s7 in
+  let s10 = El (HEqᵖ {0} {α = s8} ⦃c = s9⦄ x''.out {β = El (Nat-Leᵖ x x')} ⦃d = El-coded' (Nat-Leᵖ
+  x x')⦄ x''.out) in
+  let s11 = El (HEqᵖ {0} {α = s8} ⦃c = s9⦄ x''.out {β = s4} ⦃d = s5⦄ s6) in
+  ∀ᵖ_elim {0} s10 (λ _. s3) (∀ᵖ_elim {0} (El (Eqᵖ {0} ℕ x' x')) (λ _. Allᵖ {0} s10 (λ _. s3)) (Nat-Le-cases_on
+  x (λ a x1. Allᵖ {0} (El (Eqᵖ {0} ℕ x' a)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s8} ⦃c = s9⦄ x''.out
+  {β = El (Nat-Leᵖ x a)} ⦃d = El-coded' (Nat-Leᵖ x a)⦄ x1)) (λ _. s3))) x' (record { out = x''.out })
+  (∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ x' x)) (λ _. Allᵖ {0} s11 (λ _. s3)) (λ h. ∀ᵖ_intro {0} s11 (λ _. s3)
+  ((coe 1 0 (i.
+  let s12 = ≡ᵖ_elim {0} ℕ ℕ_coded x' x h i in
+  let s13 = s1 x s12 in
+  (x1 : s2 x s12) → El (HEqᵖ {0} {α = El s13} ⦃c = El-coded' s13⦄ x1.out {β = s4} ⦃d = s5⦄ s6) →
+  El (motive x s12 x1.out)) (λ _ _. h_1 x)) x''))) (λ x1 a.
+  let s12 = El (Nat-Leᵖ x (suc x1)) in
+  let s13 : Coded {0} s12 = El-coded' (Nat-Leᵖ x (suc x1)) in
+  let s14 : s12 = (Nat-Le-step {n = x} {m = x1} a).out in
+  let s15 = El (HEqᵖ {0} {α = s8} ⦃c = s9⦄ x''.out {β = s12} ⦃d = s13⦄ s14) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ x' (suc x1))) (λ _. Allᵖ {0} s15 (λ _. s3)) (λ h. ∀ᵖ_intro {0} s15
+  (λ _. s3) ((coe 1 0 (i.
+  let s16 = ≡ᵖ_elim {0} ℕ ℕ_coded x' (suc x1) h i in
+  let s17 = s1 x s16 in
+  (x2 : s2 x s16) → El (HEqᵖ {0} {α = El s17} ⦃c = El-coded' s17⦄ x2.out {β = s12} ⦃d = s13⦄ s14) →
+  El (motive x s16 x2.out)) (λ _ _. Nat-cases_on {0} {motive = λ x2. (a1 : Nat-Le x2 x1) → El (motive x2 (suc
+  x1) (Nat-Le-step {n = x2} {m = x1} a1).out)} x (h_2 x1) (λ x2. h_3 x2 x1) a)) x'')))) (≡ᵖ_intro {0} ℕ x'
+  x' (λ _. x'))) (HEq-refl {0} {α = s8} ⦃cα = s9⦄ x''.out)
+
+abbrev pub Nat-le-succ : (n : ℕ) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ n (suc n)
+Nat-le-succ n = record { out = (Nat-Le-step {n = n} {m = n} (Nat-Le-refl {n = n})).out }
+
+abbrev pub Nat-pred-le-pred :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (n : ℕ) → (m : ℕ) → (a : s1 n m) → s1 (Nat-pred n) (Nat-pred m)
+Nat-pred-le-pred =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ n. λ m. λ a. record { out = Nat-pred-le-pred-match_1_1 (λ n1 m1 _. (inst_le_nat).le (Nat-pred n1) (Nat-pred
+  m1)) n m a (λ n1. (Nat-Le-refl {n = Nat-pred n1}).out) (λ _ h. h.out) (λ n1 m1 h.
+  let s2 : ℕ = Nat-pred (suc n1) in
+  (Nat-le_trans s2 (suc s2) (Nat-pred (suc m1)) (Nat-le-succ s2) (record { out = h.out })).out) }
+
+abbrev pub Nat-le_of_succ-le-succ : (n m : ℕ) (a : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ (suc n) (suc
+    m)) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ n m
+Nat-le_of_succ-le-succ n m a = Nat-pred-le-pred (suc n) (suc m) a
+
+abbrev pub Nat-not_succ-le_self-f :
+    let s1 = (inst_le_nat).le in
+    let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (x : ℕ) → (f : Nat-Below {0} {motive = λ x1. El (Notᵖ (s1 (suc x1) x1))} ⦃cmotive = λ x1. El-coded'
+    (Notᵖ (s1 (suc x1) x1))⦄ x) → s2 (suc x) x → ⊥
+Nat-not_succ-le_self-f =
+  let s1 = (inst_le_nat).le in
+  let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ x. λ f. Nat-cases_on {0} {motive = λ x1. Nat-Below {0} {motive = λ x2. El (Notᵖ (s1 (suc x2) x2))} ⦃cmotive = λ x2. El-coded'
+  (Notᵖ (s1 (suc x2) x2))⦄ x1 → s2 (suc x1) x1 → ⊥} x (λ _. Nat-not_succ-le-zero 0) (λ x1 x2 h. ⊥ᵖ_elim
+  (∀ᵖ_elim {0} (El (s1 (suc x1) x1)) (λ _. Falseᵖ) x2.fst (Nat-le_of_succ-le-succ (Nat-add x1 1) x1 h).out))
+  f
+
+abbrev pub Nat-not_succ-le_self : (n : ℕ) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ (suc n) n → ⊥
+Nat-not_succ-le_self = λ n.
+  let s1 = (inst_le_nat).le in
+  λ x. ¬ᵖ_elim (s1 (suc n) n) (Nat-brec_on {0} {motive = λ n1. El (Notᵖ (s1 (suc n1) n1))} ⦃cmotive = λ n1. El-coded'
+  (Notᵖ (s1 (suc n1) n1))⦄ n (λ n1 f. ¬ᵖ_intro (s1 (suc n1) n1) (λ x1. Nat-not_succ-le_self-f n1 f (record {
+  out = x1 })))) x.out
+
+abbrev pub Nat-lt_irrefl : (n : ℕ) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ n n → ⊥
+Nat-lt_irrefl n = λ x. Nat-not_succ-le_self n (record { out = x.out })
+
+abbrev pub Nat-lt-succ_of_le : (n m : ℕ) (a : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ n m) → ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ n (suc m)
+Nat-lt-succ_of_le n m a = record { out = (Nat-succ-le-succ n m a).out }
+
+abbrev pub Nat-le_refl : (n : ℕ) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ n n
+Nat-le_refl n = record { out = (Nat-Le-refl {n = n}).out }
+
+abbrev pub Nat-pred-le-match_1_1 : (motive : ℕ → Ω) (x : ℕ) (h_1 : PUnit {0} → El (motive zero)) (h_2 : (x1 : ℕ) →
+    El (motive (suc x1))) → El (motive x)
+Nat-pred-le-match_1_1 motive x h_1 h_2 = Nat-cases_on {0} {motive = λ x1. El (motive x1)} x (h_1 Unit-unit) h_2
+
+abbrev pub Nat-pred-le : (n : ℕ) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ (Nat-pred n) n
+Nat-pred-le = λ n. record { out = Nat-pred-le-match_1_1 (λ n1. (inst_le_nat).le (Nat-pred n1) n1) n (λ _. (Nat-Le-refl
+  {n = Nat-pred zero}).out) (λ n1. (Nat-le-succ (Nat-pred (suc n1))).out) }
+
+abbrev pub Nat-sub-le :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (n : ℕ) → (m : ℕ) → s1 (Nat-sub n m) n
+Nat-sub-le =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ n. λ m. Nat-rec {0} {motive = λ m1. s1 (Nat-sub n m1) n} (Nat-le_refl (Nat-sub n zero)) (λ m1. Nat-le_trans
+  (Nat-sub n (suc m1)) (Nat-sub n m1) n (Nat-pred-le (Nat-sub n m1))) m
+
+abbrev pub Nat-succ-sub-succ-eq-sub : (n : ℕ) → (m : ℕ) → ◌≡◌ {0} {A = ℕ} (Nat-sub (suc n) (suc
+    m)) (Nat-sub n m)
+Nat-succ-sub-succ-eq-sub = λ n. λ m. Nat-rec {0} {motive = λ m1. ◌≡◌ {0} {A = ℕ} (Nat-sub (suc n) (suc
+  m1)) (Nat-sub n m1)} (λ _. Nat-sub (suc n) (suc zero)) (λ _ ih i. Nat-pred (ih i)) m
+
+abbrev pub Nat-sub-lt :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (n : ℕ) → (m : ℕ) → (a : s1 0 n) → (a' : s1 0 m) → s1 (Nat-sub n m) n
+Nat-sub-lt =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ n. λ m. λ a. λ a'.
+  let s2 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  record { out = Nat-sub-lt-match_1_1 (λ n1 m1 _ _. s2 (Nat-sub n1 m1) n1) n m a a' (λ n1 h1 _. void {0} (El (s2
+  (Nat-sub 0 n1) 0)) (Nat-lt_irrefl 0 h1)) (λ n1 _ h1. void {0} (El (s2 (Nat-sub (suc n1) 0) (suc n1))) (Nat-lt_irrefl
+  0 h1)) (λ n1 m1 _ _. coe 1 0 (i. El (s2 (Nat-succ-sub-succ-eq-sub n1 m1 i) (suc n1))) (Nat-lt-succ_of_le (Nat-sub
+  n1 m1) n1 (Nat-sub-le n1 m1)).out) }
+
+abbrev pub Nat-div_rec_lemma :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (x : ℕ) → (y : ℕ) → (a : (s1 0 y) × ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ y x) → s1 (Nat-sub
+    x y) x
+Nat-div_rec_lemma =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ x. λ y. λ a. record { out = Nat-div_rec_lemma-match_1_1 x y (λ _. (inst_lt_nat).lt (Nat-sub x y) x) a (λ ypos ylex. (Nat-sub-lt
+  x y (Nat-lt_of_lt_of_le 0 y x ypos ylex) ypos).out) }
+
+abbrev pub Nat-le_of_lt-succ : (m n : ℕ) (a : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ m (suc n)) → ◌≤◌ {0}
+    {α = ℕ} ⦃i = inst_le_nat⦄ m n
+Nat-le_of_lt-succ m n a = Nat-le_of_succ-le-succ m n (record { out = a.out })
+
+abbrev pub Nat-not_lt-zero : (n : ℕ) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ n 0 → ⊥
+Nat-not_lt-zero n = λ x. Nat-not_succ-le-zero n (record { out = x.out })
+
+abbrev pub Decidable-is_true : {p : Ω} (h : El p) → Decidable p
+Decidable-is_true {p} h = record { decide = true; reflects_decide = record { out = h } }
+
+abbrev pub id {ℓu} : {α : Type ℓu} (a : α) → α
+id {α} a = a
+
+abbrev pub Or-resolve_right : (a b : Ω) (h : ◌∨₁◌ {0, 0} (El a) (El b)) (nb : El b → ⊥) → El a
+Or-resolve_right a b h nb = or_rec {0, 0, 0} (El a) (El b) (El a) (λ x _ _. x) h (λ x. x) (λ x. void {0} (El
+  a) (nb x))
+
+abbrev pub Nat-le-succ_of_le : (n m : ℕ) (h : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ n m) → ◌≤◌ {0}
+    {α = ℕ} ⦃i = inst_le_nat⦄ n (suc m)
+Nat-le-succ_of_le n m h = record { out = (Nat-Le-step {n = n} {m = m} (record { out = h.out })).out }
+
+abbrev pub Nat-eq_or_lt_of_le-f :
+    let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+    let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    let s3 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (x : ℕ) → (f : Nat-Below {0} {motive = λ x1. El (Allᵖ {0} ℕ (λ x2. Allᵖ {0} (El ((inst_le_nat).le
+    x1 x2)) (λ _. Orᵖ (Eqᵖ {0} ℕ x1 x2) (s1 x1 x2))))} ⦃cmotive = λ x1. El-coded' (Allᵖ {0} ℕ (λ x2. Allᵖ {0}
+    (El ((inst_le_nat).le x1 x2)) (λ _. Orᵖ (Eqᵖ {0} ℕ x1 x2) (s1 x1 x2))))⦄ x) → (x' : ℕ) → (x'' : s2
+    x x') → ◌∨₁◌ {0, 0} (◌≡◌ {0} {A = ℕ} x x') (s3 x x')
+Nat-eq_or_lt_of_le-f =
+  let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  let s3 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ x. λ f. λ x'. λ x''.
+  let s4 : Ω = Eqᵖ {0} ℕ zero zero in
+  let s5 : Ω = s1 zero zero in
+  Nat-cases_on {0} {motive = λ x1. s2 x1 x' → Nat-Below {0} {motive = λ x2. El (Allᵖ {0} ℕ (λ x3. Allᵖ {0}
+  (El ((inst_le_nat).le x2 x3)) (λ _. Orᵖ (Eqᵖ {0} ℕ x2 x3) (s1 x2 x3))))} ⦃cmotive = λ x2. El-coded'
+  (Allᵖ {0} ℕ (λ x3. Allᵖ {0} (El ((inst_le_nat).le x2 x3)) (λ _. Orᵖ (Eqᵖ {0} ℕ x2 x3) (s1 x2 x3))))⦄
+  x1 → ◌∨₁◌ {0, 0} (◌≡◌ {0} {A = ℕ} x1 x') (s3 x1 x')} x (Nat-cases_on {0} {motive = λ x1. s2
+  zero x1 → Nat-Below {0} {motive = λ x2. El (Allᵖ {0} ℕ (λ x3. Allᵖ {0} (El ((inst_le_nat).le x2 x3))
+  (λ _. Orᵖ (Eqᵖ {0} ℕ x2 x3) (s1 x2 x3))))} ⦃cmotive = λ x2. El-coded' (Allᵖ {0} ℕ (λ x3. Allᵖ {0}
+  (El ((inst_le_nat).le x2 x3)) (λ _. Orᵖ (Eqᵖ {0} ℕ x2 x3) (s1 x2 x3))))⦄ zero → ◌∨₁◌ {0, 0}
+  (◌≡◌ {0} {A = ℕ} zero x1) (s3 zero x1)} x' (λ _ _. ∨ᵖ_elim {0, 0} s4 s5 (◌≡◌ {0} {A = ℕ}
+  zero zero) (s3 zero zero) (≡ᵖ_elim {0} ℕ ℕ_coded zero zero) (λ x1. record { out = x1 }) (∨ᵖ_intro {0, 0}
+  s4 s5 (El s4) (El s5) (λ x1. x1) (λ x1. x1) (Or-inl {a = s4} {b = s5} (≡ᵖ_intro {0} ℕ zero zero (λ _. zero)))))
+  (λ x1 _ _.
+  let s6 : Ω = Eqᵖ {0} ℕ zero (suc x1) in
+  let s7 : Ω = s1 zero (suc x1) in
+  ∨ᵖ_elim {0, 0} s6 s7 (◌≡◌ {0} {A = ℕ} zero (suc x1)) (s3 zero (suc x1)) (≡ᵖ_elim {0} ℕ ℕ_coded
+  zero (suc x1)) (λ x2. record { out = x2 }) (∨ᵖ_intro {0, 0} s6 s7 (El s6) (El s7) (λ x2. x2) (λ x2. x2)
+  (Or-inr {a = s6} {b = s7} (Nat-succ-le-succ zero x1 (Nat-zero-le x1)).out)))) (λ x1. Nat-cases_on {0} {motive = λ x2. s2
+  (suc x1) x2 → Nat-Below {0} {motive = λ x3. El (Allᵖ {0} ℕ (λ x4. Allᵖ {0} (El ((inst_le_nat).le x3
+  x4)) (λ _. Orᵖ (Eqᵖ {0} ℕ x3 x4) (s1 x3 x4))))} ⦃cmotive = λ x3. El-coded' (Allᵖ {0} ℕ (λ x4. Allᵖ {0}
+  (El ((inst_le_nat).le x3 x4)) (λ _. Orᵖ (Eqᵖ {0} ℕ x3 x4) (s1 x3 x4))))⦄ (suc x1) → ◌∨₁◌ {0, 0}
+  (◌≡◌ {0} {A = ℕ} (suc x1) x2) (s3 (suc x1) x2)} x' (λ h _. void {0} (◌∨₁◌ {0, 0} (◌≡◌ {0}
+  {A = ℕ} (suc x1) zero) (s3 (suc x1) zero)) (Nat-not_succ-le-zero x1 h)) (λ x2 h x3.
+  let s6 : Ω = s1 x1 x2 in
+  let s7 = ◌≡◌ {0} {A = ℕ} (suc x1) (suc x2) in
+  let s8 = s3 (suc x1) (suc x2) in
+  let s9 : Ω = Eqᵖ {0} ℕ (suc x1) (suc x2) in
+  let s10 : Ω = s1 (suc x1) (suc x2) in
+  let s11 = ≡ᵖ_elim {0} ℕ ℕ_coded (suc x1) (suc x2) in
+  let s12 = El s9 in
+  let s13 = El s10 in
+  or_recᵖ {0} (Eqᵖ {0} ℕ x1 x2) s6 (◌∨₁◌ {0, 0} s7 s8) (or-prop {0, 0} s7 s8) (∀ᵖ_elim {0} (El
+  ((inst_le_nat).le x1 x2)) (λ _. Orᵖ (Eqᵖ {0} ℕ x1 x2) s6) (∀ᵖ_elim {0} ℕ (λ x4. Allᵖ {0} (El ((inst_le_nat).le
+  x1 x4)) (λ _. Orᵖ (Eqᵖ {0} ℕ x1 x4) (s1 x1 x4))) x3.fst x2) (Nat-le_of_succ-le-succ x1 x2 h).out) (λ h1. ∨ᵖ_elim {0, 0}
+  s9 s10 s7 s8 s11 (λ x4. record { out = x4 }) (∨ᵖ_intro {0, 0} s9 s10 s12 s13 (λ x4. x4) (λ x4. x4) (Or-inl
+  {a = s9} {b = s10} (≡ᵖ_intro {0} ℕ (suc x1) (suc x2) (λ i. suc (≡ᵖ_elim {0} ℕ ℕ_coded x1 x2 h1
+  i)))))) (λ h1. ∨ᵖ_elim {0, 0} s9 s10 s7 s8 s11 (λ x4. record { out = x4 }) (∨ᵖ_intro {0, 0} s9 s10 s12
+  s13 (λ x4. x4) (λ x4. x4) (Or-inr {a = s9} {b = s10} (Nat-succ-le-succ (Nat-add x1 1) x2 (record { out = h1 })).out)))))
+  x'' f
+
+abbrev pub Nat-eq_or_lt_of_le :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (n : ℕ) → (m : ℕ) →
+    let s2 = ◌≡◌ {0} {A = ℕ} n m in
+    let s3 = s1 n m in
+    (a : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ n m) → ◌∨₁◌ {0, 0} s2 s3
+Nat-eq_or_lt_of_le =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ n. λ m.
+  let s2 = ◌≡◌ {0} {A = ℕ} n m in
+  let s3 = s1 n m in
+  λ a.
+  let s4 : Ω = (inst_lt_nat).lt n m in
+  ∨ᵖ_elim {0, 0} (Eqᵖ {0} ℕ n m) s4 s2 s3 (≡ᵖ_elim {0} ℕ ℕ_coded n m) (λ x. record { out = x })
+  (∀ᵖ_elim {0} (El ((inst_le_nat).le n m)) (λ _. Orᵖ (Eqᵖ {0} ℕ n m) s4) (∀ᵖ_elim {0} ℕ (λ m1. Allᵖ {0}
+  (El ((inst_le_nat).le n m1)) (λ _. Orᵖ (Eqᵖ {0} ℕ n m1) ((inst_lt_nat).lt n m1))) (Nat-brec_on {0} {motive = λ n1. El
+  (Allᵖ {0} ℕ (λ m1. Allᵖ {0} (El ((inst_le_nat).le n1 m1)) (λ _. Orᵖ (Eqᵖ {0} ℕ n1 m1) ((inst_lt_nat).lt
+  n1 m1))))} ⦃cmotive = λ n1. El-coded' (Allᵖ {0} ℕ (λ m1. Allᵖ {0} (El ((inst_le_nat).le n1 m1)) (λ _. Orᵖ
+  (Eqᵖ {0} ℕ n1 m1) ((inst_lt_nat).lt n1 m1))))⦄ n (λ n1 f. ∀ᵖ_intro {0} ℕ (λ m1. Allᵖ {0} (El ((inst_le_nat).le
+  n1 m1)) (λ _. Orᵖ (Eqᵖ {0} ℕ n1 m1) ((inst_lt_nat).lt n1 m1))) (λ x.
+  let s5 : Ω = (inst_lt_nat).lt n1 x in
+  ∀ᵖ_intro {0} (El ((inst_le_nat).le n1 x)) (λ _. Orᵖ (Eqᵖ {0} ℕ n1 x) s5) (λ x1. ∨ᵖ_intro {0, 0}
+  (Eqᵖ {0} ℕ n1 x) s5 (◌≡◌ {0} {A = ℕ} n1 x) (s1 n1 x) (≡ᵖ_intro {0} ℕ n1 x) (λ x2. x2.out) (Nat-eq_or_lt_of_le-f
+  n1 f x (record { out = x1 })))))) m) a.out)
+
+abbrev pub Nat-lt_or_ge-f :
+    let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+    let s2 = ◌≥ᵖ◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    let s3 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    let s4 = ◌≥◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (n : ℕ) → (m : ℕ) → (f : Nat-Below {0} {motive = λ m1. El (Orᵖ (s1 n m1) (s2 n m1))} ⦃cmotive = λ m1. El-coded'
+    (Orᵖ (s1 n m1) (s2 n m1))⦄ m) → ◌∨₁◌ {0, 0} (s3 n m) (s4 n m)
+Nat-lt_or_ge-f =
+  let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  let s2 = ◌≥ᵖ◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  let s3 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s4 = ◌≥◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ n. λ m. λ f.
+  let s5 : Ω = s1 n zero in
+  let s6 : Ω = s2 n zero in
+  Nat-cases_on {0} {motive = λ m1. Nat-Below {0} {motive = λ m2. El (Orᵖ (s1 n m2) (s2 n m2))} ⦃cmotive = λ m2. El-coded'
+  (Orᵖ (s1 n m2) (s2 n m2))⦄ m1 → ◌∨₁◌ {0, 0} (s3 n m1) (s4 n m1)} m (λ _. ∨ᵖ_elim {0, 0} s5
+  s6 (s3 n zero) (s4 n zero) (λ x. record { out = x }) (λ x. record { out = x }) (∨ᵖ_intro {0, 0} s5 s6 (El
+  s5) (El s6) (λ x. x) (λ x. x) (Or-inr {a = s5} {b = s6} (Nat-zero-le n).out))) (λ m1 x.
+  let s7 = s3 n (suc m1) in
+  let s8 = s4 n (suc m1) in
+  let s9 = ◌∨₁◌ {0, 0} s7 s8 in
+  let s10 = or-prop {0, 0} s7 s8 in
+  let s11 : Ω = s1 n (suc m1) in
+  let s12 : Ω = s2 n (suc m1) in
+  let s13 = El s11 in
+  let s14 = El s12 in
+  or_recᵖ {0} (s1 n m1) (s2 n m1) s9 s10 x.fst (λ h. ∨ᵖ_elim {0, 0} s11 s12 s7 s8 (λ x1. record { out = x1 })
+  (λ x1. record { out = x1 }) (∨ᵖ_intro {0, 0} s11 s12 s13 s14 (λ x1. x1) (λ x1. x1) (Or-inl {a = s11} {b = s12}
+  (Nat-le-succ_of_le (suc n) m1 (record { out = h })).out))) (λ h. or_rec {0, 0, 0} (◌≡◌ {0} {A = ℕ} m1
+  n) (s3 m1 n) s9 s10 (Nat-eq_or_lt_of_le m1 n (record { out = h })) (λ h1. ∨ᵖ_elim {0, 0} s11 s12 s7 s8 (λ x1. record {
+  out = x1 }) (λ x1. record { out = x1 }) (∨ᵖ_intro {0, 0} s11 s12 s13 s14 (λ x1. x1) (λ x1. x1) (Or-inl
+  {a = s11} {b = s12} (coe 0 1 (i. El (s1 (h1 i) (suc m1))) (Nat-le_refl (suc m1)).out)))) (λ x1. ∨ᵖ_elim {0, 0}
+  s11 s12 s7 s8 (λ x2. record { out = x2 }) (λ x2. record { out = x2 }) (∨ᵖ_intro {0, 0} s11 s12 s13 s14 (λ x2. x2)
+  (λ x2. x2) (Or-inr {a = s11} {b = s12} x1.out))))) f
+
+abbrev pub Nat-lt_or_ge :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    let s2 = ◌≥◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (n : ℕ) → (m : ℕ) →
+    let s3 = s1 n m in
+    let s4 = s2 n m in
+    ◌∨₁◌ {0, 0} s3 s4
+Nat-lt_or_ge =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s2 = ◌≥◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ n. λ m.
+  let s3 = s1 n m in
+  let s4 = s2 n m in
+  let s5 = (inst_lt_nat).lt in
+  let s6 = ◌≥ᵖ◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  ∨ᵖ_elim {0, 0} (s5 n m) (s6 n m) s3 s4 (λ x. record { out = x }) (λ x. record { out = x }) (Nat-brec_on {0}
+  {motive = λ m1. El (Orᵖ (s5 n m1) (s6 n m1))} ⦃cmotive = λ m1. El-coded' (Orᵖ (s5 n m1) (s6 n m1))⦄
+  m (λ m1 x. ∨ᵖ_intro {0, 0} (s5 n m1) (s6 n m1) (s1 n m1) (s2 n m1) (λ x1. x1.out) (λ x1. x1.out) (Nat-lt_or_ge-f
+  n m1 x)))
+
+abbrev pub Nat-lt_of_not_le : (a : ℕ) → (b : ℕ) →
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ b a in
+    (h : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ a b → ⊥) → s1
+Nat-lt_of_not_le = λ a. λ b.
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ b a in
+  λ h.
+  let s2 : Ω = (inst_lt_nat).lt b a in
+  let s3 : Ω = ◌≥ᵖ◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ b a in
+  record { out = Or-resolve_right s2 s3 (∨ᵖ_elim {0, 0} s2 s3 (El s2) (El s3) (λ x. x) (λ x. x) (∨ᵖ_intro {0, 0}
+  s2 s3 s1 (◌≥◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ b a) (λ x. x.out) (λ x. x.out) (Nat-lt_or_ge b a)))
+  (λ x. h (record { out = x })) }
+
+abbrev pub Decidable-is_false : {p : Ω} (h : El p → ⊥) → Decidable p
+Decidable-is_false {p} h = record { decide = false; reflects_decide = record { out = ¬ᵖ_intro p h } }
+
+abbrev pub List-Below {ℓu_1 ℓu} : {α : Type ℓu} {motive : List {ℓu} α → Type ℓu_1} ⦃cmotive : (t : List {ℓu}
+    α) → Coded {ℓu_1} (motive t)⦄ (t : List {ℓu} α) → Type (ℓu ⊔ ℓu_1)
+List-Below {α} {motive} ⦃cmotive⦄ t = (List-rec {(ℓu + 1) ⊔ (ℓu_1 + 1), ℓu} {α = α} {motive = λ _. U {ℓu ⊔ ℓu_1}}
+  (record { carrier = PUnit {ℓu ⊔ ℓu_1}; coded = PUnit-coded {ℓu ⊔ ℓu_1} }) (λ _ t1 tail_ih. record {
+  carrier = PProd {ℓu_1, ℓu ⊔ ℓu_1} (motive t1) tail_ih.carrier; coded = PProd-coded {ℓu_1, ℓu ⊔ ℓu_1}
+  {α = motive t1} ⦃cα = cmotive t1⦄ {β = tail_ih.carrier} ⦃cβ = tail_ih.coded⦄ }) t).carrier
+
+abbrev pub List-brec_on-go {ℓu_1 ℓu} : {α : Type ℓu} {motive : List {ℓu} α → Type ℓu_1} ⦃cmotive : (t : List {ℓu}
+    α) → Coded {ℓu_1} (motive t)⦄ (t : List {ℓu} α) (F_1 : (t1 : List {ℓu} α) → List-Below {ℓu_1, ℓu}
+    {α = α} {motive = motive} ⦃cmotive = cmotive⦄ t1 → motive t1) → PProd {ℓu_1, ℓu ⊔ ℓu_1} (motive
+    t) (List-Below {ℓu_1, ℓu} {α = α} {motive = motive} ⦃cmotive = cmotive⦄ t)
+List-brec_on-go {α} {motive} ⦃cmotive⦄ t F_1 = elim t as (λ t1. PProd {ℓu_1, ℓu ⊔ ℓu_1} (motive t1)
+  (List-Below {ℓu_1, ℓu} {α = α} {motive = motive} ⦃cmotive = cmotive⦄ t1)) [ List-nil-con ↦ record {
+  fst = F_1 List-nil-con (PUnit-unit {ℓu ⊔ ℓu_1}); snd = PUnit-unit {ℓu ⊔ ℓu_1} } | List-cons-con head (tail → tail_ih) ↦ record {
+  fst = F_1 (List-cons-con head tail) tail_ih; snd = tail_ih } ]
+
+abbrev pub List-brec_on {ℓu_1 ℓu} : {α : Type ℓu} {motive : List {ℓu} α → Type ℓu_1} ⦃cmotive : (t : List {ℓu}
+    α) → Coded {ℓu_1} (motive t)⦄ (t : List {ℓu} α) (F_1 : (t1 : List {ℓu} α) → List-Below {ℓu_1, ℓu}
+    {α = α} {motive = motive} ⦃cmotive = cmotive⦄ t1 → motive t1) → motive t
+List-brec_on {α} {motive} ⦃cmotive⦄ t F_1 = (List-brec_on-go {ℓu_1, ℓu} {α = α} {motive = motive} ⦃cmotive = cmotive⦄
+  t F_1).fst
+
+abbrev pub List-concat {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ (a : List {ℓu} α) (a' : α) →
+    List {ℓu} α
+List-concat {α} ⦃cα⦄ a a' =
+  let s1 = α → List {ℓu} α in
+  (elim a as (λ t. PProd {ℓu, ℓu} s1 (List-Below {ℓu, ℓu} {α = α} {motive = λ _. s1} ⦃cmotive = λ _. Π_coded' {ℓu, ℓu}
+  α (λ _. List {ℓu} α) cα (λ _. List-coded {ℓu} {α = α} ⦃cα = cα⦄)⦄ t)) [ List-nil-con ↦ record {
+  fst = λ x. List-cons-con x List-nil-con; snd = PUnit-unit {ℓu} } | List-cons-con head (tail → tail_ih) ↦ record {
+  fst = λ x. List-cons-con head (tail_ih.fst x); snd = tail_ih } ]).fst a'
+
+abbrev pub Array-push {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ (a : Array {ℓu} α) (v : α) → Array {ℓu}
+    α
+Array-push {α} ⦃cα⦄ a v = record { to_list = List-concat {ℓu} {α = α} ⦃cα = cα⦄ a.to_list v }
+
+abbrev pub ByteArray-push : (a : ByteArray) (a' : UInt8) → ByteArray
+ByteArray-push a a' = record { data' = Array-push {0} {α = UInt8} ⦃cα = UInt8-coded⦄ a.data' a' }
+
+abbrev pub List-to_byte_array-loop : (x : List {0} UInt8) (x' : ByteArray) → ByteArray
+List-to_byte_array-loop x x' =
+  let s1 = ByteArray → ByteArray in
+  (elim x as (λ t. PProd {0, 0} s1 (List-Below {0, 0} {α = UInt8} {motive = λ _. s1} ⦃cmotive = λ _. Π_coded' {0, 0}
+  ByteArray (λ _. ByteArray) ByteArray-coded (λ _. ByteArray-coded)⦄ t)) [ List-nil-con ↦ record { fst = λ x1. x1;
+  snd = PUnit-unit {0} } | List-cons-con head (tail → tail_ih) ↦ record { fst = λ x1. tail_ih.fst (ByteArray-push
+  x1 head); snd = tail_ih } ]).fst x'
+
+abbrev pub List-to_byte_array : (bs : List {0} UInt8) → ByteArray
+List-to_byte_array bs = List-to_byte_array-loop bs ByteArray-empty
+
+abbrev pub List-append {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (xs ys : List {ℓu_1} α) →
+    List {ℓu_1} α
+List-append {α} ⦃cα⦄ xs ys =
+  let s1 = List {ℓu_1} α in
+  let s2 = s1 → s1 in
+  let s3 : Coded {ℓu_1} s1 = List-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  (elim xs as (λ t. PProd {ℓu_1, ℓu_1} s2 (List-Below {ℓu_1, ℓu_1} {α = α} {motive = λ _. s2} ⦃cmotive = λ _. Π_coded' {ℓu_1, ℓu_1}
+  s1 (λ _. s1) s3 (λ _. s3)⦄ t)) [ List-nil-con ↦ record { fst = λ xs1. xs1; snd = PUnit-unit {ℓu_1} }
+  | List-cons-con head (tail → tail_ih) ↦ record { fst = λ x. List-cons-con head (tail_ih.fst x); snd = tail_ih } ]).fst
+  ys
+
+abbrev pub List-flatten {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (a : List {ℓu_1} (List {ℓu_1}
+    α)) → List {ℓu_1} α
+List-flatten {α} ⦃cα⦄ a =
+  let s1 = List {ℓu_1} α in
+  (elim a as (λ t. PProd {ℓu_1, ℓu_1} s1 (List-Below {ℓu_1, ℓu_1} {α = s1} {motive = λ _. s1} ⦃cmotive = λ _. List-coded {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ t)) [ List-nil-con ↦ record { fst = List-nil-con; snd = PUnit-unit {ℓu_1} } | List-cons-con head (tail → tail_ih) ↦ record {
+  fst = List-append {ℓu_1} {α = α} ⦃cα = cα⦄ head tail_ih.fst; snd = tail_ih } ]).fst
+
+abbrev pub List-map {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} ⦃cβ : Coded {ℓu_2} β⦄ (f : α →
+    β) (l : List {ℓu_1} α) → List {ℓu_2} β
+List-map {α} {β} ⦃cβ⦄ f l = (elim l as (λ ys. PProd {ℓu_2, ℓu_1 ⊔ ℓu_2} (List {ℓu_2} β) (List-Below {ℓu_2, ℓu_1}
+  {α = α} {motive = λ _. List {ℓu_2} β} ⦃cmotive = λ _. List-coded {ℓu_2} {α = β} ⦃cα = cβ⦄⦄
+  ys)) [ List-nil-con ↦ record { fst = List-nil-con; snd = PUnit-unit {ℓu_1 ⊔ ℓu_2} } | List-cons-con head (tail → tail_ih) ↦ record {
+  fst = List-cons-con (f head) tail_ih.fst; snd = tail_ih } ]).fst
+
+abbrev pub List-flat_map {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} ⦃cβ : Coded {ℓv} β⦄ (b : α →
+    List {ℓv} β) (as' : List {ℓu} α) → List {ℓv} β
+List-flat_map {α} {β} ⦃cβ⦄ b as' = List-flatten {ℓv} {α = β} ⦃cα = cβ⦄ (List-map {ℓu, ℓv} {α = α}
+  {β = List {ℓv} β} ⦃cβ = List-coded {ℓv} {α = β} ⦃cα = cβ⦄⦄ b as')
+
+abbrev pub ite {ℓu} : {α : Type ℓu} (c : Ω) ⦃h : Decidable c⦄ (t e : α) → α
+ite {α} c ⦃h⦄ t e = dite' {ℓu} {α = α} c ⦃h = h⦄ (λ _. t) (λ _. e)
+
+abbrev pub Nat-dec_lt : (n m : ℕ) → Decidable ((inst_lt_nat).lt n m)
+Nat-dec_lt n m = Nat-dec_le (suc n) m
+
+abbrev pub Nat-lt-add-one : (n : ℕ) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ n (Nat-add n 1)
+Nat-lt-add-one n = record { out = (Nat-le_refl (suc n)).out }
+
+abbrev pub Nat-lt-succ_self : (n : ℕ) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ n (suc n)
+Nat-lt-succ_self n = Nat-lt-add-one n
+
+abbrev pub Nat-mod : (a a' : ℕ) → ℕ
+Nat-mod a a' = elim a as (λ _. ℕ) [ zero ↦ 0 | suc x ↦ ite {0} {α = ℕ} ((inst_le_nat).le a' (suc x)) ⦃h = Nat-dec_le
+  a' (suc x)⦄ (Nat-mod_core (suc x) a') (suc x) ]
+
+abbrev pub Nat-zero-lt-succ : (n : ℕ) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 (suc n)
+Nat-zero-lt-succ n = record { out = (Nat-succ-le-succ 0 n (Nat-zero-le n)).out }
+
+abbrev pub Nat-mod-lt-match_1_1 : (n : ℕ) → (m : ℕ) →
+    let s1 : Ω = (inst_le_nat).le m (suc n) in
+    let s2 = Decidable s1 in
+    let s3 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ m (suc n) in
+    (motive : s2 → Ω) → (x : s2) → (h_1 : (reflects_decide : s3) → El (motive (record { decide = true;
+    reflects_decide = record { out = reflects_decide.out } }))) → (h_2 : (h : s3 → ⊥) → El (motive (record {
+    decide = false; reflects_decide = record { out = ¬ᵖ_intro s1 (λ x1. h (record { out = x1 })) } }))) →
+    El (motive x)
+Nat-mod-lt-match_1_1 = λ n. λ m.
+  let s1 : Ω = (inst_le_nat).le m (suc n) in
+  let s2 = Decidable s1 in
+  let s3 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ m (suc n) in
+  λ motive. λ x. λ h_1. λ h_2. Bool-cases_on {0} {motive = λ x1. (reflects_decide : Bool-Reflects x1 s1) →
+  El (motive (record { decide = x1; reflects_decide = reflects_decide }))} x.decide (λ reflects_decide. h_2 (λ x1. ¬ᵖ_elim
+  s1 reflects_decide.out x1.out)) (λ reflects_decide. h_1 (record { out = reflects_decide.out })) x.reflects_decide
+
+abbrev pub Nat-mod_core-lt :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (x : ℕ) → (y : ℕ) → (hy : s1 0 y) → s1 (Nat-mod_core x y) y
+Nat-mod_core-lt =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ x. λ y. λ hy. record { out = (Nat-le_of_ble-eq_true (suc (Nat-mod_core x y)) y (mod_below x y (Nat-ble-eq_true_of_le
+  1 y (record { out = hy.out })))).out }
+
+abbrev pub Nat-mod-lt :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (x : ℕ) → (y : ℕ) → (hy : s1 0 y) → s1 (Nat-mod x y) y
+Nat-mod-lt =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ x. λ y. λ hy. record { out = Nat-mod-lt-match_1_3 (λ x1 y1 _. (inst_lt_nat).lt (Nat-mod x1 y1) y1) x y hy
+  (λ x1 _. (Nat-zero-lt-succ x1).out) (λ x1 y1 hy1.
+  let s2 : Ω = (inst_le_nat).le y1 (suc x1) in
+  let s3 : ℕ = Nat-mod_core (suc x1) y1 in
+  Nat-mod-lt-match_1_1 x1 y1 (λ x2. (inst_lt_nat).lt (ite {0} {α = ℕ} s2 ⦃h = x2⦄ s3 (suc x1)) y1) (Nat-dec_le
+  y1 (suc x1)) (λ _. (Nat-mod_core-lt (suc x1) y1 hy1).out) (λ h. (Nat-lt_of_not_le y1 (ite {0} {α = ℕ} s2
+  ⦃h = Decidable-is_false {p = s2} (λ x2. h (record { out = x2 }))⦄ s3 (suc x1)) h).out)) }
+
+abbrev pub Fin-Internal-of_nat : (n : ℕ) (hn : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 n) (a : ℕ) →
+    Fin n
+Fin-Internal-of_nat n hn a = record { val = Nat-mod a n; is_lt = Nat-mod-lt a n hn }
+
+pub record HMul {ℓu ℓv ℓw} (α : Type ℓu) (β : Type ℓv) (γ : Type ℓw) : Type (ℓu ⊔ ℓv ⊔ ℓw) where
+  pub h_mul : α → β → γ
+
+abbrev pub inst_h_mul {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Mul {ℓu_1} α⦄ → HMul {ℓu_1, ℓu_1, ℓu_1}
+    α α α
+inst_h_mul {α} ⦃i1⦄ = record { h_mul = i1.mul }
+
+abbrev pub inst_mul_nat : Mul {0} ℕ
+inst_mul_nat = record { mul = Nat-mul }
+
+abbrev pub Nat-add_pos_right-match_1_1 : (motive : (x : ℕ) → ℕ → El ((inst_lt_nat).lt 0 x) → Ω) (x x' : ℕ)
+    (x'' : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 x) (h_1 : (x1 : ℕ) → (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+    0 zero) → El (motive zero x1 h.out)) (h_2 : (x1 : ℕ) → (x'1 : ℕ) → (x2 : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+    0 (suc x1)) → El (motive (suc x1) x'1 x2.out)) → El (motive x x' x''.out)
+Nat-add_pos_right-match_1_1 motive x x' x'' h_1 h_2 = Nat-cases_on {0} {motive = λ x1. (x2 : ◌<◌ {0} {α = ℕ}
+  ⦃i = inst_lt_nat⦄ 0 x1) → El (motive x1 x' x2.out)} x (h_1 x') (λ n. h_2 n x') x''
+
+abbrev pub Nat-add_pos_right :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (b : ℕ) → (a : ℕ) → (hb : s1 0 b) → s1 0 (Nat-add a b)
+Nat-add_pos_right =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ b. λ a. λ hb. record { out = Nat-add_pos_right-match_1_1 (λ b1 a1 _. (inst_lt_nat).lt 0 (Nat-add a1 b1))
+  b a hb (λ b1 h. void {0} (El ((inst_lt_nat).lt 0 (Nat-add b1 zero))) (Nat-not_succ-le-zero 0 (record { out = h.out })))
+  (λ b1 a1 _. (Nat-zero-lt-succ (Nat-add a1 b1)).out) }
+
+abbrev pub Nat-mul_pos :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (n : ℕ) → (m : ℕ) → (hn : s1 0 n) → (hm : s1 0 m) → s1 0 (Nat-mul n m)
+Nat-mul_pos =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ n. λ m. λ hn. λ hm. record { out = Nat-mul_pos-match_1_1 (λ n1 m1 _ _. (inst_lt_nat).lt 0 (Nat-mul n1 m1))
+  n m hn hm (λ n1 _ hb. void {0} (El ((inst_lt_nat).lt 0 (Nat-mul n1 zero))) (Nat-not_succ-le-zero 0 (record {
+  out = hb.out }))) (λ n1 m1 hn1 _. (Nat-add_pos_right n1 (Nat-mul n1 m1) hn1).out) }
+
+abbrev pub Nat-pow_pos-f :
+    let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+    let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (a : ℕ) →
+    let s3 = El (s1 0 a) in
+    (x : ℕ) → (f : Nat-Below {0} {motive = λ x1. El (Allᵖ {0} s3 (λ _. s1 0 (Nat-pow a x1)))} ⦃cmotive = λ x1. El-coded'
+    (Allᵖ {0} s3 (λ _. s1 0 (Nat-pow a x1)))⦄ x) → (x' : s2 0 a) → s2 0 (Nat-pow a x)
+Nat-pow_pos-f =
+  let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ a.
+  let s3 = El (s1 0 a) in
+  λ x. λ f. λ x'. Nat-cases_on {0} {motive = λ x1. Nat-Below {0} {motive = λ x2. El (Allᵖ {0} s3 (λ _. s1
+  0 (Nat-pow a x2)))} ⦃cmotive = λ x2. El-coded' (Allᵖ {0} s3 (λ _. s1 0 (Nat-pow a x2)))⦄ x1 → s2 0 (Nat-pow
+  a x1)} x (λ _. Nat-zero-lt-succ 0) (λ n x1. Nat-mul_pos (Nat-pow a n) a (record { out = ∀ᵖ_elim {0} s3 (λ _. s1
+  0 (Nat-pow a n)) x1.fst x'.out }) x') f
+
+abbrev pub Nat-pow_pos :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (a : ℕ) → (n : ℕ) → (h : s1 0 a) → s1 0 (Nat-pow a n)
+Nat-pow_pos =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ a. λ n. λ h.
+  let s2 = El ((inst_lt_nat).lt 0 a) in
+  record { out = ∀ᵖ_elim {0} s2 (λ _. (inst_lt_nat).lt 0 (Nat-pow a n)) (Nat-brec_on {0} {motive = λ n1. El
+  (Allᵖ {0} s2 (λ _. (inst_lt_nat).lt 0 (Nat-pow a n1)))} ⦃cmotive = λ n1. El-coded' (Allᵖ {0} s2 (λ _. (inst_lt_nat).lt
+  0 (Nat-pow a n1)))⦄ n (λ n1 f. ∀ᵖ_intro {0} s2 (λ _. (inst_lt_nat).lt 0 (Nat-pow a n1)) (λ x. (Nat-pow_pos-f
+  a n1 f (record { out = x })).out))) h.out }
+
+abbrev pub BitVec-of_nat : (n i : ℕ) → BitVec n
+BitVec-of_nat n i = record { to_fin = Fin-Internal-of_nat (Nat-pow 2 n) (Nat-pow_pos 2 n (Nat-zero-lt-succ 1)) i }
+
+abbrev pub UInt8-of_nat : (n : ℕ) → UInt8
+UInt8-of_nat n = record { to_bit_vec = BitVec-of_nat 8 n }
+
+pub record HDiv {ℓu ℓv ℓw} (α : Type ℓu) (β : Type ℓv) (γ : Type ℓw) : Type (ℓu ⊔ ℓv ⊔ ℓw) where
+  pub h_div : α → β → γ
+
+abbrev pub inst_h_div {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Div {ℓu_1} α⦄ → HDiv {ℓu_1, ℓu_1, ℓu_1}
+    α α α
+inst_h_div {α} ⦃i1⦄ = record { h_div = i1.div }
+
+abbrev pub String-utf8_encode_char : (c : Char) → List {0} UInt8
+String-utf8_encode_char c =
+  let s1 = List {0} UInt8 in
+  let s2 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  let s3 : ℕ = UInt32-to_nat c.val in
+  let s4 : ℕ = Nat-div s3 64 in
+  let s5 : s1 = List-cons-con (UInt8-of_nat (Nat-add (Nat-mod s3 64) 128)) List-nil-con in
+  let s6 : ℕ = Nat-div s3 4096 in
+  let s7 : s1 = List-cons-con (UInt8-of_nat (Nat-add (Nat-mod s4 64) 128)) s5 in
+  ite {0} {α = s1} (s2 s3 127) ⦃h = Nat-dec_le s3 127⦄ (List-cons-con (UInt8-of_nat s3) List-nil-con) (ite {0}
+  {α = s1} (s2 s3 2047) ⦃h = Nat-dec_le s3 2047⦄ (List-cons-con (UInt8-of_nat (Nat-add (Nat-mod s4 32) 192))
+  s5) (ite {0} {α = s1} (s2 s3 65535) ⦃h = Nat-dec_le s3 65535⦄ (List-cons-con (UInt8-of_nat (Nat-add (Nat-mod
+  s6 16) 224)) s7) (List-cons-con (UInt8-of_nat (Nat-add (Nat-mod (Nat-div s3 262144) 8) 240)) (List-cons-con (UInt8-of_nat
+  (Nat-add (Nat-mod s6 64) 128)) s7))))
+
+abbrev pub List-utf8_encode : (l : List {0} Char) → ByteArray
+List-utf8_encode l = List-to_byte_array (List-flat_map {0, 0} {α = Char} {β = UInt8} ⦃cβ = UInt8-coded⦄ String-utf8_encode_char
+  l)
+
+unfoldable pub ByteArray-IsValidUTF8ᵖ : (b : ByteArray) → Ω
+ByteArray-IsValidUTF8ᵖ b = Allᵖ {0} Ω (λ x. Allᵖ {0} (El (Allᵖ {0} (List {0} Char) (λ m. Allᵖ {0} (El
+  (Eqᵖ {0} ByteArray b (List-utf8_encode m))) (λ _. x)))) (λ _. x))
+
+pub record ByteArray-IsValidUTF8 (b : ByteArray) : Type 0 where
+  pub out : El (ByteArray-IsValidUTF8ᵖ b)
+
+abbrev pub ByteArray-IsValidUTF8-dec : (b : ByteArray) → El (ByteArray-IsValidUTF8ᵖ b) → ByteArray-IsValidUTF8
+    b
+ByteArray-IsValidUTF8-dec b = λ h. record { out = h }
+
+pub ByteArray-IsValidUTF8-fold : (b : ByteArray) → ((x : Ω) → ((m : List {0} Char) → El (Eqᵖ {0} ByteArray
+    b (List-utf8_encode m)) → El x) → El x) → El (ByteArray-IsValidUTF8ᵖ b)
+unfolding ByteArray-IsValidUTF8ᵖ
+ByteArray-IsValidUTF8-fold b =
+  let s1 = List {0} Char in
+  λ x. ∀ᵖ_intro {0} Ω (λ x1. Allᵖ {0} (El (Allᵖ {0} s1 (λ m. Allᵖ {0} (El (Eqᵖ {0} ByteArray b (List-utf8_encode
+  m))) (λ _. x1)))) (λ _. x1)) (λ x1. ∀ᵖ_intro {0} (El (Allᵖ {0} s1 (λ m. Allᵖ {0} (El (Eqᵖ {0} ByteArray
+  b (List-utf8_encode m))) (λ _. x1)))) (λ _. x1) (λ x2. x x1 (λ m hm. ∀ᵖ_elim {0} (El (Eqᵖ {0} ByteArray
+  b (List-utf8_encode m))) (λ _. x1) (∀ᵖ_elim {0} s1 (λ m1. Allᵖ {0} (El (Eqᵖ {0} ByteArray b (List-utf8_encode
+  m1))) (λ _. x1)) x2 m) hm)))
+
+abbrev pub ByteArray-IsValidUTF8-intro : {b : ByteArray} (m : List {0} Char) (hm : El (Eqᵖ {0} ByteArray b (List-utf8_encode
+    m))) → ByteArray-IsValidUTF8 b
+ByteArray-IsValidUTF8-intro {b} m hm = ByteArray-IsValidUTF8-dec b (ByteArray-IsValidUTF8-fold b (λ _ x. x m hm))
+
+pub record String : Type 0 where
+  pub to_byte_array : ByteArray
+  pub is_valid_utf8 : ByteArray-IsValidUTF8 to_byte_array
+
+pub record Inhabited {ℓu} (α : Type ℓu) : Type ℓu where
+  pub default : α
+
+abbrev pub inst_decidable_and-match_1 : (p : Ω) → (q : Ω) → (motive : Decidable p → Decidable q → Ω) →
+    (dp : Decidable p) → (dq : Decidable q) → (h_1 : (hp : El p) → (hq : El q) → El (motive (record { decide = true;
+    reflects_decide = record { out = hp } }) (record { decide = true; reflects_decide = record { out = hq } }))) →
+    (h_2 : (hp : El p) → (hq : El q → ⊥) → El (motive (record { decide = true; reflects_decide = record {
+    out = hp } }) (record { decide = false; reflects_decide = record { out = ¬ᵖ_intro q hq } }))) → (h_3 : (hp : El
+    p → ⊥) → (dq1 : Decidable q) → El (motive (record { decide = false; reflects_decide = record { out = ¬ᵖ_intro
+    p hp } }) dq1)) → El (motive dp dq)
+inst_decidable_and-match_1 = λ p. λ q. λ motive. λ dp. λ dq. λ h_1. λ h_2. λ h_3. Bool-cases_on {0} {motive = λ x. (reflects_decide : Bool-Reflects
+  x p) → El (motive (record { decide = x; reflects_decide = reflects_decide }) dq)} dp.decide (λ reflects_decide. h_3
+  (¬ᵖ_elim p reflects_decide.out) dq) (λ reflects_decide. Bool-cases_on {0} {motive = λ x. (reflects_decide1 : Bool-Reflects
+  x q) → El (motive (record { decide = true; reflects_decide = reflects_decide }) (record { decide = x; reflects_decide = reflects_decide1 }))}
+  dq.decide (λ reflects_decide1. h_2 reflects_decide.out (¬ᵖ_elim q reflects_decide1.out)) (λ reflects_decide1. h_1
+  reflects_decide.out reflects_decide1.out) dq.reflects_decide) dp.reflects_decide
+
+abbrev pub inst_decidable_or-match_3 : (p : Ω) →
+    let s1 = El p → ⊥ in
+    (q : Ω) → (motive : Decidable p → Decidable q → Ω) → (dp : Decidable p) → (dq : Decidable q) →
+    (h_1 : (hp : El p) → (dq1 : Decidable q) → El (motive (record { decide = true; reflects_decide = record {
+    out = hp } }) dq1)) → (h_2 : (reflects_decide : s1) → (hq : El q) → El (motive (record { decide = false;
+    reflects_decide = record { out = ¬ᵖ_intro p reflects_decide } }) (record { decide = true; reflects_decide = record {
+    out = hq } }))) → (h_3 : (reflects_decide : s1) → (hq : El q → ⊥) → El (motive (record { decide = false;
+    reflects_decide = record { out = ¬ᵖ_intro p reflects_decide } }) (record { decide = false; reflects_decide = record {
+    out = ¬ᵖ_intro q hq } }))) → El (motive dp dq)
+inst_decidable_or-match_3 = λ p.
+  let s1 = El p → ⊥ in
+  λ q. λ motive. λ dp. λ dq. λ h_1. λ h_2. λ h_3. Bool-cases_on {0} {motive = λ x. (reflects_decide : Bool-Reflects
+  x p) → El (motive (record { decide = x; reflects_decide = reflects_decide }) dq)} dp.decide (λ reflects_decide.
+  let s2 : s1 = ¬ᵖ_elim p reflects_decide.out in
+  Bool-cases_on {0} {motive = λ x. (reflects_decide1 : Bool-Reflects x q) → El (motive (record { decide = false;
+  reflects_decide = reflects_decide }) (record { decide = x; reflects_decide = reflects_decide1 }))} dq.decide (λ reflects_decide1. h_3
+  s2 (¬ᵖ_elim q reflects_decide1.out)) (λ reflects_decide1. h_2 s2 reflects_decide1.out) dq.reflects_decide)
+  (λ reflects_decide. h_1 reflects_decide.out dq) dp.reflects_decide
+
+abbrev pub Nat-lt_of_le_of_lt : (n m k : ℕ) (h₁ : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ n m) (h₂ : ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ m k) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ n k
+Nat-lt_of_le_of_lt n m k h₁ h₂ = record { out = (Nat-le_trans (suc n) (suc m) k (Nat-succ-le-succ n m h₁)
+  (record { out = h₂.out })).out }
+
+abbrev pub Bool-or : (x y : Bool) → Bool
+Bool-or x y = elim x as (λ _. Bool) [ false ↦ y | true ↦ true ]
+
+abbrev pub inst_decidable_or-match_1 : (p q : Ω) (motive : El (Orᵖ p q) → Ω) (x : ◌∨₁◌ {0, 0} (El
+    p) (El q)) (h_1 : (h : El p) → El (motive (∨ᵖ_intro {0, 0} p q (El p) (El q) (λ x1. x1) (λ x1. x1) (Or-inl
+    {a = p} {b = q} h)))) (h_2 : (h : El q) → El (motive (∨ᵖ_intro {0, 0} p q (El p) (El q) (λ x1. x1) (λ x1. x1)
+    (Or-inr {a = p} {b = q} h)))) → El (motive (∨ᵖ_intro {0, 0} p q (El p) (El q) (λ x1. x1) (λ x1. x1)
+    x))
+inst_decidable_or-match_1 p q motive x h_1 h_2 = or_rec {0, 0, 0} (El p) (El q) (El (motive (∨ᵖ_intro {0, 0}
+  p q (El p) (El q) (λ x1. x1) (λ x1. x1) x))) (λ x1 _ _. x1) x h_1 h_2
+
+abbrev pub inst_nonempty_of_inhabited {ℓu} : (α : Type ℓu) (i1 : Inhabited {ℓu} α) → El (Nonemptyᵖ {ℓu}
+    α)
+inst_nonempty_of_inhabited α i1 = Nonempty-intro {ℓu} {α = α} i1.default
+
+abbrev pub Function-comp {ℓu ℓv ℓw} : {α : Type ℓu} {β : Type ℓv} {δ : Type ℓw} (f : β → δ) (g : α →
+    β) (a : α) → δ
+Function-comp {α} {β} {δ} f g a = f (g a)
+
+abbrev pub Nat-eq_of_beq-eq_true-f : (x : ℕ) → (f : Nat-Below {0} {motive = λ x1. El (Allᵖ {0} ℕ (λ x2. Allᵖ {0}
+    (El (Eqᵖ {0} Bool (Nat-beq x1 x2) true)) (λ _. Eqᵖ {0} ℕ x1 x2)))} ⦃cmotive = λ x1. El-coded' (Allᵖ {0}
+    ℕ (λ x2. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-beq x1 x2) true)) (λ _. Eqᵖ {0} ℕ x1 x2)))⦄ x) → (x' : ℕ) →
+    (x'' : ◌≡◌ {0} {A = Bool} (Nat-beq x x') true) → ◌≡◌ {0} {A = ℕ} x x'
+Nat-eq_of_beq-eq_true-f = λ x. λ f. λ x'. λ x''. Nat-cases_on {0} {motive = λ x1. ◌≡◌ {0} {A = Bool}
+  (Nat-beq x1 x') true → Nat-Below {0} {motive = λ x2. El (Allᵖ {0} ℕ (λ x3. Allᵖ {0} (El (Eqᵖ {0} Bool
+  (Nat-beq x2 x3) true)) (λ _. Eqᵖ {0} ℕ x2 x3)))} ⦃cmotive = λ x2. El-coded' (Allᵖ {0} ℕ (λ x3. Allᵖ {0}
+  (El (Eqᵖ {0} Bool (Nat-beq x2 x3) true)) (λ _. Eqᵖ {0} ℕ x2 x3)))⦄ x1 → ◌≡◌ {0} {A = ℕ} x1
+  x'} x (Nat-cases_on {0} {motive = λ x1. ◌≡◌ {0} {A = Bool} (Nat-beq zero x1) true → Nat-Below {0} {motive = λ x2. El
+  (Allᵖ {0} ℕ (λ x3. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-beq x2 x3) true)) (λ _. Eqᵖ {0} ℕ x2 x3)))} ⦃cmotive = λ x2. El-coded'
+  (Allᵖ {0} ℕ (λ x3. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-beq x2 x3) true)) (λ _. Eqᵖ {0} ℕ x2 x3)))⦄
+  zero → ◌≡◌ {0} {A = ℕ} zero x1} x' (λ _ _ _. zero) (λ x1 h _. ≡ᵖ_elim {0} ℕ ℕ_coded zero (suc
+  x1) (Bool-no_confusion-⁰ (Eqᵖ {0} ℕ zero (suc x1)) (Nat-beq zero (suc x1)) true h).out)) (λ x1. Nat-cases_on {0}
+  {motive = λ x2. ◌≡◌ {0} {A = Bool} (Nat-beq (suc x1) x2) true → Nat-Below {0} {motive = λ x3. El (Allᵖ {0}
+  ℕ (λ x4. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-beq x3 x4) true)) (λ _. Eqᵖ {0} ℕ x3 x4)))} ⦃cmotive = λ x3. El-coded'
+  (Allᵖ {0} ℕ (λ x4. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-beq x3 x4) true)) (λ _. Eqᵖ {0} ℕ x3 x4)))⦄
+  (suc x1) → ◌≡◌ {0} {A = ℕ} (suc x1) x2} x' (λ h _. ≡ᵖ_elim {0} ℕ ℕ_coded (suc x1) zero (Bool-no_confusion-⁰
+  (Eqᵖ {0} ℕ (suc x1) zero) (Nat-beq (suc x1) zero) true h).out) (λ x2 h x3 i. suc (≡ᵖ_elim {0} ℕ ℕ_coded
+  x1 x2 (∀ᵖ_elim {0} (El (Eqᵖ {0} Bool (Nat-beq x1 x2) true)) (λ _. Eqᵖ {0} ℕ x1 x2) (∀ᵖ_elim {0}
+  ℕ (λ x4. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-beq x1 x4) true)) (λ _. Eqᵖ {0} ℕ x1 x4)) x3.fst x2) (≡ᵖ_intro {0}
+  Bool (Nat-beq (suc x1) (suc x2)) true h)) i))) x'' f
+
+abbrev pub Nat-eq_of_beq-eq_true : (n : ℕ) → (m : ℕ) →
+    let s1 : Bool = Nat-beq n m in
+    (a : ◌≡◌ {0} {A = Bool} s1 true) → ◌≡◌ {0} {A = ℕ} n m
+Nat-eq_of_beq-eq_true = λ n. λ m.
+  let s1 : Bool = Nat-beq n m in
+  λ a. ≡ᵖ_elim {0} ℕ ℕ_coded n m (∀ᵖ_elim {0} (El (Eqᵖ {0} Bool s1 true)) (λ _. Eqᵖ {0} ℕ n
+  m) (∀ᵖ_elim {0} ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-beq n m1) true)) (λ _. Eqᵖ {0} ℕ n m1))
+  (Nat-brec_on {0} {motive = λ n1. El (Allᵖ {0} ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-beq n1 m1) true))
+  (λ _. Eqᵖ {0} ℕ n1 m1)))} ⦃cmotive = λ n1. El-coded' (Allᵖ {0} ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0}
+  Bool (Nat-beq n1 m1) true)) (λ _. Eqᵖ {0} ℕ n1 m1)))⦄ n (λ n1 f. ∀ᵖ_intro {0} ℕ (λ m1. Allᵖ {0}
+  (El (Eqᵖ {0} Bool (Nat-beq n1 m1) true)) (λ _. Eqᵖ {0} ℕ n1 m1)) (λ x. ∀ᵖ_intro {0} (El (Eqᵖ {0}
+  Bool (Nat-beq n1 x) true)) (λ _. Eqᵖ {0} ℕ n1 x) (λ x1. ≡ᵖ_intro {0} ℕ n1 x (Nat-eq_of_beq-eq_true-f
+  n1 f x (≡ᵖ_elim {0} Bool Bool-coded (Nat-beq n1 x) true x1)))))) m) (≡ᵖ_intro {0} Bool s1 true a))
+
+abbrev pub min_of_le {ℓu_1} : {α : Type ℓu_1} ⦃i1 : LE {ℓu_1} α⦄ ⦃i2 : DecidableRel {ℓu_1, ℓu_1}
+    {α = α} {β = α} i1.le⦄ → Min {ℓu_1} α
+min_of_le {α} ⦃i1⦄ ⦃i2⦄ = record { min = λ x y. ite {ℓu_1} {α = α} (i1.le x y) ⦃h = i2 x y⦄ x
+  y }
+
+abbrev pub of_decide-eq_true-match_1_1 : (p : Ω) → (motive : Decidable p → Ω) → (a : Decidable p) → (h_1 : (h₁ : El
+    p) → El (motive (record { decide = true; reflects_decide = record { out = h₁ } }))) → (h_2 : (h₁ : El
+    p → ⊥) → El (motive (record { decide = false; reflects_decide = record { out = ¬ᵖ_intro p h₁ } }))) →
+    El (motive a)
+of_decide-eq_true-match_1_1 = λ p. λ motive. λ a. λ h_1. λ h_2. Bool-cases_on {0} {motive = λ x. (reflects_decide : Bool-Reflects
+  x p) → El (motive (record { decide = x; reflects_decide = reflects_decide }))} a.decide (λ reflects_decide. h_2
+  (¬ᵖ_elim p reflects_decide.out)) (λ reflects_decide. h_1 reflects_decide.out) a.reflects_decide
+
+abbrev pub Bool-ne_true_of_eq_false-match_1_1 : (motive : (x : Bool) → El (Eqᵖ {0} Bool x false) → Ω) (x : Bool)
+    (x' : ◌≡◌ {0} {A = Bool} x false) (h_1 : (h : ◌≡◌ {0} {A = Bool} true false) → El (motive true
+    (≡ᵖ_intro {0} Bool true false h))) (h_2 : (x1 : ◌≡◌ {0} {A = Bool} false false) → El (motive false
+    (≡ᵖ_intro {0} Bool false false x1))) → El (motive x (≡ᵖ_intro {0} Bool x false x'))
+Bool-ne_true_of_eq_false-match_1_1 motive x x' h_1 h_2 = Bool-cases_on {0} {motive = λ x1. (x'1 : ◌≡◌ {0}
+  {A = Bool} x1 false) → El (motive x1 (≡ᵖ_intro {0} Bool x1 false x'1))} x h_2 h_1 x'
+
+abbrev pub Bool-ne_true_of_eq_false : (b : Bool) → (a : ◌≡◌ {0} {A = Bool} b false) → ◌≡◌ {0} {A = Bool}
+    b true → ⊥
+Bool-ne_true_of_eq_false = λ b. λ a. λ x. ¬ᵖ_elim (Eqᵖ {0} Bool b true) (Bool-ne_true_of_eq_false-match_1_1
+  (λ b1 _. Notᵖ (Eqᵖ {0} Bool b1 true)) b a (λ h. (Bool-no_confusion-⁰ (Notᵖ (Eqᵖ {0} Bool true true))
+  true false h).out) (λ _. ∀ᵖ_intro {0} (El (Eqᵖ {0} Bool false true)) (λ _. Bool-NoConfusionType-⁰ᵖ
+  Falseᵖ false true) (λ eq'. (Bool-no_confusion-⁰ Falseᵖ false true (≡ᵖ_elim {0} Bool Bool-coded false
+  true eq')).out))) (≡ᵖ_intro {0} Bool b true x)
+
+abbrev pub decide-eq_false-match_1_1 : (p : Ω) →
+    let s1 = El p → ⊥ in
+    (motive : Decidable p → El (Notᵖ p) → Ω) → (x : Decidable p) → (x' : s1) → (h_1 : (h₁ : El p) →
+    (x'1 : s1) → El (motive (record { decide = true; reflects_decide = record { out = h₁ } }) (¬ᵖ_intro p
+    x'1))) → (h_2 : (reflects_decide : s1) → (x'1 : s1) → El (motive (record { decide = false; reflects_decide = record {
+    out = ¬ᵖ_intro p reflects_decide } }) (¬ᵖ_intro p x'1))) → El (motive x (¬ᵖ_intro p x'))
+decide-eq_false-match_1_1 = λ p.
+  let s1 = El p → ⊥ in
+  λ motive. λ x. λ x'. λ h_1. λ h_2. Bool-cases_on {0} {motive = λ x1. (reflects_decide : Bool-Reflects x1
+  p) → El (motive (record { decide = x1; reflects_decide = reflects_decide }) (¬ᵖ_intro p x'))} x.decide (λ reflects_decide. h_2
+  (¬ᵖ_elim p reflects_decide.out) x') (λ reflects_decide. h_1 reflects_decide.out x') x.reflects_decide
+
+abbrev pub decide-eq_false : (p : Ω) → (i1 : Decidable p) → (a : El p → ⊥) → ◌≡◌ {0} {A = Bool}
+    i1.decide false
+decide-eq_false = λ p. λ i1. λ a. ≡ᵖ_elim {0} Bool Bool-coded i1.decide false (decide-eq_false-match_1_1
+  p (λ i1_1 _. Eqᵖ {0} Bool i1_1.decide false) i1 a (absurd⁰ {a = p} {b = Eqᵖ {0} Bool true false}) (λ _ _. ≡ᵖ_intro {0}
+  Bool false false (λ _. false)))
+
+abbrev pub of_decide-eq_true : (p : Ω) → (i1 : Decidable p) → (a : ◌≡◌ {0} {A = Bool} i1.decide true) →
+    El p
+of_decide-eq_true = λ p. λ i1. λ a. of_decide-eq_true-match_1_1 p (λ _. p) i1 (λ h₁. h₁) (λ h₁. void {0}
+  (El p) (Bool-ne_true_of_eq_false i1.decide (decide-eq_false p i1 h₁) a))
+
+abbrev pub inst_le_fin : {n : ℕ} → LE {0} (Fin n)
+inst_le_fin {n} = record { le = λ a b. (inst_le_nat).le a.val b.val }
+
+abbrev pub BitVec-of_nat_lt : {w : ℕ} (i : ℕ) (p : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ i (Nat-pow 2
+    w)) → BitVec w
+BitVec-of_nat_lt {w} i p = record { to_fin = record { val = i; is_lt = p } }
+
+abbrev pub inst_decidable_and : {p q : Ω} ⦃dp : Decidable p⦄ ⦃dq : Decidable q⦄ → Decidable (Andᵖ p
+    q)
+inst_decidable_and {p} {q} ⦃dp⦄ ⦃dq⦄ =
+  let s1 = Andᵖ p q in
+  record { decide = Bool-and dp.decide dq.decide; reflects_decide = record { out = inst_decidable_and-match_1 p
+  q (λ dp1 dq1. Bool-Reflectsᵖ (Bool-and dp1.decide dq1.decide) s1) dp dq (λ hp hq.
+  let s2 = And-intro {a = p} {b = q} hp hq in
+  ∧ᵖ_intro p q s2.0 s2.1) (λ _ hq. ∀ᵖ_intro {0} (El s1) (λ _. Falseᵖ) (λ h. ⊥ᵖ_intro (hq (∧ᵖ_right
+  p q h)))) (λ hp _. ∀ᵖ_intro {0} (El s1) (λ _. Falseᵖ) (λ h. ⊥ᵖ_intro (hp (∧ᵖ_left p q h)))) } }
+
+abbrev pub List-length {ℓu_1} : {α : Type ℓu_1} (a : List {ℓu_1} α) → ℕ
+List-length {α} a = (elim a as (λ t. PProd {0, ℓu_1} ℕ (List-Below {0, ℓu_1} {α = α} {motive = λ _. ℕ}
+  ⦃cmotive = λ _. ℕ_coded⦄ t)) [ List-nil-con ↦ record { fst = 0; snd = PUnit-unit {ℓu_1} } | List-cons-con head (tail → tail_ih) ↦ record {
+  fst = Nat-add tail_ih.fst 1; snd = tail_ih } ]).fst
+
+abbrev pub List-ctor_idx {ℓu} : {α : Type ℓu} (x : List {ℓu} α) → ℕ
+List-ctor_idx {α} x = elim x as (λ _. ℕ) [ List-nil-con ↦ 0 | List-cons-con _ _ ↦ 1 ]
+
+abbrev pub List-NoConfusionType {ℓu_1 ℓu} : (P : Type ℓu_1) ⦃cP : Coded {ℓu_1} P⦄ {α : Type ℓu} ⦃cα : Coded {ℓu}
+    α⦄ (t : List {ℓu} α) {α' : Type ℓu} ⦃cα' : Coded {ℓu} α'⦄ (t' : List {ℓu} α') → Type ℓu_1
+List-NoConfusionType P ⦃cP⦄ {α} ⦃cα⦄ t {α'} ⦃cα'⦄ t' = (List-rec {ℓu_1 + 1, ℓu} {α = α} {motive = λ _. U {ℓu_1}}
+  (List-rec {ℓu_1 + 1, ℓu} {α = α'} {motive = λ _. U {ℓu_1}} (record { carrier = P → P; coded = Π_coded' {ℓu_1, ℓu_1}
+  P (λ _. P) cP (λ _. cP) }) (λ _ _ _. record { carrier = P; coded = cP }) t') (λ head tail _. List-rec {ℓu_1 + 1, ℓu}
+  {α = α'} {motive = λ _. U {ℓu_1}} (record { carrier = P; coded = cP }) (λ head1 tail1 _.
+  let s1 : Ω = HEqᵖ {ℓu} {α = α} ⦃c = cα⦄ head {β = α'} ⦃d = cα'⦄ head1 in
+  let s2 = El s1 in
+  let s3 : Ω = HEqᵖ {ℓu} {α = List {ℓu} α} ⦃c = List-coded {ℓu} {α = α} ⦃cα = cα⦄⦄ tail {β = List {ℓu}
+  α'} ⦃d = List-coded {ℓu} {α = α'} ⦃cα = cα'⦄⦄ tail1 in
+  let s4 = El s3 in
+  let s5 = s4 → P in
+  let s6 = s2 → s5 in
+  record { carrier = s6 → P; coded = Π_coded' {ℓu_1, ℓu_1} s6 (λ _. P) (Π_coded' {0, ℓu_1} s2 (λ _. s5)
+  (El-coded' s1) (λ _. Π_coded' {0, ℓu_1} s4 (λ _. P) (El-coded' s3) (λ _. cP))) (λ _. cP) }) t') t).carrier
+
+abbrev pub Nat-ne_of_beq-eq_false-f : (x : ℕ) → (f : Nat-Below {0} {motive = λ x1. El (Allᵖ {0} ℕ (λ x2. Allᵖ {0}
+    (El (Eqᵖ {0} Bool (Nat-beq x1 x2) false)) (λ _. Allᵖ {0} (El (Eqᵖ {0} ℕ x1 x2)) (λ _. Falseᵖ))))}
+    ⦃cmotive = λ x1. El-coded' (Allᵖ {0} ℕ (λ x2. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-beq x1 x2) false))
+    (λ _. Allᵖ {0} (El (Eqᵖ {0} ℕ x1 x2)) (λ _. Falseᵖ))))⦄ x) → (x' : ℕ) → (x'' : ◌≡◌ {0}
+    {A = Bool} (Nat-beq x x') false) → (x''' : ◌≡◌ {0} {A = ℕ} x x') → ⊥
+Nat-ne_of_beq-eq_false-f = λ x. λ f. λ x'. λ x''. λ x'''.
+  let s1 = λ (P : Ω) (x1 : ℕ) (x'1 : ℕ). Nat-no_confusion-⁰ P x1 x'1 in
+  Nat-cases_on {0} {motive = λ x1. ◌≡◌ {0} {A = Bool} (Nat-beq x1 x') false → ◌≡◌ {0} {A = ℕ} x1
+  x' → Nat-Below {0} {motive = λ x2. El (Allᵖ {0} ℕ (λ x3. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-beq x2 x3)
+  false)) (λ _. Allᵖ {0} (El (Eqᵖ {0} ℕ x2 x3)) (λ _. Falseᵖ))))} ⦃cmotive = λ x2. El-coded' (Allᵖ {0}
+  ℕ (λ x3. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-beq x2 x3) false)) (λ _. Allᵖ {0} (El (Eqᵖ {0} ℕ x2 x3))
+  (λ _. Falseᵖ))))⦄ x1 → ⊥} x (Nat-cases_on {0} {motive = λ x1. ◌≡◌ {0} {A = Bool} (Nat-beq zero
+  x1) false → ◌≡◌ {0} {A = ℕ} zero x1 → Nat-Below {0} {motive = λ x2. El (Allᵖ {0} ℕ (λ x3. Allᵖ {0}
+  (El (Eqᵖ {0} Bool (Nat-beq x2 x3) false)) (λ _. Allᵖ {0} (El (Eqᵖ {0} ℕ x2 x3)) (λ _. Falseᵖ))))}
+  ⦃cmotive = λ x2. El-coded' (Allᵖ {0} ℕ (λ x3. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-beq x2 x3) false)) (λ _. Allᵖ {0}
+  (El (Eqᵖ {0} ℕ x2 x3)) (λ _. Falseᵖ))))⦄ zero → ⊥} x' (λ h₁ _ _. ⊥ᵖ_elim (Bool-no_confusion-⁰
+  Falseᵖ (Nat-beq zero zero) false h₁).out) (λ x1 _ h₂ _. ⊥ᵖ_elim (s1 Falseᵖ zero (suc x1) h₂).out))
+  (λ x1. Nat-cases_on {0} {motive = λ x2. ◌≡◌ {0} {A = Bool} (Nat-beq (suc x1) x2) false → ◌≡◌ {0}
+  {A = ℕ} (suc x1) x2 → Nat-Below {0} {motive = λ x3. El (Allᵖ {0} ℕ (λ x4. Allᵖ {0} (El (Eqᵖ {0}
+  Bool (Nat-beq x3 x4) false)) (λ _. Allᵖ {0} (El (Eqᵖ {0} ℕ x3 x4)) (λ _. Falseᵖ))))} ⦃cmotive = λ x3. El-coded'
+  (Allᵖ {0} ℕ (λ x4. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-beq x3 x4) false)) (λ _. Allᵖ {0} (El (Eqᵖ {0}
+  ℕ x3 x4)) (λ _. Falseᵖ))))⦄ (suc x1) → ⊥} x' (λ _ h₂ _. ⊥ᵖ_elim (s1 Falseᵖ (suc x1) zero h₂).out)
+  (λ x2 h₁ h₂ x3.
+  let s2 = El (Eqᵖ {0} ℕ x1 x2) in
+  let s3 : Ω = Allᵖ {0} s2 (λ _. Falseᵖ) in
+  ⊥ᵖ_elim (∀ᵖ_elim {0} (El s3) (λ _. Falseᵖ) (s1 Falseᵖ (suc x1) (suc x2) h₂).out (∀ᵖ_intro {0}
+  s2 (λ _. Falseᵖ) (λ h₂1. void {0} (El Falseᵖ) (⊥ᵖ_elim (∀ᵖ_elim {0} s2 (λ _. Falseᵖ) (∀ᵖ_elim {0}
+  (El (Eqᵖ {0} Bool (Nat-beq x1 x2) false)) (λ _. s3) (∀ᵖ_elim {0} ℕ (λ x4. Allᵖ {0} (El (Eqᵖ {0}
+  Bool (Nat-beq x1 x4) false)) (λ _. Allᵖ {0} (El (Eqᵖ {0} ℕ x1 x4)) (λ _. Falseᵖ))) x3.fst x2) (≡ᵖ_intro {0}
+  Bool (Nat-beq (suc x1) (suc x2)) false h₁)) h₂1))))))) x'' x''' f
+
+abbrev pub Nat-ne_of_beq-eq_false : (n : ℕ) → (m : ℕ) →
+    let s1 : Bool = Nat-beq n m in
+    (a : ◌≡◌ {0} {A = Bool} s1 false) → ◌≡◌ {0} {A = ℕ} n m → ⊥
+Nat-ne_of_beq-eq_false = λ n. λ m.
+  let s1 : Bool = Nat-beq n m in
+  λ a.
+  let s2 = El (Eqᵖ {0} ℕ n m) in
+  λ x. ⊥ᵖ_elim (∀ᵖ_elim {0} s2 (λ _. Falseᵖ) (∀ᵖ_elim {0} (El (Eqᵖ {0} Bool s1 false)) (λ _. Allᵖ {0}
+  s2 (λ _. Falseᵖ)) (∀ᵖ_elim {0} ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-beq n m1) false)) (λ _. Allᵖ {0}
+  (El (Eqᵖ {0} ℕ n m1)) (λ _. Falseᵖ))) (Nat-brec_on {0} {motive = λ n1. El (Allᵖ {0} ℕ (λ m1. Allᵖ {0}
+  (El (Eqᵖ {0} Bool (Nat-beq n1 m1) false)) (λ _. Allᵖ {0} (El (Eqᵖ {0} ℕ n1 m1)) (λ _. Falseᵖ))))}
+  ⦃cmotive = λ n1. El-coded' (Allᵖ {0} ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0} Bool (Nat-beq n1 m1) false)) (λ _. Allᵖ {0}
+  (El (Eqᵖ {0} ℕ n1 m1)) (λ _. Falseᵖ))))⦄ n (λ n1 f. ∀ᵖ_intro {0} ℕ (λ m1. Allᵖ {0} (El (Eqᵖ {0}
+  Bool (Nat-beq n1 m1) false)) (λ _. Allᵖ {0} (El (Eqᵖ {0} ℕ n1 m1)) (λ _. Falseᵖ))) (λ x1.
+  let s3 = El (Eqᵖ {0} ℕ n1 x1) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} Bool (Nat-beq n1 x1) false)) (λ _. Allᵖ {0} s3 (λ _. Falseᵖ)) (λ x2. ∀ᵖ_intro {0}
+  s3 (λ _. Falseᵖ) (λ x3. ⊥ᵖ_intro (Nat-ne_of_beq-eq_false-f n1 f x1 (≡ᵖ_elim {0} Bool Bool-coded (Nat-beq
+  n1 x1) false x2) (≡ᵖ_elim {0} ℕ ℕ_coded n1 x1 x3))))))) m) (≡ᵖ_intro {0} Bool s1 false a)) (≡ᵖ_intro {0}
+  ℕ n m x))
+
+abbrev pub Nat-dec_eq : (n m : ℕ) → Decidable (Eqᵖ {0} ℕ n m)
+Nat-dec_eq n m = record { decide = Nat-beq n m; reflects_decide = record { out = Nat-dec_eq-match_1 (λ x. Bool-Reflectsᵖ
+  x (Eqᵖ {0} ℕ n m)) (Nat-beq n m) (λ h. ≡ᵖ_intro {0} ℕ n m (Nat-eq_of_beq-eq_true n m h)) (λ h. ¬ᵖ_intro
+  (Eqᵖ {0} ℕ n m) (λ x. Nat-ne_of_beq-eq_false n m h (≡ᵖ_elim {0} ℕ ℕ_coded n m x))) } }
+
+abbrev pub inst_lt_fin : {n : ℕ} → LT {0} (Fin n)
+inst_lt_fin {n} = record { lt = λ a b. (inst_lt_nat).lt a.val b.val }
+
+abbrev pub DecidableEq {ℓu} : (α : Type ℓu) → Type ℓu
+DecidableEq α = (a : α) → (b : α) → Decidable (Eqᵖ {ℓu} α a b)
+
+abbrev pub dec_eq {ℓu} : {α : Type ℓu} ⦃i1 : DecidableEq {ℓu} α⦄ (a b : α) → Decidable (Eqᵖ {ℓu}
+    α a b)
+dec_eq {α} ⦃i1⦄ a b = i1 a b
+
+abbrev pub inst_decidable_eq_nat : DecidableEq {0} ℕ
+inst_decidable_eq_nat = Nat-dec_eq
+
+abbrev pub Option-ctor_idx {ℓu} : {α : Type ℓu} (x : Option {ℓu} α) → ℕ
+Option-ctor_idx {α} x = elim x as (λ _. ℕ) [ Option-none-con ↦ 0 | Option-some-con _ ↦ 1 ]
+
+abbrev pub Bool-not : (x : Bool) → Bool
+Bool-not x = elim x as (λ _. Bool) [ false ↦ true | true ↦ false ]
+
+abbrev pub Bool-beq : (a b : Bool) → Bool
+Bool-beq a b = elim b as (λ _. Bool) [ false ↦ elim a as (λ _. Bool) [ false ↦ true | true ↦ false ] | true ↦ a ]
+
+abbrev pub DecidablePred {ℓu} : {α : Type ℓu} (r : α → Ω) → Type ℓu
+DecidablePred {α} r = (a : α) → Decidable (r a)
+
+abbrev pub Or-resolve_left : (a b : Ω) (h : ◌∨₁◌ {0, 0} (El a) (El b)) (na : El a → ⊥) → El b
+Or-resolve_left a b h na = or_rec {0, 0, 0} (El a) (El b) (El b) (λ x _ _. x) h (λ x. void {0} (El b) (na x))
+  (λ x. x)
+
+abbrev pub max_of_le {ℓu_1} : {α : Type ℓu_1} ⦃i1 : LE {ℓu_1} α⦄ ⦃i2 : DecidableRel {ℓu_1, ℓu_1}
+    {α = α} {β = α} i1.le⦄ → Max {ℓu_1} α
+max_of_le {α} ⦃i1⦄ ⦃i2⦄ = record { max = λ x y. ite {ℓu_1} {α = α} (i1.le x y) ⦃h = i2 x y⦄ y
+  x }
+
+abbrev pub UInt32-size : ℕ
+UInt32-size = Nat-pow 2 32
+
+abbrev pub IsValidChar-UInt32-match_1_1 :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    let s2 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+    (n : ℕ) →
+    let s3 : Ω = s2 n 55296 in
+    let s4 : Ω = s2 57343 n in
+    let s5 : Ω = s2 n 1114112 in
+    let s6 : Ω = Andᵖ s4 s5 in
+    let s7 = El s3 in
+    let s8 = El s6 in
+    (motive : El (Nat-IsValidCharᵖ n) → Ω) → (h : Nat-IsValidChar n) → (h_1 : (h1 : s1 n 55296) → El
+    (motive (∨ᵖ_intro {0, 0} s3 s6 s7 s8 (λ x. x) (λ x. x) (Or-inl {a = s3} {b = s6} h1.out)))) → (h_2 : (left : s1
+    57343 n) → (h1 : s1 n 1114112) →
+    let s9 : (El s4) × El s5 = And-intro {a = s4} {b = s5} left.out h1.out in
+    El (motive (∨ᵖ_intro {0, 0} s3 s6 s7 s8 (λ x. x) (λ x. x) (Or-inr {a = s3} {b = s6} (∧ᵖ_intro s4 s5
+    s9.0 s9.1))))) → El (motive h.out)
+IsValidChar-UInt32-match_1_1 =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s2 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  λ n.
+  let s3 : Ω = s2 n 55296 in
+  let s4 : Ω = s2 57343 n in
+  let s5 : Ω = s2 n 1114112 in
+  let s6 : Ω = Andᵖ s4 s5 in
+  let s7 = El s3 in
+  let s8 = El s6 in
+  λ motive. λ h. λ h_1. λ h_2. or_recᵖ {0} s3 s6 (El (motive h.out)) (λ x _ _. x) h.out (λ x. h_1 (record {
+  out = x })) (λ h1. h_2 (record { out = ∧ᵖ_left s4 s5 h1 }) (record { out = ∧ᵖ_right s4 s5 h1 }))
+
+abbrev pub Nat-lt_trans :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (n : ℕ) → (m : ℕ) → (k : ℕ) → (h₁ : s1 n m) → (a : s1 m k) → s1 n k
+Nat-lt_trans =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ n. λ m. λ k. λ h₁. λ a. record { out = (Nat-le_trans (suc n) (suc m) k (Nat-le-succ_of_le (suc n) m (record {
+  out = h₁.out })) (record { out = a.out })).out }
+
+abbrev pub IsValidChar-UInt32 : (n : ℕ) → (h : Nat-IsValidChar n) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+    n UInt32-size
+IsValidChar-UInt32 = λ n. λ h.
+  let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  let s2 : ℕ = Nat-pow-nat 2 32 in
+  let s3 = ℕ → ℕ → Bool in
+  let s4 = P-sym {0} ℕ UInt32-size s2 (let a : ◌≡◌ {0} {A = ℕ} (Nat-pow 2 32) s2 = λ i.
+  let x : ℕ → ℕ → ℕ = Nat-pow-nat_eq i in x 2 32 in a) in
+  record { out = IsValidChar-UInt32-match_1_1 n (λ _. s1 n UInt32-size) h (λ h1. (Nat-lt_trans n 55296 UInt32-size
+  h1 (record { out = of_decide-eq_true (s1 55296 UInt32-size) (Nat-dec_lt 55296 UInt32-size) (let a : ◌≡◌ {0}
+  {A = Bool} (Nat-ble (suc 55296) UInt32-size) (Nat-ble-nat (suc 55296) s2) = λ i.
+  let x : s3 = Nat-ble-nat_eq i in
+  let x1 : ℕ = P-sym {0} ℕ s2 UInt32-size s4 i in x (suc 55296) x1 in a) })).out) (λ _ h1. (Nat-lt_trans n
+  1114112 UInt32-size h1 (record { out = of_decide-eq_true (s1 1114112 UInt32-size) (Nat-dec_lt 1114112 UInt32-size)
+  (let a : ◌≡◌ {0} {A = Bool} (Nat-ble (suc 1114112) UInt32-size) (Nat-ble-nat (suc 1114112) s2) = λ i.
+  let x : s3 = Nat-ble-nat_eq i in
+  let x1 : ℕ = P-sym {0} ℕ s2 UInt32-size s4 i in x (suc 1114112) x1 in a) })).out) }
+
+abbrev pub Char-of_nat_aux-private_1 : (a : ℕ) (h : Nat-IsValidChar a) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+    a UInt32-size
+Char-of_nat_aux-private_1 a h = IsValidChar-UInt32 a h
+
+abbrev pub List-brec_on-eq {ℓu_1 ℓu} : (α : Type ℓu) →
+    let s1 = List {ℓu} α in
+    (motive : s1 → Type ℓu_1) → (cmotive : (t1 : s1) → Coded {ℓu_1} (motive t1)) →
+    let s2 = List-brec_on {ℓu_1, ℓu} {α = α} {motive = motive} ⦃cmotive = cmotive⦄ in
+    (t : s1) → (F_1 : (t1 : s1) → List-Below {ℓu_1, ℓu} {α = α} {motive = motive} ⦃cmotive = cmotive⦄
+    t1 → motive t1) → ◌≡◌ {ℓu_1} {A = motive t} (s2 t F_1) (F_1 t (List-brec_on-go {ℓu_1, ℓu} {α = α}
+    {motive = motive} ⦃cmotive = cmotive⦄ t F_1).snd)
+List-brec_on-eq = λ α.
+  let s1 = List {ℓu} α in
+  λ motive. λ cmotive.
+  let s2 = List-brec_on {ℓu_1, ℓu} {α = α} {motive = motive} ⦃cmotive = cmotive⦄ in
+  λ t. λ F_1. List-cases_on {ℓu_1, ℓu} {α = α} {motive = λ x. ◌≡◌ {ℓu_1} {A = motive x} (s2 x F_1)
+  (F_1 x (List-brec_on-go {ℓu_1, ℓu} {α = α} {motive = motive} ⦃cmotive = cmotive⦄ x F_1).snd)} t (λ _. s2
+  List-nil-con F_1) (λ head tail _. s2 (List-cons-con head tail) F_1)
+
+abbrev pub infer_instance {ℓu} : {α : Type ℓu} ⦃i : α⦄ → α
+infer_instance {α} ⦃i⦄ = i
+
+abbrev pub inst_trans_eq_1-⁰ˢˢ {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} ⦃cβ : Coded {ℓu_2}
+    β⦄ (r : α → β → Ω) → Trans-ˢˢ⁰ˢˢˢ {0, 0, ℓu_1, ℓu_2, ℓu_2} {α = α} {β = β} {γ = β}
+    (λ a a1. El (r a a1)) (λ a a1. El (Eqᵖ {ℓu_2} β a a1)) r
+inst_trans_eq_1-⁰ˢˢ {α} {β} ⦃cβ⦄ r = record { trans = λ a a1 c h' a2. Eq-rec⁰ {ℓu_2} {α = β} {a = a1}
+  {motive = λ c1 _. r a c1} h' {b = c} (≡ᵖ_elim {ℓu_2} β cβ a1 c a2) }
+
+abbrev pub inst_decidable_not-match_1 : (p : Ω) → (motive : Decidable p → Ω) → (dp : Decidable p) → (h_1 : (hp : El
+    p) → El (motive (record { decide = true; reflects_decide = record { out = hp } }))) → (h_2 : (hp : El p →
+    ⊥) → El (motive (record { decide = false; reflects_decide = record { out = ¬ᵖ_intro p hp } }))) → El
+    (motive dp)
+inst_decidable_not-match_1 = λ p. λ motive. λ dp. λ h_1. λ h_2. Bool-cases_on {0} {motive = λ x. (reflects_decide : Bool-Reflects
+  x p) → El (motive (record { decide = x; reflects_decide = reflects_decide }))} dp.decide (λ reflects_decide. h_2
+  (¬ᵖ_elim p reflects_decide.out)) (λ reflects_decide. h_1 reflects_decide.out) dp.reflects_decide
+
+abbrev pub panic_core {ℓu} : {α : Type ℓu} ⦃i1 : Inhabited {ℓu} α⦄ (msg : String) → α
+panic_core {α} ⦃i1⦄ msg = i1.default
+
+abbrev pub Bool-dec_eq-match_1 : (motive : Bool → Bool → Ω) → (a : Bool) → (b : Bool) → (h_1 : PUnit {0} →
+    El (motive false false)) → (h_2 : PUnit {0} → El (motive false true)) → (h_3 : PUnit {0} → El (motive
+    true false)) → (h_4 : PUnit {0} → El (motive true true)) → El (motive a b)
+Bool-dec_eq-match_1 = λ motive. λ a. λ b. λ h_1. λ h_2. λ h_3. λ h_4. Bool-cases_on {0} {motive = λ x. El
+  (motive x b)} a (Bool-cases_on {0} {motive = λ a1. El (motive false a1)} b (h_1 Unit-unit) (h_2 Unit-unit)) (Bool-cases_on {0}
+  {motive = λ a1. El (motive true a1)} b (h_3 Unit-unit) (h_4 Unit-unit))
+
+abbrev pub Fin-cases_on {ℓu} : {n : ℕ} {motive : Fin n → Type ℓu} (t : Fin n) (mk : (val : ℕ) → (isLt : El
+    ((inst_lt_nat).lt val n)) → motive (record { val = val; is_lt = record { out = isLt } })) → motive t
+Fin-cases_on {n} {motive} t mk = Fin-rec {ℓu} {n = n} {motive = motive} (λ val isLt. mk val isLt) t
+
+abbrev pub Fin-eq_of_val_eq-match_1_1 :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (n : ℕ) → (motive : (x1 : Fin n) → (x2 : Fin n) → El (Eqᵖ {0} ℕ x1.val x2.val) → Ω) → (x : Fin
+    n) → (x' : Fin n) →
+    let s2 = ◌≡◌ {0} {A = ℕ} x.val x'.val in
+    (x'' : s2) → (h_1 : (val : ℕ) →
+    let s3 = s1 val n in
+    (isLt : s3) → (isLt1 : s3) → El (motive (record { val = val; is_lt = isLt }) (record { val = val; is_lt = isLt1 })
+    (≡ᵖ_intro {0} ℕ (Fin-mk {n = n} val isLt).val (Fin-mk {n = n} val isLt1).val (λ _. val)))) → El (motive
+    x x' (≡ᵖ_intro {0} ℕ x.val x'.val x''))
+Fin-eq_of_val_eq-match_1_1 =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ n. λ motive. λ x. λ x'.
+  let s2 = ◌≡◌ {0} {A = ℕ} x.val x'.val in
+  λ x''. λ h_1.
+  let s3 : Ω = Eqᵖ {0} ℕ x.val x.val in
+  let s4 = El s3 in
+  let s5 : Coded {0} s4 = El-coded' s3 in
+  let s6 : s4 = ≡ᵖ_intro {0} ℕ x.val x.val (λ _. x.val) in
+  let s7 : Ω = Eqᵖ {0} ℕ x.val x'.val in
+  let s8 = El s7 in
+  let x1 : s2 = x'' in
+  let s9 : s8 = ≡ᵖ_intro {0} ℕ x.val x'.val x1 in
+  let h : El (HEqᵖ {0} {α = s8} ⦃c = El-coded' s7⦄ s9 {β = s4} ⦃d = s5⦄ s6) = heq-any s7 s9 s3 s6 in
+  (coe 0 1 (i.
+  let s10 = Eqᵖ {0} ℕ x.val (x1 i) in
+  (isLt : s1 (x1 i) n) → (x2 : ◌≡◌ {0} {A = ℕ} x.val (x1 i)) →
+  let s11 = ≡ᵖ_intro {0} ℕ x.val (x1 i) x2 in
+  El (HEqᵖ {0} {α = El s10} ⦃c = El-coded' s10⦄ s11 {β = s4} ⦃d = s5⦄ s6) → El (motive (record { val = x.val;
+  is_lt = x.is_lt }) (record { val = x1 i; is_lt = isLt }) s11)) (λ isLt _ _. h_1 x.val x.is_lt isLt)) x'.is_lt
+  x1 h
+
+abbrev pub Fin-eq_of_val_eq : (n : ℕ) → (i : Fin n) → (j : Fin n) → (a : ◌≡◌ {0} {A = ℕ} i.val j.val) →
+    ◌≡◌ {0} {A = Fin n} i j
+Fin-eq_of_val_eq = λ n. λ i. λ j. λ a. ≡ᵖ_elim {0} (Fin n) (Fin-coded {n = n}) i j (Fin-eq_of_val_eq-match_1_1
+  n (λ i1 j1 _. Eqᵖ {0} (Fin n) i1 j1) i j a (λ val isLt isLt1. ≡ᵖ_intro {0} (Fin n) (record { val = val;
+  is_lt = isLt }) (record { val = val; is_lt = isLt1 }) (λ _. record { val = val; is_lt = isLt })))
+
+abbrev pub Prod-cases_on {ℓu_1 ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} {motive : Prod {ℓu, ℓv} α β →
+    Type ℓu_1} (t : Prod {ℓu, ℓv} α β) (mk : (fst : α) → (snd : β) → motive (record { 0 = fst; 1 = snd })) →
+    motive t
+Prod-cases_on {α} {β} {motive} t mk = Prod-rec {ℓu_1, ℓu, ℓv} {α = α} {β = β} {motive = motive} (λ fst snd. mk
+  fst snd) t
+
+abbrev pub Char-of_nat_aux : (n : ℕ) (h : Nat-IsValidChar n) → Char
+Char-of_nat_aux n h = record { val = record { to_bit_vec = BitVec-of_nat_lt {w = 32} n (Char-of_nat_aux-private_1
+  n h) }; valid = record { out = h.out } }
+
+abbrev pub List-get-match_1 {ℓu_1 ℓu_2} : {α : Type ℓu_1} (motive : (x : List {ℓu_1} α) → Fin (List-length {ℓu_1}
+    {α = α} x) → Type ℓu_2) (x : List {ℓu_1} α) (x' : Fin (List-length {ℓu_1} {α = α} x)) (h_1 : (a : α) →
+    (tail : List {ℓu_1} α) → (isLt : El ((inst_lt_nat).lt 0 (List-length {ℓu_1} {α = α} (List-cons-con
+    a tail)))) → motive (List-cons-con a tail) (record { val = 0; is_lt = record { out = isLt } })) (h_2 : (a : α) →
+    (tail : List {ℓu_1} α) → (i : ℕ) → (h : El ((inst_lt_nat).lt (suc i) (List-length {ℓu_1} {α = α}
+    (List-cons-con a tail)))) → motive (List-cons-con a tail) (record { val = suc i; is_lt = record { out = h } })) →
+    motive x x'
+List-get-match_1 {α} motive x x' h_1 h_2 =
+  let s1 = List-length {ℓu_1} {α = α} in
+  let s2 : ℕ = s1 List-nil-con in
+  List-cases_on {ℓu_2, ℓu_1} {α = α} {motive = λ x1. (x'1 : Fin (s1 x1)) → motive x1 x'1} x (λ x1.
+  let s3 : Ω = (inst_lt_nat).lt x1.val s2 in
+  let s4 = El s3 in
+  let s5 : Coded {0} s4 = El-coded' s3 in
+  let s6 : s4 = x1.is_lt.out in
+  let s7 : ℕ = suc x1.val in
+  let s8 : Ω = Nat-Leᵖ s7 s2 in
+  let s9 = El (HEqᵖ {0} {α = s4} ⦃c = s5⦄ s6 {β = El s8} ⦃d = El-coded' s8⦄ s6) in
+  let s10 : Ω = Nat-Leᵖ s7 s7 in
+  let s11 : Ω = Allᵖ {0} (El (HEqᵖ {0} {α = s4} ⦃c = s5⦄ s6 {β = El s10} ⦃d = El-coded' s10⦄ (Nat-Le-refl
+  {n = s7}).out)) (λ _. Falseᵖ) in
+  False-elim {ℓu_2} {C = motive List-nil-con x1} (∀ᵖ_elim {0} s9 (λ _. Falseᵖ) (∀ᵖ_elim {0} (El (Eqᵖ {0}
+  ℕ s2 s2)) (λ _. Allᵖ {0} s9 (λ _. Falseᵖ)) (Nat-Le-cases_on s7 (λ a x2.
+  let s12 : Ω = Nat-Leᵖ s7 a in
+  Allᵖ {0} (El (Eqᵖ {0} ℕ s2 a)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s4} ⦃c = s5⦄ s6 {β = El s12}
+  ⦃d = El-coded' s12⦄ x2)) (λ _. Falseᵖ))) s2 (record { out = s6 }) (∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ
+  s2 s7)) (λ _. s11) (λ h. void {0} (El s11) (⊥ᵖ_elim (no_confusion_of_nat {0} {α = ℕ} Nat-ctor_idx {a = 0}
+  {b = s7} (≡ᵖ_elim {0} ℕ ℕ_coded 0 s7 h))))) (λ a a1.
+  let s12 : Ω = Nat-Leᵖ s7 (suc a) in
+  let s13 : Ω = Allᵖ {0} (El (HEqᵖ {0} {α = s4} ⦃c = s5⦄ s6 {β = El s12} ⦃d = El-coded' s12⦄ (Nat-Le-step
+  {n = s7} {m = a} a1).out)) (λ _. Falseᵖ) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ s2 (suc a))) (λ _. s13) (λ h. void {0} (El s13) (⊥ᵖ_elim (no_confusion_of_nat {0}
+  {α = ℕ} Nat-ctor_idx {a = 0} {b = suc a} (≡ᵖ_elim {0} ℕ ℕ_coded 0 (suc a) h)))))) (≡ᵖ_intro {0}
+  ℕ s2 s2 (λ _. s2))) (HEq-refl {0} {α = s4} ⦃cα = s5⦄ s6))) (λ head tail x1.
+  let s3 : ℕ = s1 (List-cons-con head tail) in
+  Fin-cases_on {ℓu_2} {n = s3} {motive = λ x2. motive (List-cons-con head tail) x2} x1 (λ val. Nat-cases_on {ℓu_2}
+  {motive = λ val1. (isLt : El ((inst_lt_nat).lt val1 s3)) → motive (List-cons-con head tail) (record { val = val1;
+  is_lt = record { out = isLt } })} val (h_1 head tail) (h_2 head tail))) x'
+
+abbrev pub inst_decidable_not : {p : Ω} ⦃dp : Decidable p⦄ → Decidable (Notᵖ p)
+inst_decidable_not {p} ⦃dp⦄ = record { decide = Bool-not dp.decide; reflects_decide = record { out = inst_decidable_not-match_1
+  p (λ dp1. Bool-Reflectsᵖ (Bool-not dp1.decide) (Notᵖ p)) dp (λ hp. ∀ᵖ_intro {0} (El (Notᵖ p)) (λ _. Falseᵖ)
+  (λ h₂. absurd⁰ {a = p} {b = Falseᵖ} hp (¬ᵖ_elim p h₂))) (¬ᵖ_intro p) } }
+
+abbrev pub inst_inhabited {ℓu ℓv} : {α : Type ℓu} {β : α → Type ℓv} ⦃i1 : (a : α) → Inhabited {ℓv}
+    (β a)⦄ → Inhabited {ℓu ⊔ ℓv} ((a : α) → β a)
+inst_inhabited {α} {β} ⦃i1⦄ = record { default = λ x. (i1 x).default }
+
+abbrev pub String-of_list : (data' : List {0} Char) → String
+String-of_list data' = record { to_byte_array = List-utf8_encode data'; is_valid_utf8 = ByteArray-IsValidUTF8-intro
+  {b = List-utf8_encode data'} data' (≡ᵖ_intro {0} ByteArray (List-utf8_encode data') (List-utf8_encode data')
+  (λ _. List-utf8_encode data')) }
+
+abbrev pub decide-eq_true-match_1_1 : (p : Ω) → (motive : Decidable p → El p → Ω) → (x : Decidable p) →
+    (x' : El p) → (h_1 : (reflects_decide : El p) → (x'1 : El p) → El (motive (record { decide = true; reflects_decide = record {
+    out = reflects_decide } }) x'1)) → (h_2 : (h₁ : El p → ⊥) → (x'1 : El p) → El (motive (record {
+    decide = false; reflects_decide = record { out = ¬ᵖ_intro p h₁ } }) x'1)) → El (motive x x')
+decide-eq_true-match_1_1 = λ p. λ motive. λ x. λ x'. λ h_1. λ h_2. Bool-cases_on {0} {motive = λ x1. (reflects_decide : Bool-Reflects
+  x1 p) → El (motive (record { decide = x1; reflects_decide = reflects_decide }) x')} x.decide (λ reflects_decide. h_2
+  (¬ᵖ_elim p reflects_decide.out) x') (λ reflects_decide. h_1 reflects_decide.out x') x.reflects_decide
+
+abbrev pub decide-eq_true : (p : Ω) → (i1 : Decidable p) → (a : El p) → ◌≡◌ {0} {A = Bool} i1.decide
+    true
+decide-eq_true = λ p. λ i1. λ a. ≡ᵖ_elim {0} Bool Bool-coded i1.decide true (decide-eq_true-match_1_1 p (λ i1_1 _. Eqᵖ {0}
+  Bool i1_1.decide true) i1 a (λ _ _. ≡ᵖ_intro {0} Bool true true (λ _. true)) (λ h₁ a1. void {0} (El (Eqᵖ {0}
+  Bool false true)) (h₁ a1)))
+
+abbrev pub Nat-le_antisymm-match_1_1 :
+    let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+    let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (n : ℕ) →
+    let s3 : El (s1 n n) = (Nat-Le-refl {n = n}).out in
+    (motive : (m1 : ℕ) → El (s1 n m1) → El (s1 m1 n) → Ω) → (m : ℕ) → (h₁ : s2 n m) → (h₂ : s2
+    m n) →
+    let s4 : Ω = motive m h₁.out h₂.out in
+    (h_1 : (h₂1 : s2 n n) → El (motive n s3 h₂1.out)) → (h_2 : (m1 : ℕ) → (h : Nat-Le n m1) → (h₂1 : s2
+    (suc m1) n) → El (motive (suc m1) (Nat-Le-step {n = n} {m = m1} h).out h₂1.out)) → El s4
+Nat-le_antisymm-match_1_1 =
+  let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ n.
+  let s3 : El (s1 n n) = (Nat-Le-refl {n = n}).out in
+  λ motive. λ m. λ h₁. λ h₂.
+  let s4 : Ω = motive m h₁.out h₂.out in
+  λ h_1. λ h_2.
+  let s5 = El (Nat-Leᵖ n n) in
+  let s6 : Coded {0} s5 = El-coded' (Nat-Leᵖ n n) in
+  let s7 : Ω = s1 n m in
+  let s8 = El s7 in
+  let s9 : Coded {0} s8 = El-coded' s7 in
+  let s10 = El (HEqᵖ {0} {α = s8} ⦃c = s9⦄ h₁.out {β = El (Nat-Leᵖ n m)} ⦃d = El-coded' (Nat-Leᵖ
+  n m)⦄ h₁.out) in
+  let s11 = El (HEqᵖ {0} {α = s8} ⦃c = s9⦄ h₁.out {β = s5} ⦃d = s6⦄ s3) in
+  ∀ᵖ_elim {0} s10 (λ _. s4) (∀ᵖ_elim {0} (El (Eqᵖ {0} ℕ m m)) (λ _. Allᵖ {0} s10 (λ _. s4)) (Nat-Le-cases_on
+  n (λ a x. Allᵖ {0} (El (Eqᵖ {0} ℕ m a)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s8} ⦃c = s9⦄ h₁.out
+  {β = El (Nat-Leᵖ n a)} ⦃d = El-coded' (Nat-Leᵖ n a)⦄ x)) (λ _. s4))) m (record { out = h₁.out }) (∀ᵖ_intro {0}
+  (El (Eqᵖ {0} ℕ m n)) (λ _. Allᵖ {0} s11 (λ _. s4)) (λ h. ∀ᵖ_intro {0} s11 (λ _. s4) ((coe 1 0 (i.
+  let s12 = ≡ᵖ_elim {0} ℕ ℕ_coded m n h i in
+  let s13 = s1 n s12 in
+  (h₁1 : s2 n s12) → (h₂1 : s2 s12 n) → El (HEqᵖ {0} {α = El s13} ⦃c = El-coded' s13⦄ h₁1.out {β = s5}
+  ⦃d = s6⦄ s3) → El (motive s12 h₁1.out h₂1.out)) (λ _ h₂1 _. h_1 h₂1)) h₁ h₂))) (λ m1 a.
+  let s12 = El (Nat-Leᵖ n (suc m1)) in
+  let s13 : Coded {0} s12 = El-coded' (Nat-Leᵖ n (suc m1)) in
+  let s14 : s12 = (Nat-Le-step {n = n} {m = m1} a).out in
+  let s15 = El (HEqᵖ {0} {α = s8} ⦃c = s9⦄ h₁.out {β = s12} ⦃d = s13⦄ s14) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ m (suc m1))) (λ _. Allᵖ {0} s15 (λ _. s4)) (λ h. ∀ᵖ_intro {0} s15
+  (λ _. s4) ((coe 1 0 (i.
+  let s16 = ≡ᵖ_elim {0} ℕ ℕ_coded m (suc m1) h i in
+  let s17 = s1 n s16 in
+  (h₁1 : s2 n s16) → (h₂1 : s2 s16 n) → El (HEqᵖ {0} {α = El s17} ⦃c = El-coded' s17⦄ h₁1.out {β = s12}
+  ⦃d = s13⦄ s14) → El (motive s16 h₁1.out h₂1.out)) (λ _ h₂1 _. h_2 m1 a h₂1)) h₁ h₂)))) (≡ᵖ_intro {0}
+  ℕ m m (λ _. m))) (HEq-refl {0} {α = s8} ⦃cα = s9⦄ h₁.out)
+
+abbrev pub List-no_confusion {ℓu_1 ℓu} : {P : Type ℓu_1} ⦃cP : Coded {ℓu_1} P⦄ {α : Type ℓu} ⦃cα : Coded {ℓu}
+    α⦄ {t : List {ℓu} α} {α' : Type ℓu} ⦃cα' : Coded {ℓu} α'⦄ {t' : List {ℓu} α'} (eq_1 : El
+    (Eqᵖ {ℓu + 1} (U {ℓu}) (record { carrier = α; coded = cα }) (record { carrier = α'; coded = cα' })))
+    (eq_2 : El (HEqᵖ {ℓu} {α = List {ℓu} α} ⦃c = List-coded {ℓu} {α = α} ⦃cα = cα⦄⦄ t {β = List {ℓu}
+    α'} ⦃d = List-coded {ℓu} {α = α'} ⦃cα = cα'⦄⦄ t')) → List-NoConfusionType {ℓu_1, ℓu} P
+    ⦃cP = cP⦄ {α = α} ⦃cα = cα⦄ t {α' = α'} ⦃cα' = cα'⦄ t'
+List-no_confusion {P} ⦃cP⦄ {α} ⦃cα⦄ {t} {α'} ⦃cα'⦄ {t'} eq_1 eq_2 =
+  let s1 = List {ℓu} α in
+  let s2 : Coded {ℓu} s1 = List-coded {ℓu} {α = α} ⦃cα = cα⦄ in
+  Eq-ndrec {ℓu ⊔ ℓu_1, ℓu + 1} {α = U {ℓu}} ⦃cα = U-coded {ℓu}⦄ {a = record { carrier = α; coded = cα }}
+  {motive = λ α'1.
+  let s3 = List {ℓu} α'1.carrier in
+  (t'1 : s3) → El (HEqᵖ {ℓu} {α = s1} ⦃c = s2⦄ t {β = s3} ⦃d = List-coded {ℓu} {α = α'1.carrier}
+  ⦃cα = α'1.coded⦄⦄ t'1) → List-NoConfusionType {ℓu_1, ℓu} P ⦃cP = cP⦄ {α = α} ⦃cα = cα⦄
+  t {α' = α'1.carrier} ⦃cα' = α'1.coded⦄ t'1} (λ t'1 eq_2_1. Eq-ndrec {ℓu_1, ℓu} {α = s1} ⦃cα = s2⦄
+  {a = t} {motive = λ t'2. List-NoConfusionType {ℓu_1, ℓu} P ⦃cP = cP⦄ {α = α} ⦃cα = cα⦄ t {α' = α}
+  ⦃cα' = cα⦄ t'2} (List-cases_on {ℓu_1, ℓu} {α = α} {motive = λ t1. List-NoConfusionType {ℓu_1, ℓu}
+  P ⦃cP = cP⦄ {α = α} ⦃cα = cα⦄ t1 {α' = α} ⦃cα' = cα⦄ t1} t (λ k. k) (λ head t'2 k. k (HEq-refl {ℓu}
+  {α = α} ⦃cα = cα⦄ head) (HEq-refl {ℓu} {α = s1} ⦃cα = s2⦄ t'2))) {b = t'1} (≡ᵖ_intro {ℓu}
+  s1 t t'1 (eq_of_heq {ℓu} {α = s1} ⦃cα = s2⦄ {a = t} {a' = t'1} eq_2_1))) {b = record { carrier = α';
+  coded = cα' }} eq_1 t' eq_2
+
+abbrev pub List-cons-no_confusion {ℓu_1 ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {P : Type ℓu_1}
+    ⦃cP : Coded {ℓu_1} P⦄ {head : α} {tail : List {ℓu} α} {head' : α} {tail' : List {ℓu} α} (eq' : El
+    (Eqᵖ {ℓu} (List {ℓu} α) (List-cons-con head tail) (List-cons-con head' tail'))) (k : El (HEqᵖ {ℓu}
+    {α = α} ⦃c = cα⦄ head {β = α} ⦃d = cα⦄ head') → El (HEqᵖ {ℓu} {α = List {ℓu} α} ⦃c = List-coded {ℓu}
+    {α = α} ⦃cα = cα⦄⦄ tail {β = List {ℓu} α} ⦃d = List-coded {ℓu} {α = α} ⦃cα = cα⦄⦄
+    tail') → P) → P
+List-cons-no_confusion {α} ⦃cα⦄ {P} ⦃cP⦄ {head} {tail} {head'} {tail'} eq' k =
+  let s1 = List {ℓu} α in
+  let s2 : Coded {ℓu} s1 = List-coded {ℓu} {α = α} ⦃cα = cα⦄ in
+  id {ℓu_1} {α = P} (List-no_confusion {ℓu_1, ℓu} {P = P} ⦃cP = cP⦄ {α = α} ⦃cα = cα⦄ {t = List-cons-con
+  head tail} {α' = α} ⦃cα' = cα⦄ {t' = List-cons-con head' tail'} (≡ᵖ_intro {ℓu + 1} (U {ℓu}) (record {
+  carrier = α; coded = cα }) (record { carrier = α; coded = cα }) (λ _. record { carrier = α; coded = cα }))
+  (heq_of_eq {ℓu} {α = s1} ⦃cα = s2⦄ {a = List-cons-con head tail} {a' = List-cons-con head' tail'} (≡ᵖ_elim {ℓu}
+  s1 s2 (List-cons-con head tail) (List-cons-con head' tail') eq')) k)
+
+abbrev pub inst_trans_eq-⁰ˢˢ {ℓu_1 ℓu_2} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ {γ : Type ℓu_2}
+    (r : α → γ → Ω) → Trans-ˢˢ⁰ˢˢˢ {0, 0, ℓu_1, ℓu_1, ℓu_2} {α = α} {β = α} {γ = γ}
+    (λ a a1. El (Eqᵖ {ℓu_1} α a a1)) (λ a x. El (r a x)) r
+inst_trans_eq-⁰ˢˢ {α} ⦃cα⦄ {γ} r = record { trans = λ a b c heq h'. coe 1 0 (i. El (r (≡ᵖ_elim {ℓu_1}
+  α cα a b heq i) c)) h' }
+
+abbrev pub Option-map {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} (f : α → β) (a : Option {ℓu_1}
+    α) → Option {ℓu_2} β
+Option-map {α} {β} f a = elim a as (λ _. Option {ℓu_2} β) [ Option-none-con ↦ Option-none-con | Option-some-con x ↦ Option-some-con
+  (f x) ]
+
+abbrev pub Bool-dec_eq : (a b : Bool) → Decidable (Eqᵖ {0} Bool a b)
+Bool-dec_eq a b = record { decide = Bool-beq a b; reflects_decide = record { out = Bool-dec_eq-match_1 (λ a1 b1. Bool-Reflectsᵖ
+  (Bool-beq a1 b1) (Eqᵖ {0} Bool a1 b1)) a b (λ _. ≡ᵖ_intro {0} Bool false false (rfl {0} {α = Bool} {a = false}))
+  (λ _. ∀ᵖ_intro {0} (El (Eqᵖ {0} Bool false true)) (λ _. Bool-NoConfusionType-⁰ᵖ Falseᵖ false true)
+  (λ eq'. (Bool-no_confusion-⁰ Falseᵖ false true (≡ᵖ_elim {0} Bool Bool-coded false true eq')).out)) (λ _. ∀ᵖ_intro {0}
+  (El (Eqᵖ {0} Bool true false)) (λ _. Bool-NoConfusionType-⁰ᵖ Falseᵖ true false) (λ eq'. (Bool-no_confusion-⁰
+  Falseᵖ true false (≡ᵖ_elim {0} Bool Bool-coded true false eq')).out)) (λ _. ≡ᵖ_intro {0} Bool true
+  true (rfl {0} {α = Bool} {a = true})) } }
+
+abbrev pub panic {ℓu} : {α : Type ℓu} ⦃i1 : Inhabited {ℓu} α⦄ (msg : String) → α
+panic {α} ⦃i1⦄ msg = panic_core {ℓu} {α = α} ⦃i1 = i1⦄ msg
+
+abbrev pub inst_decidable_or : {p q : Ω} ⦃dp : Decidable p⦄ ⦃dq : Decidable q⦄ → Decidable (Orᵖ p q)
+inst_decidable_or {p} {q} ⦃dp⦄ ⦃dq⦄ = record { decide = Bool-or dp.decide dq.decide; reflects_decide = record {
+  out = inst_decidable_or-match_3 p q (λ dp1 dq1. Bool-Reflectsᵖ (Bool-or dp1.decide dq1.decide) (Orᵖ p q))
+  dp dq (λ hp _. ∨ᵖ_left p q hp) (λ _ hq. ∨ᵖ_intro {0, 0} p q (El p) (El q) (λ hp. hp) (λ hq1. hq1)
+  (Or-inr {a = p} {b = q} hq)) (λ reflects_decide hq. ∀ᵖ_intro {0} (El (Orᵖ p q)) (λ _. Falseᵖ) (λ x. inst_decidable_or-match_1
+  p q (λ _. Falseᵖ) (∨ᵖ_elim {0, 0} p q (El p) (El q) (λ hp. hp) (λ hq1. hq1) x) (λ h. ⊥ᵖ_intro (reflects_decide
+  h)) (λ h. ⊥ᵖ_intro (hq h)))) } }
+
+abbrev pub Char-of_nat-proof_1 :
+    let s1 : ℕ = Nat-pow 2 32 in
+    ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 s1
+Char-of_nat-proof_1 =
+  let s1 : ℕ = Nat-pow 2 32 in
+  record { out = of_decide-eq_true ((inst_lt_nat).lt 0 s1) (Nat-dec_lt 0 s1) (let a : ◌≡◌ {0} {A = Bool} (Nat-ble
+  (suc 0) s1) (Nat-ble-nat (suc 0) (Nat-pow-nat 2 32)) = λ i.
+  let x : ℕ → ℕ → Bool = Nat-ble-nat_eq i in
+  let x1 : ℕ = (let a1 : ◌≡◌ {0} {A = ℕ} s1 (Nat-pow-nat 2 32) = λ i1.
+  let x2 : ℕ → ℕ → ℕ = Nat-pow-nat_eq i1 in x2 2 32 in a1) i in x (suc 0) x1 in a) }
+
+abbrev pub List-get {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ (as' : List {ℓu} α) (a : Fin (List-length {ℓu}
+    {α = α} as')) → α
+List-get {α} ⦃cα⦄ as' a =
+  let s1 = List-length {ℓu} {α = α} in
+  let s2 : (a1 : α) → (tail : List {ℓu} α) → (i : ℕ) → El ((inst_lt_nat).lt (suc i) (s1 (List-cons-con
+  a1 tail))) → List-Below {ℓu, ℓu} {α = α} {motive = λ as'1. Fin (s1 as'1) → α} ⦃cmotive = λ as'1.
+  let s3 : ℕ = s1 as'1 in
+  Π_coded' {0, ℓu} (Fin s3) (λ _. α) (Fin-coded {n = s3}) (λ _. cα)⦄ (List-cons-con a1 tail) → α = λ _ tail i h x. x.fst
+  (record { val = i; is_lt = record { out = (Nat-le_of_succ-le-succ (suc i) (s1 tail) (record { out = h })).out } }) in
+  (elim as' as (λ t. PProd {ℓu, ℓu} (Fin (s1 t) → α) (List-Below {ℓu, ℓu} {α = α} {motive = λ as'1. Fin
+  (s1 as'1) → α} ⦃cmotive = λ as'1.
+  let s3 : ℕ = s1 as'1 in
+  Π_coded' {0, ℓu} (Fin s3) (λ _. α) (Fin-coded {n = s3}) (λ _. cα)⦄ t)) [ List-nil-con ↦ record { fst = λ x. List-get-match_1 {ℓu, ℓu}
+  {α = α} (λ as'1 _. List-Below {ℓu, ℓu} {α = α} {motive = λ as'2. Fin (s1 as'2) → α} ⦃cmotive = λ as'2.
+  let s3 : ℕ = s1 as'2 in
+  Π_coded' {0, ℓu} (Fin s3) (λ _. α) (Fin-coded {n = s3}) (λ _. cα)⦄ as'1 → α) List-nil-con x (λ a1 _ _ _. a1)
+  s2 (PUnit-unit {ℓu}); snd = PUnit-unit {ℓu} } | List-cons-con head (tail → tail_ih) ↦ record { fst = λ x. List-get-match_1 {ℓu, ℓu}
+  {α = α} (λ as'1 _. List-Below {ℓu, ℓu} {α = α} {motive = λ as'2. Fin (s1 as'2) → α} ⦃cmotive = λ as'2.
+  let s3 : ℕ = s1 as'2 in
+  Π_coded' {0, ℓu} (Fin s3) (λ _. α) (Fin-coded {n = s3}) (λ _. cα)⦄ as'1 → α) (List-cons-con head tail)
+  x (λ a1 _ _ _. a1) s2 tail_ih; snd = tail_ih } ]).fst a
+
+abbrev pub List-get-proof_1 {ℓu_1} : (α : Type ℓu_1) (head : α) (as' : List {ℓu_1} α) (i : ℕ) (h : ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ (suc i) (List-length {ℓu_1} {α = α} (List-cons-con head as'))) → ◌≤◌ {0}
+    {α = ℕ} ⦃i = inst_le_nat⦄ (suc i) (List-length {ℓu_1} {α = α} as')
+List-get-proof_1 α head as' i h = Nat-le_of_succ-le-succ (suc i) (List-length {ℓu_1} {α = α} as') (record {
+  out = h.out })
+
+abbrev pub Char-of_nat : (n : ℕ) → Char
+Char-of_nat n =
+  let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  let s2 : Ω = s1 57343 n in
+  let s3 : Ω = s1 n 1114112 in
+  let s4 = BitVec-of_nat_lt {w = 32} in
+  let s5 : ℕ = UInt32-to_nat (record { to_bit_vec = s4 0 Char-of_nat-proof_1 }) in
+  let s6 : ℕ = Nat-pow 2 32 in
+  let s7 : ℕ = UInt32-to_nat (record { to_bit_vec = s4 0 (record { out = of_decide-eq_true (s1 0 s6) (Nat-dec_lt
+  0 s6) (let a : ◌≡◌ {0} {A = Bool} (Nat-ble (suc 0) s6) (Nat-ble-nat (suc 0) (Nat-pow-nat 2 32)) = λ i.
+  let x : ℕ → ℕ → Bool = Nat-ble-nat_eq i in
+  let x1 : ℕ = (let a1 : ◌≡◌ {0} {A = ℕ} s6 (Nat-pow-nat 2 32) = λ i1.
+  let x2 : ℕ → ℕ → ℕ = Nat-pow-nat_eq i1 in x2 2 32 in a1) i in x (suc 0) x1 in a) }) }) in
+  dite' {0} {α = Char} (Nat-IsValidCharᵖ n) ⦃h = inst_decidable_or {p = s1 n 55296} {q = Andᵖ s2 s3} ⦃dp = Nat-dec_lt
+  n 55296⦄ ⦃dq = inst_decidable_and {p = s2} {q = s3} ⦃dp = Nat-dec_lt 57343 n⦄ ⦃dq = Nat-dec_lt n 1114112⦄⦄⦄
+  (λ a. Char-of_nat_aux n (record { out = a })) (λ _. record { val = record { to_bit_vec = s4 0 Char-of_nat-proof_1 };
+  valid = record { out = ∨ᵖ_left (s1 s5 55296) (Andᵖ (s1 57343 s5) (s1 s5 1114112)) (of_decide-eq_true (s1
+  s7 55296) (Nat-dec_lt s7 55296) (λ _. Nat-ble (suc s7) 55296)) } })
+
+abbrev pub inst_min_nat : Min {0} ℕ
+inst_min_nat = min_of_le {0} {α = ℕ} ⦃i1 = inst_le_nat⦄ ⦃i2 = Nat-dec_le⦄
+
+abbrev pub Nat-le_antisymm :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (n : ℕ) → (m : ℕ) → (h₁ : s1 n m) → (h₂ : s1 m n) → ◌≡◌ {0} {A = ℕ} n m
+Nat-le_antisymm =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ n. λ m. λ h₁. λ h₂. ≡ᵖ_elim {0} ℕ ℕ_coded n m (Nat-le_antisymm-match_1_1 n (λ m1 _ _. Eqᵖ {0}
+  ℕ n m1) m h₁ h₂ (λ _. ≡ᵖ_intro {0} ℕ n n (λ _. n)) (λ m1 h h₂1. void {0} (El (Eqᵖ {0} ℕ n
+  (suc m1))) (Nat-lt_irrefl n (Nat-lt_of_le_of_lt n m1 n (record { out = h.out }) (record { out = h₂1.out })))))
+
+abbrev pub Decidable-false_true_cases {ℓu} : {p : Ω} {motive : Decidable p → Type ℓu} (isFalse : (h : El
+    (Notᵖ p)) → motive (Decidable-is_false {p = p} (¬ᵖ_elim p h))) (isTrue : (h : El p) → motive (Decidable-is_true
+    {p = p} h)) (t : Decidable p) → motive t
+Decidable-false_true_cases {p} {motive} isFalse isTrue t = (elim t.decide as (λ t1. (reflects_decide : El (Bool-Reflectsᵖ
+  t1 p)) → motive (record { decide = t1; reflects_decide = record { out = reflects_decide } })) [ false ↦ isFalse
+  | true ↦ isTrue ]) t.reflects_decide.out
+
+abbrev pub inst_decidable_eq_bool : DecidableEq {0} Bool
+inst_decidable_eq_bool = Bool-dec_eq
+
+abbrev pub Nat-succ_pos : (n : ℕ) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 (suc n)
+Nat-succ_pos n = Nat-zero-lt-succ n

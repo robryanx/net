@@ -1,0 +1,41 @@
+from Dalek.Base.Data use suc, zero, ℕ, ℕ_coded
+from Dalek.Base.Explicit use Eqᵖ, Π_coded'
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Nat use Nat-add, Nat-div
+from Dalek.Init.Prelude use Char, Char-coded, Char-of_nat, List, List-coded, List-cons-con, List-nil-con, Nat-Below, Nat-mod, PProd, PUnit-unit, String, String-of_list, inst_decidable_eq_nat, ite
+
+abbrev pub Nat-digit_char : (n : ℕ) → Char
+Nat-digit_char n = ite {0} {α = Char} (Eqᵖ {0} ℕ n 0) ⦃h = inst_decidable_eq_nat n 0⦄ (Char-of_nat 48)
+  (ite {0} {α = Char} (Eqᵖ {0} ℕ n 1) ⦃h = inst_decidable_eq_nat n 1⦄ (Char-of_nat 49) (ite {0} {α = Char}
+  (Eqᵖ {0} ℕ n 2) ⦃h = inst_decidable_eq_nat n 2⦄ (Char-of_nat 50) (ite {0} {α = Char} (Eqᵖ {0} ℕ n
+  3) ⦃h = inst_decidable_eq_nat n 3⦄ (Char-of_nat 51) (ite {0} {α = Char} (Eqᵖ {0} ℕ n 4) ⦃h = inst_decidable_eq_nat
+  n 4⦄ (Char-of_nat 52) (ite {0} {α = Char} (Eqᵖ {0} ℕ n 5) ⦃h = inst_decidable_eq_nat n 5⦄ (Char-of_nat
+  53) (ite {0} {α = Char} (Eqᵖ {0} ℕ n 6) ⦃h = inst_decidable_eq_nat n 6⦄ (Char-of_nat 54) (ite {0} {α = Char}
+  (Eqᵖ {0} ℕ n 7) ⦃h = inst_decidable_eq_nat n 7⦄ (Char-of_nat 55) (ite {0} {α = Char} (Eqᵖ {0} ℕ n
+  8) ⦃h = inst_decidable_eq_nat n 8⦄ (Char-of_nat 56) (ite {0} {α = Char} (Eqᵖ {0} ℕ n 9) ⦃h = inst_decidable_eq_nat
+  n 9⦄ (Char-of_nat 57) (ite {0} {α = Char} (Eqᵖ {0} ℕ n 10) ⦃h = inst_decidable_eq_nat n 10⦄ (Char-of_nat
+  97) (ite {0} {α = Char} (Eqᵖ {0} ℕ n 11) ⦃h = inst_decidable_eq_nat n 11⦄ (Char-of_nat 98) (ite {0} {α = Char}
+  (Eqᵖ {0} ℕ n 12) ⦃h = inst_decidable_eq_nat n 12⦄ (Char-of_nat 99) (ite {0} {α = Char} (Eqᵖ {0} ℕ
+  n 13) ⦃h = inst_decidable_eq_nat n 13⦄ (Char-of_nat 100) (ite {0} {α = Char} (Eqᵖ {0} ℕ n 14) ⦃h = inst_decidable_eq_nat
+  n 14⦄ (Char-of_nat 101) (ite {0} {α = Char} (Eqᵖ {0} ℕ n 15) ⦃h = inst_decidable_eq_nat n 15⦄ (Char-of_nat
+  102) (Char-of_nat 42))))))))))))))))
+
+abbrev pub Nat-to_digits_core : (base a a' : ℕ) (a'' : List {0} Char) → List {0} Char
+Nat-to_digits_core base a a' a'' =
+  let s1 = List {0} Char in
+  let s2 = s1 → s1 in
+  let s3 = ℕ → s2 in
+  let s4 : Coded {0} s1 = List-coded {0} {α = Char} ⦃cα = Char-coded⦄ in
+  (elim a as (λ x. PProd {0, 0} s3 (Nat-Below {0} {motive = λ _. s3} ⦃cmotive = λ _. Π_coded' {0, 0} ℕ (λ _. s2)
+  ℕ_coded (λ _. Π_coded' {0, 0} s1 (λ _. s1) s4 (λ _. s4))⦄ x)) [ zero ↦ record { fst = λ _ x. x; snd = PUnit-unit {0} }
+  | suc (x → n_ih) ↦ record { fst = λ x1 x2.
+  let s5 : ℕ = Nat-div x1 base in
+  let s6 : Char = Nat-digit_char (Nat-mod x1 base) in
+  ite {0} {α = s1} (Eqᵖ {0} ℕ s5 0) ⦃h = inst_decidable_eq_nat s5 0⦄ (List-cons-con s6 x2) (n_ih.fst s5
+  (List-cons-con s6 x2)); snd = n_ih } ]).fst a' a''
+
+abbrev pub Nat-to_digits : (base n : ℕ) → List {0} Char
+Nat-to_digits base n = Nat-to_digits_core base (Nat-add n 1) n List-nil-con
+
+abbrev pub Nat-repr : (n : ℕ) → String
+Nat-repr n = String-of_list (Nat-to_digits 10 n)

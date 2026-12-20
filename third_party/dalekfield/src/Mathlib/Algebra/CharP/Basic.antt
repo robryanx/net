@@ -1,0 +1,63 @@
+from Dalek.Base.Data use ℕ
+from Dalek.Base.Explicit use Eqᵖ, Iffᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ≡ᵖ_elim, ≡ᵖ_intro
+from Dalek.Base.Int use ℤ
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Lemmas use Iff-rfl, eq_comm
+from Dalek.Base.Notation use ◌∣◌
+from Dalek.Base.Primitives use propext
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Int.Basic use Int-cast, Int-inst_dvd, Int-sub, inst_nat_cast_int
+from Dalek.Mathlib.Algebra.CharP.Defs use CharP, CharP-int_cast-eq-zero_iff
+from Dalek.Mathlib.Algebra.Group.Basic use sub-eq-zero
+from Dalek.Mathlib.Data.Int.Cast.Basic use Int-cast-sub
+from Dalek.Mathlib.Data.Int.Cast.Defs use AddGroupWithOne, AddGroupWithOne-to_add_group
+from Dalek.Mathlib.Data.Int.ModEq use Int-ModEq, Int-ModEq_iff_dvd, Int-ModEqᵖ
+from Dalek.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub CharP-int_cast-eq-int_cast {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddGroupWithOne {ℓu_1}
+    R) →
+    let s1 : AddMonoidWithOne {ℓu_1} R = i1.to_add_monoid_with_one in
+    let s2 = Int-cast {ℓu_1} {R = R} ⦃i1 = i1.to_int_cast⦄ in
+    (p : ℕ) →
+    let s3 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ p in
+    (i2 : CharP {ℓu_1} R ⦃i1 = s1⦄ p) → (a : ℤ) →
+    let s4 : R = s2 a in
+    (b : ℤ) →
+    let s5 : R = s2 b in
+    ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = R} s4 s5) (Int-ModEq s3 a b)
+CharP-int_cast-eq-int_cast = λ R. λ cR. λ i1.
+  let s1 : AddMonoidWithOne {ℓu_1} R = i1.to_add_monoid_with_one in
+  let s2 = Int-cast {ℓu_1} {R = R} ⦃i1 = i1.to_int_cast⦄ in
+  λ p.
+  let s3 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ p in
+  λ i2. λ a.
+  let s4 : R = s2 a in
+  λ b.
+  let s5 : R = s2 b in
+  let s6 = λ (a1 : Ω) (b1 : Ω). propext {a = a1} {b = b1} in
+  let s7 : R = s1.to_add_monoid.to_zero.zero in
+  let s8 : Ω = Eqᵖ {ℓu_1} R s4 s5 in
+  let s9 : Ω = Int-ModEqᵖ s3 a b in
+  let s10 : Ω = Eqᵖ {ℓu_1} R s5 s4 in
+  let s11 : R = i1.to_sub.sub s5 s4 in
+  let s12 : ◌↔◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1} {A = R} s11 s7) (◌≡◌ {ℓu_1} {A = R} s5 s4) = sub-eq-zero {ℓu_1}
+  R cR (AddGroupWithOne-to_add_group {ℓu_1} {R = R} ⦃self = i1⦄) s5 s4 in
+  let s13 : ℤ = Int-sub b a in
+  let s14 : R = s2 s13 in
+  let s15 : Ω = (Int-inst_dvd).dvd s3 s13 in
+  let s16 : ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = R} s14 s7) (◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄
+  s3 s13) = CharP-int_cast-eq-zero_iff {ℓu_1} R cR i1 p i2 s13 in
+  let s17 = coe 1 0 (i. El (Iffᵖ (s6 s8 s10 (λ x. ≡ᵖ_intro {ℓu_1} R s5 s4 ((eq_comm {ℓu_1} {α = R} {a = s4}
+  {b = s5}).0 (≡ᵖ_elim {ℓu_1} R cR s4 s5 x)), λ x. ≡ᵖ_intro {ℓu_1} R s4 s5 ((eq_comm {ℓu_1} {α = R}
+  {a = s4} {b = s5}).1 (≡ᵖ_elim {ℓu_1} R cR s5 s4 x))) i) s9)) (coe 0 1 (i. El (Iffᵖ (s6 (Eqᵖ {ℓu_1}
+  R s11 s7) s10 (λ x. ≡ᵖ_intro {ℓu_1} R s5 s4 (s12.0 (≡ᵖ_elim {ℓu_1} R cR s11 s7 x)), λ x. ≡ᵖ_intro {ℓu_1}
+  R s11 s7 (s12.1 (≡ᵖ_elim {ℓu_1} R cR s5 s4 x))) i) s9)) (coe 0 1 (i. El (Iffᵖ (Eqᵖ {ℓu_1} R (Int-cast-sub {ℓu_1}
+  R cR i1 b a i) s7) s9)) (coe 1 0 (i. El (Iffᵖ (s6 (Eqᵖ {ℓu_1} R s14 s7) s15 (λ x. (s16.0 (≡ᵖ_elim {ℓu_1}
+  R cR s14 s7 x)).out, λ x. ≡ᵖ_intro {ℓu_1} R s14 s7 (s16.1 (record { out = x }))) i) s9)) (coe 1 0 (i. El
+  (Iffᵖ s15 (s6 s9 s15 (λ x. ((Int-ModEq_iff_dvd s3 a b).0 (record { out = x })).out, λ x. ((Int-ModEq_iff_dvd
+  s3 a b).1 (record { out = x })).out) i))) (↔ᵖ_intro s15 s15 (Iff-rfl {a = s15}).0 (Iff-rfl {a = s15}).1))))) in
+  (λ x. record { out = ↔ᵖ_mp s8 s9 s17 (≡ᵖ_intro {ℓu_1} R s4 s5 x) }, λ x. ≡ᵖ_elim {ℓu_1} R cR
+  s4 s5 (↔ᵖ_mpr s8 s9 s17 x.out))

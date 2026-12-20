@@ -1,0 +1,107 @@
+from Dalek.Base.Data use suc, true, ℕ, ℕ_coded
+from Dalek.Base.Explicit use Eqᵖ, ≡ᵖ_elim
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Nat use Nat-add
+from Dalek.Base.Notation use NatCast, OfNat, One
+from Dalek.Base.Prop use El
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Nat.Basic use Nat-add-succ, Nat-rec_aux
+from Dalek.Init.Prelude use inst_decidable_eq_nat, inst_of_nat_nat, of_decide-eq_true
+from Dalek.Mathlib.Algebra.Group.Monoid use AddMonoid, AddMonoid-to_add_semigroup, AddMonoid-to_add_zero_class, add-zero, zero-add
+from Dalek.Mathlib.Algebra.Group.Semigroup use add_assoc
+from Dalek.Mathlib.Data.Nat.Init use Nat-AtLeastTwo
+from std.Path use ◌≡◌
+
+pub record AddMonoidWithOne {ℓu_2} (R : Type ℓu_2) : Type ℓu_2 where
+  pub to_nat_cast : NatCast {ℓu_2} R
+  pub to_add_monoid : AddMonoid {ℓu_2} R
+  pub to_one : One {ℓu_2} R
+  pub nat_cast_zero : El (Eqᵖ {ℓu_2} R (to_nat_cast.nat_cast 0) to_add_monoid.to_zero.zero)
+  pub nat_cast_succ : (n : ℕ) → El (Eqᵖ {ℓu_2} R (to_nat_cast.nat_cast (Nat-add n 1)) (to_add_monoid.to_add.add
+      (to_nat_cast.nat_cast n) to_one.one))
+
+pub record AddCommMonoidWithOne {ℓu_2} (R : Type ℓu_2) : Type ℓu_2 where
+  pub to_add_monoid_with_one : AddMonoidWithOne {ℓu_2} R
+  pub add_comm : (a : R) → (b : R) → El (Eqᵖ {ℓu_2} R (to_add_monoid_with_one.to_add_monoid.to_add.add a
+      b) (to_add_monoid_with_one.to_add_monoid.to_add.add b a))
+
+abbrev pub Nat-cast-zero {ℓu_1} : (R : Type ℓu_1) (cR : Coded {ℓu_1} R) (i1 : AddMonoidWithOne {ℓu_1} R) →
+    ◌≡◌ {ℓu_1} {A = R} (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ 0) i1.to_add_monoid.to_zero.zero
+Nat-cast-zero R cR i1 = ≡ᵖ_elim {ℓu_1} R cR (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ 0) i1.to_add_monoid.to_zero.zero
+  i1.nat_cast_zero
+
+abbrev pub Nat-cast-succ {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) →
+    let s1 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+    (n : ℕ) →
+    let s2 : R = s1 (suc n) in
+    let s3 : R = i1.to_add_monoid.to_add.add (s1 n) i1.to_one.one in
+    ◌≡◌ {ℓu_1} {A = R} s2 s3
+Nat-cast-succ = λ R. λ cR. λ i1.
+  let s1 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+  λ n.
+  let s2 : R = s1 (suc n) in
+  let s3 : R = i1.to_add_monoid.to_add.add (s1 n) i1.to_one.one in
+  ≡ᵖ_elim {ℓu_1} R cR s2 s3 (i1.nat_cast_succ n)
+
+abbrev pub Nat-cast-add {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) →
+    let s1 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+    let s2 : AddMonoid {ℓu_1} R = i1.to_add_monoid in
+    let s3 : R → R → R = s2.to_add.add in
+    (m : ℕ) →
+    let s4 : R = s1 m in
+    (n : ℕ) → ◌≡◌ {ℓu_1} {A = R} (s1 (Nat-add m n)) (s3 s4 (s1 n))
+Nat-cast-add = λ R. λ cR. λ i1.
+  let s1 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+  let s2 : AddMonoid {ℓu_1} R = i1.to_add_monoid in
+  let s3 : R → R → R = s2.to_add.add in
+  λ m.
+  let s4 : R = s1 m in
+  λ n.
+  let s5 : R = i1.to_one.one in
+  Nat-rec_aux {ℓu_1} {motive = λ n1. ◌≡◌ {ℓu_1} {A = R} (s1 (Nat-add m n1)) (s3 s4 (s1 n1))} (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = R} s4 ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = R} (s3 s4 (s1 0)) (add-zero {ℓu_1} R cR (AddMonoid-to_add_zero_class {ℓu_1}
+  {M = R} ⦃self = s2⦄) s4 i2)) (λ i2. s3 s4 (Nat-cast-zero {ℓu_1} R cR i1 i2))) i)) (λ _. s4)) (λ n1 ih.
+  let s6 : R = s3 s4 (s1 (Nat-add n1 1)) in
+  let s7 : R = s1 n1 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} (s1 (Nat-add-succ m n1 i)) s6) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R}
+  (Nat-cast-succ {ℓu_1} R cR i1 (Nat-add m n1) i) s6) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} (s3 (ih i) s5) s6)
+  (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} (s3 (s3 s4 s7) s5) (s3 s4 (Nat-cast-succ {ℓu_1} R cR i1 n1 i))) (add_assoc {ℓu_1}
+  R cR (AddMonoid-to_add_semigroup {ℓu_1} {M = R} ⦃self = s2⦄) s4 s7 s5))))) n
+
+abbrev pub inst_of_nat_at_least_two {ℓu_1} : {R : Type ℓu_1} {n : ℕ} ⦃i1 : NatCast {ℓu_1} R⦄ ⦃i2 : Nat-AtLeastTwo
+    n⦄ → OfNat {ℓu_1} R n
+inst_of_nat_at_least_two {R} {n} ⦃i1⦄ ⦃i2⦄ = record { of_nat = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1⦄ n }
+
+abbrev pub Nat-cast-one {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) →
+    let s1 : R = i1.to_one.one in
+    ◌≡◌ {ℓu_1} {A = R} (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ 1) s1
+Nat-cast-one = λ R. λ cR. λ i1.
+  let s1 : R = i1.to_one.one in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = R} (Nat-cast-succ {ℓu_1} R cR i1 0 i) s1) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = R} (i1.to_add_monoid.to_add.add (Nat-cast-zero {ℓu_1} R cR i1 i) s1) s1) (zero-add {ℓu_1} R cR (AddMonoid-to_add_zero_class {ℓu_1}
+  {M = R} ⦃self = i1.to_add_monoid⦄) s1))
+
+abbrev pub one-add-one-eq_two {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : AddMonoidWithOne {ℓu_1}
+    R) →
+    let s1 : R → R → R = i1.to_add_monoid.to_add.add in
+    let s2 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+    let s3 : R = s2 2 in
+    ◌≡◌ {ℓu_1} {A = R} (s1 i1.to_one.one i1.to_one.one) s3
+one-add-one-eq_two = λ R. λ cR. λ i1.
+  let s1 : R → R → R = i1.to_add_monoid.to_add.add in
+  let s2 = Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄ in
+  let s3 : R = s2 2 in
+  let s4 : ℕ = Nat-add 1 1 in
+  coe 0 1 (i.
+  let s5 = Nat-cast-one {ℓu_1} R cR i1 i in
+  ◌≡◌ {ℓu_1} {A = R} (s1 s5 s5) s3) (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = R} (Nat-cast-add {ℓu_1} R cR
+  i1 1 1 i) s3) (λ i. s2 (≡ᵖ_elim {0} ℕ ℕ_coded s4 2 (of_decide-eq_true (Eqᵖ {0} ℕ s4 2) (inst_decidable_eq_nat
+  s4 2) (λ _. true)) i)))
+
+abbrev pub Nat-cast-of_nat {ℓu_1} : (R : Type ℓu_1) (n : ℕ) (i1 : NatCast {ℓu_1} R) (i2 : Nat-AtLeastTwo
+    n) → ◌≡◌ {ℓu_1} {A = R} (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1⦄ (inst_of_nat_nat n).of_nat) (inst_of_nat_at_least_two {ℓu_1}
+    {R = R} {n = n} ⦃i1 = i1⦄ ⦃i2 = i2⦄).of_nat
+Nat-cast-of_nat R n i1 i2 = λ _. Nat-cast {ℓu_1} {R = R} ⦃i1 = i1⦄ n

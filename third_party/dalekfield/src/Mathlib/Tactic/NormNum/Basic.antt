@@ -1,0 +1,707 @@
+from Dalek.Base.Cases use heq-any
+from Dalek.Base.Data use ℕ
+from Dalek.Base.Explicit use El-coded', Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from Dalek.Base.Int use ℤ
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Lemmas use Eq-symm
+from Dalek.Base.Logic use HEqᵖ
+from Dalek.Base.Nat use Nat-add, Nat-mul
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Int.Basic use Int-add, Int-cast, Int-mul, Int-neg
+from Dalek.Mathlib.Algebra.Ring.Defs use NonAssocSemiring, NonAssocSemiring-to_add_comm_monoid_with_one, Ring, Ring-to_add_group_with_one, Ring-to_non_assoc_ring, Semiring, Semiring-to_non_assoc_semiring
+from Dalek.Mathlib.Algebra.Ring.Int.Defs use Int-cast-mul
+from Dalek.Mathlib.Data.Int.Cast.Basic use Int-cast-add, Int-cast-neg
+from Dalek.Mathlib.Data.Nat.Cast.Basic use Nat-cast-mul
+from Dalek.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne, Nat-cast-add
+from Dalek.Mathlib.Tactic.NormNum.Result use IsInt, IsInt-dec, IsInt-enc, IsInt-mk, IsIntᵖ, IsNat, IsNat-dec, IsNat-enc, IsNat-mk, IsNatᵖ
+from std.Path use ◌≡◌
+
+abbrev pub IsNat-add-match_1_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = α → α → α in
+    (cα : Coded {ℓu_1} α) → (i1 : AddMonoidWithOne {ℓu_1} α) →
+    let s2 : s1 = i1.to_add_monoid.to_add.add in
+    let s3 = IsNatᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+    let s4 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+    let s5 : El (Eqᵖ {ℓu_1} s1 s2 s2) = ≡ᵖ_intro {ℓu_1} s1 s2 s2 (λ _. s2) in
+    let s6 = IsNat-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+    (motive : (x1 : s1) → (x2 : α) → (x'1 : α) → (x3 : ℕ) → (x'''1 : ℕ) → (x''''1 : ℕ) → El
+    (Eqᵖ {ℓu_1} s1 x1 s2) → El (s3 x2 x3) → El (s3 x'1 x'''1) → El (Eqᵖ {0} ℕ (Nat-add x3 x'''1) x''''1) →
+    Ω) → (x : s1) →
+    let s7 : Ω = Eqᵖ {ℓu_1} s1 x s2 in
+    let s8 = El s7 in
+    (x' : α) → (x'' : α) → (x''' : ℕ) → (x'''' : ℕ) →
+    let s9 : ℕ = Nat-add x''' x'''' in
+    (x''''' : ℕ) →
+    let s10 : Ω = Eqᵖ {0} ℕ s9 x''''' in
+    let s11 = El s10 in
+    (x'''''' : ◌≡◌ {ℓu_1} {A = s1} x s2) →
+    let s12 : s8 = ≡ᵖ_intro {ℓu_1} s1 x s2 x'''''' in
+    (x''''''' : IsNat {ℓu_1} {α = α} ⦃i1 = i1⦄ x' x''') →
+    let s13 : El (s3 x' x''') = s6 x' x''' x''''''' in
+    (x'''''''' : IsNat {ℓu_1} {α = α} ⦃i1 = i1⦄ x'' x'''') →
+    let s14 : El (s3 x'' x'''') = s6 x'' x'''' x'''''''' in
+    (x''''''''' : ◌≡◌ {0} {A = ℕ} s9 x''''') →
+    let s15 : s11 = ≡ᵖ_intro {0} ℕ s9 x''''' x''''''''' in
+    (h_1 : (n : ℕ) →
+    let s16 : α = s4 n in
+    (n1 : ℕ) →
+    let s17 : α = s4 n1 in
+    let s18 : ℕ = Nat-add n n1 in
+    El (motive s2 s16 s17 n n1 s18 s5 (s6 s16 n (IsNat-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = s16} {n = n} (≡ᵖ_intro {ℓu_1}
+    α s16 s16 (λ _. s16)))) (s6 s17 n1 (IsNat-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = s17} {n = n1} (≡ᵖ_intro {ℓu_1}
+    α s17 s17 (λ _. s17)))) (≡ᵖ_intro {0} ℕ s18 s18 (λ _. s18)))) → El (motive x x' x'' x''' x'''' x'''''
+    s12 s13 s14 s15)
+IsNat-add-match_1_1 = λ α.
+  let s1 = α → α → α in
+  λ cα. λ i1.
+  let s2 : s1 = i1.to_add_monoid.to_add.add in
+  let s3 = IsNatᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  let s4 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  let s5 : El (Eqᵖ {ℓu_1} s1 s2 s2) = ≡ᵖ_intro {ℓu_1} s1 s2 s2 (λ _. s2) in
+  let s6 = IsNat-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  λ motive. λ x.
+  let s7 : Ω = Eqᵖ {ℓu_1} s1 x s2 in
+  let s8 = El s7 in
+  λ x'. λ x''. λ x'''. λ x''''.
+  let s9 : ℕ = Nat-add x''' x'''' in
+  λ x'''''.
+  let s10 : Ω = Eqᵖ {0} ℕ s9 x''''' in
+  let s11 = El s10 in
+  λ x''''''.
+  let s12 : s8 = ≡ᵖ_intro {ℓu_1} s1 x s2 x'''''' in
+  λ x'''''''.
+  let s13 : El (s3 x' x''') = s6 x' x''' x''''''' in
+  λ x''''''''.
+  let s14 : El (s3 x'' x'''') = s6 x'' x'''' x'''''''' in
+  λ x'''''''''.
+  let s15 : s11 = ≡ᵖ_intro {0} ℕ s9 x''''' x''''''''' in
+  λ h_1.
+  let s16 = λ (a : α) (n : ℕ). IsNat-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = a} {n = n} in
+  let s17 : Ω = Eqᵖ {ℓu_1} s1 x x in
+  let s18 = El s17 in
+  let s19 : s18 = ≡ᵖ_intro {ℓu_1} s1 x x (λ _. x) in
+  let s20 : Ω = Eqᵖ {ℓu_1} α x' x' in
+  let s21 = El s20 in
+  let s22 : s21 = ≡ᵖ_intro {ℓu_1} α x' x' (λ _. x') in
+  let s23 : Ω = Eqᵖ {ℓu_1} α x'' x'' in
+  let s24 = El s23 in
+  let s25 : s24 = ≡ᵖ_intro {ℓu_1} α x'' x'' (λ _. x'') in
+  let s26 : α = s4 x''' in
+  let s27 : Ω = Eqᵖ {ℓu_1} α x' s26 in
+  let s28 : El (s3 s26 x''') = s6 s26 x''' (s16 s26 x''' (≡ᵖ_intro {ℓu_1} α s26 s26 (λ _. s26))) in
+  let s29 : α = s4 x'''' in
+  let s30 : Ω = Eqᵖ {ℓu_1} α x'' s29 in
+  let s31 : Ω = Eqᵖ {0} ℕ s9 s9 in
+  let s32 = El s31 in
+  let s33 : Coded {0} s32 = El-coded' s31 in
+  let s34 : s32 = ≡ᵖ_intro {0} ℕ s9 s9 (λ _. s9) in
+  let h : El (HEqᵖ {0} {α = s8} ⦃c = El-coded' s7⦄ s12 {β = s18} ⦃d = El-coded' s17⦄ s19) = heq-any
+  s7 s12 s17 s19 in (coe 1 0 (i.
+  let s35 = Eqᵖ {ℓu_1} s1 (x'''''' i) s2 in
+  let s36 = Eqᵖ {ℓu_1} s1 (x'''''' i) (x'''''' i) in
+  (x1 : ◌≡◌ {ℓu_1} {A = s1} (x'''''' i) s2) →
+  let s37 = ≡ᵖ_intro {ℓu_1} s1 (x'''''' i) s2 x1 in
+  El (HEqᵖ {0} {α = El s35} ⦃c = El-coded' s35⦄ s37 {β = El s36} ⦃d = El-coded' s36⦄ (≡ᵖ_intro {ℓu_1}
+  s1 (x'''''' i) (x'''''' i) (λ _. x'''''' i))) → El (motive (x'''''' i) x' x'' x''' x'''' x''''' s37 s13 s14
+  s15)) (λ _ _.
+  let h1 : El (HEqᵖ {0} {α = El s27} ⦃c = El-coded' s27⦄ x'''''''.out {β = s21} ⦃d = El-coded' s20⦄
+  s22) = heq-any s27 x'''''''.out s20 s22 in (coe 1 0 (i.
+  let s35 = ≡ᵖ_elim {ℓu_1} α cα x' s26 x'''''''.out i in
+  let s36 = Eqᵖ {ℓu_1} α s35 s26 in
+  let s37 = Eqᵖ {ℓu_1} α s35 s35 in
+  (out' : ◌≡◌ {ℓu_1} {A = α} s35 s26) →
+  let s38 = ≡ᵖ_intro {ℓu_1} α s35 s26 out' in
+  El (HEqᵖ {0} {α = El s36} ⦃c = El-coded' s36⦄ s38 {β = El s37} ⦃d = El-coded' s37⦄ (≡ᵖ_intro {ℓu_1}
+  α s35 s35 (λ _. s35))) → El (motive s2 s35 x'' x''' x'''' x''''' s5 (s6 s35 x''' (s16 s35 x''' s38)) s14 s15))
+  (λ _ _.
+  let h2 : El (HEqᵖ {0} {α = El s30} ⦃c = El-coded' s30⦄ x''''''''.out {β = s24} ⦃d = El-coded' s23⦄
+  s25) = heq-any s30 x''''''''.out s23 s25 in (coe 1 0 (i.
+  let s35 = ≡ᵖ_elim {ℓu_1} α cα x'' s29 x''''''''.out i in
+  let s36 = Eqᵖ {ℓu_1} α s35 s29 in
+  let s37 = Eqᵖ {ℓu_1} α s35 s35 in
+  (out' : ◌≡◌ {ℓu_1} {A = α} s35 s29) →
+  let s38 = ≡ᵖ_intro {ℓu_1} α s35 s29 out' in
+  El (HEqᵖ {0} {α = El s36} ⦃c = El-coded' s36⦄ s38 {β = El s37} ⦃d = El-coded' s37⦄ (≡ᵖ_intro {ℓu_1}
+  α s35 s35 (λ _. s35))) → El (motive s2 s26 s35 x''' x'''' x''''' s5 s28 (s6 s35 x'''' (s16 s35 x'''' s38))
+  s15)) (λ _ _.
+  let h3 : El (HEqᵖ {0} {α = s11} ⦃c = El-coded' s10⦄ s15 {β = s32} ⦃d = s33⦄ s34) = heq-any s10 s15
+  s31 s34 in (coe 0 1 (i.
+  let s35 = Eqᵖ {0} ℕ s9 (x''''''''' i) in
+  (x1 : ◌≡◌ {0} {A = ℕ} s9 (x''''''''' i)) →
+  let s36 = ≡ᵖ_intro {0} ℕ s9 (x''''''''' i) x1 in
+  El (HEqᵖ {0} {α = El s35} ⦃c = El-coded' s35⦄ s36 {β = s32} ⦃d = s33⦄ s34) → El (motive s2 s26 s29
+  x''' x'''' (x''''''''' i) s5 s28 (s6 s29 x'''' (s16 s29 x'''' (≡ᵖ_intro {ℓu_1} α s29 s29 (λ _. s29))))
+  s36)) (λ _ _. h_1 x''' x'''')) x''''''''' h3)) (≡ᵖ_elim {ℓu_1} α cα x'' s29 x''''''''.out) h2)) (≡ᵖ_elim {ℓu_1}
+  α cα x' s26 x'''''''.out) h1)) x'''''' h
+
+abbrev pub IsNat-add {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = α → α → α in
+    (cα : Coded {ℓu_1} α) → (i1 : AddMonoidWithOne {ℓu_1} α) →
+    let s2 : s1 = i1.to_add_monoid.to_add.add in
+    let s3 = IsNat {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+    (f : s1) → (a : α) → (b : α) → (a' : ℕ) → (b' : ℕ) → (c : ℕ) → (a'' : ◌≡◌ {ℓu_1}
+    {A = s1} f s2) → (a''' : s3 a a') → (a'''' : s3 b b') → (a''''' : ◌≡◌ {0} {A = ℕ} (Nat-add a'
+    b') c) → s3 (f a b) c
+IsNat-add = λ α.
+  let s1 = α → α → α in
+  λ cα. λ i1.
+  let s2 : s1 = i1.to_add_monoid.to_add.add in
+  let s3 = IsNat {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  λ f. λ a. λ b. λ a'. λ b'. λ c. λ a''. λ a'''. λ a''''. λ a'''''.
+  let s4 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  IsNat-dec {ℓu_1} {α = α} ⦃i1 = i1⦄ (f a b) c (IsNat-add-match_1_1 {ℓu_1} α cα i1 (λ f1 a1 b1 _ _ c1 _ _ _ _. IsNatᵖ {ℓu_1}
+  {α = α} ⦃i1 = i1⦄ (f1 a1 b1) c1) f a b a' b' c a'' a''' a'''' a''''' (λ n n1.
+  let s5 : α = s2 (s4 n) (s4 n1) in
+  let s6 : ℕ = Nat-add n n1 in
+  let s7 : α = s4 s6 in
+  IsNat-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ s5 s6 (IsNat-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = s5} {n = s6}
+  (≡ᵖ_intro {ℓu_1} α s5 s7 (Eq-symm {ℓu_1} {α = α} {a = s7} {b = s5} (Nat-cast-add {ℓu_1} α cα i1
+  n n1))))))
+
+abbrev pub IsInt-mul-match_1_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = α → α → α in
+    (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1} α) →
+    let s2 : s1 = i1.to_semiring.to_monoid.to_mul.mul in
+    let s3 = IsIntᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+    let s4 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+    let s5 : El (Eqᵖ {ℓu_1} s1 s2 s2) = ≡ᵖ_intro {ℓu_1} s1 s2 s2 (λ _. s2) in
+    let s6 = IsInt-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+    (motive : (x1 : s1) → (x2 : α) → (x'1 : α) → (x3 : ℤ) → (x'''1 : ℤ) → (x''''1 : ℤ) → El
+    (Eqᵖ {ℓu_1} s1 x1 s2) → El (s3 x2 x3) → El (s3 x'1 x'''1) → El (Eqᵖ {0} ℤ (Int-mul x3 x'''1) x''''1) →
+    Ω) → (x : s1) →
+    let s7 : Ω = Eqᵖ {ℓu_1} s1 x s2 in
+    let s8 = El s7 in
+    (x' : α) → (x'' : α) → (x''' : ℤ) → (x'''' : ℤ) →
+    let s9 : ℤ = Int-mul x''' x'''' in
+    (x''''' : ℤ) →
+    let s10 : Ω = Eqᵖ {0} ℤ s9 x''''' in
+    let s11 = El s10 in
+    (x'''''' : ◌≡◌ {ℓu_1} {A = s1} x s2) →
+    let s12 : s8 = ≡ᵖ_intro {ℓu_1} s1 x s2 x'''''' in
+    (x''''''' : IsInt {ℓu_1} {α = α} ⦃i1 = i1⦄ x' x''') →
+    let s13 : El (s3 x' x''') = s6 x' x''' x''''''' in
+    (x'''''''' : IsInt {ℓu_1} {α = α} ⦃i1 = i1⦄ x'' x'''') →
+    let s14 : El (s3 x'' x'''') = s6 x'' x'''' x'''''''' in
+    (x''''''''' : ◌≡◌ {0} {A = ℤ} s9 x''''') →
+    let s15 : s11 = ≡ᵖ_intro {0} ℤ s9 x''''' x''''''''' in
+    (h_1 : (n : ℤ) →
+    let s16 : α = s4 n in
+    (n1 : ℤ) →
+    let s17 : α = s4 n1 in
+    let s18 : ℤ = Int-mul n n1 in
+    El (motive s2 s16 s17 n n1 s18 s5 (s6 s16 n (IsInt-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = s16} {n = n} (≡ᵖ_intro {ℓu_1}
+    α s16 s16 (λ _. s16)))) (s6 s17 n1 (IsInt-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = s17} {n = n1} (≡ᵖ_intro {ℓu_1}
+    α s17 s17 (λ _. s17)))) (≡ᵖ_intro {0} ℤ s18 s18 (λ _. s18)))) → El (motive x x' x'' x''' x'''' x'''''
+    s12 s13 s14 s15)
+IsInt-mul-match_1_1 = λ α.
+  let s1 = α → α → α in
+  λ cα. λ i1.
+  let s2 : s1 = i1.to_semiring.to_monoid.to_mul.mul in
+  let s3 = IsIntᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  let s4 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  let s5 : El (Eqᵖ {ℓu_1} s1 s2 s2) = ≡ᵖ_intro {ℓu_1} s1 s2 s2 (λ _. s2) in
+  let s6 = IsInt-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  λ motive. λ x.
+  let s7 : Ω = Eqᵖ {ℓu_1} s1 x s2 in
+  let s8 = El s7 in
+  λ x'. λ x''. λ x'''. λ x''''.
+  let s9 : ℤ = Int-mul x''' x'''' in
+  λ x'''''.
+  let s10 : Ω = Eqᵖ {0} ℤ s9 x''''' in
+  let s11 = El s10 in
+  λ x''''''.
+  let s12 : s8 = ≡ᵖ_intro {ℓu_1} s1 x s2 x'''''' in
+  λ x'''''''.
+  let s13 : El (s3 x' x''') = s6 x' x''' x''''''' in
+  λ x''''''''.
+  let s14 : El (s3 x'' x'''') = s6 x'' x'''' x'''''''' in
+  λ x'''''''''.
+  let s15 : s11 = ≡ᵖ_intro {0} ℤ s9 x''''' x''''''''' in
+  λ h_1.
+  let s16 = λ (a : α) (n : ℤ). IsInt-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = a} {n = n} in
+  let s17 : Ω = Eqᵖ {ℓu_1} s1 x x in
+  let s18 = El s17 in
+  let s19 : s18 = ≡ᵖ_intro {ℓu_1} s1 x x (λ _. x) in
+  let s20 : Ω = Eqᵖ {ℓu_1} α x' x' in
+  let s21 = El s20 in
+  let s22 : s21 = ≡ᵖ_intro {ℓu_1} α x' x' (λ _. x') in
+  let s23 : Ω = Eqᵖ {ℓu_1} α x'' x'' in
+  let s24 = El s23 in
+  let s25 : s24 = ≡ᵖ_intro {ℓu_1} α x'' x'' (λ _. x'') in
+  let s26 : α = s4 x''' in
+  let s27 : Ω = Eqᵖ {ℓu_1} α x' s26 in
+  let s28 : El (s3 s26 x''') = s6 s26 x''' (s16 s26 x''' (≡ᵖ_intro {ℓu_1} α s26 s26 (λ _. s26))) in
+  let s29 : α = s4 x'''' in
+  let s30 : Ω = Eqᵖ {ℓu_1} α x'' s29 in
+  let s31 : Ω = Eqᵖ {0} ℤ s9 s9 in
+  let s32 = El s31 in
+  let s33 : Coded {0} s32 = El-coded' s31 in
+  let s34 : s32 = ≡ᵖ_intro {0} ℤ s9 s9 (λ _. s9) in
+  let h : El (HEqᵖ {0} {α = s8} ⦃c = El-coded' s7⦄ s12 {β = s18} ⦃d = El-coded' s17⦄ s19) = heq-any
+  s7 s12 s17 s19 in (coe 1 0 (i.
+  let s35 = Eqᵖ {ℓu_1} s1 (x'''''' i) s2 in
+  let s36 = Eqᵖ {ℓu_1} s1 (x'''''' i) (x'''''' i) in
+  (x1 : ◌≡◌ {ℓu_1} {A = s1} (x'''''' i) s2) →
+  let s37 = ≡ᵖ_intro {ℓu_1} s1 (x'''''' i) s2 x1 in
+  El (HEqᵖ {0} {α = El s35} ⦃c = El-coded' s35⦄ s37 {β = El s36} ⦃d = El-coded' s36⦄ (≡ᵖ_intro {ℓu_1}
+  s1 (x'''''' i) (x'''''' i) (λ _. x'''''' i))) → El (motive (x'''''' i) x' x'' x''' x'''' x''''' s37 s13 s14
+  s15)) (λ _ _.
+  let h1 : El (HEqᵖ {0} {α = El s27} ⦃c = El-coded' s27⦄ x'''''''.out {β = s21} ⦃d = El-coded' s20⦄
+  s22) = heq-any s27 x'''''''.out s20 s22 in (coe 1 0 (i.
+  let s35 = ≡ᵖ_elim {ℓu_1} α cα x' s26 x'''''''.out i in
+  let s36 = Eqᵖ {ℓu_1} α s35 s26 in
+  let s37 = Eqᵖ {ℓu_1} α s35 s35 in
+  (out' : ◌≡◌ {ℓu_1} {A = α} s35 s26) →
+  let s38 = ≡ᵖ_intro {ℓu_1} α s35 s26 out' in
+  El (HEqᵖ {0} {α = El s36} ⦃c = El-coded' s36⦄ s38 {β = El s37} ⦃d = El-coded' s37⦄ (≡ᵖ_intro {ℓu_1}
+  α s35 s35 (λ _. s35))) → El (motive s2 s35 x'' x''' x'''' x''''' s5 (s6 s35 x''' (s16 s35 x''' s38)) s14 s15))
+  (λ _ _.
+  let h2 : El (HEqᵖ {0} {α = El s30} ⦃c = El-coded' s30⦄ x''''''''.out {β = s24} ⦃d = El-coded' s23⦄
+  s25) = heq-any s30 x''''''''.out s23 s25 in (coe 1 0 (i.
+  let s35 = ≡ᵖ_elim {ℓu_1} α cα x'' s29 x''''''''.out i in
+  let s36 = Eqᵖ {ℓu_1} α s35 s29 in
+  let s37 = Eqᵖ {ℓu_1} α s35 s35 in
+  (out' : ◌≡◌ {ℓu_1} {A = α} s35 s29) →
+  let s38 = ≡ᵖ_intro {ℓu_1} α s35 s29 out' in
+  El (HEqᵖ {0} {α = El s36} ⦃c = El-coded' s36⦄ s38 {β = El s37} ⦃d = El-coded' s37⦄ (≡ᵖ_intro {ℓu_1}
+  α s35 s35 (λ _. s35))) → El (motive s2 s26 s35 x''' x'''' x''''' s5 s28 (s6 s35 x'''' (s16 s35 x'''' s38))
+  s15)) (λ _ _.
+  let h3 : El (HEqᵖ {0} {α = s11} ⦃c = El-coded' s10⦄ s15 {β = s32} ⦃d = s33⦄ s34) = heq-any s10 s15
+  s31 s34 in (coe 0 1 (i.
+  let s35 = Eqᵖ {0} ℤ s9 (x''''''''' i) in
+  (x1 : ◌≡◌ {0} {A = ℤ} s9 (x''''''''' i)) →
+  let s36 = ≡ᵖ_intro {0} ℤ s9 (x''''''''' i) x1 in
+  El (HEqᵖ {0} {α = El s35} ⦃c = El-coded' s35⦄ s36 {β = s32} ⦃d = s33⦄ s34) → El (motive s2 s26 s29
+  x''' x'''' (x''''''''' i) s5 s28 (s6 s29 x'''' (s16 s29 x'''' (≡ᵖ_intro {ℓu_1} α s29 s29 (λ _. s29))))
+  s36)) (λ _ _. h_1 x''' x'''')) x''''''''' h3)) (≡ᵖ_elim {ℓu_1} α cα x'' s29 x''''''''.out) h2)) (≡ᵖ_elim {ℓu_1}
+  α cα x' s26 x'''''''.out) h1)) x'''''' h
+
+abbrev pub IsInt-mul {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = α → α → α in
+    (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1} α) →
+    let s2 : s1 = i1.to_semiring.to_monoid.to_mul.mul in
+    let s3 = IsInt {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+    (f : s1) → (a : α) → (b : α) →
+    let s4 : α = s2 a b in
+    (a' : ℤ) → (b' : ℤ) → (c : ℤ) → (a'' : ◌≡◌ {ℓu_1} {A = s1} f s2) → (a''' : s3 a a') →
+    (a'''' : s3 b b') → (a''''' : ◌≡◌ {0} {A = ℤ} (Int-mul a' b') c) → s3 s4 c
+IsInt-mul = λ α.
+  let s1 = α → α → α in
+  λ cα. λ i1.
+  let s2 : s1 = i1.to_semiring.to_monoid.to_mul.mul in
+  let s3 = IsInt {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  λ f. λ a. λ b.
+  let s4 : α = s2 a b in
+  λ a'. λ b'. λ c. λ a''. λ a'''. λ a''''. λ a'''''.
+  let s5 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  IsInt-dec {ℓu_1} {α = α} ⦃i1 = i1⦄ s4 c (IsInt-mul-match_1_1 {ℓu_1} α cα i1 (λ _ a1 b1 _ _ c1 _ _ _ _. IsIntᵖ {ℓu_1}
+  {α = α} ⦃i1 = i1⦄ (s2 a1 b1) c1) f a b a' b' c a'' a''' a'''' a''''' (λ n n1.
+  let s6 : α = s2 (s5 n) (s5 n1) in
+  let s7 : ℤ = Int-mul n n1 in
+  let s8 : α = s5 s7 in
+  IsInt-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ s6 s7 (IsInt-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = s6} {n = s7}
+  (≡ᵖ_intro {ℓu_1} α s6 s8 (Eq-symm {ℓu_1} {α = α} {a = s8} {b = s6} (Int-cast-mul {ℓu_1} α cα (Ring-to_non_assoc_ring {ℓu_1}
+  {α = α} ⦃i1 = i1⦄) n n1))))))
+
+abbrev pub IsNat-of_nat {ℓu} : (α : Type ℓu) → (i1 : AddMonoidWithOne {ℓu} α) → (a : α) → (n : ℕ) →
+    let s1 : α = Nat-cast {ℓu} {R = α} ⦃i1 = i1.to_nat_cast⦄ n in
+    (h : ◌≡◌ {ℓu} {A = α} s1 a) → IsNat {ℓu} {α = α} ⦃i1 = i1⦄ a n
+IsNat-of_nat = λ α. λ i1. λ a. λ n.
+  let s1 : α = Nat-cast {ℓu} {R = α} ⦃i1 = i1.to_nat_cast⦄ n in
+  λ h. IsNat-mk {ℓu} {α = α} ⦃i1 = i1⦄ {a = a} {n = n} (≡ᵖ_intro {ℓu} α a s1 (Eq-symm {ℓu} {α = α}
+  {a = s1} {b = a} h))
+
+abbrev pub IsInt-add-match_1_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = α → α → α in
+    (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1} α) →
+    let s2 : s1 = i1.to_semiring.to_add_comm_monoid.to_add_monoid.to_add.add in
+    let s3 = IsIntᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+    let s4 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+    let s5 : El (Eqᵖ {ℓu_1} s1 s2 s2) = ≡ᵖ_intro {ℓu_1} s1 s2 s2 (λ _. s2) in
+    let s6 = IsInt-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+    (motive : (x1 : s1) → (x2 : α) → (x'1 : α) → (x3 : ℤ) → (x'''1 : ℤ) → (x''''1 : ℤ) → El
+    (Eqᵖ {ℓu_1} s1 x1 s2) → El (s3 x2 x3) → El (s3 x'1 x'''1) → El (Eqᵖ {0} ℤ (Int-add x3 x'''1) x''''1) →
+    Ω) → (x : s1) →
+    let s7 : Ω = Eqᵖ {ℓu_1} s1 x s2 in
+    let s8 = El s7 in
+    (x' : α) → (x'' : α) → (x''' : ℤ) → (x'''' : ℤ) →
+    let s9 : ℤ = Int-add x''' x'''' in
+    (x''''' : ℤ) →
+    let s10 : Ω = Eqᵖ {0} ℤ s9 x''''' in
+    let s11 = El s10 in
+    (x'''''' : ◌≡◌ {ℓu_1} {A = s1} x s2) →
+    let s12 : s8 = ≡ᵖ_intro {ℓu_1} s1 x s2 x'''''' in
+    (x''''''' : IsInt {ℓu_1} {α = α} ⦃i1 = i1⦄ x' x''') →
+    let s13 : El (s3 x' x''') = s6 x' x''' x''''''' in
+    (x'''''''' : IsInt {ℓu_1} {α = α} ⦃i1 = i1⦄ x'' x'''') →
+    let s14 : El (s3 x'' x'''') = s6 x'' x'''' x'''''''' in
+    (x''''''''' : ◌≡◌ {0} {A = ℤ} s9 x''''') →
+    let s15 : s11 = ≡ᵖ_intro {0} ℤ s9 x''''' x''''''''' in
+    (h_1 : (n : ℤ) →
+    let s16 : α = s4 n in
+    (n1 : ℤ) →
+    let s17 : α = s4 n1 in
+    let s18 : ℤ = Int-add n n1 in
+    El (motive s2 s16 s17 n n1 s18 s5 (s6 s16 n (IsInt-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = s16} {n = n} (≡ᵖ_intro {ℓu_1}
+    α s16 s16 (λ _. s16)))) (s6 s17 n1 (IsInt-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = s17} {n = n1} (≡ᵖ_intro {ℓu_1}
+    α s17 s17 (λ _. s17)))) (≡ᵖ_intro {0} ℤ s18 s18 (λ _. s18)))) → El (motive x x' x'' x''' x'''' x'''''
+    s12 s13 s14 s15)
+IsInt-add-match_1_1 = λ α.
+  let s1 = α → α → α in
+  λ cα. λ i1.
+  let s2 : s1 = i1.to_semiring.to_add_comm_monoid.to_add_monoid.to_add.add in
+  let s3 = IsIntᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  let s4 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  let s5 : El (Eqᵖ {ℓu_1} s1 s2 s2) = ≡ᵖ_intro {ℓu_1} s1 s2 s2 (λ _. s2) in
+  let s6 = IsInt-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  λ motive. λ x.
+  let s7 : Ω = Eqᵖ {ℓu_1} s1 x s2 in
+  let s8 = El s7 in
+  λ x'. λ x''. λ x'''. λ x''''.
+  let s9 : ℤ = Int-add x''' x'''' in
+  λ x'''''.
+  let s10 : Ω = Eqᵖ {0} ℤ s9 x''''' in
+  let s11 = El s10 in
+  λ x''''''.
+  let s12 : s8 = ≡ᵖ_intro {ℓu_1} s1 x s2 x'''''' in
+  λ x'''''''.
+  let s13 : El (s3 x' x''') = s6 x' x''' x''''''' in
+  λ x''''''''.
+  let s14 : El (s3 x'' x'''') = s6 x'' x'''' x'''''''' in
+  λ x'''''''''.
+  let s15 : s11 = ≡ᵖ_intro {0} ℤ s9 x''''' x''''''''' in
+  λ h_1.
+  let s16 = λ (a : α) (n : ℤ). IsInt-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = a} {n = n} in
+  let s17 : Ω = Eqᵖ {ℓu_1} s1 x x in
+  let s18 = El s17 in
+  let s19 : s18 = ≡ᵖ_intro {ℓu_1} s1 x x (λ _. x) in
+  let s20 : Ω = Eqᵖ {ℓu_1} α x' x' in
+  let s21 = El s20 in
+  let s22 : s21 = ≡ᵖ_intro {ℓu_1} α x' x' (λ _. x') in
+  let s23 : Ω = Eqᵖ {ℓu_1} α x'' x'' in
+  let s24 = El s23 in
+  let s25 : s24 = ≡ᵖ_intro {ℓu_1} α x'' x'' (λ _. x'') in
+  let s26 : α = s4 x''' in
+  let s27 : Ω = Eqᵖ {ℓu_1} α x' s26 in
+  let s28 : El (s3 s26 x''') = s6 s26 x''' (s16 s26 x''' (≡ᵖ_intro {ℓu_1} α s26 s26 (λ _. s26))) in
+  let s29 : α = s4 x'''' in
+  let s30 : Ω = Eqᵖ {ℓu_1} α x'' s29 in
+  let s31 : Ω = Eqᵖ {0} ℤ s9 s9 in
+  let s32 = El s31 in
+  let s33 : Coded {0} s32 = El-coded' s31 in
+  let s34 : s32 = ≡ᵖ_intro {0} ℤ s9 s9 (λ _. s9) in
+  let h : El (HEqᵖ {0} {α = s8} ⦃c = El-coded' s7⦄ s12 {β = s18} ⦃d = El-coded' s17⦄ s19) = heq-any
+  s7 s12 s17 s19 in (coe 1 0 (i.
+  let s35 = Eqᵖ {ℓu_1} s1 (x'''''' i) s2 in
+  let s36 = Eqᵖ {ℓu_1} s1 (x'''''' i) (x'''''' i) in
+  (x1 : ◌≡◌ {ℓu_1} {A = s1} (x'''''' i) s2) →
+  let s37 = ≡ᵖ_intro {ℓu_1} s1 (x'''''' i) s2 x1 in
+  El (HEqᵖ {0} {α = El s35} ⦃c = El-coded' s35⦄ s37 {β = El s36} ⦃d = El-coded' s36⦄ (≡ᵖ_intro {ℓu_1}
+  s1 (x'''''' i) (x'''''' i) (λ _. x'''''' i))) → El (motive (x'''''' i) x' x'' x''' x'''' x''''' s37 s13 s14
+  s15)) (λ _ _.
+  let h1 : El (HEqᵖ {0} {α = El s27} ⦃c = El-coded' s27⦄ x'''''''.out {β = s21} ⦃d = El-coded' s20⦄
+  s22) = heq-any s27 x'''''''.out s20 s22 in (coe 1 0 (i.
+  let s35 = ≡ᵖ_elim {ℓu_1} α cα x' s26 x'''''''.out i in
+  let s36 = Eqᵖ {ℓu_1} α s35 s26 in
+  let s37 = Eqᵖ {ℓu_1} α s35 s35 in
+  (out' : ◌≡◌ {ℓu_1} {A = α} s35 s26) →
+  let s38 = ≡ᵖ_intro {ℓu_1} α s35 s26 out' in
+  El (HEqᵖ {0} {α = El s36} ⦃c = El-coded' s36⦄ s38 {β = El s37} ⦃d = El-coded' s37⦄ (≡ᵖ_intro {ℓu_1}
+  α s35 s35 (λ _. s35))) → El (motive s2 s35 x'' x''' x'''' x''''' s5 (s6 s35 x''' (s16 s35 x''' s38)) s14 s15))
+  (λ _ _.
+  let h2 : El (HEqᵖ {0} {α = El s30} ⦃c = El-coded' s30⦄ x''''''''.out {β = s24} ⦃d = El-coded' s23⦄
+  s25) = heq-any s30 x''''''''.out s23 s25 in (coe 1 0 (i.
+  let s35 = ≡ᵖ_elim {ℓu_1} α cα x'' s29 x''''''''.out i in
+  let s36 = Eqᵖ {ℓu_1} α s35 s29 in
+  let s37 = Eqᵖ {ℓu_1} α s35 s35 in
+  (out' : ◌≡◌ {ℓu_1} {A = α} s35 s29) →
+  let s38 = ≡ᵖ_intro {ℓu_1} α s35 s29 out' in
+  El (HEqᵖ {0} {α = El s36} ⦃c = El-coded' s36⦄ s38 {β = El s37} ⦃d = El-coded' s37⦄ (≡ᵖ_intro {ℓu_1}
+  α s35 s35 (λ _. s35))) → El (motive s2 s26 s35 x''' x'''' x''''' s5 s28 (s6 s35 x'''' (s16 s35 x'''' s38))
+  s15)) (λ _ _.
+  let h3 : El (HEqᵖ {0} {α = s11} ⦃c = El-coded' s10⦄ s15 {β = s32} ⦃d = s33⦄ s34) = heq-any s10 s15
+  s31 s34 in (coe 0 1 (i.
+  let s35 = Eqᵖ {0} ℤ s9 (x''''''''' i) in
+  (x1 : ◌≡◌ {0} {A = ℤ} s9 (x''''''''' i)) →
+  let s36 = ≡ᵖ_intro {0} ℤ s9 (x''''''''' i) x1 in
+  El (HEqᵖ {0} {α = El s35} ⦃c = El-coded' s35⦄ s36 {β = s32} ⦃d = s33⦄ s34) → El (motive s2 s26 s29
+  x''' x'''' (x''''''''' i) s5 s28 (s6 s29 x'''' (s16 s29 x'''' (≡ᵖ_intro {ℓu_1} α s29 s29 (λ _. s29))))
+  s36)) (λ _ _. h_1 x''' x'''')) x''''''''' h3)) (≡ᵖ_elim {ℓu_1} α cα x'' s29 x''''''''.out) h2)) (≡ᵖ_elim {ℓu_1}
+  α cα x' s26 x'''''''.out) h1)) x'''''' h
+
+abbrev pub IsInt-add {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = α → α → α in
+    (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1} α) →
+    let s2 : s1 = i1.to_semiring.to_add_comm_monoid.to_add_monoid.to_add.add in
+    let s3 = IsInt {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+    (f : s1) → (a : α) → (b : α) → (a' : ℤ) → (b' : ℤ) → (c : ℤ) → (a'' : ◌≡◌ {ℓu_1}
+    {A = s1} f s2) → (a''' : s3 a a') → (a'''' : s3 b b') → (a''''' : ◌≡◌ {0} {A = ℤ} (Int-add a'
+    b') c) → s3 (f a b) c
+IsInt-add = λ α.
+  let s1 = α → α → α in
+  λ cα. λ i1.
+  let s2 : s1 = i1.to_semiring.to_add_comm_monoid.to_add_monoid.to_add.add in
+  let s3 = IsInt {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  λ f. λ a. λ b. λ a'. λ b'. λ c. λ a''. λ a'''. λ a''''. λ a'''''.
+  let s4 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  IsInt-dec {ℓu_1} {α = α} ⦃i1 = i1⦄ (f a b) c (IsInt-add-match_1_1 {ℓu_1} α cα i1 (λ f1 a1 b1 _ _ c1 _ _ _ _. IsIntᵖ {ℓu_1}
+  {α = α} ⦃i1 = i1⦄ (f1 a1 b1) c1) f a b a' b' c a'' a''' a'''' a''''' (λ n n1.
+  let s5 : α = s2 (s4 n) (s4 n1) in
+  let s6 : ℤ = Int-add n n1 in
+  let s7 : α = s4 s6 in
+  IsInt-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ s5 s6 (IsInt-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = s5} {n = s6}
+  (≡ᵖ_intro {ℓu_1} α s5 s7 (Eq-symm {ℓu_1} {α = α} {a = s7} {b = s5} (Int-cast-add {ℓu_1} α cα (Ring-to_add_group_with_one {ℓu_1}
+  {R = α} ⦃self = i1⦄) n n1))))))
+
+abbrev pub IsInt-neg-match_1_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = α → α in
+    (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1} α) →
+    let s2 : s1 = i1.to_neg.neg in
+    let s3 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+    let s4 : El (Eqᵖ {ℓu_1} s1 s2 s2) = ≡ᵖ_intro {ℓu_1} s1 s2 s2 (λ _. s2) in
+    let s5 = IsInt-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+    (motive : (x1 : s1) → (x2 : α) → (x3 : ℤ) → (x''1 : ℤ) → El (Eqᵖ {ℓu_1} s1 x1 s2) → El (IsIntᵖ {ℓu_1}
+    {α = α} ⦃i1 = i1⦄ x2 x3) → El (Eqᵖ {0} ℤ (Int-neg x3) x''1) → Ω) → (x : s1) →
+    let s6 : Ω = Eqᵖ {ℓu_1} s1 x s2 in
+    let s7 = El s6 in
+    (x' : α) → (x'' : ℤ) → (x''' : ℤ) →
+    let s8 : Ω = Eqᵖ {0} ℤ (Int-neg x'') x''' in
+    let s9 = El s8 in
+    (x'''' : ◌≡◌ {ℓu_1} {A = s1} x s2) →
+    let s10 : s7 = ≡ᵖ_intro {ℓu_1} s1 x s2 x'''' in
+    (x''''' : IsInt {ℓu_1} {α = α} ⦃i1 = i1⦄ x' x'') → (x'''''' : ◌≡◌ {0} {A = ℤ} (Int-neg x'')
+    x''') →
+    let s11 : s9 = ≡ᵖ_intro {0} ℤ (Int-neg x'') x''' x'''''' in
+    (h_1 : (n : ℤ) →
+    let s12 : α = s3 n in
+    El (motive s2 s12 n (Int-neg n) s4 (s5 s12 n (IsInt-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = s12} {n = n} (≡ᵖ_intro {ℓu_1}
+    α s12 s12 (λ _. s12)))) (≡ᵖ_intro {0} ℤ (Int-neg n) (Int-neg n) (λ _. Int-neg n)))) → El (motive
+    x x' x'' x''' s10 (s5 x' x'' x''''') s11)
+IsInt-neg-match_1_1 = λ α.
+  let s1 = α → α in
+  λ cα. λ i1.
+  let s2 : s1 = i1.to_neg.neg in
+  let s3 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  let s4 : El (Eqᵖ {ℓu_1} s1 s2 s2) = ≡ᵖ_intro {ℓu_1} s1 s2 s2 (λ _. s2) in
+  let s5 = IsInt-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  λ motive. λ x.
+  let s6 : Ω = Eqᵖ {ℓu_1} s1 x s2 in
+  let s7 = El s6 in
+  λ x'. λ x''. λ x'''.
+  let s8 : Ω = Eqᵖ {0} ℤ (Int-neg x'') x''' in
+  let s9 = El s8 in
+  λ x''''.
+  let s10 : s7 = ≡ᵖ_intro {ℓu_1} s1 x s2 x'''' in
+  λ x'''''. λ x''''''.
+  let s11 : s9 = ≡ᵖ_intro {0} ℤ (Int-neg x'') x''' x'''''' in
+  λ h_1.
+  let s12 : Ω = Eqᵖ {ℓu_1} s1 x x in
+  let s13 = El s12 in
+  let s14 : s13 = ≡ᵖ_intro {ℓu_1} s1 x x (λ _. x) in
+  let s15 : Ω = Eqᵖ {ℓu_1} α x' x' in
+  let s16 = El s15 in
+  let s17 : s16 = ≡ᵖ_intro {ℓu_1} α x' x' (λ _. x') in
+  let s18 : α = s3 x'' in
+  let s19 : Ω = Eqᵖ {ℓu_1} α x' s18 in
+  let s20 : Ω = Eqᵖ {0} ℤ (Int-neg x'') (Int-neg x'') in
+  let s21 = El s20 in
+  let s22 : Coded {0} s21 = El-coded' s20 in
+  let s23 : s21 = ≡ᵖ_intro {0} ℤ (Int-neg x'') (Int-neg x'') (λ _. Int-neg x'') in
+  let h : El (HEqᵖ {0} {α = s7} ⦃c = El-coded' s6⦄ s10 {β = s13} ⦃d = El-coded' s12⦄ s14) = heq-any
+  s6 s10 s12 s14 in (coe 1 0 (i.
+  let s24 = Eqᵖ {ℓu_1} s1 (x'''' i) s2 in
+  let s25 = Eqᵖ {ℓu_1} s1 (x'''' i) (x'''' i) in
+  (x1 : ◌≡◌ {ℓu_1} {A = s1} (x'''' i) s2) →
+  let s26 = ≡ᵖ_intro {ℓu_1} s1 (x'''' i) s2 x1 in
+  El (HEqᵖ {0} {α = El s24} ⦃c = El-coded' s24⦄ s26 {β = El s25} ⦃d = El-coded' s25⦄ (≡ᵖ_intro {ℓu_1}
+  s1 (x'''' i) (x'''' i) (λ _. x'''' i))) → El (motive (x'''' i) x' x'' x''' s26 (s5 x' x'' x''''') s11)) (λ _ _.
+  let h1 : El (HEqᵖ {0} {α = El s19} ⦃c = El-coded' s19⦄ x'''''.out {β = s16} ⦃d = El-coded' s15⦄ s17) = heq-any
+  s19 x'''''.out s15 s17 in (coe 1 0 (i.
+  let s24 = ≡ᵖ_elim {ℓu_1} α cα x' s18 x'''''.out i in
+  let s25 = Eqᵖ {ℓu_1} α s24 s18 in
+  let s26 = Eqᵖ {ℓu_1} α s24 s24 in
+  (out' : ◌≡◌ {ℓu_1} {A = α} s24 s18) →
+  let s27 = ≡ᵖ_intro {ℓu_1} α s24 s18 out' in
+  El (HEqᵖ {0} {α = El s25} ⦃c = El-coded' s25⦄ s27 {β = El s26} ⦃d = El-coded' s26⦄ (≡ᵖ_intro {ℓu_1}
+  α s24 s24 (λ _. s24))) → El (motive s2 s24 x'' x''' s4 (s5 s24 x'' (IsInt-mk {ℓu_1} {α = α} ⦃i1 = i1⦄
+  {a = s24} {n = x''} s27)) s11)) (λ _ _.
+  let h2 : El (HEqᵖ {0} {α = s9} ⦃c = El-coded' s8⦄ s11 {β = s21} ⦃d = s22⦄ s23) = heq-any s8 s11 s20
+  s23 in (coe 0 1 (i.
+  let s24 = Eqᵖ {0} ℤ (Int-neg x'') (x'''''' i) in
+  (x1 : ◌≡◌ {0} {A = ℤ} (Int-neg x'') (x'''''' i)) →
+  let s25 = ≡ᵖ_intro {0} ℤ (Int-neg x'') (x'''''' i) x1 in
+  El (HEqᵖ {0} {α = El s24} ⦃c = El-coded' s24⦄ s25 {β = s21} ⦃d = s22⦄ s23) → El (motive s2 s18 x''
+  (x'''''' i) s4 (s5 s18 x'' (IsInt-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = s18} {n = x''} (≡ᵖ_intro {ℓu_1}
+  α s18 s18 (λ _. s18)))) s25)) (λ _ _. h_1 x'')) x'''''' h2)) (≡ᵖ_elim {ℓu_1} α cα x' s18 x'''''.out)
+  h1)) x'''' h
+
+abbrev pub IsNat-mul-match_1_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = α → α → α in
+    (cα : Coded {ℓu_1} α) → (i1 : Semiring {ℓu_1} α) →
+    let s2 : s1 = i1.to_monoid.to_mul.mul in
+    let s3 : AddMonoidWithOne {ℓu_1} α = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = α} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+    {α = α} ⦃self = i1⦄⦄).to_add_monoid_with_one in
+    let s4 = IsNatᵖ {ℓu_1} {α = α} ⦃i1 = s3⦄ in
+    let s5 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+    let s6 : El (Eqᵖ {ℓu_1} s1 s2 s2) = ≡ᵖ_intro {ℓu_1} s1 s2 s2 (λ _. s2) in
+    let s7 = IsNat-enc {ℓu_1} {α = α} ⦃i1 = s3⦄ in
+    (motive : (x1 : s1) → (x2 : α) → (x'1 : α) → (x3 : ℕ) → (x'''1 : ℕ) → (x''''1 : ℕ) → El
+    (Eqᵖ {ℓu_1} s1 x1 s2) → El (s4 x2 x3) → El (s4 x'1 x'''1) → El (Eqᵖ {0} ℕ (Nat-mul x3 x'''1) x''''1) →
+    Ω) → (x : s1) →
+    let s8 : Ω = Eqᵖ {ℓu_1} s1 x s2 in
+    let s9 = El s8 in
+    (x' : α) → (x'' : α) → (x''' : ℕ) → (x'''' : ℕ) →
+    let s10 : ℕ = Nat-mul x''' x'''' in
+    (x''''' : ℕ) →
+    let s11 : Ω = Eqᵖ {0} ℕ s10 x''''' in
+    let s12 = El s11 in
+    (x'''''' : ◌≡◌ {ℓu_1} {A = s1} x s2) →
+    let s13 : s9 = ≡ᵖ_intro {ℓu_1} s1 x s2 x'''''' in
+    (x''''''' : IsNat {ℓu_1} {α = α} ⦃i1 = s3⦄ x' x''') →
+    let s14 : El (s4 x' x''') = s7 x' x''' x''''''' in
+    (x'''''''' : IsNat {ℓu_1} {α = α} ⦃i1 = s3⦄ x'' x'''') →
+    let s15 : El (s4 x'' x'''') = s7 x'' x'''' x'''''''' in
+    (x''''''''' : ◌≡◌ {0} {A = ℕ} s10 x''''') →
+    let s16 : s12 = ≡ᵖ_intro {0} ℕ s10 x''''' x''''''''' in
+    (h_1 : (n : ℕ) →
+    let s17 : α = s5 n in
+    (n1 : ℕ) →
+    let s18 : α = s5 n1 in
+    let s19 : ℕ = Nat-mul n n1 in
+    El (motive s2 s17 s18 n n1 s19 s6 (s7 s17 n (IsNat-mk {ℓu_1} {α = α} ⦃i1 = s3⦄ {a = s17} {n = n} (≡ᵖ_intro {ℓu_1}
+    α s17 s17 (λ _. s17)))) (s7 s18 n1 (IsNat-mk {ℓu_1} {α = α} ⦃i1 = s3⦄ {a = s18} {n = n1} (≡ᵖ_intro {ℓu_1}
+    α s18 s18 (λ _. s18)))) (≡ᵖ_intro {0} ℕ s19 s19 (λ _. s19)))) → El (motive x x' x'' x''' x'''' x'''''
+    s13 s14 s15 s16)
+IsNat-mul-match_1_1 = λ α.
+  let s1 = α → α → α in
+  λ cα. λ i1.
+  let s2 : s1 = i1.to_monoid.to_mul.mul in
+  let s3 : AddMonoidWithOne {ℓu_1} α = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = α} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+  {α = α} ⦃self = i1⦄⦄).to_add_monoid_with_one in
+  let s4 = IsNatᵖ {ℓu_1} {α = α} ⦃i1 = s3⦄ in
+  let s5 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  let s6 : El (Eqᵖ {ℓu_1} s1 s2 s2) = ≡ᵖ_intro {ℓu_1} s1 s2 s2 (λ _. s2) in
+  let s7 = IsNat-enc {ℓu_1} {α = α} ⦃i1 = s3⦄ in
+  λ motive. λ x.
+  let s8 : Ω = Eqᵖ {ℓu_1} s1 x s2 in
+  let s9 = El s8 in
+  λ x'. λ x''. λ x'''. λ x''''.
+  let s10 : ℕ = Nat-mul x''' x'''' in
+  λ x'''''.
+  let s11 : Ω = Eqᵖ {0} ℕ s10 x''''' in
+  let s12 = El s11 in
+  λ x''''''.
+  let s13 : s9 = ≡ᵖ_intro {ℓu_1} s1 x s2 x'''''' in
+  λ x'''''''.
+  let s14 : El (s4 x' x''') = s7 x' x''' x''''''' in
+  λ x''''''''.
+  let s15 : El (s4 x'' x'''') = s7 x'' x'''' x'''''''' in
+  λ x'''''''''.
+  let s16 : s12 = ≡ᵖ_intro {0} ℕ s10 x''''' x''''''''' in
+  λ h_1.
+  let s17 = λ (a : α) (n : ℕ). IsNat-mk {ℓu_1} {α = α} ⦃i1 = s3⦄ {a = a} {n = n} in
+  let s18 : Ω = Eqᵖ {ℓu_1} s1 x x in
+  let s19 = El s18 in
+  let s20 : s19 = ≡ᵖ_intro {ℓu_1} s1 x x (λ _. x) in
+  let s21 : Ω = Eqᵖ {ℓu_1} α x' x' in
+  let s22 = El s21 in
+  let s23 : s22 = ≡ᵖ_intro {ℓu_1} α x' x' (λ _. x') in
+  let s24 : Ω = Eqᵖ {ℓu_1} α x'' x'' in
+  let s25 = El s24 in
+  let s26 : s25 = ≡ᵖ_intro {ℓu_1} α x'' x'' (λ _. x'') in
+  let s27 : α = s5 x''' in
+  let s28 : Ω = Eqᵖ {ℓu_1} α x' s27 in
+  let s29 : El (s4 s27 x''') = s7 s27 x''' (s17 s27 x''' (≡ᵖ_intro {ℓu_1} α s27 s27 (λ _. s27))) in
+  let s30 : α = s5 x'''' in
+  let s31 : Ω = Eqᵖ {ℓu_1} α x'' s30 in
+  let s32 : Ω = Eqᵖ {0} ℕ s10 s10 in
+  let s33 = El s32 in
+  let s34 : Coded {0} s33 = El-coded' s32 in
+  let s35 : s33 = ≡ᵖ_intro {0} ℕ s10 s10 (λ _. s10) in
+  let h : El (HEqᵖ {0} {α = s9} ⦃c = El-coded' s8⦄ s13 {β = s19} ⦃d = El-coded' s18⦄ s20) = heq-any
+  s8 s13 s18 s20 in (coe 1 0 (i.
+  let s36 = Eqᵖ {ℓu_1} s1 (x'''''' i) s2 in
+  let s37 = Eqᵖ {ℓu_1} s1 (x'''''' i) (x'''''' i) in
+  (x1 : ◌≡◌ {ℓu_1} {A = s1} (x'''''' i) s2) →
+  let s38 = ≡ᵖ_intro {ℓu_1} s1 (x'''''' i) s2 x1 in
+  El (HEqᵖ {0} {α = El s36} ⦃c = El-coded' s36⦄ s38 {β = El s37} ⦃d = El-coded' s37⦄ (≡ᵖ_intro {ℓu_1}
+  s1 (x'''''' i) (x'''''' i) (λ _. x'''''' i))) → El (motive (x'''''' i) x' x'' x''' x'''' x''''' s38 s14 s15
+  s16)) (λ _ _.
+  let h1 : El (HEqᵖ {0} {α = El s28} ⦃c = El-coded' s28⦄ x'''''''.out {β = s22} ⦃d = El-coded' s21⦄
+  s23) = heq-any s28 x'''''''.out s21 s23 in (coe 1 0 (i.
+  let s36 = ≡ᵖ_elim {ℓu_1} α cα x' s27 x'''''''.out i in
+  let s37 = Eqᵖ {ℓu_1} α s36 s27 in
+  let s38 = Eqᵖ {ℓu_1} α s36 s36 in
+  (out' : ◌≡◌ {ℓu_1} {A = α} s36 s27) →
+  let s39 = ≡ᵖ_intro {ℓu_1} α s36 s27 out' in
+  El (HEqᵖ {0} {α = El s37} ⦃c = El-coded' s37⦄ s39 {β = El s38} ⦃d = El-coded' s38⦄ (≡ᵖ_intro {ℓu_1}
+  α s36 s36 (λ _. s36))) → El (motive s2 s36 x'' x''' x'''' x''''' s6 (s7 s36 x''' (s17 s36 x''' s39)) s15 s16))
+  (λ _ _.
+  let h2 : El (HEqᵖ {0} {α = El s31} ⦃c = El-coded' s31⦄ x''''''''.out {β = s25} ⦃d = El-coded' s24⦄
+  s26) = heq-any s31 x''''''''.out s24 s26 in (coe 1 0 (i.
+  let s36 = ≡ᵖ_elim {ℓu_1} α cα x'' s30 x''''''''.out i in
+  let s37 = Eqᵖ {ℓu_1} α s36 s30 in
+  let s38 = Eqᵖ {ℓu_1} α s36 s36 in
+  (out' : ◌≡◌ {ℓu_1} {A = α} s36 s30) →
+  let s39 = ≡ᵖ_intro {ℓu_1} α s36 s30 out' in
+  El (HEqᵖ {0} {α = El s37} ⦃c = El-coded' s37⦄ s39 {β = El s38} ⦃d = El-coded' s38⦄ (≡ᵖ_intro {ℓu_1}
+  α s36 s36 (λ _. s36))) → El (motive s2 s27 s36 x''' x'''' x''''' s6 s29 (s7 s36 x'''' (s17 s36 x'''' s39))
+  s16)) (λ _ _.
+  let h3 : El (HEqᵖ {0} {α = s12} ⦃c = El-coded' s11⦄ s16 {β = s33} ⦃d = s34⦄ s35) = heq-any s11 s16
+  s32 s35 in (coe 0 1 (i.
+  let s36 = Eqᵖ {0} ℕ s10 (x''''''''' i) in
+  (x1 : ◌≡◌ {0} {A = ℕ} s10 (x''''''''' i)) →
+  let s37 = ≡ᵖ_intro {0} ℕ s10 (x''''''''' i) x1 in
+  El (HEqᵖ {0} {α = El s36} ⦃c = El-coded' s36⦄ s37 {β = s33} ⦃d = s34⦄ s35) → El (motive s2 s27 s30
+  x''' x'''' (x''''''''' i) s6 s29 (s7 s30 x'''' (s17 s30 x'''' (≡ᵖ_intro {ℓu_1} α s30 s30 (λ _. s30))))
+  s37)) (λ _ _. h_1 x''' x'''')) x''''''''' h3)) (≡ᵖ_elim {ℓu_1} α cα x'' s30 x''''''''.out) h2)) (≡ᵖ_elim {ℓu_1}
+  α cα x' s27 x'''''''.out) h1)) x'''''' h
+
+abbrev pub IsNat-mul {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = α → α → α in
+    (cα : Coded {ℓu_1} α) → (i1 : Semiring {ℓu_1} α) →
+    let s2 : s1 = i1.to_monoid.to_mul.mul in
+    let s3 : NonAssocSemiring {ℓu_1} α = Semiring-to_non_assoc_semiring {ℓu_1} {α = α} ⦃self = i1⦄ in
+    let s4 : AddMonoidWithOne {ℓu_1} α = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = α} ⦃self = s3⦄).to_add_monoid_with_one in
+    let s5 = IsNat {ℓu_1} {α = α} ⦃i1 = s4⦄ in
+    (f : s1) → (a : α) → (b : α) →
+    let s6 : α = s2 a b in
+    (a' : ℕ) → (b' : ℕ) → (c : ℕ) → (a'' : ◌≡◌ {ℓu_1} {A = s1} f s2) → (a''' : s5 a a') →
+    (a'''' : s5 b b') → (a''''' : ◌≡◌ {0} {A = ℕ} (Nat-mul a' b') c) → s5 s6 c
+IsNat-mul = λ α.
+  let s1 = α → α → α in
+  λ cα. λ i1.
+  let s2 : s1 = i1.to_monoid.to_mul.mul in
+  let s3 : NonAssocSemiring {ℓu_1} α = Semiring-to_non_assoc_semiring {ℓu_1} {α = α} ⦃self = i1⦄ in
+  let s4 : AddMonoidWithOne {ℓu_1} α = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = α} ⦃self = s3⦄).to_add_monoid_with_one in
+  let s5 = IsNat {ℓu_1} {α = α} ⦃i1 = s4⦄ in
+  λ f. λ a. λ b.
+  let s6 : α = s2 a b in
+  λ a'. λ b'. λ c. λ a''. λ a'''. λ a''''. λ a'''''.
+  let s7 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  IsNat-dec {ℓu_1} {α = α} ⦃i1 = s4⦄ s6 c (IsNat-mul-match_1_1 {ℓu_1} α cα i1 (λ _ a1 b1 _ _ c1 _ _ _ _. IsNatᵖ {ℓu_1}
+  {α = α} ⦃i1 = s4⦄ (s2 a1 b1) c1) f a b a' b' c a'' a''' a'''' a''''' (λ n n1.
+  let s8 : α = s2 (s7 n) (s7 n1) in
+  let s9 : ℕ = Nat-mul n n1 in
+  let s10 : α = s7 s9 in
+  IsNat-enc {ℓu_1} {α = α} ⦃i1 = s4⦄ s8 s9 (IsNat-mk {ℓu_1} {α = α} ⦃i1 = s4⦄ {a = s8} {n = s9}
+  (≡ᵖ_intro {ℓu_1} α s8 s10 (Eq-symm {ℓu_1} {α = α} {a = s10} {b = s8} (Nat-cast-mul {ℓu_1} α cα
+  s3 n n1))))))
+
+abbrev pub IsInt-neg {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1} α) →
+    let s1 : α → α = i1.to_neg.neg in
+    (f : α → α) → (a : α) → (a' : ℤ) → (b : ℤ) → (a'' : ◌≡◌ {ℓu_1} {A = α → α} f s1) →
+    (a''' : IsInt {ℓu_1} {α = α} ⦃i1 = i1⦄ a a') → (a'''' : ◌≡◌ {0} {A = ℤ} (Int-neg a') b) →
+    IsInt {ℓu_1} {α = α} ⦃i1 = i1⦄ (s1 a) b
+IsInt-neg = λ α. λ cα. λ i1.
+  let s1 : α → α = i1.to_neg.neg in
+  λ f. λ a. λ a'. λ b. λ a''. λ a'''. λ a''''.
+  let s2 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  IsInt-dec {ℓu_1} {α = α} ⦃i1 = i1⦄ (s1 a) b (IsInt-neg-match_1_1 {ℓu_1} α cα i1 (λ _ a1 _ b1 _ _ _. IsIntᵖ {ℓu_1}
+  {α = α} ⦃i1 = i1⦄ (s1 a1) b1) f a a' b a'' a''' a'''' (λ n.
+  let s3 : α = s1 (s2 n) in
+  let s4 : α = s2 (Int-neg n) in
+  IsInt-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ s3 (Int-neg n) (IsInt-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = s3}
+  {n = Int-neg n} (≡ᵖ_intro {ℓu_1} α s3 s4 (Eq-symm {ℓu_1} {α = α} {a = s4} {b = s3} (Int-cast-neg {ℓu_1}
+  α cα (Ring-to_add_group_with_one {ℓu_1} {R = α} ⦃self = i1⦄) n))))))

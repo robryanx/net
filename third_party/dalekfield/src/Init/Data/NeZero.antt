@@ -1,0 +1,107 @@
+from Dalek.Base.Cases use void
+from Dalek.Base.Data use suc, zero, ℕ, ℕ_coded
+from Dalek.Base.Explicit use Eqᵖ, Falseᵖ, Prf-elim, Prf-intro, ¬ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim
+from Dalek.Base.Lemmas use Eq-symm, no_confusion_of_nat
+from Dalek.Base.Logic use ◌≢ᵖ◌
+from Dalek.Base.Nat use Nat-add
+from Dalek.Base.Notation use Zero
+from Dalek.Base.Prop use El, Ω, ⟪◌⟫
+from Dalek.Init.Core use Subsingleton-elim, inst_subsingleton_decidable
+from Dalek.Init.Data.Zero use closed-0b6aa586508d
+from Dalek.Init.Prelude use Decidable, Decidable-coded, Nat-cases_on, Nat-ctor_idx, ite
+from std.Path use ◌≡◌
+
+abbrev pub inst_ne_zero_nat_h_add_1-match_3 : (n : ℕ) → (n' : ℕ) →
+    let s1 : ℕ = Nat-add (Nat-add n' 1) (Nat-add n 1) in
+    (motive : El (Eqᵖ {0} ℕ s1 0) → Ω) → (h : ◌≡◌ {0} {A = ℕ} s1 0) →
+    let s2 = El (motive (≡ᵖ_intro {0} ℕ s1 0 h)) in
+    s2
+inst_ne_zero_nat_h_add_1-match_3 = λ n. λ n'.
+  let s1 : ℕ = Nat-add (Nat-add n' 1) (Nat-add n 1) in
+  λ motive. λ h.
+  let s2 = El (motive (≡ᵖ_intro {0} ℕ s1 0 h)) in
+  void {0} s2 (⊥ᵖ_elim (no_confusion_of_nat {0} {α = ℕ} Nat-ctor_idx {a = 0} {b = suc (Nat-add (Nat-add n'
+  1) n)} (Eq-symm {0} {α = ℕ} {a = s1} {b = 0} h)))
+
+pub record NeZero {ℓu_1} {R : Type ℓu_1} ⦃i1 : Zero {ℓu_1} R⦄ (n : R) : Type ℓu_1 where
+  pub out : ◌≡◌ {ℓu_1} {A = R} n i1.zero → ⊥
+
+unfoldable pub NeZeroᵖ {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Zero {ℓu_1} R⦄ (n : R) → Ω
+NeZeroᵖ {R} ⦃i1⦄ n = ⟪◌⟫ {ℓu_1} (NeZero {ℓu_1} {R = R} ⦃i1 = i1⦄ n)
+
+pub NeZero-enc {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Zero {ℓu_1} R⦄ (n : R) → NeZero {ℓu_1} {R = R} ⦃i1 = i1⦄
+    n → El (NeZeroᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ n)
+unfolding NeZeroᵖ
+NeZero-enc {R} ⦃i1⦄ n = Prf-intro {ℓu_1} (NeZero {ℓu_1} {R = R} ⦃i1 = i1⦄ n)
+
+pub NeZero-dec {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Zero {ℓu_1} R⦄ (n : R) → El (NeZeroᵖ {ℓu_1} {R = R}
+    ⦃i1 = i1⦄ n) → NeZero {ℓu_1} {R = R} ⦃i1 = i1⦄ n
+unfolding NeZeroᵖ
+NeZero-dec {R} ⦃i1⦄ n = Prf-elim {ℓu_1} (NeZero {ℓu_1} {R = R} ⦃i1 = i1⦄ n) (λ h _ _. h)
+
+abbrev pub NeZero-mk {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Zero {ℓu_1} R⦄ {n : R} (out' : ◌≡◌ {ℓu_1}
+    {A = R} n i1.zero → ⊥) → NeZero {ℓu_1} {R = R} ⦃i1 = i1⦄ n
+NeZero-mk {R} ⦃i1⦄ {n} out' = record { out = out' }
+
+abbrev pub NeZero-ne {ℓu_1} : (R : Type ℓu_1) (i1 : Zero {ℓu_1} R) (n : R) (h : NeZero {ℓu_1} {R = R} ⦃i1 = i1⦄
+    n) → ◌≡◌ {ℓu_1} {A = R} n i1.zero → ⊥
+NeZero-ne R i1 n h = h.out
+
+abbrev pub inst_ne_zero_nat_h_add_1-match_1 : (n : ℕ) →
+    let s1 : ℕ = Nat-add 0 (Nat-add n 1) in
+    (motive : El (Eqᵖ {0} ℕ s1 0) → Ω) → (h : ◌≡◌ {0} {A = ℕ} s1 0) →
+    let s2 = El (motive (≡ᵖ_intro {0} ℕ s1 0 h)) in
+    s2
+inst_ne_zero_nat_h_add_1-match_1 = λ n.
+  let s1 : ℕ = Nat-add 0 (Nat-add n 1) in
+  λ motive. λ h.
+  let s2 = El (motive (≡ᵖ_intro {0} ℕ s1 0 h)) in
+  void {0} s2 (⊥ᵖ_elim (no_confusion_of_nat {0} {α = ℕ} Nat-ctor_idx {a = 0} {b = suc (Nat-add 0 n)} (Eq-symm {0}
+  {α = ℕ} {a = s1} {b = 0} h)))
+
+abbrev pub instNeZeroNatHAdd-match_5 :
+    let s1 = NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ in
+    let s2 = NeZero-enc {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ in
+    (motive : (n1 : ℕ) → El (NeZeroᵖ {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ n1) → ℕ → Ω) →
+    (n : ℕ) → (h : s1 n) → (m : ℕ) → (h_1 : (n1 : ℕ) → (x : s1 (Nat-add n1 1)) → El (motive (suc
+    n1) (s2 (Nat-add n1 1) x) 0)) → (h_2 : (n1 : ℕ) → (x : s1 (Nat-add n1 1)) → (m1 : ℕ) → El (motive
+    (suc n1) (s2 (Nat-add n1 1) x) (suc m1))) → El (motive n (s2 n h) m)
+instNeZeroNatHAdd-match_5 =
+  let s1 = NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ in
+  let s2 = NeZero-enc {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ in
+  λ motive. λ n. λ h. λ m. λ h_1. λ h_2. Nat-cases_on {0} {motive = λ x. (h1 : s1 x) → El (motive x (s2
+  x h1) m)} n (λ h1. void {0} (El (motive zero (s2 zero h1) m)) (h1.out (λ _. zero))) (λ n1 h1. Nat-cases_on {0}
+  {motive = λ m1. El (motive (suc n1) (s2 (suc n1) h1) m1)} m (h_1 n1 h1) (h_2 n1 h1)) h
+
+abbrev pub inst_ne_zero_nat_h_add_1 :
+    let s1 = NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ in
+    (n : ℕ) → (m : ℕ) →
+    let s2 : ℕ = Nat-add n m in
+    (h : s1 m) → s1 s2
+inst_ne_zero_nat_h_add_1 =
+  let s1 = NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ in
+  λ n. λ m.
+  let s2 : ℕ = Nat-add n m in
+  λ h. NeZero-mk {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ {n = s2} (λ x. ¬ᵖ_elim (Eqᵖ {0} ℕ s2 0) (instNeZeroNatHAdd-match_5
+  (λ n1 _ m1. ◌≢ᵖ◌ {0} {A = ℕ} (Nat-add m1 n1) 0) m h n (λ n1 _.
+  let s3 : ℕ = Nat-add 0 (Nat-add n1 1) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ s3 0)) (λ _. Falseᵖ) (λ h1. inst_ne_zero_nat_h_add_1-match_1 n1 (λ _. Falseᵖ)
+  (≡ᵖ_elim {0} ℕ ℕ_coded s3 0 h1))) (λ n1 _ m1.
+  let s3 : ℕ = Nat-add (Nat-add m1 1) (Nat-add n1 1) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ s3 0)) (λ _. Falseᵖ) (λ h1. inst_ne_zero_nat_h_add_1-match_3 n1 m1 (λ _. Falseᵖ)
+  (≡ᵖ_elim {0} ℕ ℕ_coded s3 0 h1)))) (≡ᵖ_intro {0} ℕ s2 0 x))
+
+abbrev pub ite-congr_simp {ℓu} : (α : Type ℓu) → (c : Ω) → (c' : Ω) → (e_c : ◌≡◌ {0} {A = Ω}
+    c c') → (h : Decidable c) → (h' : Decidable c') → (t : α) → (t' : α) → (e_t : ◌≡◌ {ℓu} {A = α}
+    t t') → (e : α) → (e' : α) → (e_e : ◌≡◌ {ℓu} {A = α} e e') → ◌≡◌ {ℓu} {A = α} (ite {ℓu}
+    {α = α} c ⦃h = h⦄ t e) (ite {ℓu} {α = α} c' ⦃h = h'⦄ t' e')
+ite-congr_simp = λ α. λ c. λ c'. λ e_c. λ h. λ h'. λ t. λ t'. λ e_t. λ e. λ e'. λ e_e. (coe 0 1 (i. (h1 : Decidable
+  c) → (h2 : Decidable (e_c i)) → (t1 : α) → (e1 : α) → ◌≡◌ {ℓu} {A = α} t1 e1 → (e'1 : α) →
+  (e2 : α) → ◌≡◌ {ℓu} {A = α} e'1 e2 → ◌≡◌ {ℓu} {A = α} (ite {ℓu} {α = α} c ⦃h = h1⦄
+  t1 e'1) (ite {ℓu} {α = α} (e_c i) ⦃h = h2⦄ e1 e2)) (λ h1 h2.
+  let s1 = ite {ℓu} {α = α} c ⦃h = h1⦄ in
+  coe 0 1 (i. (t1 : α) → (t'1 : α) → ◌≡◌ {ℓu} {A = α} t1 t'1 → (t2 : α) → (e1 : α) → ◌≡◌ {ℓu}
+  {A = α} t2 e1 → ◌≡◌ {ℓu} {A = α} (s1 t1 t2) (ite {ℓu} {α = α} c ⦃h = Subsingleton-elim {0} (Decidable
+  c) (Decidable-coded {p = c}) (inst_subsingleton_decidable c) h1 h2 i⦄ t'1 e1)) (λ t1 _ e_t1. coe 0 1 (i. (t2 : α) →
+  (e1 : α) → ◌≡◌ {ℓu} {A = α} t2 e1 → ◌≡◌ {ℓu} {A = α} (s1 t1 t2) (s1 (e_t1 i) e1)) (λ _ _ e_e1 i. s1
+  t1 (e_e1 i))))) h h' t t' e_t e e' e_e

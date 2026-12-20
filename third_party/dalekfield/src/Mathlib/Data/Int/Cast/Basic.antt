@@ -1,0 +1,297 @@
+from Dalek.Base.Classes use Int-neg_succ
+from Dalek.Base.Data use suc, ℕ
+from Dalek.Base.Explicit use Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from Dalek.Base.Int use ℤ
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Nat use Nat-add, Nat-sub
+from Dalek.Base.Notation use ◌≤◌
+from Dalek.Base.Primitives use propext
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Int.Basic use Int-add, Int-cases_on, Int-cast, Int-neg, Int-neg_of_nat-match_1, Int-sub, Int-sub_nat_nat, inst_nat_cast_int
+from Dalek.Init.Data.Int.Lemmas use Int-nat_cast-one, Int-neg-neg_succ, Int-neg-of_nat-succ, Int-neg_succ-add-neg_succ, Int-neg_succ-add-of_nat, Int-of_nat-add-neg_succ
+from Dalek.Init.Data.Nat.Basic use Nat-add_assoc, Nat-add_comm, Nat-add_right_comm, Nat-cases_aux_on, Nat-le_of_sub-eq-zero, Nat-lt_of_sub-eq-succ, Nat-sub-add_cancel, Nat-succ-eq-add-one
+from Dalek.Init.Prelude use Nat-cases_on, PUnit, Unit-unit, inst_le_nat
+from Dalek.Mathlib.Algebra.Group.Basic use SubtractionMonoid-to_sub_neg_zero_monoid, eq-neg-add_iff_add-eq, eq-sub_of_add-eq, neg-sub, sub-eq_iff_eq-add
+from Dalek.Mathlib.Algebra.Group.Defs use AddGroup, AddGroup-to_subtraction_monoid
+from Dalek.Mathlib.Algebra.Group.DivInvMonoid use InvolutiveNeg, SubNegZeroMonoid-to_neg_zero_class, SubtractionMonoid, SubtractionMonoid-to_involutive_neg, neg-add_rev, neg-neg, neg-zero, sub-eq-add-neg
+from Dalek.Mathlib.Algebra.Group.Monoid use AddMonoid, AddMonoid-to_add_semigroup
+from Dalek.Mathlib.Algebra.Group.Semigroup use add_assoc
+from Dalek.Mathlib.Data.Int.Cast.Defs use AddGroupWithOne, AddGroupWithOne-to_add_group
+from Dalek.Mathlib.Data.Nat.Basic use Nat-inst_preorder
+from Dalek.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne, Nat-cast-add, Nat-cast-one, Nat-cast-zero
+from Dalek.Mathlib.Order.Defs.PartialOrder use le_of_lt
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Int-cast-nat_cast {ℓu} : (R : Type ℓu) → (cR : Coded {ℓu} R) → (i1 : AddGroupWithOne {ℓu}
+    R) → (n : ℕ) →
+    let s1 : R = Int-cast {ℓu} {R = R} ⦃i1 = i1.to_int_cast⦄ (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+    n) in
+    let s2 : R = Nat-cast {ℓu} {R = R} ⦃i1 = i1.to_add_monoid_with_one.to_nat_cast⦄ n in
+    ◌≡◌ {ℓu} {A = R} s1 s2
+Int-cast-nat_cast = λ R. λ cR. λ i1. λ n.
+  let s1 : R = Int-cast {ℓu} {R = R} ⦃i1 = i1.to_int_cast⦄ (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+  n) in
+  let s2 : R = Nat-cast {ℓu} {R = R} ⦃i1 = i1.to_add_monoid_with_one.to_nat_cast⦄ n in
+  ≡ᵖ_elim {ℓu} R cR s1 s2 (i1.int_cast_of_nat n)
+
+abbrev pub Int-cast-one {ℓu} : (R : Type ℓu) → (cR : Coded {ℓu} R) → (i1 : AddGroupWithOne {ℓu} R) →
+    let s1 = Int-cast {ℓu} {R = R} ⦃i1 = i1.to_int_cast⦄ in
+    let s2 : AddMonoidWithOne {ℓu} R = i1.to_add_monoid_with_one in
+    let s3 : R = s2.to_one.one in
+    ◌≡◌ {ℓu} {A = R} (s1 (ℤ.of_nat 1)) s3
+Int-cast-one = λ R. λ cR. λ i1.
+  let s1 = Int-cast {ℓu} {R = R} ⦃i1 = i1.to_int_cast⦄ in
+  let s2 : AddMonoidWithOne {ℓu} R = i1.to_add_monoid_with_one in
+  let s3 : R = s2.to_one.one in
+  coe 0 1 (i. ◌≡◌ {ℓu} {A = R} (s1 (Int-nat_cast-one i)) s3) (coe 1 0 (i. ◌≡◌ {ℓu} {A = R} (Int-cast-nat_cast {ℓu}
+  R cR i1 1 i) s3) (Nat-cast-one {ℓu} R cR s2))
+
+abbrev pub Int-cast-add-match_1_1 : (motive : ℤ → ℤ → Ω) → (x : ℤ) → (x' : ℤ) → (h_1 : (m : ℕ) →
+    (n : ℕ) → El (motive (ℤ.of_nat m) (ℤ.of_nat n))) → (h_2 : (m : ℕ) → (n : ℕ) → El (motive (ℤ.of_nat
+    m) (ℤ.neg_succ n))) → (h_3 : (m : ℕ) → (n : ℕ) → El (motive (ℤ.neg_succ m) (ℤ.of_nat n))) →
+    (h_4 : (m : ℕ) → (n : ℕ) → El (motive (ℤ.neg_succ m) (ℤ.neg_succ n))) → El (motive x x')
+Int-cast-add-match_1_1 = λ motive. λ x. λ x'. λ h_1. λ h_2. λ h_3. λ h_4. Int-cases_on {0} {motive = λ x1. El
+  (motive x1 x')} x (λ a. Int-cases_on {0} {motive = λ x1. El (motive (ℤ.of_nat a) x1)} x' (h_1 a) (h_2 a))
+  (λ a. Int-cases_on {0} {motive = λ x1. El (motive (ℤ.neg_succ a) x1)} x' (h_3 a) (h_4 a))
+
+abbrev pub Nat-cast-sub {ℓu} : (R : Type ℓu) → (cR : Coded {ℓu} R) → (i1 : AddGroupWithOne {ℓu} R) →
+    let s1 : AddMonoidWithOne {ℓu} R = i1.to_add_monoid_with_one in
+    let s2 = Nat-cast {ℓu} {R = R} ⦃i1 = s1.to_nat_cast⦄ in
+    (m : ℕ) →
+    let s3 : R = s2 m in
+    (n : ℕ) →
+    let s4 : R = s2 (Nat-sub n m) in
+    let s5 : R = s2 n in
+    (h : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ m n) → ◌≡◌ {ℓu} {A = R} s4 (i1.to_sub.sub s5 s3)
+Nat-cast-sub = λ R. λ cR. λ i1.
+  let s1 : AddMonoidWithOne {ℓu} R = i1.to_add_monoid_with_one in
+  let s2 = Nat-cast {ℓu} {R = R} ⦃i1 = s1.to_nat_cast⦄ in
+  λ m.
+  let s3 : R = s2 m in
+  λ n.
+  let s4 : R = s2 (Nat-sub n m) in
+  let s5 : R = s2 n in
+  λ h. eq-sub_of_add-eq {ℓu} R cR (AddGroupWithOne-to_add_group {ℓu} {R = R} ⦃self = i1⦄) s4 s5 s3 (coe 0 1 (i. ◌≡◌ {ℓu}
+  {A = R} (Nat-cast-add {ℓu} R cR s1 (Nat-sub n m) m i) s5) (λ i. s2 (Nat-sub-add_cancel n m h i)))
+
+abbrev pub Int-cast-neg_succ {ℓu} : (R : Type ℓu) → (cR : Coded {ℓu} R) → (i1 : AddGroupWithOne {ℓu}
+    R) → (n : ℕ) →
+    let s1 : R = Int-cast {ℓu} {R = R} ⦃i1 = i1.to_int_cast⦄ (ℤ.neg_succ n) in
+    let s2 : R = i1.to_neg.neg (Nat-cast {ℓu} {R = R} ⦃i1 = i1.to_add_monoid_with_one.to_nat_cast⦄ (Nat-add
+    n 1)) in
+    ◌≡◌ {ℓu} {A = R} s1 s2
+Int-cast-neg_succ = λ R. λ cR. λ i1. λ n.
+  let s1 : R = Int-cast {ℓu} {R = R} ⦃i1 = i1.to_int_cast⦄ (ℤ.neg_succ n) in
+  let s2 : R = i1.to_neg.neg (Nat-cast {ℓu} {R = R} ⦃i1 = i1.to_add_monoid_with_one.to_nat_cast⦄ (Nat-add
+  n 1)) in
+  ≡ᵖ_elim {ℓu} R cR s1 s2 (i1.int_cast_neg_succ n)
+
+abbrev pub Int-cast-sub_nat_nat {ℓu} : (R : Type ℓu) → (cR : Coded {ℓu} R) → (i1 : AddGroupWithOne {ℓu}
+    R) →
+    let s1 = Int-cast {ℓu} {R = R} ⦃i1 = i1.to_int_cast⦄ in
+    let s2 = Nat-cast {ℓu} {R = R} ⦃i1 = i1.to_add_monoid_with_one.to_nat_cast⦄ in
+    (m : ℕ) →
+    let s3 : R = s2 m in
+    (n : ℕ) →
+    let s4 : R = s2 n in
+    let s5 : R = i1.to_sub.sub s3 s4 in
+    ◌≡◌ {ℓu} {A = R} (s1 (Int-sub_nat_nat m n)) s5
+Int-cast-sub_nat_nat = λ R. λ cR. λ i1.
+  let s1 = Int-cast {ℓu} {R = R} ⦃i1 = i1.to_int_cast⦄ in
+  let s2 = Nat-cast {ℓu} {R = R} ⦃i1 = i1.to_add_monoid_with_one.to_nat_cast⦄ in
+  λ m.
+  let s3 : R = s2 m in
+  λ n.
+  let s4 : R = s2 n in
+  let s5 : R = i1.to_sub.sub s3 s4 in
+  let s6 : ℕ = Nat-sub n m in
+  let s7 : ℕ = Nat-sub m n in
+  let s8 = ℤ.of_nat s7 in
+  Nat-cases_aux_on {ℓu} {motive = λ a. ◌≡◌ {0} {A = ℕ} s6 a → ◌≡◌ {ℓu} {A = R} (s1 (Int-neg_of_nat-match_1 {0}
+  (λ _. ℤ) s6 (λ _. s8) Int-neg_succ)) s5} s6 (λ h. (coe 1 0 (i. ◌≡◌ {0} {A = ℕ} s6 (h i) → ◌≡◌ {ℓu}
+  {A = R} (s1 (Int-neg_of_nat-match_1 {0} (λ _. ℤ) (h i) (λ _. s8) Int-neg_succ)) s5) (λ h1. coe 1 0 (i. ◌≡◌ {ℓu}
+  {A = R} ((coe 0 1 (i2. ◌≡◌ {ℓu} {A = R} (s1 (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ s7))
+  (Nat-cast-sub {ℓu} R cR i1 n m (Nat-le_of_sub-eq-zero n m h1) i2)) (Int-cast-nat_cast {ℓu} R cR i1 s7)) i)
+  s5) (λ _. s5))) (λ _. s6)) (λ a h. (coe 1 0 (i. ◌≡◌ {0} {A = ℕ} s6 (h i) → ◌≡◌ {ℓu} {A = R}
+  (s1 (Int-neg_of_nat-match_1 {0} (λ _. ℤ) (h i) (λ _. s8) Int-neg_succ)) s5) (λ h1. coe 1 0 (i. ◌≡◌ {ℓu}
+  {A = R} (Int-cast-neg_succ {ℓu} R cR i1 a i) s5) (coe 0 1 (i. ◌≡◌ {ℓu} {A = R} (i1.to_neg.neg (s2 (h1
+  i))) s5) (coe 1 0 (i. ◌≡◌ {ℓu} {A = R} (i1.to_neg.neg (Nat-cast-sub {ℓu} R cR i1 m n (le_of_lt {0} ℕ
+  Nat-inst_preorder m n (Nat-lt_of_sub-eq-succ n m a h1)) i)) s5) (neg-sub {ℓu} R cR (AddGroup-to_subtraction_monoid {ℓu}
+  {G = R} ⦃cG = cR⦄ ⦃i1 = AddGroupWithOne-to_add_group {ℓu} {R = R} ⦃self = i1⦄⦄) s4 s3))))) (λ _. s6))
+  (λ _. s6)
+
+abbrev pub Int-cast-add {ℓu} : (R : Type ℓu) → (cR : Coded {ℓu} R) → (i1 : AddGroupWithOne {ℓu} R) →
+    let s1 = Int-cast {ℓu} {R = R} ⦃i1 = i1.to_int_cast⦄ in
+    let s2 : AddMonoidWithOne {ℓu} R = i1.to_add_monoid_with_one in
+    let s3 : AddMonoid {ℓu} R = s2.to_add_monoid in
+    let s4 : R → R → R = s3.to_add.add in
+    (m : ℤ) → (n : ℤ) →
+    let s5 : R = s1 (Int-add m n) in
+    let s6 : R = s4 (s1 m) (s1 n) in
+    ◌≡◌ {ℓu} {A = R} s5 s6
+Int-cast-add = λ R. λ cR. λ i1.
+  let s1 = Int-cast {ℓu} {R = R} ⦃i1 = i1.to_int_cast⦄ in
+  let s2 : AddMonoidWithOne {ℓu} R = i1.to_add_monoid_with_one in
+  let s3 : AddMonoid {ℓu} R = s2.to_add_monoid in
+  let s4 : R → R → R = s3.to_add.add in
+  λ m. λ n.
+  let s5 : R = s1 (Int-add m n) in
+  let s6 : R = s4 (s1 m) (s1 n) in
+  let s7 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s8 = Nat-cast {ℓu} {R = R} ⦃i1 = s2.to_nat_cast⦄ in
+  let s9 : R → R = i1.to_neg.neg in
+  let s10 : AddGroup {ℓu} R = AddGroupWithOne-to_add_group {ℓu} {R = R} ⦃self = i1⦄ in
+  ≡ᵖ_elim {ℓu} R cR s5 s6 (Int-cast-add-match_1_1 (λ m1 n1. Eqᵖ {ℓu} R (s1 (Int-add m1 n1)) (s4 (s1 m1)
+  (s1 n1))) m n (λ m1 n1.
+  let s11 : R = s4 (s8 m1) (s8 n1) in
+  coe 1 0 (i. El (Eqᵖ {ℓu} R ((coe 0 1 (i2. ◌≡◌ {ℓu} {A = R} (s1 (s7 (Nat-add m1 n1))) (Nat-cast-add {ℓu}
+  R cR s2 m1 n1 i2)) (Int-cast-nat_cast {ℓu} R cR i1 (Nat-add m1 n1))) i) (s4 (Int-cast-nat_cast {ℓu} R cR i1
+  m1 i) (Int-cast-nat_cast {ℓu} R cR i1 n1 i)))) (≡ᵖ_intro {ℓu} R s11 s11 (λ _. s11))) (λ m1 n1.
+  let s11 : R = s8 m1 in
+  let s12 : R = s1 (ℤ.neg_succ n1) in
+  let s13 : R = s4 (s1 (s7 m1)) s12 in
+  let s14 : R = s8 (suc n1) in
+  let s15 : R = i1.to_sub.sub s11 s14 in
+  coe 1 0 (i. El (Eqᵖ {ℓu} R (s1 (Int-of_nat-add-neg_succ m1 n1 i)) s13)) (coe 1 0 (i. El (Eqᵖ {ℓu} R (Int-cast-sub_nat_nat {ℓu}
+  R cR i1 m1 (suc n1) i) s13)) (coe 1 0 (i. El (Eqᵖ {ℓu} R s15 (s4 (Int-cast-nat_cast {ℓu} R cR i1 m1 i) s12)))
+  (coe 1 0 (i. El (Eqᵖ {ℓu} R s15 (s4 s11 (Int-cast-neg_succ {ℓu} R cR i1 n1 i)))) (≡ᵖ_intro {ℓu} R
+  s15 (s4 s11 (s9 (s8 (Nat-add n1 1)))) (sub-eq-add-neg {ℓu} R cR s10.to_sub_neg_monoid s11 s14)))))) (λ m1 n1.
+  let s11 : R = s1 (ℤ.neg_succ m1) in
+  let s12 : R = s8 (suc m1) in
+  let s13 : ℕ = Nat-add m1 1 in
+  let s14 : R = s8 s13 in
+  let s15 : R = s9 s14 in
+  let s16 : R = s4 s11 (s1 (s7 n1)) in
+  let s17 : R = s8 n1 in
+  let s18 : R = i1.to_sub.sub s17 s12 in
+  let s19 : R = s4 s15 s17 in
+  let s20 : R = s4 s19 s12 in
+  let s21 : ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = R} s18 s19) (◌≡◌ {ℓu} {A = R} s17 s20) = sub-eq_iff_eq-add {ℓu}
+  R cR s10 s17 s12 s19 in
+  let s22 : R = s4 s17 s12 in
+  let s23 : R = s4 s15 s22 in
+  let s24 : R = s4 s14 s17 in
+  let s25 : ◌↔◌ {ℓu, ℓu} (◌≡◌ {ℓu} {A = R} s17 s23) (◌≡◌ {ℓu} {A = R} s24 s22) = eq-neg-add_iff_add-eq {ℓu}
+  R cR s10 s17 s14 s22 in
+  let s26 : R = s8 (Nat-add s13 n1) in
+  coe 1 0 (i. El (Eqᵖ {ℓu} R (s1 (Int-neg_succ-add-of_nat m1 n1 i)) s16)) (coe 1 0 (i. El (Eqᵖ {ℓu} R (Int-cast-sub_nat_nat {ℓu}
+  R cR i1 n1 (suc m1) i) s16)) (coe 1 0 (i. El (Eqᵖ {ℓu} R s18 (s4 s11 (Int-cast-nat_cast {ℓu} R cR i1 n1
+  i)))) (coe 1 0 (i. El (Eqᵖ {ℓu} R s18 (s4 (Int-cast-neg_succ {ℓu} R cR i1 m1 i) s17))) (coe 1 0 (i. El (propext
+  {a = Eqᵖ {ℓu} R s18 s19} {b = Eqᵖ {ℓu} R s17 s20} (λ x. ≡ᵖ_intro {ℓu} R s17 s20 (s21.0 (≡ᵖ_elim {ℓu}
+  R cR s18 s19 x)), λ x. ≡ᵖ_intro {ℓu} R s18 s19 (s21.1 (≡ᵖ_elim {ℓu} R cR s17 s20 x))) i)) (coe 1 0 (i. El
+  (Eqᵖ {ℓu} R s17 (add_assoc {ℓu} R cR (AddMonoid-to_add_semigroup {ℓu} {M = R} ⦃self = s3⦄) s15 s17
+  s12 i))) (coe 1 0 (i. El (propext {a = Eqᵖ {ℓu} R s17 s23} {b = Eqᵖ {ℓu} R s24 s22} (λ x. ≡ᵖ_intro {ℓu}
+  R s24 s22 (s25.0 (≡ᵖ_elim {ℓu} R cR s17 s23 x)), λ x. ≡ᵖ_intro {ℓu} R s17 s23 (s25.1 (≡ᵖ_elim {ℓu}
+  R cR s24 s22 x))) i)) (coe 0 1 (i. El (Eqᵖ {ℓu} R (Nat-cast-add {ℓu} R cR s2 s13 n1 i) s22)) (coe 0 1 (i. El
+  (Eqᵖ {ℓu} R s26 (Nat-cast-add {ℓu} R cR s2 n1 (suc m1) i))) (≡ᵖ_intro {ℓu} R s26 (s8 (Nat-add n1 (suc
+  m1))) (λ i. s8 (Nat-add_comm s13 n1 i)))))))))))) (λ m1 n1.
+  let s11 : ℕ = Nat-add m1 1 in
+  let s12 : R = s8 s11 in
+  let s13 : R = s1 (ℤ.neg_succ n1) in
+  let s14 : R = s4 (s1 (ℤ.neg_succ m1)) s13 in
+  let s15 : ℕ = Nat-add (Nat-add m1 n1) 1 in
+  let s16 : R = s9 (s8 (Nat-add s15 1)) in
+  let s17 : ℕ = Nat-add n1 1 in
+  let s18 : R = s9 (s8 (Nat-add s17 s11)) in
+  coe 1 0 (i. El (Eqᵖ {ℓu} R (s1 (Int-neg_succ-add-neg_succ m1 n1 i)) s14)) (coe 1 0 (i. El (Eqᵖ {ℓu} R
+  (s1 (ℤ.neg_succ (Nat-succ-eq-add-one (Nat-add m1 n1) i))) s14)) (coe 1 0 (i. El (Eqᵖ {ℓu} R (Int-cast-neg_succ {ℓu}
+  R cR i1 s15 i) s14)) (coe 1 0 (i. El (Eqᵖ {ℓu} R s16 (s4 (Int-cast-neg_succ {ℓu} R cR i1 m1 i) s13))) (coe 1 0 (i. El
+  (Eqᵖ {ℓu} R s16 (s4 (s9 s12) (Int-cast-neg_succ {ℓu} R cR i1 n1 i)))) (coe 0 1 (i. El (Eqᵖ {ℓu} R s16
+  (neg-add_rev {ℓu} R cR (AddGroup-to_subtraction_monoid {ℓu} {G = R} ⦃cG = cR⦄ ⦃i1 = s10⦄) (s8 s17)
+  s12 i))) (coe 0 1 (i. El (Eqᵖ {ℓu} R s16 (s9 (Nat-cast-add {ℓu} R cR s2 s17 s11 i)))) (coe 1 0 (i. El (Eqᵖ {ℓu}
+  R (s9 (s8 (Nat-add (Nat-add_right_comm m1 n1 1 i) 1))) s18)) (coe 1 0 (i. El (Eqᵖ {ℓu} R (s9 (s8 (Nat-add_assoc
+  s11 n1 1 i))) s18)) (≡ᵖ_intro {ℓu} R (s9 (s8 (Nat-add s11 s17))) s18 (λ i. s9 (s8 (Nat-add_comm s11 s17
+  i))))))))))))))
+
+abbrev pub Int-cast-neg-match_1_1 : (motive : ℤ → Ω) (x : ℤ) (h_1 : PUnit {0} → El (motive (ℤ.of_nat
+    0))) (h_2 : (n : ℕ) → El (motive (ℤ.of_nat (suc n)))) (h_3 : (n : ℕ) → El (motive (ℤ.neg_succ n))) →
+    El (motive x)
+Int-cast-neg-match_1_1 motive x h_1 h_2 h_3 = Int-cases_on {0} {motive = λ x1. El (motive x1)} x (λ a. Nat-cases_on {0}
+  {motive = λ n. El (motive (ℤ.of_nat n))} a (h_1 Unit-unit) h_2) h_3
+
+abbrev pub Int-cast-zero {ℓu} : (R : Type ℓu) → (cR : Coded {ℓu} R) → (i1 : AddGroupWithOne {ℓu} R) →
+    let s1 : AddMonoidWithOne {ℓu} R = i1.to_add_monoid_with_one in
+    ◌≡◌ {ℓu} {A = R} (Int-cast {ℓu} {R = R} ⦃i1 = i1.to_int_cast⦄ (ℤ.of_nat 0)) s1.to_add_monoid.to_zero.zero
+Int-cast-zero = λ R. λ cR. λ i1.
+  let s1 : AddMonoidWithOne {ℓu} R = i1.to_add_monoid_with_one in
+  let s2 : R = i1.to_int_cast.int_cast (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ 0) in
+  coe 0 1 (i. ◌≡◌ {ℓu} {A = R} s2 (Nat-cast-zero {ℓu} R cR s1 i)) (≡ᵖ_elim {ℓu} R cR s2 (Nat-cast {ℓu}
+  {R = R} ⦃i1 = s1.to_nat_cast⦄ 0) (i1.int_cast_of_nat 0))
+
+abbrev pub Int-cast-neg {ℓu} : (R : Type ℓu) → (cR : Coded {ℓu} R) → (i1 : AddGroupWithOne {ℓu} R) →
+    let s1 = Int-cast {ℓu} {R = R} ⦃i1 = i1.to_int_cast⦄ in
+    let s2 : R → R = i1.to_neg.neg in
+    (n : ℤ) →
+    let s3 : R = s1 (Int-neg n) in
+    let s4 : R = s2 (s1 n) in
+    ◌≡◌ {ℓu} {A = R} s3 s4
+Int-cast-neg = λ R. λ cR. λ i1.
+  let s1 = Int-cast {ℓu} {R = R} ⦃i1 = i1.to_int_cast⦄ in
+  let s2 : R → R = i1.to_neg.neg in
+  λ n.
+  let s3 : R = s1 (Int-neg n) in
+  let s4 : R = s2 (s1 n) in
+  let s5 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s6 : SubtractionMonoid {ℓu} R = AddGroup-to_subtraction_monoid {ℓu} {G = R} ⦃cG = cR⦄ ⦃i1 = AddGroupWithOne-to_add_group {ℓu}
+  {R = R} ⦃self = i1⦄⦄ in
+  let s7 : AddMonoidWithOne {ℓu} R = i1.to_add_monoid_with_one in
+  let s8 : AddMonoid {ℓu} R = s7.to_add_monoid in
+  let s9 : R = s8.to_zero.zero in
+  let s10 = Int-cast-nat_cast {ℓu} R cR i1 in
+  let s11 = Nat-cast {ℓu} {R = R} ⦃i1 = s7.to_nat_cast⦄ in
+  let s12 : R → R → R = s8.to_add.add in
+  let s13 : R = s7.to_one.one in
+  let s14 : R = s2 s13 in
+  let s15 = Int-cast-neg_succ {ℓu} R cR i1 in
+  let s16 = Nat-cast-one {ℓu} R cR s7 in
+  let s17 = Nat-cast-add {ℓu} R cR s7 in
+  let s18 : InvolutiveNeg {ℓu} R = SubtractionMonoid-to_involutive_neg {ℓu} {G = R} ⦃self = s6⦄ in
+  ≡ᵖ_elim {ℓu} R cR s3 s4 (Int-cast-neg-match_1_1 (λ n1. Eqᵖ {ℓu} R (s1 (Int-neg n1)) (s2 (s1 n1))) n
+  (λ _. coe 1 0 (i. El (Eqᵖ {ℓu} R (Int-cast-zero {ℓu} R cR i1 i) ((coe 0 1 (i2. ◌≡◌ {ℓu} {A = R}
+  (s2 (s1 (s5 0))) (neg-zero {ℓu} R cR (SubNegZeroMonoid-to_neg_zero_class {ℓu} {G = R} ⦃self = SubtractionMonoid-to_sub_neg_zero_monoid {ℓu}
+  {α = R} ⦃cα = cR⦄ ⦃i1 = s6⦄⦄) i2)) (λ i2. s2 (Int-cast-zero {ℓu} R cR i1 i2))) i))) (≡ᵖ_intro {ℓu}
+  R s9 s9 (λ _. s9))) (λ n1.
+  let s19 : ℕ = Nat-add n1 1 in
+  let s20 : R = s11 s19 in
+  let s21 : R = s2 s20 in
+  let s22 : R = s11 n1 in
+  let s23 : R = s12 s14 (s2 s22) in
+  let s24 : ◌≡◌ {ℓu} {A = R} s21 s23 = coe 0 1 (i. ◌≡◌ {ℓu} {A = R} s21 (neg-add_rev {ℓu} R cR
+  s6 s22 s13 i)) (λ i. s2 ((coe 0 1 (i2. ◌≡◌ {ℓu} {A = R} s20 (s12 s22 (s16 i2))) (s17 n1 1)) i)) in
+  coe 1 0 (i. El (Eqᵖ {ℓu} R (s1 (Int-neg (s5 s19))) (s2 (s10 s19 i)))) (coe 1 0 (i. El (Eqᵖ {ℓu} R (s1
+  (Int-neg-of_nat-succ n1 i)) s21)) (coe 1 0 (i. El (Eqᵖ {ℓu} R ((coe 1 0 (i2. ◌≡◌ {ℓu} {A = R} (s15
+  n1 i2) s23) s24) i) (s24 i))) (≡ᵖ_intro {ℓu} R s23 s23 (λ _. s23))))) (λ n1.
+  let s19 : R = s2 (s1 (ℤ.neg_succ n1)) in
+  let s20 : R = s11 (Nat-add n1 1) in
+  let s21 : R = s11 n1 in
+  let s22 : R = s12 s21 s13 in
+  let s23 : ◌≡◌ {ℓu} {A = R} s20 s22 = coe 0 1 (i. ◌≡◌ {ℓu} {A = R} s20 (s12 s21 (s16 i))) (s17
+  n1 1) in
+  let s24 : R = s2 s21 in
+  coe 1 0 (i. El (Eqᵖ {ℓu} R (s1 (Int-neg-neg_succ n1 i)) s19)) (coe 1 0 (i. El (Eqᵖ {ℓu} R (s10 (Nat-add
+  n1 1) i) s19)) (coe 1 0 (i. El (Eqᵖ {ℓu} R (s23 i) ((coe 0 1 (i2. ◌≡◌ {ℓu} {A = R} s19 (s12 (neg-neg {ℓu}
+  R cR s18 s21 i2) (neg-neg {ℓu} R cR s18 s13 i2))) (coe 0 1 (i2. ◌≡◌ {ℓu} {A = R} s19 (neg-add_rev {ℓu}
+  R cR s6 s14 s24 i2)) (λ i2. s2 ((coe 1 0 (i3. ◌≡◌ {ℓu} {A = R} (s15 n1 i3) (s12 s14 s24)) (coe 0 1 (i3. ◌≡◌ {ℓu}
+  {A = R} (s2 s20) (neg-add_rev {ℓu} R cR s6 s21 s13 i3)) (λ i3. s2 (s23 i3)))) i2)))) i))) (≡ᵖ_intro {ℓu}
+  R s22 s22 (λ _. s22))))))
+
+abbrev pub Int-cast-sub {ℓu} : (R : Type ℓu) → (cR : Coded {ℓu} R) → (i1 : AddGroupWithOne {ℓu} R) →
+    let s1 = Int-cast {ℓu} {R = R} ⦃i1 = i1.to_int_cast⦄ in
+    (m : ℤ) →
+    let s2 : R = s1 m in
+    (n : ℤ) →
+    let s3 : R = s1 n in
+    ◌≡◌ {ℓu} {A = R} (s1 (Int-sub m n)) (i1.to_sub.sub s2 s3)
+Int-cast-sub = λ R. λ cR. λ i1.
+  let s1 = Int-cast {ℓu} {R = R} ⦃i1 = i1.to_int_cast⦄ in
+  λ m.
+  let s2 : R = s1 m in
+  λ n.
+  let s3 : R = s1 n in
+  let s4 : R → R → R = i1.to_add_monoid_with_one.to_add_monoid.to_add.add in
+  coe 1 0 (i. ◌≡◌ {ℓu} {A = R} ((coe 0 1 (i2. ◌≡◌ {ℓu} {A = R} (s1 (Int-add m (Int-neg n))) (s4
+  s2 (Int-cast-neg {ℓu} R cR i1 n i2))) (Int-cast-add {ℓu} R cR i1 m (Int-neg n))) i) (sub-eq-add-neg {ℓu}
+  R cR (AddGroupWithOne-to_add_group {ℓu} {R = R} ⦃self = i1⦄).to_sub_neg_monoid s2 s3 i)) (λ _. s4 s2 (i1.to_neg.neg
+  s3))

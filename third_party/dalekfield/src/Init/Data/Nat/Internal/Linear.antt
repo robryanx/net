@@ -1,0 +1,10 @@
+from Dalek.Base.Data use ℕ, ℕ_coded
+from Dalek.Base.Explicit use Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from Dalek.Base.Nat use Nat-add
+from Dalek.Base.Prop use El
+from Dalek.Init.Data.Nat.Basic use Nat-add_right_cancel
+
+abbrev pub Nat-elim_offset {ℓu} : {α : Type ℓu} (a b k : ℕ) (h₁ : El (Eqᵖ {0} ℕ (Nat-add a k) (Nat-add
+    b k))) (h₂ : El (Eqᵖ {0} ℕ a b) → α) → α
+Nat-elim_offset {α} a b k h₁ h₂ = h₂ (≡ᵖ_intro {0} ℕ a b (Nat-add_right_cancel a k b (≡ᵖ_elim {0}
+  ℕ ℕ_coded (Nat-add a k) (Nat-add b k) h₁)))

@@ -1,0 +1,28 @@
+from Dalek.Base.Explicit use Eqᵖ
+from Dalek.Base.Notation use Mul, Zero
+from Dalek.Base.Prop use El
+from Dalek.Mathlib.Algebra.Group.Monoid use MulOneClass
+from Dalek.Mathlib.Algebra.Group.Semigroup use Semigroup
+
+pub record MulZeroOneClass {ℓu} (M₀ : Type ℓu) : Type ℓu where
+  pub to_mul_one_class : MulOneClass {ℓu} M₀
+  pub to_zero : Zero {ℓu} M₀
+  pub zero_mul : (a : M₀) → El (Eqᵖ {ℓu} M₀ (to_mul_one_class.to_mul.mul to_zero.zero a) to_zero.zero)
+  pub mul_zero : (a : M₀) → El (Eqᵖ {ℓu} M₀ (to_mul_one_class.to_mul.mul a to_zero.zero) to_zero.zero)
+
+pub record SemigroupWithZero {ℓu} (S₀ : Type ℓu) : Type ℓu where
+  pub to_semigroup : Semigroup {ℓu} S₀
+  pub to_zero : Zero {ℓu} S₀
+  pub zero_mul : (a : S₀) → El (Eqᵖ {ℓu} S₀ (to_semigroup.to_mul.mul to_zero.zero a) to_zero.zero)
+  pub mul_zero : (a : S₀) → El (Eqᵖ {ℓu} S₀ (to_semigroup.to_mul.mul a to_zero.zero) to_zero.zero)
+
+pub record MulZeroClass {ℓu} (M₀ : Type ℓu) : Type ℓu where
+  pub to_mul : Mul {ℓu} M₀
+  pub to_zero : Zero {ℓu} M₀
+  pub zero_mul : (a : M₀) → El (Eqᵖ {ℓu} M₀ (to_mul.mul to_zero.zero a) to_zero.zero)
+  pub mul_zero : (a : M₀) → El (Eqᵖ {ℓu} M₀ (to_mul.mul a to_zero.zero) to_zero.zero)
+
+abbrev pub SemigroupWithZero-to_mul_zero_class {ℓu} : {S₀ : Type ℓu} ⦃self : SemigroupWithZero {ℓu} S₀⦄ →
+    MulZeroClass {ℓu} S₀
+SemigroupWithZero-to_mul_zero_class {S₀} ⦃self⦄ = record { to_mul = self.to_semigroup.to_mul; to_zero = self.to_zero;
+  zero_mul = self.zero_mul; mul_zero = self.mul_zero }

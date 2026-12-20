@@ -1,0 +1,62 @@
+from Dalek.Base.Cases use or_rec
+from Dalek.Base.Explicit use Falseᵖ, Notᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Lemmas use Nonempty-elim, eq_false, eq_true, of_eq_false
+from Dalek.Base.Logic use Allᵖ, Nonemptyᵖ
+from Dalek.Base.Primitives use propext
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Core use Decidable-of_not_not, not_not_intro
+from Dalek.Init.Prelude use Decidable, Decidable-false_true_cases, Decidable-is_false, Decidable-is_true, dite', inst_decidable_not, ite
+from Dalek.Init.SimpLemmas use dite-eq_left_of_eq_true, dite-eq_right_of_eq_false, not_false_eq_true, not_true_eq_false
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub not_or_intro : (a b : Ω) (ha : El a → ⊥) (hb : El b → ⊥) → ◌∨₁◌ {0, 0} (El a) (El
+    b) → ⊥
+not_or_intro a b ha hb = λ x. or_rec {0, 0, 0} (El a) (El b) ⊥ (λ x1 _ _. x1) x ha hb
+
+abbrev pub dite_not {ℓu_1} : (p : Ω) → (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (hn : Decidable
+    (Notᵖ p)) → (h : Decidable p) → (x : El (Notᵖ p) → α) → (y : El (Notᵖ (Notᵖ p)) → α) →
+    let s1 : α = dite' {ℓu_1} {α = α} (Notᵖ p) ⦃h = hn⦄ x y in
+    let s2 : El p → α = λ h1. y (¬ᵖ_intro (Notᵖ p) (λ x1. not_not_intro p h1 (¬ᵖ_elim p x1))) in
+    let s3 = ◌≡◌ {ℓu_1} {A = α} s1 (dite' {ℓu_1} {α = α} p ⦃h = h⦄ s2 x) in
+    s3
+dite_not = λ p. λ α. λ cα. λ hn. λ h. λ x. λ y.
+  let s1 : α = dite' {ℓu_1} {α = α} (Notᵖ p) ⦃h = hn⦄ x y in
+  let s2 : El p → α = λ h1. y (¬ᵖ_intro (Notᵖ p) (λ x1. not_not_intro p h1 (¬ᵖ_elim p x1))) in
+  let s3 = ◌≡◌ {ℓu_1} {A = α} s1 (dite' {ℓu_1} {α = α} p ⦃h = h⦄ s2 x) in
+  Decidable-false_true_cases {ℓu_1} {p = p} {motive = λ a. ◌≡◌ {0} {A = Decidable p} h a → s3} (λ h1 h2.
+  let s4 : El p → ⊥ = ¬ᵖ_elim p h1 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} s1 (dite' {ℓu_1} {α = α} p ⦃h = h2 i⦄ s2 x)) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (dite-eq_left_of_eq_true {ℓu_1} α cα (Notᵖ p) hn x y (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Notᵖ
+  p) (not_false_eq_true i1)) (λ i1. Notᵖ (eq_false {p = p} s4 i1))) i) (dite-eq_right_of_eq_false {ℓu_1} α
+  cα p (Decidable-is_false {p = p} s4) s2 x (eq_false {p = p} s4) i)) (λ _. x (∀ᵖ_intro {0} (El p) (λ _. Falseᵖ)
+  (∀ᵖ_elim {0} (El p) (λ _. Falseᵖ) h1))))) (λ h1 h2.
+  let s4 : ◌≡◌ {0} {A = Ω} (Notᵖ p) Falseᵖ = coe 0 1 (i. ◌≡◌ {0} {A = Ω} (Notᵖ p) (not_true_eq_false
+  i)) (λ i. Notᵖ (eq_true {p = p} h1 i)) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} s1 (dite' {ℓu_1} {α = α} p ⦃h = h2 i⦄ s2 x)) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (dite-eq_right_of_eq_false {ℓu_1} α cα (Notᵖ p) hn x y s4 i) (dite-eq_left_of_eq_true {ℓu_1}
+  α cα p (Decidable-is_true {p = p} h1) s2 x (eq_true {p = p} h1) i)) (λ _. y (¬ᵖ_intro (Notᵖ p) (of_eq_false
+  {p = Notᵖ p} s4))))) h (λ _. h)
+
+abbrev pub ite_not {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (p : Ω) (i1 : Decidable p) (x y : α) →
+    ◌≡◌ {ℓu_1} {A = α} (ite {ℓu_1} {α = α} (Notᵖ p) ⦃h = inst_decidable_not {p = p} ⦃dp = i1⦄⦄
+    x y) (ite {ℓu_1} {α = α} p ⦃h = i1⦄ y x)
+ite_not α cα p i1 x y = dite_not {ℓu_1} p α cα (inst_decidable_not {p = p} ⦃dp = i1⦄) i1 (λ _. x) (λ _. y)
+
+abbrev pub forall_const {ℓu_1} : (b : Ω) (α : Type ℓu_1) (i : El (Nonemptyᵖ {ℓu_1} α)) → ◌↔◌ {ℓu_1, 0}
+    (α → El b) (El b)
+forall_const b α i = (Nonempty-elim {ℓu_1} {α = α} {p = b} i, λ hb _. hb)
+
+abbrev pub Decidable-not_not : (p : Ω) (i1 : Decidable p) → ◌↔◌ {0, 0} ((El p → ⊥) → ⊥) (El p)
+Decidable-not_not p i1 = (Decidable-of_not_not p i1, not_not_intro p)
+
+abbrev pub forall_const-simp_1 {ℓu_1} : (b : Ω) → (α : Type ℓu_1) →
+    let s1 : Ω = Allᵖ {ℓu_1} α (λ _. b) in
+    (i : El (Nonemptyᵖ {ℓu_1} α)) → ◌≡◌ {0} {A = Ω} s1 b
+forall_const-simp_1 = λ b. λ α.
+  let s1 : Ω = Allᵖ {ℓu_1} α (λ _. b) in
+  λ i.
+  let s2 : ◌↔◌ {ℓu_1, 0} (α → El b) (El b) = forall_const {ℓu_1} b α i in
+  propext {a = s1} {b = b} (λ h₂. s2.0 (∀ᵖ_elim {ℓu_1} α (λ _. b) h₂), λ x. ∀ᵖ_intro {ℓu_1}
+  α (λ _. b) (s2.1 x))

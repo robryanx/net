@@ -1,0 +1,62 @@
+from Dalek.Base.Data use suc, ℕ
+from Dalek.Base.Explicit use Eqᵖ
+from Dalek.Base.Int use ℤ
+from Dalek.Base.Nat use Nat-add
+from Dalek.Base.Notation use IntCast, NatCast, Neg, One, Sub
+from Dalek.Base.Prop use El
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Int.Basic use inst_nat_cast_int
+from Dalek.Mathlib.Algebra.Group.Defs use AddCommGroup, AddGroup
+from Dalek.Mathlib.Algebra.Group.DivInvMonoid use SubNegMonoid, ZSMul
+from Dalek.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne
+
+pub record AddGroupWithOne {ℓu} (R : Type ℓu) : Type ℓu where
+  pub to_int_cast : IntCast {ℓu} R
+  pub to_add_monoid_with_one : AddMonoidWithOne {ℓu} R
+  pub to_neg : Neg {ℓu} R
+  pub to_sub : Sub {ℓu} R
+  pub to_zs_mul : ZSMul {ℓu} R
+  pub sub_eq_add_neg : (a : R) → (b : R) → El (Eqᵖ {ℓu} R (to_sub.sub a b) (to_add_monoid_with_one.to_add_monoid.to_add.add
+      a (to_neg.neg b)))
+  pub zsmul_zero' : (b : R) → El (Eqᵖ {ℓu} R (to_zs_mul.zsmul (ℤ.of_nat 0) b) to_add_monoid_with_one.to_add_monoid.to_zero.zero)
+  pub zsmul_succ' : (n : ℕ) → (a : R) → El (Eqᵖ {ℓu} R (to_zs_mul.zsmul (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+      (suc n)) a) (to_add_monoid_with_one.to_add_monoid.to_add.add (to_zs_mul.zsmul (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+      n) a) a))
+  pub zsmul_neg' : (n : ℕ) → (a : R) → El (Eqᵖ {ℓu} R (to_zs_mul.zsmul (ℤ.neg_succ n) a) (to_neg.neg
+      (to_zs_mul.zsmul (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (suc n)) a)))
+  pub neg_add_cancel : (a : R) → El (Eqᵖ {ℓu} R (to_add_monoid_with_one.to_add_monoid.to_add.add (to_neg.neg
+      a) a) to_add_monoid_with_one.to_add_monoid.to_zero.zero)
+  pub int_cast_of_nat : (n : ℕ) → El (Eqᵖ {ℓu} R (to_int_cast.int_cast (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+      n)) (Nat-cast {ℓu} {R = R} ⦃i1 = to_add_monoid_with_one.to_nat_cast⦄ n))
+  pub int_cast_neg_succ : (n : ℕ) → El (Eqᵖ {ℓu} R (to_int_cast.int_cast (ℤ.neg_succ n)) (to_neg.neg (Nat-cast {ℓu}
+      {R = R} ⦃i1 = to_add_monoid_with_one.to_nat_cast⦄ (Nat-add n 1))))
+
+pub record AddCommGroupWithOne {ℓu} (R : Type ℓu) : Type ℓu where
+  pub to_add_comm_group : AddCommGroup {ℓu} R
+  pub to_int_cast : IntCast {ℓu} R
+  pub to_nat_cast : NatCast {ℓu} R
+  pub to_one : One {ℓu} R
+  pub nat_cast_zero : El (Eqᵖ {ℓu} R (to_nat_cast.nat_cast 0) to_add_comm_group.to_add_group.to_sub_neg_monoid.to_add_monoid.to_zero.zero)
+  pub nat_cast_succ : (n : ℕ) → El (Eqᵖ {ℓu} R (to_nat_cast.nat_cast (Nat-add n 1)) (to_add_comm_group.to_add_group.to_sub_neg_monoid.to_add_monoid.to_add.add
+      (to_nat_cast.nat_cast n) to_one.one))
+  pub int_cast_of_nat : (n : ℕ) → El (Eqᵖ {ℓu} R (to_int_cast.int_cast (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+      n)) (Nat-cast {ℓu} {R = R} ⦃i1 = to_nat_cast⦄ n))
+  pub int_cast_neg_succ : (n : ℕ) → El (Eqᵖ {ℓu} R (to_int_cast.int_cast (ℤ.neg_succ n)) (to_add_comm_group.to_add_group.to_sub_neg_monoid.to_neg.neg
+      (Nat-cast {ℓu} {R = R} ⦃i1 = to_nat_cast⦄ (Nat-add n 1))))
+
+abbrev pub AddGroupWithOne-to_add_group {ℓu} : {R : Type ℓu} ⦃self : AddGroupWithOne {ℓu} R⦄ → AddGroup {ℓu}
+    R
+AddGroupWithOne-to_add_group {R} ⦃self⦄ = record { to_sub_neg_monoid = record { to_add_monoid = self.to_add_monoid_with_one.to_add_monoid;
+  to_neg = self.to_neg; to_sub = self.to_sub; to_zs_mul = self.to_zs_mul; sub_eq_add_neg = self.sub_eq_add_neg;
+  zsmul_zero' = self.zsmul_zero'; zsmul_succ' = self.zsmul_succ'; zsmul_neg' = self.zsmul_neg' }; neg_add_cancel = self.neg_add_cancel }
+
+abbrev pub AddCommGroupWithOne-to_add_group_with_one {ℓu} : {R : Type ℓu} ⦃self : AddCommGroupWithOne {ℓu}
+    R⦄ → AddGroupWithOne {ℓu} R
+AddCommGroupWithOne-to_add_group_with_one {R} ⦃self⦄ =
+  let s1 : AddGroup {ℓu} R = self.to_add_comm_group.to_add_group in
+  let s2 : SubNegMonoid {ℓu} R = s1.to_sub_neg_monoid in
+  record { to_int_cast = self.to_int_cast; to_add_monoid_with_one = record { to_nat_cast = self.to_nat_cast; to_add_monoid = s2.to_add_monoid;
+  to_one = self.to_one; nat_cast_zero = self.nat_cast_zero; nat_cast_succ = self.nat_cast_succ }; to_neg = s2.to_neg;
+  to_sub = s2.to_sub; to_zs_mul = s2.to_zs_mul; sub_eq_add_neg = s2.sub_eq_add_neg; zsmul_zero' = s2.zsmul_zero';
+  zsmul_succ' = s2.zsmul_succ'; zsmul_neg' = s2.zsmul_neg'; neg_add_cancel = s1.neg_add_cancel; int_cast_of_nat = self.int_cast_of_nat;
+  int_cast_neg_succ = self.int_cast_neg_succ }

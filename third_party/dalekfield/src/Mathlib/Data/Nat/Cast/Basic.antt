@@ -1,0 +1,115 @@
+from Dalek.Base.Data use zero, ℕ, ℕ_coded
+from Dalek.Base.Explicit use El-coded', Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Nat use Nat-add, Nat-mul, Nat-pow
+from Dalek.Base.Notation use Add, Mul
+from Dalek.Base.Prop use El
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Nat.Basic use Nat-rec_aux
+from Dalek.Init.Prelude use Nat-Below, Nat-brec_on, Nat-cases_on, inst_add_nat, inst_mul_nat
+from Dalek.Mathlib.Algebra.Group.Monoid use AddMonoid, Monoid, mul-one, pow-succ', pow-zero
+from Dalek.Mathlib.Algebra.Group.Nat.Defs use Nat-inst_monoid, Nat-inst_mul_one_class
+from Dalek.Mathlib.Algebra.GroupWithZero.Nat use Nat-inst_mul_zero_class
+from Dalek.Mathlib.Algebra.Ring.Defs use Distrib-LeftDistribClass, NonAssocSemiring, NonAssocSemiring-to_add_comm_monoid_with_one, NonAssocSemiring-to_mul_zero_one_class, NonUnitalNonAssocSemiring, NonUnitalNonAssocSemiring-to_distrib, NonUnitalNonAssocSemiring-to_mul_zero_class, Semiring, Semiring-to_non_assoc_semiring, mul-add
+from Dalek.Mathlib.Algebra.Ring.Nat use Nat-inst_distrib
+from Dalek.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne, Nat-cast-add, Nat-cast-one, Nat-cast-zero
+from std.Path use ◌≡◌
+
+abbrev pub Nat-cast-mul {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : NonAssocSemiring {ℓu_1}
+    α) →
+    let s1 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+    let s2 : NonUnitalNonAssocSemiring {ℓu_1} α = i1.to_non_unital_non_assoc_semiring in
+    let s3 : Mul {ℓu_1} α = s2.to_mul in
+    let s4 : α → α → α = s3.mul in
+    (m : ℕ) →
+    let s5 : α = s1 m in
+    (n : ℕ) → ◌≡◌ {ℓu_1} {A = α} (s1 (Nat-mul m n)) (s4 s5 (s1 n))
+Nat-cast-mul = λ α. λ cα. λ i1.
+  let s1 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  let s2 : NonUnitalNonAssocSemiring {ℓu_1} α = i1.to_non_unital_non_assoc_semiring in
+  let s3 : Mul {ℓu_1} α = s2.to_mul in
+  let s4 : α → α → α = s3.mul in
+  λ m.
+  let s5 : α = s1 m in
+  λ n.
+  let s6 : α = s1 0 in
+  let s7 : AddMonoid {ℓu_1} α = s2.to_add_comm_monoid.to_add_monoid in
+  let s8 : α = s7.to_zero.zero in
+  let s9 : AddMonoidWithOne {ℓu_1} α = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = α} ⦃self = i1⦄).to_add_monoid_with_one in
+  let s10 : ◌≡◌ {ℓu_1} {A = α} s6 s8 = Nat-cast-zero {ℓu_1} α cα s9 in
+  let s11 : Add {ℓu_1} α = s7.to_add in
+  let s12 : α → α → α = s11.add in
+  Nat-rec_aux {ℓu_1} {motive = λ n1. ◌≡◌ {ℓu_1} {A = α} (s1 (Nat-mul m n1)) (s4 s5 (s1 n1))} (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} (s1 (Nat-mul m 0)) (s10 i2)) (λ i2. s1 (≡ᵖ_elim {0} ℕ
+  ℕ_coded (Nat-mul m 0) zero ((Nat-inst_mul_zero_class).mul_zero m) i2))) i) ((coe 0 1 (i2. ◌≡◌ {ℓu_1}
+  {A = α} (s4 s5 s6) (≡ᵖ_elim {ℓu_1} α cα (s4 s5 s8) s8 ((NonUnitalNonAssocSemiring-to_mul_zero_class {ℓu_1}
+  {α = α} ⦃self = s2⦄).mul_zero s5) i2)) (λ i2. s4 s5 (s10 i2))) i)) (λ _. s8)) (λ n1 a.
+  let s13 : ℕ = Nat-mul m (Nat-add n1 1) in
+  let s14 : α = s1 s13 in
+  let s15 : α = s1 (Nat-add n1 1) in
+  let s16 : α = s4 s5 s15 in
+  let s17 : α = s1 n1 in
+  let s18 : α = s4 s5 s17 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} s14 (s12 (a i2) s5)) (coe 0 1 (i2. ◌≡◌ {ℓu_1}
+  {A = α} s14 (Nat-cast-add {ℓu_1} α cα s9 (Nat-mul m n1) m i2)) (λ i2. s1 ((coe 0 1 (i3. ◌≡◌ {0} {A = ℕ}
+  s13 (Nat-add (Nat-mul m n1) (mul-one {0} ℕ ℕ_coded Nat-inst_mul_one_class m i3))) (mul-add {0} ℕ ℕ_coded
+  inst_mul_nat inst_add_nat (Distrib-LeftDistribClass {0} ℕ Nat-inst_distrib) m n1 1)) i2)))) i) ((coe 0 1 (i2. ◌≡◌ {ℓu_1}
+  {A = α} s16 (s12 s18 (mul-one {ℓu_1} α cα (NonAssocSemiring-to_mul_zero_one_class {ℓu_1} {α = α} ⦃self = i1⦄).to_mul_one_class
+  s5 i2))) (coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} s16 (mul-add {ℓu_1} α cα s3 s11 (Distrib-LeftDistribClass {ℓu_1}
+  α (NonUnitalNonAssocSemiring-to_distrib {ℓu_1} {α = α} ⦃self = s2⦄)) s5 s17 i1.to_one.one i2)) (λ i2. s4
+  s5 ((coe 0 1 (i3. ◌≡◌ {ℓu_1} {A = α} s15 (s12 s17 (Nat-cast-one {ℓu_1} α cα s9 i3))) (Nat-cast-add {ℓu_1}
+  α cα s9 n1 1)) i2)))) i)) (λ _. s12 s18 s5)) n
+
+abbrev pub Nat-cast-pow-f {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Semiring {ℓu_1}
+    α) →
+    let s1 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+    let s2 : Monoid {ℓu_1} α = i1.to_monoid in
+    let s3 : ℕ → α → α = s2.to_n_pow.npow in
+    (m : ℕ) →
+    let s4 : α = s1 m in
+    (x : ℕ) → (f : Nat-Below {0} {motive = λ x1. El (Eqᵖ {ℓu_1} α (s1 (Nat-pow m x1)) (s3 x1 s4))} ⦃cmotive = λ x1. El-coded'
+    (Eqᵖ {ℓu_1} α (s1 (Nat-pow m x1)) (s3 x1 s4))⦄ x) → ◌≡◌ {ℓu_1} {A = α} (s1 (Nat-pow m x))
+    (s3 x s4)
+Nat-cast-pow-f = λ α. λ cα. λ i1.
+  let s1 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  let s2 : Monoid {ℓu_1} α = i1.to_monoid in
+  let s3 : ℕ → α → α = s2.to_n_pow.npow in
+  λ m.
+  let s4 : α = s1 m in
+  λ x. λ f.
+  let s5 : NonAssocSemiring {ℓu_1} α = Semiring-to_non_assoc_semiring {ℓu_1} {α = α} ⦃self = i1⦄ in
+  let s6 : α → α → α = s2.to_mul.mul in
+  Nat-cases_on {ℓu_1} {motive = λ x1. Nat-Below {0} {motive = λ x2. El (Eqᵖ {ℓu_1} α (s1 (Nat-pow m x2))
+  (s3 x2 s4))} ⦃cmotive = λ x2. El-coded' (Eqᵖ {ℓu_1} α (s1 (Nat-pow m x2)) (s3 x2 s4))⦄ x1 → ◌≡◌ {ℓu_1}
+  {A = α} (s1 (Nat-pow m x1)) (s3 x1 s4)} x (λ _. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu_1}
+  {A = α} (s1 (Nat-pow m 0)) (Nat-cast-one {ℓu_1} α cα (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1}
+  {α = α} ⦃self = s5⦄).to_add_monoid_with_one i2)) (λ i2. s1 (pow-zero {0} ℕ ℕ_coded Nat-inst_monoid
+  m i2))) i) (pow-zero {ℓu_1} α cα s2 s4 i)) (λ _. s2.to_one.one)) (λ x1 x2.
+  let s7 : ℕ = Nat-pow m x1 in
+  let s8 : α = s3 x1 s4 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s1 (pow-succ' {0} ℕ ℕ_coded Nat-inst_monoid m x1 i)) (s3 (Nat-add
+  x1 1) s4)) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s1 (Nat-mul m s7)) (pow-succ' {ℓu_1} α cα s2 s4 x1 i))
+  (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (Nat-cast-mul {ℓu_1} α cα s5 m s7 i) (s6 s4 s8)) (λ i. s6 s4 (≡ᵖ_elim {ℓu_1}
+  α cα (s1 s7) s8 x2.fst i))))) f
+
+abbrev pub Nat-cast-pow {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Semiring {ℓu_1}
+    α) →
+    let s1 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+    let s2 = i1.to_monoid.to_n_pow.npow in
+    (m : ℕ) →
+    let s3 = s1 m in
+    (n : ℕ) →
+    let s4 : α = s1 (Nat-pow m n) in
+    let s5 : α = s2 n s3 in
+    ◌≡◌ {ℓu_1} {A = α} s4 s5
+Nat-cast-pow = λ α. λ cα. λ i1.
+  let s1 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  let s2 = i1.to_monoid.to_n_pow.npow in
+  λ m.
+  let s3 = s1 m in
+  λ n.
+  let s4 : α = s1 (Nat-pow m n) in
+  let s5 : α = s2 n s3 in
+  ≡ᵖ_elim {ℓu_1} α cα s4 s5 (Nat-brec_on {0} {motive = λ n1. El (Eqᵖ {ℓu_1} α (s1 (Nat-pow m n1))
+  (s2 n1 s3))} ⦃cmotive = λ n1. El-coded' (Eqᵖ {ℓu_1} α (s1 (Nat-pow m n1)) (s2 n1 s3))⦄ n (λ n1 x. ≡ᵖ_intro {ℓu_1}
+  α (s1 (Nat-pow m n1)) (s2 n1 s3) (Nat-cast-pow-f {ℓu_1} α cα i1 m n1 x)))

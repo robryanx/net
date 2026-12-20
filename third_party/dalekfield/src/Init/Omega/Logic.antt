@@ -1,0 +1,40 @@
+from Dalek.Base.Cases use by_cases, void
+from Dalek.Base.Explicit use Andᵖ, Falseᵖ, Iffᵖ, Notᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ⊥ᵖ_intro
+from Dalek.Base.Primitives use Or-inl, Or-inr, Or-rec
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Prelude use Decidable
+from std.Logic use ◌↔◌, ◌∨₁◌
+
+abbrev pub Decidable-not_iff_iff_and_not_or_not_and : (a : Ω) → (b : Ω) →
+    let s1 = (El a) × (El b → ⊥) in
+    let s2 = (El a → ⊥) × El b in
+    let s3 = ◌∨₁◌ {0, 0} s1 s2 in
+    (i1 : Decidable a) → (i2 : Decidable b) → ◌↔◌ {0, 0} (◌↔◌ {0, 0} (El a) (El b) → ⊥) s3
+Decidable-not_iff_iff_and_not_or_not_and = λ a. λ b.
+  let s1 = (El a) × (El b → ⊥) in
+  let s2 = (El a → ⊥) × El b in
+  let s3 = ◌∨₁◌ {0, 0} s1 s2 in
+  λ i1. λ i2.
+  let s4 : Ω = Andᵖ a (Notᵖ b) in
+  let s5 : Ω = Andᵖ (Notᵖ a) b in
+  let s6 = El s4 in
+  let s7 = El s5 in
+  let s8 : Ω = Iffᵖ a b in
+  (λ e. by_cases {0, 0} (El b) (λ x _ _. x) s3 (λ hb. ∨ᵖ_elim {0, 0} s4 s5 s1 s2 (λ x. (∧ᵖ_left a (Notᵖ
+  b) x, ¬ᵖ_elim b (∧ᵖ_right a (Notᵖ b) x))) (λ x. (¬ᵖ_elim a (∧ᵖ_left (Notᵖ a) b x), ∧ᵖ_right
+  (Notᵖ a) b x)) (∨ᵖ_intro {0, 0} s4 s5 s6 s7 (λ x. x) (λ x. x) (Or-inr {a = s4} {b = s5} (∧ᵖ_intro
+  (Notᵖ a) b (∀ᵖ_intro {0} (El a) (λ _. Falseᵖ) (λ ha. ⊥ᵖ_intro (e (λ _. hb, λ _. ha)))) hb))))
+  (λ hb. ∨ᵖ_elim {0, 0} s4 s5 s1 s2 (λ x. (∧ᵖ_left a (Notᵖ b) x, ¬ᵖ_elim b (∧ᵖ_right a (Notᵖ
+  b) x))) (λ x. (¬ᵖ_elim a (∧ᵖ_left (Notᵖ a) b x), ∧ᵖ_right (Notᵖ a) b x)) (∨ᵖ_intro {0, 0}
+  s4 s5 s6 s7 (λ x. x) (λ x. x) (Or-inl {a = s4} {b = s5} (∧ᵖ_intro a (Notᵖ b) (by_cases {0, 0} (El a) (λ x _ _. x)
+  (El a) (λ ha. ha) (λ ha. void {0} (El a) (e (λ ha'. void {0} (El b) (ha ha'), λ hb'. void {0} (El a) (hb hb')))))
+  (¬ᵖ_intro b hb))))), λ t x. ¬ᵖ_elim s8 (Or-rec {a = s4} {b = s5} {motive = λ _. Notᵖ s8} (λ x1. ∀ᵖ_intro {0}
+  (El s8) (λ _. Falseᵖ) (λ w. ∀ᵖ_elim {0} (El b) (λ _. Falseᵖ) (∧ᵖ_right a (Notᵖ b) x1) (↔ᵖ_mp
+  a b w (∧ᵖ_left a (Notᵖ b) x1)))) (λ x1. ∀ᵖ_intro {0} (El s8) (λ _. Falseᵖ) (λ w. ∀ᵖ_elim {0}
+  (El a) (λ _. Falseᵖ) (∧ᵖ_left (Notᵖ a) b x1) (↔ᵖ_mpr a b w (∧ᵖ_right (Notᵖ a) b x1)))) (∨ᵖ_elim {0, 0}
+  s4 s5 s6 s7 (λ x1. x1) (λ x1. x1) (∨ᵖ_intro {0, 0} s4 s5 s1 s2 (λ x1. ∧ᵖ_intro a (Notᵖ b) x1.0 (¬ᵖ_intro
+  b x1.1)) (λ x1. ∧ᵖ_intro (Notᵖ a) b (¬ᵖ_intro a x1.0) x1.1) t))) (↔ᵖ_intro a b x.0 x.1))
+
+abbrev pub Decidable-and_not_or_not_and_of_not_iff : (a b : Ω) (i1 : Decidable a) (i2 : Decidable b) (h : ◌↔◌ {0, 0}
+    (El a) (El b) → ⊥) → ◌∨₁◌ {0, 0} ((El a) × (El b → ⊥)) ((El a → ⊥) × El b)
+Decidable-and_not_or_not_and_of_not_iff a b i1 i2 h = (Decidable-not_iff_iff_and_not_or_not_and a b i1 i2).0 h

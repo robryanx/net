@@ -1,0 +1,27 @@
+from Dalek.Base.Data use ℕ
+from Dalek.Base.Explicit use Eqᵖ
+from Dalek.Base.Int use ℤ
+from Dalek.Base.Notation use LT
+from Dalek.Init.Data.Int.Basic use Int-dec_lt, Int-inst_decidable_eq, Int-inst_lt_int
+from Dalek.Init.Prelude use Decidable, DecidableEq, Nat-dec_lt, inst_decidable_eq_nat, inst_lt_nat, ite
+
+pub data Ordering' : Type 0 where
+  Ordering-lt-con : Ordering'
+  Ordering-eq-con : Ordering'
+  Ordering-gt-con : Ordering'
+
+pub record Ord {ℓu} (α : Type ℓu) : Type ℓu where
+  pub compare : α → α → Ordering'
+
+abbrev pub compare_of_less_and_eq {ℓu_1} : {α : Type ℓu_1} (x y : α) ⦃i1 : LT {ℓu_1} α⦄ ⦃i2 : Decidable
+    (i1.lt x y)⦄ ⦃i3 : DecidableEq {ℓu_1} α⦄ → Ordering'
+compare_of_less_and_eq {α} x y ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ = ite {0} {α = Ordering'} (i1.lt x y) ⦃h = i2⦄ Ordering-lt-con
+  (ite {0} {α = Ordering'} (Eqᵖ {ℓu_1} α x y) ⦃h = i3 x y⦄ Ordering-eq-con Ordering-gt-con)
+
+abbrev pub inst_ord_int : Ord {0} ℤ
+inst_ord_int = record { compare = λ x y. compare_of_less_and_eq {0} {α = ℤ} x y ⦃i1 = Int-inst_lt_int⦄ ⦃i2 = Int-dec_lt
+  x y⦄ ⦃i3 = Int-inst_decidable_eq⦄ }
+
+abbrev pub inst_ord_nat : Ord {0} ℕ
+inst_ord_nat = record { compare = λ x y. compare_of_less_and_eq {0} {α = ℕ} x y ⦃i1 = inst_lt_nat⦄ ⦃i2 = Nat-dec_lt
+  x y⦄ ⦃i3 = inst_decidable_eq_nat⦄ }

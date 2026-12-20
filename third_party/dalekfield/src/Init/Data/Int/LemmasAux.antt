@@ -1,0 +1,12 @@
+from Dalek.Base.Data use ℕ
+from Dalek.Base.Int use ℤ
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Int.Basic use inst_nat_cast_int
+from Dalek.Init.Data.Int.Lemmas use Int-of_nat_inj
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Int-nat_cast_inj : (m n : ℕ) → ◌↔◌ {0, 0} (◌≡◌ {0} {A = ℤ} (Nat-cast {0} {R = ℤ}
+    ⦃i1 = inst_nat_cast_int⦄ m) (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n)) (◌≡◌ {0} {A = ℕ}
+    m n)
+Int-nat_cast_inj m n = Int-of_nat_inj m n

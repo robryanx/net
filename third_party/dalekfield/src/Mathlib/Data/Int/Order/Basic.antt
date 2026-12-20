@@ -1,0 +1,43 @@
+from Dalek.Base.Explicit use Andᵖ, Notᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_intro, ≡ᵖ_intro
+from Dalek.Base.Int use ℤ
+from Dalek.Base.Notation use ◌<◌, ◌≤◌
+from Dalek.Base.Prop use Ω
+from Dalek.Init.Data.Int.Basic use Int-dec_le, Int-dec_lt, Int-inst_decidable_eq, Int-inst_le_int, Int-inst_lt_int, Int-inst_max, Int-inst_min
+from Dalek.Init.Data.Int.Order use Int-le_antisymm, Int-le_refl, Int-le_total, Int-le_trans, Int-lt_iff_le_and_not_ge
+from Dalek.Init.Data.Ord.Basic use Ordering', compare_of_less_and_eq, inst_ord_int
+from Dalek.Init.Prelude use ite
+from Dalek.Mathlib.Order.Defs.LinearOrder use LinearOrder
+from Dalek.Mathlib.Order.Defs.PartialOrder use Preorder
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Int-inst_linear_order : LinearOrder {0} ℤ
+Int-inst_linear_order =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s2 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  record { to_partial_order = record { to_preorder = record { to_le = Int-inst_le_int; to_lt = Int-inst_lt_int;
+  le_refl = Int-le_refl; le_trans = let a : (a1 : ℤ) → (b : ℤ) → (c : ℤ) → s1 a1 b → s1 b c → s1
+  a1 c = λ a1 b c. Int-le_trans a1 b c in a; lt_iff_le_not_ge = λ c b.
+  let s3 : Ω = s2 c b in
+  let s4 : Ω = s2 b c in
+  let s5 : Ω = Notᵖ s4 in
+  let s6 = (let a : (a1 : ℤ) → (b1 : ℤ) → ◌↔◌ {0, 0} (◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄
+  a1 b1) ((s1 a1 b1) × (s1 b1 a1 → ⊥)) = λ a1 b1. Int-lt_iff_le_and_not_ge a1 b1 in a) c b in
+  ↔ᵖ_intro ((Int-inst_lt_int).lt c b) (Andᵖ s3 s5) (λ x.
+  let s7 = s6.0 (record { out = x }) in
+  ∧ᵖ_intro s3 s5 s7.0.out (¬ᵖ_intro s4 (λ x1. s7.1 (record { out = x1 })))) (λ x. (s6.1 (record { out = ∧ᵖ_left
+  s3 s5 x }, λ x1. ¬ᵖ_elim s4 (∧ᵖ_right s3 s5 x) x1.out)).out) }; le_antisymm = λ b b1 a a1. ≡ᵖ_intro {0}
+  ℤ b b1 ((let a2 : (a3 : ℤ) → (b2 : ℤ) → s1 a3 b2 → s1 b2 a3 → ◌≡◌ {0} {A = ℤ} a3 b2 = λ a3 b2. Int-le_antisymm
+  a3 b2 in a2) b b1 a a1) }; to_min = Int-inst_min; to_max = Int-inst_max; to_ord = inst_ord_int; le_total = λ a b. ∨ᵖ_intro {0, 0}
+  (s2 a b) (s2 b a) (s1 a b) (s1 b a) (λ a1. a1.out) (λ a1. a1.out) (Int-le_total a b); to_decidable_le = Int-dec_le;
+  to_decidable_eq = Int-inst_decidable_eq; to_decidable_lt = Int-dec_lt; min_def = λ a b.
+  let s3 : ℤ = (Int-inst_min).min a b in
+  ≡ᵖ_intro {0} ℤ s3 (ite {0} {α = ℤ} (s2 a b) ⦃h = Int-dec_le a b⦄ a b) (λ _. s3); max_def = λ a b.
+  let s3 : ℤ = (Int-inst_max).max a b in
+  ≡ᵖ_intro {0} ℤ s3 (ite {0} {α = ℤ} (s2 a b) ⦃h = Int-dec_le a b⦄ b a) (λ _. s3); compare_eq_compare_of_less_and_eq = λ a b.
+  let s3 : Ordering' = (inst_ord_int).compare a b in
+  ≡ᵖ_intro {0} Ordering' s3 (compare_of_less_and_eq {0} {α = ℤ} a b ⦃i1 = Int-inst_lt_int⦄ ⦃i2 = Int-dec_lt
+  a b⦄ ⦃i3 = Int-inst_decidable_eq⦄) (λ _. s3) }
+
+abbrev pub Int-inst_preorder : Preorder {0} ℤ
+Int-inst_preorder = (Int-inst_linear_order).to_partial_order.to_preorder

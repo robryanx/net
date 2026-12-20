@@ -1,0 +1,20 @@
+from Dalek.Base.Data use ℕ
+from Dalek.Base.Nat use Nat-add
+from Dalek.Base.Notation use ◌≤◌
+from Dalek.Init.Data.Nat.Basic use Nat-add-le-add
+from Dalek.Init.Data.Nat.Lemmas use Nat-one-le_iff_ne-zero
+from Dalek.Init.Data.NeZero use NeZero, NeZero-ne
+from Dalek.Init.Data.Zero use closed-0b6aa586508d
+from Dalek.Init.Prelude use Nat-le_refl, inst_le_nat
+
+pub record Nat-AtLeastTwo (n : ℕ) : Type 0 where
+  pub prop : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ 2 n
+
+abbrev pub Nat-AtLeastTwo-mk : {n : ℕ} (prop : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ 2 n) → Nat-AtLeastTwo
+    n
+Nat-AtLeastTwo-mk {n} prop = record { prop = prop }
+
+abbrev pub Nat-inst_at_least_two_h_add_of_nat : (n : ℕ) → (i1 : NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄
+    n) → Nat-AtLeastTwo (Nat-add n 1)
+Nat-inst_at_least_two_h_add_of_nat = λ n. λ i1. Nat-AtLeastTwo-mk {n = Nat-add n 1} (Nat-add-le-add 1 n 1 1 ((Nat-one-le_iff_ne-zero
+  n).1 (NeZero-ne {0} ℕ closed-0b6aa586508d n i1)) (Nat-le_refl 1))

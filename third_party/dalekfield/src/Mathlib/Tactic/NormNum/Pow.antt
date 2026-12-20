@@ -1,0 +1,248 @@
+from Dalek.Base.Cases use heq-any
+from Dalek.Base.Data use ℕ, ℕ_coded
+from Dalek.Base.Explicit use El-coded', Eqᵖ, Prf-elim, Prf-intro, ≡ᵖ_elim, ≡ᵖ_intro
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Lemmas use Eq-symm
+from Dalek.Base.Logic use HEqᵖ
+from Dalek.Base.Nat use Nat-add, Nat-mul, Nat-pow
+from Dalek.Base.Prop use El, Ω, ⟪◌⟫
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Nat.Basic use Nat-pow-one
+from Dalek.Init.Prelude use Function-comp
+from Dalek.Mathlib.Algebra.Group.Monoid use NPow, NPow-to_pow, pow-add, pow-one
+from Dalek.Mathlib.Algebra.Group.Nat.Defs use Nat-inst_monoid, Nat-inst_semigroup
+from Dalek.Mathlib.Algebra.Group.Semigroup use mul_assoc
+from Dalek.Mathlib.Algebra.Ring.Defs use NonAssocSemiring-to_add_comm_monoid_with_one, Semiring, Semiring-to_non_assoc_semiring, two_mul
+from Dalek.Mathlib.Algebra.Ring.Nat use Nat-inst_add_monoid_with_one, Nat-inst_non_assoc_semiring
+from Dalek.Mathlib.Data.Nat.Cast.Basic use Nat-cast-pow
+from Dalek.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne
+from Dalek.Mathlib.Tactic.NormNum.Result use IsNat, IsNat-dec, IsNat-enc, IsNat-mk, IsNatᵖ
+from std.Path use ◌≡◌
+
+pub record IsNatPowT (p : Ω) (a b c : ℕ) : Type 0 where
+  pub run' : El p → El (Eqᵖ {0} ℕ (Nat-pow a b) c)
+
+unfoldable pub IsNatPowTᵖ : (p : Ω) (a b c : ℕ) → Ω
+IsNatPowTᵖ p a b c = ⟪◌⟫ {0} (IsNatPowT p a b c)
+
+pub IsNatPowT-enc : (p : Ω) (a b c : ℕ) → IsNatPowT p a b c → El (IsNatPowTᵖ p a b c)
+unfolding IsNatPowTᵖ
+IsNatPowT-enc p a b c = Prf-intro {0} (IsNatPowT p a b c)
+
+pub IsNatPowT-dec : (p : Ω) (a b c : ℕ) → El (IsNatPowTᵖ p a b c) → IsNatPowT p a b c
+unfolding IsNatPowTᵖ
+IsNatPowT-dec p a b c = Prf-elim {0} (IsNatPowT p a b c) (λ h _ _. h)
+
+abbrev pub IsNatPowT-mk : {p : Ω} {a b c : ℕ} (run' : El p → El (Eqᵖ {0} ℕ (Nat-pow a b) c)) → IsNatPowT
+    p a b c
+IsNatPowT-mk {p} {a} {b} {c} run' = record { run' = run' }
+
+abbrev pub IsNatPowT-bit0 : (a : ℕ) → (b : ℕ) →
+    let s1 : ℕ = Nat-pow a b in
+    let s2 : ℕ = Nat-mul 2 b in
+    (c : ℕ) →
+    let s3 : Ω = Eqᵖ {0} ℕ s1 c in
+    IsNatPowT s3 a s2 (Nat-mul c c)
+IsNatPowT-bit0 = λ a. λ b.
+  let s1 : ℕ = Nat-pow a b in
+  let s2 : ℕ = Nat-mul 2 b in
+  λ c.
+  let s3 : Ω = Eqᵖ {0} ℕ s1 c in
+  let s4 : ℕ = Nat-mul s1 s1 in
+  IsNatPowT-mk {p = s3} {a = a} {b = s2} {c = Nat-mul c c} (λ h1. coe 1 0 (i.
+  let s5 = Eq-symm {0} {α = ℕ} {a = s1} {b = c} (≡ᵖ_elim {0} ℕ ℕ_coded s1 c h1) i in
+  El (Eqᵖ {0} ℕ ((coe 0 1 (i1. ◌≡◌ {0} {A = ℕ} (Nat-pow a s2) (pow-add {0} ℕ ℕ_coded Nat-inst_monoid
+  a b b i1)) (λ i1. Nat-pow a (two_mul {0} ℕ ℕ_coded Nat-inst_non_assoc_semiring b i1))) i) (Nat-mul s5 s5)))
+  (≡ᵖ_intro {0} ℕ s4 s4 (λ _. s4)))
+
+abbrev pub IsNatPowT-trans : (a : ℕ) → (b : ℕ) →
+    let s1 : ℕ = Nat-pow a b in
+    (c : ℕ) → (p : Ω) → (b' : ℕ) → (c' : ℕ) → (h1 : IsNatPowT p a b c) → (h2 : IsNatPowT (Eqᵖ {0}
+    ℕ s1 c) a b' c') → IsNatPowT p a b' c'
+IsNatPowT-trans = λ a. λ b.
+  let s1 : ℕ = Nat-pow a b in
+  λ c. λ p. λ b'. λ c'. λ h1. λ h2.
+  let s2 : ℕ = Nat-pow a b' in
+  IsNatPowT-mk {p = p} {a = a} {b = b'} {c = c'} (λ a1. ≡ᵖ_intro {0} ℕ s2 c' (Function-comp {0, 0, 0} {α = El
+  p} {β = ◌≡◌ {0} {A = ℕ} s1 c} {δ = ◌≡◌ {0} {A = ℕ} s2 c'} (λ a2. ≡ᵖ_elim {0} ℕ ℕ_coded
+  s2 c' (h2.run' (≡ᵖ_intro {0} ℕ s1 c a2))) (λ a2. ≡ᵖ_elim {0} ℕ ℕ_coded s1 c (h1.run' a2)) a1))
+
+abbrev pub IsNat-pow-match_1_1 {ℓu_1} :
+    let s1 = IsNatᵖ {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ in
+    let s2 = Nat-cast {0} {R = ℕ} ⦃i1 = (Nat-inst_add_monoid_with_one).to_nat_cast⦄ in
+    let s3 = IsNat-enc {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ in
+    (α : Type ℓu_1) →
+    let s4 = α → ℕ → α in
+    (cα : Coded {ℓu_1} α) → (i1 : Semiring {ℓu_1} α) →
+    let s5 : s4 = (NPow-to_pow {ℓu_1} {M = α} ⦃i1 = i1.to_monoid.to_n_pow⦄).pow in
+    let s6 : AddMonoidWithOne {ℓu_1} α = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = α} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+    {α = α} ⦃self = i1⦄⦄).to_add_monoid_with_one in
+    let s7 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+    let s8 : El (Eqᵖ {ℓu_1} s4 s5 s5) = ≡ᵖ_intro {ℓu_1} s4 s5 s5 (λ _. s5) in
+    let s9 = IsNat-enc {ℓu_1} {α = α} ⦃i1 = s6⦄ in
+    (motive : (x1 : s4) → (x2 : α) → (x3 : ℕ) → (x''1 : ℕ) → (x'''1 : ℕ) → (x''''1 : ℕ) → El
+    (Eqᵖ {ℓu_1} s4 x1 s5) → El (IsNatᵖ {ℓu_1} {α = α} ⦃i1 = s6⦄ x2 x''1) → El (s1 x3 x'''1) →
+    El (Eqᵖ {0} ℕ (Nat-pow x''1 x'''1) x''''1) → Ω) → (x : s4) →
+    let s10 : Ω = Eqᵖ {ℓu_1} s4 x s5 in
+    let s11 = El s10 in
+    (x' : α) → (x'' : ℕ) → (x''' : ℕ) → (x'''' : ℕ) →
+    let s12 : ℕ = Nat-pow x''' x'''' in
+    (x''''' : ℕ) →
+    let s13 : Ω = Eqᵖ {0} ℕ s12 x''''' in
+    let s14 = El s13 in
+    (x'''''' : ◌≡◌ {ℓu_1} {A = s4} x s5) →
+    let s15 : s11 = ≡ᵖ_intro {ℓu_1} s4 x s5 x'''''' in
+    (x''''''' : IsNat {ℓu_1} {α = α} ⦃i1 = s6⦄ x' x''') → (x'''''''' : IsNat {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄
+    x'' x'''') →
+    let s16 : El (s1 x'' x'''') = s3 x'' x'''' x'''''''' in
+    (x''''''''' : ◌≡◌ {0} {A = ℕ} s12 x''''') →
+    let s17 : s14 = ≡ᵖ_intro {0} ℕ s12 x''''' x''''''''' in
+    (h_1 : (n : ℕ) →
+    let s18 : α = s7 n in
+    (x1 : ℕ) →
+    let s19 : ℕ = s2 x1 in
+    let s20 : ℕ = Nat-pow n x1 in
+    El (motive s5 s18 s19 n x1 s20 s8 (s9 s18 n (IsNat-mk {ℓu_1} {α = α} ⦃i1 = s6⦄ {a = s18} {n = n} (≡ᵖ_intro {ℓu_1}
+    α s18 s18 (λ _. s18)))) (s3 s19 x1 (IsNat-mk {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ {a = s19}
+    {n = x1} (≡ᵖ_intro {0} ℕ s19 s19 (λ _. s19)))) (≡ᵖ_intro {0} ℕ s20 s20 (λ _. s20)))) → El (motive
+    x x' x'' x''' x'''' x''''' s15 (s9 x' x''' x''''''') s16 s17)
+IsNat-pow-match_1_1 =
+  let s1 = IsNatᵖ {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ in
+  let s2 = Nat-cast {0} {R = ℕ} ⦃i1 = (Nat-inst_add_monoid_with_one).to_nat_cast⦄ in
+  let s3 = IsNat-enc {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ in
+  λ α.
+  let s4 = α → ℕ → α in
+  λ cα. λ i1.
+  let s5 : s4 = (NPow-to_pow {ℓu_1} {M = α} ⦃i1 = i1.to_monoid.to_n_pow⦄).pow in
+  let s6 : AddMonoidWithOne {ℓu_1} α = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = α} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+  {α = α} ⦃self = i1⦄⦄).to_add_monoid_with_one in
+  let s7 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  let s8 : El (Eqᵖ {ℓu_1} s4 s5 s5) = ≡ᵖ_intro {ℓu_1} s4 s5 s5 (λ _. s5) in
+  let s9 = IsNat-enc {ℓu_1} {α = α} ⦃i1 = s6⦄ in
+  λ motive. λ x.
+  let s10 : Ω = Eqᵖ {ℓu_1} s4 x s5 in
+  let s11 = El s10 in
+  λ x'. λ x''. λ x'''. λ x''''.
+  let s12 : ℕ = Nat-pow x''' x'''' in
+  λ x'''''.
+  let s13 : Ω = Eqᵖ {0} ℕ s12 x''''' in
+  let s14 = El s13 in
+  λ x''''''.
+  let s15 : s11 = ≡ᵖ_intro {ℓu_1} s4 x s5 x'''''' in
+  λ x'''''''. λ x''''''''.
+  let s16 : El (s1 x'' x'''') = s3 x'' x'''' x'''''''' in
+  λ x'''''''''.
+  let s17 : s14 = ≡ᵖ_intro {0} ℕ s12 x''''' x''''''''' in
+  λ h_1.
+  let s18 : Ω = Eqᵖ {ℓu_1} s4 x x in
+  let s19 = El s18 in
+  let s20 : s19 = ≡ᵖ_intro {ℓu_1} s4 x x (λ _. x) in
+  let s21 : Ω = Eqᵖ {ℓu_1} α x' x' in
+  let s22 = El s21 in
+  let s23 : s22 = ≡ᵖ_intro {ℓu_1} α x' x' (λ _. x') in
+  let s24 : Ω = Eqᵖ {0} ℕ x'' x'' in
+  let s25 = El s24 in
+  let s26 : s25 = ≡ᵖ_intro {0} ℕ x'' x'' (λ _. x'') in
+  let s27 : α = s7 x''' in
+  let s28 : Ω = Eqᵖ {ℓu_1} α x' s27 in
+  let s29 : El (IsNatᵖ {ℓu_1} {α = α} ⦃i1 = s6⦄ s27 x''') = s9 s27 x''' (IsNat-mk {ℓu_1} {α = α} ⦃i1 = s6⦄
+  {a = s27} {n = x'''} (≡ᵖ_intro {ℓu_1} α s27 s27 (λ _. s27))) in
+  let s30 : ℕ = s2 x'''' in
+  let s31 : Ω = Eqᵖ {0} ℕ x'' s30 in
+  let s32 : Ω = Eqᵖ {0} ℕ s12 s12 in
+  let s33 = El s32 in
+  let s34 : Coded {0} s33 = El-coded' s32 in
+  let s35 : s33 = ≡ᵖ_intro {0} ℕ s12 s12 (λ _. s12) in
+  let h : El (HEqᵖ {0} {α = s11} ⦃c = El-coded' s10⦄ s15 {β = s19} ⦃d = El-coded' s18⦄ s20) = heq-any
+  s10 s15 s18 s20 in (coe 1 0 (i.
+  let s36 = Eqᵖ {ℓu_1} s4 (x'''''' i) s5 in
+  let s37 = Eqᵖ {ℓu_1} s4 (x'''''' i) (x'''''' i) in
+  (x1 : ◌≡◌ {ℓu_1} {A = s4} (x'''''' i) s5) →
+  let s38 = ≡ᵖ_intro {ℓu_1} s4 (x'''''' i) s5 x1 in
+  El (HEqᵖ {0} {α = El s36} ⦃c = El-coded' s36⦄ s38 {β = El s37} ⦃d = El-coded' s37⦄ (≡ᵖ_intro {ℓu_1}
+  s4 (x'''''' i) (x'''''' i) (λ _. x'''''' i))) → El (motive (x'''''' i) x' x'' x''' x'''' x''''' s38 (s9 x'
+  x''' x''''''') s16 s17)) (λ _ _.
+  let h1 : El (HEqᵖ {0} {α = El s28} ⦃c = El-coded' s28⦄ x'''''''.out {β = s22} ⦃d = El-coded' s21⦄
+  s23) = heq-any s28 x'''''''.out s21 s23 in (coe 1 0 (i.
+  let s36 = ≡ᵖ_elim {ℓu_1} α cα x' s27 x'''''''.out i in
+  let s37 = Eqᵖ {ℓu_1} α s36 s27 in
+  let s38 = Eqᵖ {ℓu_1} α s36 s36 in
+  (out' : ◌≡◌ {ℓu_1} {A = α} s36 s27) →
+  let s39 = ≡ᵖ_intro {ℓu_1} α s36 s27 out' in
+  El (HEqᵖ {0} {α = El s37} ⦃c = El-coded' s37⦄ s39 {β = El s38} ⦃d = El-coded' s38⦄ (≡ᵖ_intro {ℓu_1}
+  α s36 s36 (λ _. s36))) → El (motive s5 s36 x'' x''' x'''' x''''' s8 (s9 s36 x''' (IsNat-mk {ℓu_1} {α = α}
+  ⦃i1 = s6⦄ {a = s36} {n = x'''} s39)) s16 s17)) (λ _ _.
+  let h2 : El (HEqᵖ {0} {α = El s31} ⦃c = El-coded' s31⦄ x''''''''.out {β = s25} ⦃d = El-coded' s24⦄
+  s26) = heq-any s31 x''''''''.out s24 s26 in (coe 1 0 (i.
+  let s36 = ≡ᵖ_elim {0} ℕ ℕ_coded x'' s30 x''''''''.out i in
+  let s37 = Eqᵖ {0} ℕ s36 s30 in
+  let s38 = Eqᵖ {0} ℕ s36 s36 in
+  (out' : ◌≡◌ {0} {A = ℕ} s36 s30) →
+  let s39 = ≡ᵖ_intro {0} ℕ s36 s30 out' in
+  El (HEqᵖ {0} {α = El s37} ⦃c = El-coded' s37⦄ s39 {β = El s38} ⦃d = El-coded' s38⦄ (≡ᵖ_intro {0}
+  ℕ s36 s36 (λ _. s36))) → El (motive s5 s27 s36 x''' x'''' x''''' s8 s29 (s3 s36 x'''' (IsNat-mk {0} {α = ℕ}
+  ⦃i1 = Nat-inst_add_monoid_with_one⦄ {a = s36} {n = x''''} s39)) s17)) (λ _ _.
+  let h3 : El (HEqᵖ {0} {α = s14} ⦃c = El-coded' s13⦄ s17 {β = s33} ⦃d = s34⦄ s35) = heq-any s13 s17
+  s32 s35 in (coe 0 1 (i.
+  let s36 = Eqᵖ {0} ℕ s12 (x''''''''' i) in
+  (x1 : ◌≡◌ {0} {A = ℕ} s12 (x''''''''' i)) →
+  let s37 = ≡ᵖ_intro {0} ℕ s12 (x''''''''' i) x1 in
+  El (HEqᵖ {0} {α = El s36} ⦃c = El-coded' s36⦄ s37 {β = s33} ⦃d = s34⦄ s35) → El (motive s5 s27 s30
+  x''' x'''' (x''''''''' i) s8 s29 (s3 s30 x'''' (IsNat-mk {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄
+  {a = s30} {n = x''''} (≡ᵖ_intro {0} ℕ s30 s30 (λ _. s30)))) s37)) (λ _ _. h_1 x''' x'''')) x'''''''''
+  h3)) (≡ᵖ_elim {0} ℕ ℕ_coded x'' s30 x''''''''.out) h2)) (≡ᵖ_elim {ℓu_1} α cα x' s27 x'''''''.out)
+  h1)) x'''''' h
+
+abbrev pub IsNat-pow {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = α → ℕ → α in
+    (cα : Coded {ℓu_1} α) → (i1 : Semiring {ℓu_1} α) →
+    let s2 : NPow {ℓu_1} α = i1.to_monoid.to_n_pow in
+    let s3 : AddMonoidWithOne {ℓu_1} α = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = α} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+    {α = α} ⦃self = i1⦄⦄).to_add_monoid_with_one in
+    (f : s1) → (a : α) → (b : ℕ) → (a' : ℕ) → (b' : ℕ) → (c : ℕ) → (a'' : ◌≡◌ {ℓu_1}
+    {A = s1} f (NPow-to_pow {ℓu_1} {M = α} ⦃i1 = s2⦄).pow) → (a''' : IsNat {ℓu_1} {α = α} ⦃i1 = s3⦄
+    a a') → (a'''' : IsNat {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ b b') → (a''''' : ◌≡◌ {0}
+    {A = ℕ} (Nat-pow a' b') c) → IsNat {ℓu_1} {α = α} ⦃i1 = s3⦄ (f a b) c
+IsNat-pow = λ α.
+  let s1 = α → ℕ → α in
+  λ cα. λ i1.
+  let s2 : NPow {ℓu_1} α = i1.to_monoid.to_n_pow in
+  let s3 : AddMonoidWithOne {ℓu_1} α = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = α} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+  {α = α} ⦃self = i1⦄⦄).to_add_monoid_with_one in
+  λ f. λ a. λ b. λ a'. λ b'. λ c. λ a''. λ a'''. λ a''''. λ a'''''. IsNat-dec {ℓu_1} {α = α} ⦃i1 = s3⦄
+  (f a b) c (IsNat-pow-match_1_1 {ℓu_1} α cα i1 (λ f1 a1 b1 _ _ c1 _ _ _ _. IsNatᵖ {ℓu_1} {α = α} ⦃i1 = s3⦄
+  (f1 a1 b1) c1) f a b a' b' c a'' a''' a'''' a''''' (λ n n1.
+  let s4 : α = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ n in
+  let s5 : α = s2.npow (Nat-cast {0} {R = ℕ} ⦃i1 = (Nat-inst_add_monoid_with_one).to_nat_cast⦄ n1) s4 in
+  let s6 : α = s2.npow n1 s4 in
+  IsNat-enc {ℓu_1} {α = α} ⦃i1 = s3⦄ s5 (Nat-pow n n1) (IsNat-mk {ℓu_1} {α = α} ⦃i1 = s3⦄ {a = s5}
+  {n = Nat-pow n n1} (coe 1 0 (i. El (Eqᵖ {ℓu_1} α s6 (Nat-cast-pow {ℓu_1} α cα i1 n n1 i))) (≡ᵖ_intro {ℓu_1}
+  α s6 s6 (λ _. s6))))))
+
+abbrev pub IsNatPowT-bit1 : (a : ℕ) → (b : ℕ) →
+    let s1 : ℕ = Nat-pow a b in
+    let s2 : ℕ = Nat-add (Nat-mul 2 b) 1 in
+    (c : ℕ) →
+    let s3 : Ω = Eqᵖ {0} ℕ s1 c in
+    let s4 : ℕ = Nat-mul c (Nat-mul c a) in
+    IsNatPowT s3 a s2 s4
+IsNatPowT-bit1 = λ a. λ b.
+  let s1 : ℕ = Nat-pow a b in
+  let s2 : ℕ = Nat-add (Nat-mul 2 b) 1 in
+  λ c.
+  let s3 : Ω = Eqᵖ {0} ℕ s1 c in
+  let s4 : ℕ = Nat-mul c (Nat-mul c a) in
+  let s5 : ℕ = Nat-mul s1 (Nat-mul s1 a) in
+  IsNatPowT-mk {p = s3} {a = a} {b = s2} {c = s4} (λ h1. coe 1 0 (i.
+  let s6 = Eq-symm {0} {α = ℕ} {a = s1} {b = c} (≡ᵖ_elim {0} ℕ ℕ_coded s1 c h1) i in
+  El (Eqᵖ {0} ℕ ((coe 1 0 (i1. ◌≡◌ {0} {A = ℕ} (Nat-pow a (Nat-add (two_mul {0} ℕ ℕ_coded Nat-inst_non_assoc_semiring
+  b i1) 1)) s5) (coe 1 0 (i1. ◌≡◌ {0} {A = ℕ} (pow-add {0} ℕ ℕ_coded Nat-inst_monoid a (Nat-add b b)
+  1 i1) s5) (coe 0 1 (i1. ◌≡◌ {0} {A = ℕ} (Nat-mul (Nat-pow a (Nat-add b b)) (Nat-pow a 1)) (mul_assoc {0}
+  ℕ ℕ_coded Nat-inst_semigroup s1 s1 a i1)) (λ i1. Nat-mul (pow-add {0} ℕ ℕ_coded Nat-inst_monoid a b b
+  i1) (pow-one {0} ℕ ℕ_coded Nat-inst_monoid a i1))))) i) (Nat-mul s6 (Nat-mul s6 a)))) (≡ᵖ_intro {0} ℕ
+  s5 s5 (λ _. s5)))
+
+abbrev pub IsNatPowT-run : (a b c : ℕ) (p : IsNatPowT (Eqᵖ {0} ℕ (Nat-pow a 1) a) a b c) → ◌≡◌ {0}
+    {A = ℕ} (Nat-pow a b) c
+IsNatPowT-run a b c p = ≡ᵖ_elim {0} ℕ ℕ_coded (Nat-pow a b) c (p.run' (≡ᵖ_intro {0} ℕ (Nat-pow a 1)
+  a (Nat-pow-one a)))

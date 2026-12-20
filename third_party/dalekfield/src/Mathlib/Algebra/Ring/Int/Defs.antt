@@ -1,0 +1,252 @@
+from Dalek.Base.Cases use ex_rec, or_rec, path-prop
+from Dalek.Base.Data use ℕ
+from Dalek.Base.Explicit use Eqᵖ, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from Dalek.Base.Int use ℤ, ℤ_coded
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Lemmas use eq_self
+from Dalek.Base.Logic use Allᵖ
+from Dalek.Base.Nat use Nat-add
+from Dalek.Base.Notation use Add, Mul
+from Dalek.Base.Prop use El
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Int.Basic use Int-add, Int-cast, Int-inst_add, Int-inst_mul, Int-inst_neg_int, Int-inst_sub, Int-mul, Int-neg, Int-of_nat-inj, Int-pow, inst_nat_cast_int
+from Dalek.Init.Data.Int.Lemmas use Int-add-mul, Int-mul-add, Int-mul-one, Int-mul-zero, Int-one-mul, Int-zero-mul
+from Dalek.Init.Data.Int.Order use Int-eq_nat_or_neg
+from Dalek.Init.Data.Int.Pow use Int-pow-succ
+from Dalek.Init.Data.Nat.Basic use Nat-rec_aux
+from Dalek.Mathlib.Algebra.CharZero.Defs use CharZero, CharZero-mk
+from Dalek.Mathlib.Algebra.Group.Basic use SubtractionMonoid-to_sub_neg_zero_monoid, neg_inj-simp_1
+from Dalek.Mathlib.Algebra.Group.Defs use AddCommGroup-to_division_add_comm_monoid
+from Dalek.Mathlib.Algebra.Group.DivInvMonoid use SubNegMonoid, SubNegZeroMonoid-to_neg_zero_class, SubtractionMonoid, neg-add_rev, neg-zero
+from Dalek.Mathlib.Algebra.Group.Int.Defs use Int-inst_add_comm_group, Int-inst_comm_semigroup, Int-inst_monoid
+from Dalek.Mathlib.Algebra.Group.Monoid use AddMonoid, one-mul, pow-zero
+from Dalek.Mathlib.Algebra.GroupWithZero.Defs use MulZeroClass
+from Dalek.Mathlib.Algebra.Ring.Defs use CommRing, CommRing-to_comm_semiring, CommRing-to_non_unital_comm_ring, CommSemiring, Distrib, Distrib-RightDistribClass, HasDistribNeg, NonAssocRing, NonAssocRing-to_add_comm_group_with_one, NonAssocRing-to_non_assoc_semiring, NonAssocSemiring-to_mul_zero_one_class, NonUnitalNonAssocRing, NonUnitalNonAssocRing-to_has_distrib_neg, NonUnitalNonAssocRing-to_non_unital_non_assoc_semiring, NonUnitalNonAssocSemiring, NonUnitalNonAssocSemiring-to_distrib, NonUnitalNonAssocSemiring-to_mul_zero_class, RightDistribClass, Ring, Ring-to_add_group_with_one, Semiring, add-mul, inst_distrib_of_semiring, inst_mul_zero_class_of_semiring, inst_mul_zero_one_class_of_semiring, neg-mul
+from Dalek.Mathlib.Data.Int.Cast.Basic use Int-cast-add, Int-cast-nat_cast, Int-cast-neg, Int-cast-one, Int-cast-zero
+from Dalek.Mathlib.Data.Int.Cast.Defs use AddCommGroupWithOne-to_add_group_with_one, AddGroupWithOne
+from Dalek.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne, Nat-cast-add, Nat-cast-one, Nat-cast-zero
+from std.Logic use ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Int-inst_comm_ring : CommRing {0} ℤ
+Int-inst_comm_ring =
+  let s1 = (Int-inst_add_comm_group).to_add_group in
+  let s2 : SubNegMonoid {0} ℤ = s1.to_sub_neg_monoid in
+  let s3 = ℤ.of_nat 1 in
+  let s4 = ℤ.of_nat 0 in
+  let s5 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s6 : ℤ = s5 0 in
+  record { to_ring = record { to_semiring = record { to_add_comm_monoid = record { to_add_monoid = s2.to_add_monoid;
+  add_comm = (Int-inst_add_comm_group).add_comm }; to_monoid = record { to_one = (Int-inst_monoid).to_one; to_mul = Int-inst_mul;
+  mul_assoc = (Int-inst_comm_semigroup).to_semigroup.mul_assoc; one_mul = λ a. ≡ᵖ_intro {0} ℤ (Int-mul s3
+  a) a (Int-one-mul a); mul_one = λ a. ≡ᵖ_intro {0} ℤ (Int-mul a s3) a (Int-mul-one a); to_n_pow = record {
+  npow = λ n b. Int-pow b n }; npow_zero = λ x. coe 1 0 (i. El (Eqᵖ {0} ℤ (pow-zero {0} ℤ ℤ_coded Int-inst_monoid
+  x i) s3)) (≡ᵖ_intro {0} ℤ s3 s3 (λ _. s3)); npow_succ = λ x x1.
+  let s7 : ℤ = Int-mul (Int-pow x1 x) x1 in
+  coe 1 0 (i. El (Eqᵖ {0} ℤ (Int-pow-succ x1 x i) s7)) (≡ᵖ_intro {0} ℤ s7 s7 (λ _. s7)) }; zero_mul = λ a. ≡ᵖ_intro {0}
+  ℤ (Int-mul s4 a) s4 (Int-zero-mul a); mul_zero = λ a. ≡ᵖ_intro {0} ℤ (Int-mul a s4) s4 (Int-mul-zero
+  a); left_distrib = λ a b c. ≡ᵖ_intro {0} ℤ (Int-mul a (Int-add b c)) (Int-add (Int-mul a b) (Int-mul a
+  c)) (Int-mul-add a b c); right_distrib = λ a b c. ≡ᵖ_intro {0} ℤ (Int-mul (Int-add a b) c) (Int-add (Int-mul
+  a c) (Int-mul b c)) (Int-add-mul a b c); to_nat_cast = record { nat_cast = s5 }; nat_cast_zero = ≡ᵖ_intro {0}
+  ℤ s6 s6 (λ _. s6); nat_cast_succ = λ x.
+  let s7 : ℤ = s5 (Nat-add x 1) in
+  ≡ᵖ_intro {0} ℤ s7 s7 (λ _. s7) }; to_neg = Int-inst_neg_int; to_sub = Int-inst_sub; to_zs_mul = s2.to_zs_mul;
+  sub_eq_add_neg = s2.sub_eq_add_neg; zsmul_zero' = s2.zsmul_zero'; zsmul_succ' = s2.zsmul_succ'; zsmul_neg' = s2.zsmul_neg';
+  neg_add_cancel = s1.neg_add_cancel; to_int_cast = record { int_cast = λ a. a }; int_cast_of_nat = λ x.
+  let s7 : ℤ = s5 x in
+  ≡ᵖ_intro {0} ℤ s7 s7 (λ _. s7); int_cast_neg_succ = λ x.
+  let s7 = ℤ.neg_succ x in
+  ≡ᵖ_intro {0} ℤ s7 s7 (λ _. s7) }; mul_comm = (Int-inst_comm_semigroup).mul_comm }
+
+abbrev pub Int-inst_comm_semiring : CommSemiring {0} ℤ
+Int-inst_comm_semiring = CommRing-to_comm_semiring {0} {α = ℤ} ⦃s = Int-inst_comm_ring⦄
+
+abbrev pub Int-inst_semiring : Semiring {0} ℤ
+Int-inst_semiring = (Int-inst_comm_semiring).to_semiring
+
+abbrev pub Int-inst_distrib : Distrib {0} ℤ
+Int-inst_distrib = inst_distrib_of_semiring {0} {α = ℤ} ⦃i1 = Int-inst_semiring⦄
+
+abbrev pub Int-inst_ring : Ring {0} ℤ
+Int-inst_ring = (Int-inst_comm_ring).to_ring
+
+abbrev pub Int-inst_char_zero :
+    let s1 : AddMonoidWithOne {0} ℤ = (Ring-to_add_group_with_one {0} {R = ℤ} ⦃self = (Int-inst_comm_ring).to_ring⦄).to_add_monoid_with_one in
+    CharZero {0} ℤ ⦃i1 = s1⦄
+Int-inst_char_zero =
+  let s1 : AddMonoidWithOne {0} ℤ = (Ring-to_add_group_with_one {0} {R = ℤ} ⦃self = (Int-inst_comm_ring).to_ring⦄).to_add_monoid_with_one in
+  CharZero-mk {0} {R = ℤ} ⦃i1 = s1⦄ (record { out = ∀ᵖ_intro {0} ℕ (λ a. Allᵖ {0} ℕ (λ a1. Allᵖ {0}
+  (El (Eqᵖ {0} ℤ (ℤ.of_nat a) (ℤ.of_nat a1))) (λ _. Eqᵖ {0} ℕ a a1))) (λ a.
+  let s2 = ℤ.of_nat a in
+  ∀ᵖ_intro {0} ℕ (λ a1. Allᵖ {0} (El (Eqᵖ {0} ℤ s2 (ℤ.of_nat a1))) (λ _. Eqᵖ {0} ℕ a a1)) (λ a1. ∀ᵖ_intro {0}
+  (El (Eqᵖ {0} ℤ s2 (ℤ.of_nat a1))) (λ _. Eqᵖ {0} ℕ a a1) (λ x. ≡ᵖ_intro {0} ℕ a a1 ((let a2 : (a3 : ℕ) →
+  (a4 : ℕ) → ◌≡◌ {0} {A = ℤ} (ℤ.of_nat a3) (ℤ.of_nat a4) → ◌≡◌ {0} {A = ℕ} a3 a4 = λ a3 a4. Int-of_nat-inj
+  a3 a4 in a2) a a1 (≡ᵖ_elim {0} ℤ ℤ_coded s2 (ℤ.of_nat a1) x))))) })
+
+abbrev pub Int-cast-mul {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : NonAssocRing {ℓu_1}
+    α) →
+    let s1 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+    let s2 : NonUnitalNonAssocRing {ℓu_1} α = i1.to_non_unital_non_assoc_ring in
+    let s3 : Mul {ℓu_1} α = s2.to_mul in
+    let s4 : α → α → α = s3.mul in
+    (m : ℤ) → (n : ℤ) →
+    let s5 : α = s1 (Int-mul m n) in
+    let s6 : α = s4 (s1 m) (s1 n) in
+    let s7 = ◌≡◌ {ℓu_1} {A = α} s5 s6 in
+    s7
+Int-cast-mul = λ α. λ cα. λ i1.
+  let s1 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  let s2 : NonUnitalNonAssocRing {ℓu_1} α = i1.to_non_unital_non_assoc_ring in
+  let s3 : Mul {ℓu_1} α = s2.to_mul in
+  let s4 : α → α → α = s3.mul in
+  λ m. λ n.
+  let s5 : α = s1 (Int-mul m n) in
+  let s6 : α = s4 (s1 m) (s1 n) in
+  let s7 = ◌≡◌ {ℓu_1} {A = α} s5 s6 in
+  let s8 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s9 : ℤ = s8 0 in
+  let s10 = ℤ.of_nat 0 in
+  let s11 : Ring {0} ℤ = (Int-inst_comm_ring).to_ring in
+  let s12 : Semiring {0} ℤ = s11.to_semiring in
+  let s13 : MulZeroClass {0} ℤ = inst_mul_zero_class_of_semiring {0} {α = ℤ} ⦃i1 = s12⦄ in
+  let s14 = Nat-cast {0} {R = ℤ} ⦃i1 = s12.to_nat_cast⦄ in
+  let s15 : AddMonoidWithOne {0} ℤ = (Ring-to_add_group_with_one {0} {R = ℤ} ⦃self = s11⦄).to_add_monoid_with_one in
+  let s16 : ◌≡◌ {0} {A = ℤ} (s14 0) s10 = Nat-cast-zero {0} ℤ ℤ_coded s15 in
+  let s17 = one-mul {0} ℤ ℤ_coded (inst_mul_zero_one_class_of_semiring {0} {α = ℤ} ⦃i1 = s12⦄).to_mul_one_class in
+  let s18 : RightDistribClass {0} ℤ ⦃i1 = Int-inst_mul⦄ ⦃i2 = Int-inst_add⦄ = Distrib-RightDistribClass {0}
+  ℤ (inst_distrib_of_semiring {0} {α = ℤ} ⦃i1 = s12⦄) in
+  let s19 = ℤ.of_nat 1 in
+  let s20 = Nat-cast-one {0} ℤ ℤ_coded s15 in
+  let s21 = Nat-cast-add {0} ℤ ℤ_coded s15 in
+  let s22 : ℤ = Int-neg s9 in
+  let s23 : SubtractionMonoid {0} ℤ = (AddCommGroup-to_division_add_comm_monoid {0} {G = ℤ} ⦃cG = ℤ_coded⦄
+  ⦃i1 = Int-inst_add_comm_group⦄).to_subtraction_monoid in
+  let s24 : ◌≡◌ {0} {A = ℤ} s22 s10 = coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s22 (neg-zero {0} ℤ ℤ_coded
+  (SubNegZeroMonoid-to_neg_zero_class {0} {G = ℤ} ⦃self = SubtractionMonoid-to_sub_neg_zero_monoid {0} {α = ℤ}
+  ⦃cα = ℤ_coded⦄ ⦃i1 = s23⦄⦄) i)) (λ i. Int-neg (s16 i)) in
+  let s25 = neg-mul {0} ℤ ℤ_coded Int-inst_mul (NonUnitalNonAssocRing-to_has_distrib_neg {0} {α = ℤ} ⦃cα = ℤ_coded⦄
+  ⦃i1 = (CommRing-to_non_unital_comm_ring {0} {α = ℤ} ⦃s = Int-inst_comm_ring⦄).to_non_unital_ring.to_non_unital_non_assoc_ring⦄) in
+  let s26 : ℤ = Int-neg s19 in
+  let s27 : SubNegMonoid {ℓu_1} α = s2.to_add_comm_group.to_add_group.to_sub_neg_monoid in
+  let s28 : AddMonoid {ℓu_1} α = s27.to_add_monoid in
+  let s29 : α = s28.to_zero.zero in
+  let s30 : AddGroupWithOne {ℓu_1} α = AddCommGroupWithOne-to_add_group_with_one {ℓu_1} {R = α} ⦃self = NonAssocRing-to_add_comm_group_with_one {ℓu_1}
+  {α = α} ⦃self = i1⦄⦄ in
+  let s31 : ◌≡◌ {ℓu_1} {A = α} (s1 s10) s29 = Int-cast-zero {ℓu_1} α cα s30 in
+  let s32 : α = s1 s9 in
+  let s33 : NonUnitalNonAssocSemiring {ℓu_1} α = NonUnitalNonAssocRing-to_non_unital_non_assoc_semiring {ℓu_1}
+  {α = α} ⦃self = s2⦄ in
+  let s34 : MulZeroClass {ℓu_1} α = NonUnitalNonAssocSemiring-to_mul_zero_class {ℓu_1} {α = α} ⦃self = s33⦄ in
+  let s35 : ◌≡◌ {ℓu_1} {A = α} s29 s29 = ≡ᵖ_elim {ℓu_1} α cα s29 s29 (coe 1 0 (i. El (eq_self {ℓu_1}
+  {α = α} s29 i)) ⊤ᵖ_intro) in
+  let s36 : Add {ℓu_1} α = s28.to_add in
+  let s37 : α → α → α = s36.add in
+  let s38 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  let s39 = Int-cast-nat_cast {ℓu_1} α cα s30 in
+  let s40 = one-mul {ℓu_1} α cα (NonAssocSemiring-to_mul_zero_one_class {ℓu_1} {α = α} ⦃self = NonAssocRing-to_non_assoc_semiring {ℓu_1}
+  {α = α} ⦃self = i1⦄⦄).to_mul_one_class in
+  let s41 : RightDistribClass {ℓu_1} α ⦃i1 = s3⦄ ⦃i2 = s36⦄ = Distrib-RightDistribClass {ℓu_1} α (NonUnitalNonAssocSemiring-to_distrib {ℓu_1}
+  {α = α} ⦃self = s33⦄) in
+  let s42 : α = i1.to_one.one in
+  let s43 : α = s1 s22 in
+  let s44 = Int-cast-neg {ℓu_1} α cα s30 in
+  let s45 : α → α = s27.to_neg.neg in
+  let s46 : HasDistribNeg {ℓu_1} α ⦃i1 = s3⦄ = NonUnitalNonAssocRing-to_has_distrib_neg {ℓu_1} {α = α}
+  ⦃cα = cα⦄ ⦃i1 = s2⦄ in
+  let s47 : α = s45 s42 in
+  let s48 = path-prop {ℓu_1} α cα s5 s6 in
+  ex_rec {0, 0, ℓu_1} ℕ (λ n1.
+  let s49 : ℤ = s8 n1 in
+  ◌∨₁◌ {0, 0} (◌≡◌ {0} {A = ℤ} m s49) (◌≡◌ {0} {A = ℤ} m (Int-neg s49))) s7 s48 (Int-eq_nat_or_neg
+  m) (λ m1 h.
+  let s49 : ℤ = s8 m1 in
+  or_rec {0, 0, ℓu_1} (◌≡◌ {0} {A = ℤ} m s49) (◌≡◌ {0} {A = ℤ} m (Int-neg s49)) s7 s48 h (λ h1. (coe 1 0 (i. (n1 : ℤ) →
+  ◌≡◌ {ℓu_1} {A = α} (s1 (Int-mul (h1 i) n1)) (s4 (s1 (h1 i)) (s1 n1))) (Nat-rec_aux {ℓu_1} {motive = λ m2.
+  let s50 : ℤ = s8 m2 in
+  (n1 : ℤ) → ◌≡◌ {ℓu_1} {A = α} (s1 (Int-mul s50 n1)) (s4 (s1 s50) (s1 n1))} (λ m2.
+  let s50 : ℤ = Int-mul s9 m2 in
+  let s51 : α = s1 m2 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} (s1 s50) (s31 i2)) (λ i2. s1
+  ((coe 0 1 (i3. ◌≡◌ {0} {A = ℤ} s50 (≡ᵖ_elim {0} ℤ ℤ_coded (Int-mul s10 m2) s10 (s13.zero_mul m2)
+  i3)) (λ i3. Int-mul (s16 i3) m2)) i2))) i) ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} (s4 s32 s51) (≡ᵖ_elim {ℓu_1}
+  α cα (s4 s29 s51) s29 (s34.zero_mul s51) i2)) (λ i2. s4 ((coe 0 1 (i3. ◌≡◌ {ℓu_1} {A = α} s32 (s31
+  i3)) (λ i3. s1 (s16 i3))) i2) s51)) i)) s35) (λ m2 ih x.
+  let s50 : ℤ = s8 (Nat-add m2 1) in
+  let s51 : ℤ = s8 m2 in
+  let s52 : α = s38 m2 in
+  let s53 : ℤ = s14 m2 in
+  let s54 : ℤ = s14 (Nat-add m2 1) in
+  let s55 : ◌≡◌ {0} {A = ℤ} s54 (Int-add s53 s19) = coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s54 (Int-add s53
+  (s20 i))) (s21 m2 1) in
+  let s56 : α = s1 s50 in
+  let s57 : ℤ = Int-mul s50 x in
+  let s58 : α = s1 s57 in
+  let s59 : α = s1 x in
+  let s60 : ℤ = Int-mul s53 x in
+  let s61 : α = s4 s56 s59 in
+  let s62 : α = s4 s52 s59 in
+  let s63 : α = s37 s62 s59 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} s58 (s37 ((let a : (n1 : ℤ) →
+  ◌≡◌ {ℓu_1} {A = α} (s1 (Int-mul s51 n1)) (s4 s52 (s1 n1)) = λ x1. coe 0 1 (i3. ◌≡◌ {ℓu_1} {A = α}
+  (s1 (Int-mul s51 x1)) (s4 (s39 m2 i3) (s1 x1))) (ih x1) in a) x i2) s59)) (coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α}
+  s58 (Int-cast-add {ℓu_1} α cα s30 s60 x i2)) (λ i2. s1 ((coe 0 1 (i3. ◌≡◌ {0} {A = ℤ} s57 (Int-add
+  s60 (s17 x i3))) (coe 0 1 (i3. ◌≡◌ {0} {A = ℤ} s57 (add-mul {0} ℤ ℤ_coded Int-inst_mul Int-inst_add
+  s18 s53 s19 x i3)) (λ i3. Int-mul (s55 i3) x))) i2)))) i) ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} s61 (s37
+  s62 (s40 s59 i2))) (coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} s61 (add-mul {ℓu_1} α cα s3 s36 s41 s52 s42 s59
+  i2)) (λ i2. s4 ((coe 0 1 (i3. ◌≡◌ {ℓu_1} {A = α} s56 (s37 (s39 m2 i3) (Int-cast-one {ℓu_1} α cα
+  s30 i3))) (coe 0 1 (i3. ◌≡◌ {ℓu_1} {A = α} s56 (Int-cast-add {ℓu_1} α cα s30 s53 s19 i3)) (λ i3. s1
+  (s55 i3)))) i2) s59))) i)) (≡ᵖ_elim {ℓu_1} α cα s63 s63 (coe 1 0 (i. El (eq_self {ℓu_1} {α = α} s63
+  i)) ⊤ᵖ_intro))) m1)) n) (λ h1. (coe 1 0 (i. (n1 : ℤ) → ◌≡◌ {ℓu_1} {A = α} (s1 (Int-mul (h1 i)
+  n1)) (s4 (s1 (h1 i)) (s1 n1))) (Nat-rec_aux {ℓu_1} {motive = λ m2.
+  let s50 : ℤ = Int-neg (s8 m2) in
+  (n1 : ℤ) → ◌≡◌ {ℓu_1} {A = α} (s1 (Int-mul s50 n1)) (s4 (s1 s50) (s1 n1))} (λ m2.
+  let s50 : ℤ = Int-mul s22 m2 in
+  let s51 : α = s1 m2 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} (s1 s50) (s31 i2)) (λ i2. s1
+  ((coe 0 1 (i3. ◌≡◌ {0} {A = ℤ} s50 (≡ᵖ_elim {0} ℤ ℤ_coded (Int-mul s10 m2) s10 (s13.zero_mul m2)
+  i3)) (λ i3. Int-mul (s24 i3) m2)) i2))) i) ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} (s4 s43 s51) (≡ᵖ_elim {ℓu_1}
+  α cα (s4 s29 s51) s29 (s34.zero_mul s51) i2)) (λ i2. s4 ((coe 0 1 (i3. ◌≡◌ {ℓu_1} {A = α} s43 (s31
+  i3)) (λ i3. s1 (s24 i3))) i2) s51)) i)) s35) (λ m2 ih x.
+  let s50 : ℤ = Int-neg (s8 (Nat-add m2 1)) in
+  let s51 : ℤ = s14 m2 in
+  let s52 : ℤ = s8 m2 in
+  let s53 : α = s38 m2 in
+  let s54 : ℤ = Int-neg s52 in
+  let s55 : α = s1 s54 in
+  let s56 : ℤ = Int-neg s51 in
+  let s57 : ◌≡◌ {0} {A = ℤ} s50 (Int-add s26 s56) = coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s50 (neg-add_rev {0}
+  ℤ ℤ_coded s23 s51 s19 i)) (λ i. Int-neg ((coe 0 1 (i2. ◌≡◌ {0} {A = ℤ} (s14 (Nat-add m2 1)) (Int-add
+  s51 (s20 i2))) (s21 m2 1)) i)) in
+  let s58 : α = s1 s50 in
+  let s59 : ℤ = Int-mul s50 x in
+  let s60 : α = s1 s59 in
+  let s61 : ℤ = Int-mul s51 x in
+  let s62 : ℤ = Int-neg s61 in
+  let s63 : α = s1 x in
+  let s64 : α = s4 s58 s63 in
+  let s65 : α = s37 (s45 s63) (s45 (s4 s53 s63)) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} s60 (s37 (s44 x i2) ((coe 0 1 (i3. ◌≡◌ {ℓu_1}
+  {A = α} (s1 s62) (s45 ((let a : (n1 : ℤ) → ◌≡◌ {ℓu_1} {A = α} (s1 (Int-mul s52 n1)) (s4 s53 (s1
+  n1)) = λ x1.
+  let s66 : ℤ = Int-mul s52 x1 in
+  let s67 : α = s1 s66 in
+  let s68 : α = s1 x1 in
+  let s69 : α = s4 s53 s68 in
+  let s70 : α = s1 (Int-mul s54 x1) in
+  let s71 : α = s4 s55 s68 in
+  ≡ᵖ_elim {ℓu_1} α cα s67 s69 (coe 0 1 (i4. El (neg_inj-simp_1 {ℓu_1} α cα s46.to_involutive_neg s67
+  s69 i4)) (coe 0 1 (i4. El (Eqᵖ {ℓu_1} α ((coe 0 1 (i5. ◌≡◌ {ℓu_1} {A = α} s70 (s44 s66 i5)) (λ i5. s1
+  (s25 s52 x1 i5))) i4) ((coe 0 1 (i5. ◌≡◌ {ℓu_1} {A = α} s71 (neg-mul {ℓu_1} α cα s3 s46 s53 s68 i5))
+  (λ i5. s4 ((coe 0 1 (i6. ◌≡◌ {ℓu_1} {A = α} s55 (s45 (s39 m2 i6))) (s44 s52)) i5) s68)) i4))) (≡ᵖ_intro {ℓu_1}
+  α s70 s71 (ih x1)))) in a) x i3))) (s44 s61)) i2))) (coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} s60 (Int-cast-add {ℓu_1}
+  α cα s30 (Int-neg x) s62 i2)) (λ i2. s1 ((coe 0 1 (i3. ◌≡◌ {0} {A = ℤ} s59 (Int-add ((coe 0 1 (i4. ◌≡◌ {0}
+  {A = ℤ} (Int-mul s26 x) (Int-neg (s17 x i4))) (s25 s19 x)) i3) (s25 s51 x i3))) (coe 0 1 (i3. ◌≡◌ {0}
+  {A = ℤ} s59 (add-mul {0} ℤ ℤ_coded Int-inst_mul Int-inst_add s18 s26 s56 x i3)) (λ i3. Int-mul (s57 i3)
+  x))) i2)))) i) ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} s64 (s37 ((coe 0 1 (i3. ◌≡◌ {ℓu_1} {A = α}
+  (s4 s47 s63) (s45 (s40 s63 i3))) (neg-mul {ℓu_1} α cα s3 s46 s42 s63)) i2) (neg-mul {ℓu_1} α cα s3 s46
+  s53 s63 i2))) (coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} s64 (add-mul {ℓu_1} α cα s3 s36 s41 s47 (s45 s53)
+  s63 i2)) (λ i2. s4 ((coe 0 1 (i3. ◌≡◌ {ℓu_1} {A = α} s58 (s37 ((coe 0 1 (i4. ◌≡◌ {ℓu_1} {A = α}
+  (s1 s26) (s45 (Int-cast-one {ℓu_1} α cα s30 i4))) (s44 s19)) i3) ((coe 0 1 (i4. ◌≡◌ {ℓu_1} {A = α}
+  (s1 s56) (s45 (s39 m2 i4))) (s44 s51)) i3))) (coe 0 1 (i3. ◌≡◌ {ℓu_1} {A = α} s58 (Int-cast-add {ℓu_1}
+  α cα s30 s26 s56 i3)) (λ i3. s1 (s57 i3)))) i2) s63))) i)) (≡ᵖ_elim {ℓu_1} α cα s65 s65 (coe 1 0 (i. El
+  (eq_self {ℓu_1} {α = α} s65 i)) ⊤ᵖ_intro))) m1)) n))

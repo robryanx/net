@@ -1,0 +1,53 @@
+from Dalek.Base.Explicit use Eqᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Lemmas use Eq-symm, congr_arg
+from Dalek.Base.Logic use Allᵖ
+from Dalek.Base.Prop use El, Ω
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Injectiveᵖ {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} (f : α → β) → Ω
+Injectiveᵖ {α} {β} f = Allᵖ {ℓu_1} α (λ a₁. Allᵖ {ℓu_1} α (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_2}
+  β (f a₁) (f a₂))) (λ _. Eqᵖ {ℓu_1} α a₁ a₂)))
+
+pub record Injective {ℓu_1 ℓu_2} {α : Type ℓu_1} {β : Type ℓu_2} (f : α → β) : Type 0 where
+  pub out : El (Injectiveᵖ {ℓu_1, ℓu_2} {α = α} {β = β} f)
+
+abbrev pub Injective-eq_iff {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (f : α → β) → (I : Injective {ℓu_1, ℓu_2} {α = α} {β = β} f) → (a : α) → (b : α) → ◌↔◌ {ℓu_2, ℓu_1}
+    (◌≡◌ {ℓu_2} {A = β} (f a) (f b)) (◌≡◌ {ℓu_1} {A = α} a b)
+Injective-eq_iff = λ α. λ cα. λ β. λ f. λ I. λ a. λ b. (λ a1. ≡ᵖ_elim {ℓu_1} α cα a b (∀ᵖ_elim {0}
+  (El (Eqᵖ {ℓu_2} β (f a) (f b))) (λ _. Eqᵖ {ℓu_1} α a b) (∀ᵖ_elim {ℓu_1} α (λ b1. Allᵖ {0}
+  (El (Eqᵖ {ℓu_2} β (f a) (f b1))) (λ _. Eqᵖ {ℓu_1} α a b1)) (∀ᵖ_elim {ℓu_1} α (λ a₁. Allᵖ {ℓu_1}
+  α (λ a2. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f a₁) (f a2))) (λ _. Eqᵖ {ℓu_1} α a₁ a2))) I.out a) b)
+  (≡ᵖ_intro {ℓu_2} β (f a) (f b) a1)), congr_arg {ℓu_1, ℓu_2} {α = α} {β = β} {a₁ = a} {a₂ = b}
+  f)
+
+abbrev pub LeftInverseᵖ {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} (g : β → α) (f : α → β) →
+    Ω
+LeftInverseᵖ {α} {β} g f = Allᵖ {ℓu_1} α (λ x. Eqᵖ {ℓu_1} α (g (f x)) x)
+
+pub record LeftInverse {ℓu_1 ℓu_2} {α : Type ℓu_1} {β : Type ℓu_2} (g : β → α) (f : α → β) : Type 0 where
+  pub out : El (LeftInverseᵖ {ℓu_1, ℓu_2} {α = α} {β = β} g f)
+
+abbrev pub Injective-eq_iff' {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (f : α → β) → (I : Injective {ℓu_1, ℓu_2} {α = α} {β = β} f) → (a : α) → (b : α) →
+    let s1 = ◌≡◌ {ℓu_1} {A = α} a b in
+    (c : β) → (h : ◌≡◌ {ℓu_2} {A = β} (f b) c) → ◌↔◌ {ℓu_2, ℓu_1} (◌≡◌ {ℓu_2} {A = β}
+    (f a) c) s1
+Injective-eq_iff' = λ α. λ cα. λ β. λ f. λ I. λ a. λ b.
+  let s1 = ◌≡◌ {ℓu_1} {A = α} a b in
+  λ c. λ h. coe 0 1 (i. ◌↔◌ {ℓu_2, ℓu_1} (◌≡◌ {ℓu_2} {A = β} (f a) (h i)) s1) (Injective-eq_iff {ℓu_1, ℓu_2}
+  α cα β f I a b)
+
+abbrev pub LeftInverse-injective {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (g : β → α) → (f : α → β) → (a : LeftInverse {ℓu_1, ℓu_2} {α = α}
+    {β = β} g f) → Injective {ℓu_1, ℓu_2} {α = α} {β = β} f
+LeftInverse-injective = λ α. λ cα. λ β. λ cβ. λ g. λ f. λ a. record { out = ∀ᵖ_intro {ℓu_1} α
+  (λ x. Allᵖ {ℓu_1} α (λ a1. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f x) (f a1))) (λ _. Eqᵖ {ℓu_1} α x
+  a1))) (λ a1. ∀ᵖ_intro {ℓu_1} α (λ b. Allᵖ {0} (El (Eqᵖ {ℓu_2} β (f a1) (f b))) (λ _. Eqᵖ {ℓu_1}
+  α a1 b)) (λ b. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_2} β (f a1) (f b))) (λ _. Eqᵖ {ℓu_1} α a1 b) (λ faeqfb. coe 0 1 (i. El
+  (Eqᵖ {ℓu_1} α a1 (≡ᵖ_elim {ℓu_1} α cα (g (f b)) b (∀ᵖ_elim {ℓu_1} α (λ x. Eqᵖ {ℓu_1}
+  α (g (f x)) x) a.out b) i))) (coe 0 1 (i. El (Eqᵖ {ℓu_1} α a1 (g (≡ᵖ_elim {ℓu_2} β cβ (f a1) (f
+  b) faeqfb i)))) (≡ᵖ_intro {ℓu_1} α a1 (g (f a1)) (Eq-symm {ℓu_1} {α = α} {a = g (f a1)} {b = a1} (≡ᵖ_elim {ℓu_1}
+  α cα (g (f a1)) a1 (∀ᵖ_elim {ℓu_1} α (λ x. Eqᵖ {ℓu_1} α (g (f x)) x) a.out a1)))))))) }

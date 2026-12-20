@@ -1,0 +1,88 @@
+-- Written for net, by hand: not made by the translator.
+-- dalek's field lemmas (NetField) are stated with Lean's operations on ℕ, as
+-- the translator renders them. These restate them with antt's native ones,
+-- which are what a Rattle contract's `+`, `*`, `^`, `/` and `%` mean, so a
+-- Rattle proof can use them as they stand.
+from Prim.Native.Nat use ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌
+from Dalek.Base.Data use ℕ
+from Dalek.Base.Nat use Nat-add, Nat-div, Nat-mul, Nat-pow
+from Dalek.Base.NatLaws use Nat-add_native, Nat-mul_native, Nat-pow_native
+from Dalek.Init.Prelude use Nat-mod
+from Dalek.Init.Data.Nat.Div.Basic use Nat-mod_core-eq-mod
+from Dalek.Curve25519.Basic use curve25519-p, curve25519-p-nat_eq
+from Dalek.NetField use carry_chain_mod_p, mul-coeffs-mod_p
+use native.Nat as L
+from std.Path use subst, sym, ◌∙◌, ◌≡◌
+
+-- The field's prime, 2^255 - 19.
+abbrev pub p : ℕ
+p = 2 ^ 255 - 19
+
+abbrev Op : Type 0
+Op = ℕ → ℕ → ℕ
+
+add-path : Nat-add ≡ (λ a b. a + b)
+add-path = λ i a b. (Nat-add_native a b ∙ L.add_comm b a) i
+
+mul-path : Nat-mul ≡ (λ a b. a * b)
+mul-path = λ i a b. (Nat-mul_native a b ∙ L.mul_comm b a) i
+
+pow-path : Nat-pow ≡ (λ a b. a ^ b)
+pow-path = λ i a b. Nat-pow_native a b i
+
+mod-path : Nat-mod ≡ (λ a b. a % b)
+mod-path = λ i a b. sym (Nat-mod_core-eq-mod a b) i
+
+p-path : curve25519-p ≡ p
+p-path = curve25519-p-nat_eq
+
+-- A number from five limbs of 51 bits.
+abbrev pub value : (add mul pow : Op) (x0 x1 x2 x3 x4 : ℕ) → ℕ
+value add mul pow x0 x1 x2 x3 x4 =
+  add (add (add (add x0 (mul (pow 2 51) x1)) (mul (pow 2 102) x2)) (mul (pow 2 153) x3)) (mul (pow 2 204) x4)
+
+-- The statement of `mul-coeffs-mod_p`, for any operations.
+abbrev MulCoeffs : (add mul pow md : Op) (q : ℕ) → Type 0
+MulCoeffs add mul pow md q =
+  (a0 a1 a2 a3 a4 b0 b1 b2 b3 b4 c0 c1 c2 c3 c4 : ℕ) →
+  c0 ≡ add (mul a0 b0) (mul 19 (add (add (add (mul a4 b1) (mul a3 b2)) (mul a2 b3)) (mul a1 b4))) →
+  c1 ≡ add (add (mul a1 b0) (mul a0 b1)) (mul 19 (add (add (mul a4 b2) (mul a3 b3)) (mul a2 b4))) →
+  c2 ≡ add (add (add (mul a2 b0) (mul a1 b1)) (mul a0 b2)) (mul 19 (add (mul a4 b3) (mul a3 b4))) →
+  c3 ≡ add (add (add (add (mul a3 b0) (mul a2 b1)) (mul a1 b2)) (mul a0 b3)) (mul 19 (mul a4 b4)) →
+  c4 ≡ add (add (add (add (mul a4 b0) (mul a3 b1)) (mul a2 b2)) (mul a1 b3)) (mul a0 b4) →
+  md (value add mul pow c0 c1 c2 c3 c4) q
+    ≡ md (mul (value add mul pow a0 a1 a2 a3 a4) (value add mul pow b0 b1 b2 b3 b4)) q
+
+-- The schoolbook product of two numbers of five limbs, with what is above 2^255
+-- folded back times 19, is the same number modulo p.
+pub mul_coeffs : MulCoeffs (λ a b. a + b) (λ a b. a * b) (λ a b. a ^ b) (λ a b. a % b) p
+mul_coeffs =
+  subst (λ q. MulCoeffs (λ a b. a + b) (λ a b. a * b) (λ a b. a ^ b) (λ a b. a % b) q) p-path
+  (subst (λ m. MulCoeffs (λ a b. a + b) (λ a b. a * b) (λ a b. a ^ b) m curve25519-p) mod-path
+  (subst (λ w. MulCoeffs (λ a b. a + b) (λ a b. a * b) w Nat-mod curve25519-p) pow-path
+  (subst (λ m. MulCoeffs (λ a b. a + b) m Nat-pow Nat-mod curve25519-p) mul-path
+  (subst (λ a. MulCoeffs a Nat-mul Nat-pow Nat-mod curve25519-p) add-path
+  mul-coeffs-mod_p))))
+
+-- The carry chain's statement, for any operations.
+abbrev CarryChain : (add mul pow md div : Op) (q : ℕ) → Type 0
+CarryChain add mul pow md div q =
+  (c0 c1 c2 c3 c4 r0 r1 r2 r3 r4 : ℕ) →
+  r2 ≡ md (add c2 (div (add c1 (div c0 (pow 2 51))) (pow 2 51))) (pow 2 51) →
+  r3 ≡ md (add c3 (div (add c2 (div (add c1 (div c0 (pow 2 51))) (pow 2 51))) (pow 2 51))) (pow 2 51) →
+  r4 ≡ md (add c4 (div (add c3 (div (add c2 (div (add c1 (div c0 (pow 2 51))) (pow 2 51))) (pow 2 51))) (pow 2 51))) (pow 2 51) →
+  add r0 (mul (pow 2 51) r1)
+    ≡ add (add (md c0 (pow 2 51)) (mul (pow 2 51) (md (add c1 (div c0 (pow 2 51))) (pow 2 51))))
+        (mul 19 (div (add c4 (div (add c3 (div (add c2 (div (add c1 (div c0 (pow 2 51))) (pow 2 51))) (pow 2 51))) (pow 2 51))) (pow 2 51))) →
+  md (value add mul pow r0 r1 r2 r3 r4) q ≡ md (value add mul pow c0 c1 c2 c3 c4) q
+
+-- Carrying five coefficients into limbs of 51 bits, and folding the last carry
+-- back times 19, keeps the number the same modulo p.
+pub carry_chain : CarryChain (λ a b. a + b) (λ a b. a * b) (λ a b. a ^ b) (λ a b. a % b) (λ a b. a / b) p
+carry_chain =
+  subst (λ q. CarryChain (λ a b. a + b) (λ a b. a * b) (λ a b. a ^ b) (λ a b. a % b) (λ a b. a / b) q) p-path
+  (subst (λ m. CarryChain (λ a b. a + b) (λ a b. a * b) (λ a b. a ^ b) m Nat-div curve25519-p) mod-path
+  (subst (λ w. CarryChain (λ a b. a + b) (λ a b. a * b) w Nat-mod Nat-div curve25519-p) pow-path
+  (subst (λ m. CarryChain (λ a b. a + b) m Nat-pow Nat-mod Nat-div curve25519-p) mul-path
+  (subst (λ a. CarryChain a Nat-mul Nat-pow Nat-mod Nat-div curve25519-p) add-path
+  carry_chain_mod_p))))

@@ -1,0 +1,72 @@
+from Dalek.Base.Data use suc, ℕ
+from Dalek.Base.Nat use Nat-add, Nat-mul, Nat-sub
+from Dalek.Base.Notation use Add, Mul, Neg, OfNat, ◌<◌
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Data.Nat.Basic use Nat-pos_of_NeZero
+from Dalek.Init.Data.NeZero use NeZero
+from Dalek.Init.Data.Zero use closed-0b6aa586508d
+from Dalek.Init.Prelude use Fin, Nat-cases_on, Nat-lt_of_le_of_lt, Nat-lt_trans, Nat-mod, Nat-mod-lt, Nat-zero-le, Nat-zero-lt-succ, inst_lt_nat
+
+abbrev pub Fin-mlt-match_1_1 : (n : ℕ) (motive : (x : ℕ) → El ((inst_lt_nat).lt x n) → Ω) (x : ℕ) (x' : ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ x n) (h_1 : (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 n) → El (motive
+    0 h.out)) (h_2 : (x1 : ℕ) → (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ (Nat-add x1 1) n) → El (motive
+    (suc x1) h.out)) → El (motive x x'.out)
+Fin-mlt-match_1_1 n motive x x' h_1 h_2 = Nat-cases_on {0} {motive = λ x1. (x'1 : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+  x1 n) → El (motive x1 x'1.out)} x h_1 h_2 x'
+
+abbrev pub Fin-mlt :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (n : ℕ) → (b : ℕ) →
+    let s2 = s1 (Nat-mod b n) n in
+    (a : ℕ) → (a' : s1 a n) → s2
+Fin-mlt =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ n. λ b.
+  let s2 = s1 (Nat-mod b n) n in
+  λ a. λ a'.
+  let s3 : s1 0 n → s2 = Nat-mod-lt b n in
+  record { out = Fin-mlt-match_1_1 n (λ _ _. (inst_lt_nat).lt (Nat-mod b n) n) a a' (λ h. (s3 h).out) (λ a1 h. (s3
+  (Nat-lt_trans 0 (suc a1) n (Nat-zero-lt-succ a1) h)).out) }
+
+abbrev pub Fin-sub-proof_1 : (n a : ℕ) (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ a n) (b : ℕ) → ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ (Nat-mod (Nat-add (Nat-sub n b) a) n) n
+Fin-sub-proof_1 n a h b = Fin-mlt n (Nat-add (Nat-sub n b) a) a h
+
+abbrev pub Fin-sub : {n : ℕ} (a a' : Fin n) → Fin n
+Fin-sub {n} a a' = record { val = Nat-mod (Nat-add (Nat-sub n a'.val) a.val) n; is_lt = Fin-sub-proof_1 n a.val
+  a.is_lt a'.val }
+
+abbrev pub Fin-pos : (n : ℕ) (i : Fin n) → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 n
+Fin-pos n i = Nat-lt_of_le_of_lt 0 i.val n (Nat-zero-le i.val) i.is_lt
+
+abbrev pub Fin-neg : (n : ℕ) → Neg {0} (Fin n)
+Fin-neg n = record { neg = λ a. record { val = Nat-mod (Nat-sub n a.val) n; is_lt = Nat-mod-lt (Nat-sub n a.val)
+  n (Fin-pos n a) } }
+
+abbrev pub Fin-add-proof_3 : (n a : ℕ) (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ a n) (b : ℕ) → ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ (Nat-mod (Nat-add a b) n) n
+Fin-add-proof_3 n a h b = Fin-mlt n (Nat-add a b) a h
+
+abbrev pub Fin-add : {n : ℕ} (a a' : Fin n) → Fin n
+Fin-add {n} a a' = record { val = Nat-mod (Nat-add a.val a'.val) n; is_lt = Fin-add-proof_3 n a.val a.is_lt a'.val }
+
+abbrev pub Fin-inst_add : {n : ℕ} → Add {0} (Fin n)
+Fin-inst_add {n} = record { add = Fin-add {n = n} }
+
+abbrev pub Fin-mul-proof_1 : (n a : ℕ) (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ a n) (b : ℕ) → ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ (Nat-mod (Nat-mul a b) n) n
+Fin-mul-proof_1 n a h b = Fin-mlt n (Nat-mul a b) a h
+
+abbrev pub Fin-mul : {n : ℕ} (a a' : Fin n) → Fin n
+Fin-mul {n} a a' = record { val = Nat-mod (Nat-mul a.val a'.val) n; is_lt = Fin-mul-proof_1 n a.val a.is_lt a'.val }
+
+abbrev pub Fin-inst_mul : {n : ℕ} → Mul {0} (Fin n)
+Fin-inst_mul {n} = record { mul = Fin-mul {n = n} }
+
+abbrev pub Fin-of_nat : (n : ℕ) ⦃i1 : NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ n⦄ (a : ℕ) →
+    Fin n
+Fin-of_nat n ⦃i1⦄ a = record { val = Nat-mod a n; is_lt = Nat-mod-lt a n (Nat-pos_of_NeZero n i1) }
+
+abbrev pub Fin-inst_of_nat : {n : ℕ} ⦃i1 : NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ n⦄ {i : ℕ} →
+    OfNat {0} (Fin n) i
+Fin-inst_of_nat {n} ⦃i1⦄ {i} = record { of_nat = Fin-of_nat n ⦃i1 = i1⦄ i }

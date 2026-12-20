@@ -1,0 +1,27 @@
+from Dalek.Base.Data use suc, zero, ℕ
+from Dalek.Base.Explicit use Π_coded'
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Notation use Add, OfNat, One, Zero
+from Dalek.Init.Prelude use Nat-Below, PProd, PUnit-unit, inst_of_nat_nat
+
+abbrev pub Zero-of_of_nat0 {ℓu_1} : {α : Type ℓu_1} ⦃i1 : OfNat {ℓu_1} α 0⦄ → Zero {ℓu_1} α
+Zero-of_of_nat0 {α} ⦃i1⦄ = record { zero = i1.of_nat }
+
+abbrev pub closed-0b6aa586508d : Zero {0} ℕ
+closed-0b6aa586508d = Zero-of_of_nat0 {0} {α = ℕ} ⦃i1 = inst_of_nat_nat 0⦄
+
+abbrev pub One-of_of_nat1 {ℓu_1} : {α : Type ℓu_1} ⦃i1 : OfNat {ℓu_1} α 1⦄ → One {ℓu_1} α
+One-of_of_nat1 {α} ⦃i1⦄ = record { one = i1.of_nat }
+
+abbrev pub One-to_of_nat1 {ℓu_1} : {α : Type ℓu_1} ⦃i1 : One {ℓu_1} α⦄ → OfNat {ℓu_1} α 1
+One-to_of_nat1 {α} ⦃i1⦄ = record { of_nat = i1.one }
+
+abbrev pub Zero-to_of_nat0 {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Zero {ℓu_1} α⦄ → OfNat {ℓu_1} α 0
+Zero-to_of_nat0 {α} ⦃i1⦄ = record { of_nat = i1.zero }
+
+abbrev pub nsmul_rec {ℓu_1} : {M : Type ℓu_1} ⦃cM : Coded {ℓu_1} M⦄ ⦃i1 : Zero {ℓu_1} M⦄ ⦃i2 : Add {ℓu_1}
+    M⦄ (a : ℕ) (a' : M) → M
+nsmul_rec {M} ⦃cM⦄ ⦃i1⦄ ⦃i2⦄ a a' = (elim a as (λ t. PProd {ℓu_1, ℓu_1} (M → M) (Nat-Below {ℓu_1}
+  {motive = λ _. M → M} ⦃cmotive = λ _. Π_coded' {ℓu_1, ℓu_1} M (λ _. M) cM (λ _. cM)⦄ t)) [ zero ↦ record {
+  fst = λ _. i1.zero; snd = PUnit-unit {ℓu_1} } | suc (t → n_ih) ↦ record { fst = λ x. i2.add (n_ih.fst
+  x) x; snd = n_ih } ]).fst a'

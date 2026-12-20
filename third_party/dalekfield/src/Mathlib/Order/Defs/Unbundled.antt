@@ -1,0 +1,31 @@
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Core use Std-Refl, Std-Symm
+from Dalek.Init.Prelude use Trans-ˢˢ⁰ˢˢˢ
+
+pub record IsTrans {ℓu_1} (α : Type ℓu_1) (r : α → α → Ω) : Type ℓu_1 where
+  pub trans : (a : α) → (b : α) → (c : α) → El (r a b) → El (r b c) → El (r a c)
+
+abbrev pub IsTrans-mk {ℓu_1} : {α : Type ℓu_1} {r : α → α → Ω} (trans : (a : α) → (b : α) → (c : α) →
+    El (r a b) → El (r b c) → El (r a c)) → IsTrans {ℓu_1} α r
+IsTrans-mk {α} {r} trans = record { trans = trans }
+
+pub record IsPreorder {ℓu_1} (α : Type ℓu_1) (r : α → α → Ω) : Type ℓu_1 where
+  pub to_refl : Std-Refl {ℓu_1} {α = α} r
+  pub to_is_trans : IsTrans {ℓu_1} α r
+
+abbrev pub IsPreorder-mk {ℓu_1} : {α : Type ℓu_1} {r : α → α → Ω} ⦃toRefl : Std-Refl {ℓu_1} {α = α}
+    r⦄ ⦃toIsTrans : IsTrans {ℓu_1} α r⦄ → IsPreorder {ℓu_1} α r
+IsPreorder-mk {α} {r} ⦃toRefl⦄ ⦃toIsTrans⦄ = record { to_refl = toRefl; to_is_trans = toIsTrans }
+
+pub record IsEquiv {ℓu_1} (α : Type ℓu_1) (r : α → α → Ω) : Type ℓu_1 where
+  pub to_is_preorder : IsPreorder {ℓu_1} α r
+  pub to_symm : Std-Symm {ℓu_1} {α = α} r
+
+abbrev pub IsEquiv-mk {ℓu_1} : {α : Type ℓu_1} {r : α → α → Ω} ⦃toIsPreorder : IsPreorder {ℓu_1}
+    α r⦄ ⦃toSymm : Std-Symm {ℓu_1} {α = α} r⦄ → IsEquiv {ℓu_1} α r
+IsEquiv-mk {α} {r} ⦃toIsPreorder⦄ ⦃toSymm⦄ = record { to_is_preorder = toIsPreorder; to_symm = toSymm }
+
+abbrev pub inst_trans_of_is_trans {ℓu_1} : {α : Type ℓu_1} {r : α → α → Ω} ⦃i1 : IsTrans {ℓu_1}
+    α r⦄ → Trans-ˢˢ⁰ˢˢˢ {0, 0, ℓu_1, ℓu_1, ℓu_1} {α = α} {β = α} {γ = α} (λ a a1. El (r
+    a a1)) (λ a a1. El (r a a1)) r
+inst_trans_of_is_trans {α} {r} ⦃i1⦄ = record { trans = i1.trans }

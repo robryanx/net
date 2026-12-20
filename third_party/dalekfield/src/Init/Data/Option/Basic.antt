@@ -1,0 +1,18 @@
+from Dalek.Base.Data use Bool, true
+from Dalek.Init.Prelude use Option, Option-none-con, Option-some-con
+
+abbrev pub Option-bind {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} (a : Option {ℓu_1} α) (a' : α →
+    Option {ℓu_2} β) → Option {ℓu_2} β
+Option-bind {α} {β} a a' = elim a as (λ _. Option {ℓu_2} β) [ Option-none-con ↦ Option-none-con | Option-some-con a1 ↦ a'
+  a1 ]
+
+abbrev pub Option-merge {ℓu_1} : {α : Type ℓu_1} (fn : α → α → α) (a a' : Option {ℓu_1} α) → Option {ℓu_1}
+    α
+Option-merge {α} fn a a' =
+  let s1 = Option {ℓu_1} α in
+  elim a as (λ _. s1) [ Option-none-con ↦ elim a' as (λ _. s1) [ Option-none-con ↦ Option-none-con | Option-some-con val ↦ Option-some-con
+  val ] | Option-some-con val ↦ elim a' as (λ _. s1) [ Option-none-con ↦ Option-some-con val | Option-some-con val1 ↦ Option-some-con
+  (fn val val1) ] ]
+
+abbrev pub Option-all {ℓu_1} : {α : Type ℓu_1} (p : α → Bool) (a : Option {ℓu_1} α) → Bool
+Option-all {α} p a = elim a as (λ _. Bool) [ Option-none-con ↦ true | Option-some-con a1 ↦ p a1 ]

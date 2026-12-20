@@ -1,0 +1,26 @@
+from Dalek.Base.Data use ℕ
+from Dalek.Base.Explicit use Eqᵖ, Existsᵖ, ≡ᵖ_intro
+from Dalek.Base.Int use ℤ
+from Dalek.Base.Prop use El, Ω
+from Dalek.Base.Short use ∃ᵖ_of
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Int.Basic use Int-inst_le_int, Int-nat_abs, inst_nat_cast_int
+from Dalek.Init.Data.Int.Order use Int-nat_abs_of_nonneg
+
+pub record CanLift {ℓu_1 ℓu_2} (α : Type ℓu_1) (β : Type ℓu_2) (coe' : β → α) (cond : α → Ω) : Type ℓu_1 where
+  pub prf : (x : α) → El (cond x) → El (Existsᵖ {ℓu_2} β (λ y. Eqᵖ {ℓu_1} α (coe' y) x))
+
+abbrev pub CanLift-mk {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} {coe' : β → α} {cond : α →
+    Ω} (prf' : (x : α) → El (cond x) → El (Existsᵖ {ℓu_2} β (λ y. Eqᵖ {ℓu_1} α (coe' y) x))) →
+    CanLift {ℓu_1, ℓu_2} α β coe' cond
+CanLift-mk {α} {β} {coe'} {cond} prf' = record { prf = prf' }
+
+abbrev pub inst_can_lift_int_nat_cast_le_of_nat :
+    let s1 : ℕ → ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    let s2 : ℤ → Ω = (Int-inst_le_int).le (ℤ.of_nat 0) in
+    CanLift {0, 0} ℤ ℕ s1 s2
+inst_can_lift_int_nat_cast_le_of_nat =
+  let s1 : ℕ → ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s2 : ℤ → Ω = (Int-inst_le_int).le (ℤ.of_nat 0) in
+  CanLift-mk {0, 0} {α = ℤ} {β = ℕ} {coe' = s1} {cond = s2} (λ n hn. ∃ᵖ_of {0} ℕ (λ y. Eqᵖ {0} ℤ
+  (s1 y) n) (Int-nat_abs n) (≡ᵖ_intro {0} ℤ (s1 (Int-nat_abs n)) n (Int-nat_abs_of_nonneg n (record { out = hn }))))

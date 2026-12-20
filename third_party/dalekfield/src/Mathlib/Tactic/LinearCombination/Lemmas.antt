@@ -1,0 +1,28 @@
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Notation use Add, Mul
+from Dalek.Mathlib.Algebra.Group.Basic use sub-eq-zero
+from Dalek.Mathlib.Algebra.Group.Defs use AddGroup
+from Dalek.Mathlib.Algebra.Group.Semigroup use IsRightCancelAdd, add_right_cancel
+from std.Path use ◌≡◌
+
+abbrev pub mul-const-eq {ℓu_1} : (α : Type ℓu_1) (b c : α) (i1 : Mul {ℓu_1} α) (p : ◌≡◌ {ℓu_1}
+    {A = α} b c) (a : α) → ◌≡◌ {ℓu_1} {A = α} (i1.mul a b) (i1.mul a c)
+mul-const-eq α b c i1 p a = λ i. i1.mul a (p i)
+
+abbrev pub eq_of_eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (a' : α) → (b : α) →
+    (b' : α) → (i1 : Add {ℓu_1} α) → (i2 : IsRightCancelAdd {ℓu_1} α ⦃i1 = i1⦄) → (p : ◌≡◌ {ℓu_1}
+    {A = α} a b) → (H' : ◌≡◌ {ℓu_1} {A = α} (i1.add a' b) (i1.add b' a)) → ◌≡◌ {ℓu_1} {A = α}
+    a' b'
+eq_of_eq = λ α. λ cα. λ a. λ a'. λ b. λ b'. λ i1. λ i2. λ p. λ H'. add_right_cancel {ℓu_1} α cα
+  i1 i2 a' b b' (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} (i1.add a' b) (i1.add b' (p i))) H')
+
+abbrev pub add-eq-eq {ℓu_1} : (α : Type ℓu_1) (a₁ a₂ b₁ b₂ : α) (i1 : Add {ℓu_1} α) (p₁ : ◌≡◌ {ℓu_1}
+    {A = α} a₁ b₁) (p₂ : ◌≡◌ {ℓu_1} {A = α} a₂ b₂) → ◌≡◌ {ℓu_1} {A = α} (i1.add a₁
+    a₂) (i1.add b₁ b₂)
+add-eq-eq α a₁ a₂ b₁ b₂ i1 p₁ p₂ = coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} (i1.add a₁ a₂) (i1.add
+  (p₁ i) b₂)) (λ i. i1.add a₁ (p₂ i))
+
+abbrev pub eq_rearrange {ℓu_3} : (G : Type ℓu_3) (cG : Coded {ℓu_3} G) (i1 : AddGroup {ℓu_3} G) (a b : G)
+    (a' : ◌≡◌ {ℓu_3} {A = G} (i1.to_sub_neg_monoid.to_sub.sub a b) i1.to_sub_neg_monoid.to_add_monoid.to_zero.zero) →
+    ◌≡◌ {ℓu_3} {A = G} a b
+eq_rearrange G cG i1 a b a' = (sub-eq-zero {ℓu_3} G cG i1 a b).0 a'

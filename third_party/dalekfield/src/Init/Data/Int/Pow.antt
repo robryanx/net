@@ -1,0 +1,93 @@
+from Dalek.Base.Data use suc, ℕ, ℕ_coded
+from Dalek.Base.Explicit use Eqᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from Dalek.Base.Int use ℤ, ℤ_coded
+from Dalek.Base.Lemmas use Eq-symm, eq_self
+from Dalek.Base.Logic use ◌≢ᵖ◌
+from Dalek.Base.Nat use Nat-add, Nat-mul, Nat-pow
+from Dalek.Base.Primitives use propext
+from Dalek.Base.Prop use Ω
+from Dalek.Init.ByCases use apply_ite
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Int.Basic use Int-cases_on, Int-mul, Int-neg, Int-neg_of_nat, Int-pow, inst_nat_cast_int
+from Dalek.Init.Data.Int.Lemmas use Int-neg_of_nat-eq, Int-neg_of_nat-mul-neg_succ
+from Dalek.Init.Data.Nat.Lemmas use Nat-mod_two_ne-zero, Nat-succ-mod-succ-eq-zero_iff
+from Dalek.Init.Data.NeZero use ite-congr_simp
+from Dalek.Init.Prelude use Decidable, Nat-mod, inst_decidable_eq_nat, inst_decidable_not, ite
+from Dalek.Init.PropLemmas use ite_not
+from Dalek.Init.SimpLemmas use ite-eq_left_of_eq_true
+from std.Path use ◌≡◌
+
+abbrev pub Int-pow-succ-simp_1_2 : (n : ℕ) →
+    let s1 : ℕ = Nat-mod n 2 in
+    let s2 : Ω = Eqᵖ {0} ℕ s1 1 in
+    let s3 : Ω = ◌≢ᵖ◌ {0} {A = ℕ} s1 0 in
+    ◌≡◌ {0} {A = Ω} s2 s3
+Int-pow-succ-simp_1_2 = λ n.
+  let s1 : ℕ = Nat-mod n 2 in
+  let s2 : Ω = Eqᵖ {0} ℕ s1 1 in
+  let s3 : Ω = ◌≢ᵖ◌ {0} {A = ℕ} s1 0 in
+  let s4 : Ω = Eqᵖ {0} ℕ s1 0 in
+  Eq-symm {0} {α = Ω} {a = s3} {b = s2} (propext {a = s3} {b = s2} (λ x. ≡ᵖ_intro {0} ℕ s1 1 ((Nat-mod_two_ne-zero
+  n).0 (λ x1. ¬ᵖ_elim s4 x (≡ᵖ_intro {0} ℕ s1 0 x1))), λ x. ¬ᵖ_intro s4 (λ x1. (Nat-mod_two_ne-zero
+  n).1 (≡ᵖ_elim {0} ℕ ℕ_coded s1 1 x) (≡ᵖ_elim {0} ℕ ℕ_coded s1 0 x1))))
+
+abbrev pub Int-pow-zero :
+    let s1 = ℤ.of_nat 1 in
+    (m : ℤ) →
+    let s2 = ◌≡◌ {0} {A = ℤ} (Int-pow m 0) s1 in
+    s2
+Int-pow-zero =
+  let s1 = ℤ.of_nat 1 in
+  λ m.
+  let s2 = ◌≡◌ {0} {A = ℤ} (Int-pow m 0) s1 in
+  Int-cases_on {0} {motive = λ t. ◌≡◌ {0} {A = ℤ} m t → s2} m (λ _ h. coe 1 0 (i. ◌≡◌ {0} {A = ℤ}
+  (Int-pow (h i) 0) s1) (λ _. s1)) (λ a h. coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-pow (h i) 0) s1) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} (ite-eq_left_of_eq_true {0} ℤ ℤ_coded (Eqᵖ {0} ℕ (Nat-mod 0 2) 0) (inst_decidable_eq_nat (Nat-mod
+  0 2) 0) (ℤ.of_nat (Nat-pow (suc a) 0)) (Int-neg_of_nat (Nat-pow (suc a) 0)) (eq_self {0} {α = ℕ} 0) i) s1)
+  (λ _. s1))) (λ _. m)
+
+abbrev pub Int-pow-succ-simp_1_1 : (a : ℕ) → (b : ℕ) →
+    let s1 : ℕ = Nat-mod (Nat-add a 1) (Nat-add b 1) in
+    let s2 : Ω = Eqᵖ {0} ℕ s1 0 in
+    let s3 : ℕ = Nat-mod a (Nat-add b 1) in
+    let s4 : Ω = Eqᵖ {0} ℕ s3 b in
+    ◌≡◌ {0} {A = Ω} s2 s4
+Int-pow-succ-simp_1_1 = λ a. λ b.
+  let s1 : ℕ = Nat-mod (Nat-add a 1) (Nat-add b 1) in
+  let s2 : Ω = Eqᵖ {0} ℕ s1 0 in
+  let s3 : ℕ = Nat-mod a (Nat-add b 1) in
+  let s4 : Ω = Eqᵖ {0} ℕ s3 b in
+  propext {a = s2} {b = s4} (λ x. ≡ᵖ_intro {0} ℕ s3 b ((Nat-succ-mod-succ-eq-zero_iff a b).0 (≡ᵖ_elim {0}
+  ℕ ℕ_coded s1 0 x)), λ x. ≡ᵖ_intro {0} ℕ s1 0 ((Nat-succ-mod-succ-eq-zero_iff a b).1 (≡ᵖ_elim {0}
+  ℕ ℕ_coded s3 b x)))
+
+abbrev pub Int-pow-succ : (m : ℤ) → (n : ℕ) → ◌≡◌ {0} {A = ℤ} (Int-pow m (suc n)) (Int-mul (Int-pow
+    m n) m)
+Int-pow-succ = λ m. λ n.
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s2 : Ω = Eqᵖ {0} ℕ (Nat-mod (suc n) 2) 0 in
+  let s3 : Decidable s2 = inst_decidable_eq_nat (Nat-mod (suc n) 2) 0 in
+  let s4 : ℕ = Nat-mod n 2 in
+  let s5 : Ω = Eqᵖ {0} ℕ s4 0 in
+  let s6 : Decidable s5 = inst_decidable_eq_nat s4 0 in
+  let s7 = ite {0} {α = ℤ} s5 ⦃h = s6⦄ in
+  Int-cases_on {0} {motive = λ x. ◌≡◌ {0} {A = ℤ} (Int-pow x (suc n)) (Int-mul (Int-pow x n) x)} m (λ a _. Int-pow
+  (ℤ.of_nat a) (suc n)) (λ a.
+  let s8 : ℕ = Nat-pow (suc a) (suc n) in
+  let s9 = ℤ.of_nat s8 in
+  let s10 : ℤ = Int-neg_of_nat s8 in
+  let s11 : ℕ = Nat-pow (suc a) n in
+  let s12 : ℕ = Nat-mul s11 (suc a) in
+  let s13 : ℤ = s1 s12 in
+  let s14 : ℤ = Int-neg s13 in
+  let s15 = ℤ.neg_succ a in
+  let s16 : ℤ = Int-mul (Int-pow s15 n) s15 in
+  let s17 : ℤ = s1 s11 in
+  let s18 : ℤ = Int-neg_of_nat s11 in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (ite {0} {α = ℤ} s2 ⦃h = s3⦄
+  s9 s10) (ite_not {0} ℤ ℤ_coded s5 s6 s13 s14 i1)) (ite-congr_simp {0} ℤ s2 (◌≢ᵖ◌ {0} {A = ℕ} s4
+  0) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} ℕ (Nat-mod (Nat-add n 1) (Nat-add 1 1)) 0) (Int-pow-succ-simp_1_2
+  n i1)) (Int-pow-succ-simp_1_1 n 1)) s3 (inst_decidable_not {p = s5} ⦃dp = s6⦄) s9 s13 (λ _. s13) s10 s14
+  (Int-neg_of_nat-eq s12))) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} s16 (s7 s14 (Int-neg_of_nat-mul-neg_succ a
+  s11 i1))) (coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} s16 (apply_ite {0, 0} ℤ ℤ_coded ℤ ℤ_coded (λ x. Int-mul
+  x s15) s5 s6 s17 s18 i1)) (λ _. Int-mul (s7 s17 s18) s15))) i)) (λ _. s7 s14 s13))

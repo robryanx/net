@@ -1,0 +1,8 @@
+load("@rattle//bazel:antt.bzl", "antt_library")
+
+# Generated: see README.md. Don't edit by hand.
+antt_library(
+    name = "dalekfield",
+    axioms = ["Dalek.Base.Choice.eps"],
+    jobs = 4,
+)

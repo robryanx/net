@@ -1,0 +1,149 @@
+from Dalek.Base.Data use suc, ℕ, ℕ_coded
+from Dalek.Base.Explicit use Eqᵖ, Trueᵖ, ∀ᵖ_elim, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from Dalek.Base.Int use ℤ
+from Dalek.Base.Lemmas use eq_self
+from Dalek.Base.Nat use Nat-add, Nat-sub
+from Dalek.Base.Notation use Add, Zero, ◌<◌
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Fin.Basic use Fin-add, Fin-inst_add, Fin-inst_of_nat, Fin-neg, Fin-of_nat, Fin-pos, Fin-sub
+from Dalek.Init.Data.Fin.Lemmas use Fin-add-zero, Fin-ext, Fin-val_zero, Fin-zero-add
+from Dalek.Init.Data.Int.Basic use inst_nat_cast_int
+from Dalek.Init.Data.Nat.Basic use Nat-add_assoc, Nat-add_comm, Nat-le_of_lt, Nat-sub-add_cancel
+from Dalek.Init.Data.Nat.Div.Basic use Nat-mod_self
+from Dalek.Init.Data.Nat.Lemmas use Nat-add-mod, Nat-add-mod-mod, Nat-mod-add-mod
+from Dalek.Init.Data.NeZero use NeZero
+from Dalek.Init.Data.Zero use One-of_of_nat1, Zero-of_of_nat0, closed-0b6aa586508d, nsmul_rec
+from Dalek.Init.Prelude use Fin, Fin-coded, Fin-mk, Nat-mod, Nat-mod-lt, inst_lt_nat
+from Dalek.Init.SimpLemmas use implies_true
+from Dalek.Init.SizeOf use Fin-mk-congr_simp
+from Dalek.Mathlib.Algebra.Group.Defs use AddCommGroup
+from Dalek.Mathlib.Algebra.Group.DivInvMonoid use zsmul_rec
+from Dalek.Mathlib.Algebra.Group.Monoid use AddCommMonoid, AddMonoid
+from Dalek.Mathlib.Algebra.Group.Semigroup use AddCommSemigroup
+from Dalek.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne
+from std.Path use ◌≡◌
+
+abbrev pub Fin-AddCommSemigroup : (n : ℕ) → AddCommSemigroup {0} (Fin n)
+Fin-AddCommSemigroup n =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s2 = λ (n1 : ℕ) (y : ℕ). Nat-mod-lt n1 y in
+  let s3 = eq_self {0} {α = Fin n} in
+  record { to_add_semigroup = record { to_add = Fin-inst_add {n = n}; add_assoc = λ a b c.
+  let s4 : ℕ = Nat-add a.val b.val in
+  let s5 : ℕ = Nat-mod s4 n in
+  let s6 : ℕ = Nat-add s5 c.val in
+  let s7 : ℕ = Nat-mod s6 n in
+  let s8 : ℕ = Nat-add b.val c.val in
+  let s9 : ℕ = Nat-mod (Nat-add a.val s8) n in
+  let s10 : ◌≡◌ {0} {A = ℕ} s7 s9 = coe 0 1 (i. ◌≡◌ {0} {A = ℕ} s7 (Nat-mod (Nat-add_assoc a.val
+  b.val c.val i) n)) (Nat-mod-add-mod s4 n c.val) in
+  let s11 : s1 s7 n = s2 s6 n (Fin-pos n (record { val = s5; is_lt = s2 s4 n (Fin-pos n a) })) in
+  let s12 : ℕ = Nat-add a.val (Nat-mod s8 n) in
+  coe 1 0 (i. El (Eqᵖ {0} (Fin n) (Fin-mk-congr_simp n s7 s9 s10 s11 i) (Fin-mk-congr_simp n (Nat-mod s12 n) s9
+  (Nat-add-mod-mod a.val s8 n) (s2 s12 n (Fin-pos n a)) i))) (coe 1 0 (i. El (s3 (record { val = s9; is_lt = coe 0 1 (i1. s1
+  (s10 i1) n) s11 }) i)) (∀ᵖ_elim {0} (Fin n) (λ _. Trueᵖ) (coe 1 0 (i. El (implies_true {0} (Fin n) i))
+  (∀ᵖ_elim {0} (Fin n) (λ _. Trueᵖ) (coe 1 0 (i. El (implies_true {0} (Fin n) i)) ⊤ᵖ_intro) b)) c)) };
+  add_comm = λ a b.
+  let s4 : ℕ = Nat-add a.val b.val in
+  let s5 : ℕ = Nat-mod s4 n in
+  let s6 : Fin n = record { val = s5; is_lt = Nat-mod-lt s4 n (Fin-pos n a) } in
+  let s7 : ℕ = Nat-add b.val a.val in
+  coe 1 0 (i. El (Eqᵖ {0} (Fin n) s6 (Fin-mk-congr_simp n (Nat-mod s7 n) s5 (λ i1. Nat-mod (Nat-add_comm b.val
+  a.val i1) n) (Nat-mod-lt s7 n (Fin-pos n b)) i))) (coe 1 0 (i. El (s3 s6 i)) (∀ᵖ_elim {0} (Fin n) (λ _. Trueᵖ)
+  (coe 1 0 (i. El (implies_true {0} (Fin n) i)) ⊤ᵖ_intro) b)) }
+
+abbrev pub Fin-AddCommMonoid : (n : ℕ) ⦃i1 : NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ n⦄ → AddCommMonoid {0}
+    (Fin n)
+Fin-AddCommMonoid n ⦃i1⦄ =
+  let s1 : Zero {0} (Fin n) = Zero-of_of_nat0 {0} {α = Fin n} ⦃i1 = Fin-inst_of_nat {n = n} ⦃i1 = i1⦄ {i = 0}⦄ in
+  let s2 : Add {0} (Fin n) = Fin-inst_add {n = n} in
+  let s3 = Fin-AddCommSemigroup n in
+  let s4 : Fin n = Fin-of_nat n ⦃i1 = i1⦄ 0 in
+  let s5 = nsmul_rec {0} {M = Fin n} ⦃cM = Fin-coded {n = n}⦄ ⦃i1 = s1⦄ ⦃i2 = s2⦄ in
+  record { to_add_monoid = record { to_zero = s1; to_add = s2; add_assoc = s3.to_add_semigroup.add_assoc; zero_add = λ a. ≡ᵖ_intro {0}
+  (Fin n) (Fin-add {n = n} s4 a) a (Fin-zero-add n i1 a); add_zero = λ a. ≡ᵖ_intro {0} (Fin n) (Fin-add {n = n}
+  a s4) a (Fin-add-zero n i1 a); to_ns_mul = record { nsmul = nsmul_rec {0} {M = Fin n} ⦃cM = Fin-coded {n = n}⦄
+  ⦃i1 = s1⦄ ⦃i2 = s2⦄ }; nsmul_zero = λ x.
+  let s6 : Fin n = s5 0 x in
+  ≡ᵖ_intro {0} (Fin n) s6 s4 (λ _. s6); nsmul_succ = λ n1 x.
+  let s6 : Fin n = s5 (Nat-add n1 1) x in
+  ≡ᵖ_intro {0} (Fin n) s6 (Fin-add {n = n} (s5 n1 x) x) (λ _. s6) }; add_comm = s3.add_comm }
+
+abbrev pub Fin-AddCommGroup-match_1 : (n : ℕ) (motive : Fin n → Ω) (x : Fin n) (h_1 : (b : ℕ) → (hb : ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ b n) → El (motive (record { val = b; is_lt = hb }))) → El (motive x)
+Fin-AddCommGroup-match_1 n motive x h_1 = h_1 x.val x.is_lt
+
+abbrev pub Fin-AddCommGroup-proof_7 : (n : ℕ) → (i1 : NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ n) →
+    (a : ℕ) →
+    let s1 : ℕ = Nat-mod (Nat-add (Nat-sub n a) a) n in
+    (ha : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ a n) → El (Eqᵖ {0} ℕ s1 (Nat-mod 0 n))
+Fin-AddCommGroup-proof_7 = λ n. λ i1. λ a.
+  let s1 : ℕ = Nat-mod (Nat-add (Nat-sub n a) a) n in
+  λ ha. coe 1 0 (i. El (Eqᵖ {0} ℕ s1 (Fin-val_zero n i1 i))) (coe 1 0 (i. El (Eqᵖ {0} ℕ (Nat-mod (Nat-sub-add_cancel
+  n a (Nat-le_of_lt a n ha) i) n) 0)) (≡ᵖ_intro {0} ℕ (Nat-mod n n) 0 (Nat-mod_self n)))
+
+abbrev pub Fin-AddCommGroup : (n : ℕ) ⦃i1 : NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄ n⦄ → AddCommGroup {0}
+    (Fin n)
+Fin-AddCommGroup n ⦃i1⦄ =
+  let s1 = Fin-AddCommMonoid n ⦃i1 = i1⦄ in
+  let s2 : AddMonoid {0} (Fin n) = s1.to_add_monoid in
+  let s3 = Fin-sub {n = n} in
+  let s4 : Zero {0} (Fin n) = s2.to_zero in
+  let s5 : Add {0} (Fin n) = Fin-inst_add {n = n} in
+  let s6 = Fin-add {n = n} in
+  let s7 : Fin n → Fin n = (Fin-neg n).neg in
+  let s8 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s9 : Zero {0} (Fin n) = s2.to_zero in
+  let s10 = zsmul_rec {0} {G = Fin n} ⦃i1 = s9⦄ ⦃i2 = s5⦄ ⦃i3 = Fin-neg n⦄ in
+  let s11 = nsmul_rec {0} {M = Fin n} ⦃cM = Fin-coded {n = n}⦄ ⦃i1 = s9⦄ ⦃i2 = s5⦄ in
+  let s12 : Fin n = Fin-of_nat n ⦃i1 = i1⦄ 0 in
+  let s13 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  record { to_add_group = record { to_sub_neg_monoid = record { to_add_monoid = s2; to_neg = Fin-neg n; to_sub = record {
+  sub = s3 }; to_zs_mul = record { zsmul = zsmul_rec {0} {G = Fin n} ⦃i1 = s4⦄ ⦃i2 = s5⦄ ⦃i3 = Fin-neg
+  n⦄ (nsmul_rec {0} {M = Fin n} ⦃cM = Fin-coded {n = n}⦄ ⦃i1 = s4⦄ ⦃i2 = s5⦄) }; sub_eq_add_neg = λ x x1. Fin-AddCommGroup-match_1
+  n (λ x2. Eqᵖ {0} (Fin n) (s3 x2 x1) (s6 x2 (s7 x1))) x (λ a ha.
+  let s14 : s8 0 n = Fin-pos n (record { val = a; is_lt = ha }) in
+  Fin-AddCommGroup-match_1 n (λ x2. Eqᵖ {0} (Fin n) (s3 (record { val = a; is_lt = ha }) x2) (s6 (record { val = a;
+  is_lt = ha }) (s7 x2))) x1 (λ b hb.
+  let s15 : ℕ = Nat-sub n b in
+  let s16 = Nat-add s15 a in
+  let s17 = Nat-add a (Nat-mod s15 n) in
+  let s18 : ℕ = Nat-mod s16 n in
+  let s19 : ℕ = Nat-mod (Nat-add a s15) n in
+  let s20 : s8 s18 n = Nat-mod-lt s16 n s14 in
+  let s21 : ℕ = Nat-mod s17 n in
+  let s22 : s8 s21 n = Nat-mod-lt s17 n s14 in
+  let s23 : Fin n = s3 (record { val = a; is_lt = ha }) (record { val = b; is_lt = hb }) in
+  let s24 : Fin n = s6 (record { val = a; is_lt = ha }) (s7 (record { val = b; is_lt = hb })) in
+  ≡ᵖ_intro {0} (Fin n) s23 s24 (Fin-ext n s23 s24 (≡ᵖ_elim {0} ℕ ℕ_coded (Nat-mod s16 n) (Nat-mod s17
+  n) (coe 1 0 (i. El (Eqᵖ {0} ℕ (Fin-mk-congr_simp n s18 s19 (λ i2. Nat-mod (Nat-add_comm s15 a i2) n) s20
+  i).val (Fin-mk-congr_simp n s21 s19 (Nat-add-mod-mod a s15 n) s22 i).val)) (≡ᵖ_intro {0} ℕ (Fin-mk {n = n}
+  s19 (coe 0 1 (i. s8 (Nat-mod (Nat-add_comm s15 a i) n) n) s20)).val (Fin-mk {n = n} s19 (coe 0 1 (i. s8 (Nat-add-mod-mod
+  a s15 n i) n) s22)).val (λ _. s19))))))); zsmul_zero' = λ a.
+  let s14 : Fin n = s10 s11 (ℤ.of_nat 0) a in
+  ≡ᵖ_intro {0} (Fin n) s14 s12 (λ _. s14); zsmul_succ' = λ n1 a.
+  let s14 : Fin n = s10 s11 (s13 (suc n1)) a in
+  ≡ᵖ_intro {0} (Fin n) s14 (s6 (s10 s11 (s13 n1) a) a) (λ _. s14); zsmul_neg' = λ n1 a.
+  let s14 : Fin n = zsmul_rec {0} {G = Fin n} ⦃i1 = s9⦄ ⦃i2 = s5⦄ ⦃i3 = Fin-neg n⦄ s11 (ℤ.neg_succ
+  n1) a in
+  ≡ᵖ_intro {0} (Fin n) s14 ((Fin-neg n).neg (zsmul_rec {0} {G = Fin n} ⦃i1 = s9⦄ ⦃i2 = s5⦄ ⦃i3 = Fin-neg
+  n⦄ s11 (s13 (suc n1)) a)) (λ _. s14) }; neg_add_cancel = λ x. Fin-AddCommGroup-match_1 n (λ x1. Eqᵖ {0}
+  (Fin n) (s6 (s7 x1) x1) s12) x (λ a ha.
+  let s14 : ℕ = Nat-sub n a in
+  let s15 : Fin n = s6 (s7 (record { val = a; is_lt = ha })) (record { val = a; is_lt = ha }) in
+  ≡ᵖ_intro {0} (Fin n) s15 s12 (Fin-ext n s15 s12 (coe 0 1 (i. ◌≡◌ {0} {A = ℕ} (Nat-mod (Nat-add (Nat-mod
+  s14 n) a) n) (≡ᵖ_elim {0} ℕ ℕ_coded (Nat-mod (Nat-add s14 a) n) (Nat-mod 0 n) (Fin-AddCommGroup-proof_7
+  n i1 a ha) i)) (Nat-mod-add-mod s14 n a)))) }; add_comm = s1.add_comm }
+
+abbrev pub Fin-inst_add_monoid_with_one : (n : ℕ) ⦃i1 : NeZero {0} {R = ℕ} ⦃i1 = closed-0b6aa586508d⦄
+    n⦄ → AddMonoidWithOne {0} (Fin n)
+Fin-inst_add_monoid_with_one n ⦃i1⦄ =
+  let s1 = Fin-of_nat n ⦃i1 = i1⦄ in
+  let s2 : Fin n = s1 0 in
+  record { to_nat_cast = record { nat_cast = s1 }; to_add_monoid = (Fin-AddCommMonoid n ⦃i1 = i1⦄).to_add_monoid;
+  to_one = One-of_of_nat1 {0} {α = Fin n} ⦃i1 = Fin-inst_of_nat {n = n} ⦃i1 = i1⦄ {i = 1}⦄; nat_cast_zero = ≡ᵖ_intro {0}
+  (Fin n) s2 s2 (λ _. s2); nat_cast_succ = λ x.
+  let s3 : Fin n = s1 (Nat-add x 1) in
+  let s4 : Fin n = Fin-add {n = n} (s1 x) (s1 1) in
+  ≡ᵖ_intro {0} (Fin n) s3 s4 (Fin-ext n s3 s4 (Nat-add-mod x 1 n)) }

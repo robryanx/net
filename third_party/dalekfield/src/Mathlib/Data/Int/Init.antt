@@ -1,0 +1,12 @@
+from Dalek.Base.Data use ℕ
+from Dalek.Base.Int use ℤ
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Int.Basic use inst_nat_cast_int
+from Dalek.Init.Data.Int.DivMod.Basic use Int-emod
+from Dalek.Init.Prelude use Nat-mod
+from std.Path use ◌≡◌
+
+abbrev pub Int-nat_cast-mod : (m n : ℕ) → ◌≡◌ {0} {A = ℤ} (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+    (Nat-mod m n)) (Int-emod (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ m) (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+    n))
+Int-nat_cast-mod m n = λ _. Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (Nat-mod m n)

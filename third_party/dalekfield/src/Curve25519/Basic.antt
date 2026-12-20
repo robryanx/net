@@ -1,0 +1,90 @@
+from Dalek.Base.Data use Bool, ℕ, ℕ_coded
+from Dalek.Base.Explicit use Eqᵖ, ≡ᵖ_elim
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Nat use Nat-add, Nat-beq, Nat-pow, Nat-sub
+from Dalek.Base.NatLaws use Nat-add-nat, Nat-add-nat_eq, Nat-beq-nat, Nat-beq-nat_eq, Nat-pow-nat, Nat-pow-nat_eq, Nat-sub-nat, Nat-sub-nat_eq
+from Dalek.Base.Notation use NatCast
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Nat.Basic use Nat-inst_ne_zero_succ
+from Dalek.Init.Prelude use inst_decidable_eq_nat, of_decide-eq_true
+from Dalek.Mathlib.Algebra.CharP.Defs use CharP-cast-eq-zero
+from Dalek.Mathlib.Algebra.Group.Monoid use AddMonoid, AddMonoid-to_add_zero_class, zero-add
+from Dalek.Mathlib.Algebra.Ring.Defs use Ring, Ring-to_add_group_with_one, Semiring
+from Dalek.Mathlib.Data.Nat.Cast.Basic use Nat-cast-pow
+from Dalek.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne, Nat-cast-add, Nat-cast-of_nat
+from Dalek.Mathlib.Data.Nat.Init use Nat-inst_at_least_two_h_add_of_nat
+from Dalek.Mathlib.Data.ZMod.Basic use ZMod-CharP
+from Dalek.Mathlib.Data.ZMod.Defs use ZMod, ZMod-CommRing, ZMod-coded
+from std.Path use ◌≡◌
+
+abbrev pub curve25519-p : ℕ
+curve25519-p = Nat-sub (Nat-pow 2 255) 19
+
+abbrev pub curve25519-p-nat : ℕ
+curve25519-p-nat = Nat-sub-nat (Nat-pow-nat 2 255) 19
+
+abbrev pub curve25519-p-nat_eq : ◌≡◌ {0} {A = ℕ} curve25519-p curve25519-p-nat
+curve25519-p-nat_eq =
+  let s1 = ℕ → ℕ → ℕ in
+  let a : ◌≡◌ {0} {A = ℕ} (Nat-sub (Nat-pow 2 255) 19) (Nat-sub-nat (Nat-pow-nat 2 255) 19) = λ i.
+  let x : s1 = Nat-sub-nat_eq i in
+  let x1 : ℕ = (let a1 : ◌≡◌ {0} {A = ℕ} (Nat-pow 2 255) (Nat-pow-nat 2 255) = λ i1.
+  let x2 : s1 = Nat-pow-nat_eq i1 in x2 2 255 in a1) i in x x1 19 in a
+
+abbrev pub p_eq_numeral : ◌≡◌ {0} {A = ℕ} curve25519-p 57896044618658097711785492504343953926634992332820282019728792003956564819949
+p_eq_numeral = ≡ᵖ_elim {0} ℕ ℕ_coded curve25519-p 57896044618658097711785492504343953926634992332820282019728792003956564819949
+  (of_decide-eq_true (Eqᵖ {0} ℕ curve25519-p 57896044618658097711785492504343953926634992332820282019728792003956564819949)
+  (inst_decidable_eq_nat curve25519-p 57896044618658097711785492504343953926634992332820282019728792003956564819949)
+  (let a : ◌≡◌ {0} {A = Bool} (Nat-beq curve25519-p 57896044618658097711785492504343953926634992332820282019728792003956564819949)
+  (Nat-beq-nat curve25519-p-nat 57896044618658097711785492504343953926634992332820282019728792003956564819949) = λ i.
+  let x : ℕ → ℕ → Bool = Nat-beq-nat_eq i in
+  let x1 : ℕ = curve25519-p-nat_eq i in x x1 57896044618658097711785492504343953926634992332820282019728792003956564819949 in a))
+
+abbrev pub p_add_nineteen :
+    let s1 : ℕ = Nat-pow 2 255 in
+    ◌≡◌ {0} {A = ℕ} (Nat-add curve25519-p 19) s1
+p_add_nineteen =
+  let s1 : ℕ = Nat-pow 2 255 in
+  let s2 : ℕ = Nat-add 57896044618658097711785492504343953926634992332820282019728792003956564819949 19 in
+  let s3 = ℕ → ℕ → ℕ in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Nat-add (p_eq_numeral i) 19) s1) (≡ᵖ_elim {0} ℕ ℕ_coded s2 s1 (of_decide-eq_true
+  (Eqᵖ {0} ℕ s2 s1) (inst_decidable_eq_nat s2 s1) (let a : ◌≡◌ {0} {A = Bool} (Nat-beq s2 s1) (Nat-beq-nat
+  (Nat-add-nat 57896044618658097711785492504343953926634992332820282019728792003956564819949 19) (Nat-pow-nat 2
+  255)) = λ i.
+  let x : ℕ → ℕ → Bool = Nat-beq-nat_eq i in
+  let x1 : ℕ = (let a1 : ◌≡◌ {0} {A = ℕ} s2 (Nat-add-nat 57896044618658097711785492504343953926634992332820282019728792003956564819949
+  19) = λ i1.
+  let x2 : s3 = Nat-add-nat_eq i1 in x2 57896044618658097711785492504343953926634992332820282019728792003956564819949
+  19 in a1) i in
+  let x2 : ℕ = (let a1 : ◌≡◌ {0} {A = ℕ} s1 (Nat-pow-nat 2 255) = λ i1.
+  let x3 : s3 = Nat-pow-nat_eq i1 in x3 2 255 in a1) i in x x1 x2 in a)))
+
+abbrev pub two_pow_255_eq_nineteen :
+    let s1 = ZMod curve25519-p in
+    let s2 = s1 → s1 in
+    let s3 : Ring {0} s1 = (ZMod-CommRing curve25519-p).to_ring in
+    let s4 : Semiring {0} s1 = s3.to_semiring in
+    let s5 : ℕ → s2 = s4.to_monoid.to_n_pow.npow in
+    let s6 : NatCast {0} s1 = s4.to_nat_cast in
+    let s7 = Nat-cast {0} {R = s1} ⦃i1 = s6⦄ in
+    let s8 : s1 = s7 19 in
+    ◌≡◌ {0} {A = s1} (s5 255 (s7 2)) s8
+two_pow_255_eq_nineteen =
+  let s1 = ZMod curve25519-p in
+  let s2 = s1 → s1 in
+  let s3 : Ring {0} s1 = (ZMod-CommRing curve25519-p).to_ring in
+  let s4 : Semiring {0} s1 = s3.to_semiring in
+  let s5 : ℕ → s2 = s4.to_monoid.to_n_pow.npow in
+  let s6 : NatCast {0} s1 = s4.to_nat_cast in
+  let s7 = Nat-cast {0} {R = s1} ⦃i1 = s6⦄ in
+  let s8 : s1 = s7 19 in
+  let s9 : Coded {0} s1 = ZMod-coded {a = curve25519-p} in
+  let s10 : AddMonoidWithOne {0} s1 = (Ring-to_add_group_with_one {0} {R = s1} ⦃self = s3⦄).to_add_monoid_with_one in
+  let s11 : AddMonoid {0} s1 = s4.to_add_comm_monoid.to_add_monoid in
+  let s12 : s1 → s2 = s11.to_add.add in
+  coe 0 1 (i. ◌≡◌ {0} {A = s1} (s5 255 (Nat-cast-of_nat {0} s1 2 s6 (Nat-inst_at_least_two_h_add_of_nat 1
+  (Nat-inst_ne_zero_succ 0)) i)) s8) (coe 0 1 (i. ◌≡◌ {0} {A = s1} (Nat-cast-pow {0} s1 s9 s4 2 255 i) s8)
+  (coe 0 1 (i. ◌≡◌ {0} {A = s1} (s7 (p_add_nineteen i)) s8) (coe 1 0 (i. ◌≡◌ {0} {A = s1} ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = s1} (Nat-cast-add {0} s1 s9 s10 curve25519-p 19 i1) s8) (coe 0 1 (i1. ◌≡◌ {0} {A = s1} (s12 (s7 curve25519-p)
+  s8) (zero-add {0} s1 s9 (AddMonoid-to_add_zero_class {0} {M = s1} ⦃self = s11⦄) s8 i1)) (λ i1. s12 (CharP-cast-eq-zero {0}
+  s1 s9 s10 curve25519-p (ZMod-CharP curve25519-p) i1) s8))) i) s8) (λ _. s8))))

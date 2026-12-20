@@ -1,0 +1,80 @@
+from Dalek.Base.Explicit use Eqᵖ, ≡ᵖ_intro
+from Dalek.Base.Int use ℤ
+from Dalek.Base.Prop use El
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Int.Basic use Int-add, Int-inst_add, Int-inst_mul, Int-inst_neg_int, Int-inst_sub, Int-mul, Int-neg, Int-pow, Int-sub, inst_nat_cast_int, inst_of_nat
+from Dalek.Init.Data.Int.Lemmas use Int-add-mul, Int-add-zero, Int-add_assoc, Int-add_comm, Int-add_left_neg, Int-mul-one, Int-mul_assoc, Int-mul_comm, Int-neg-mul, Int-one-mul, Int-sub-eq-add-neg, Int-zero-add, Int-zero-mul
+from Dalek.Init.Data.Int.Pow use Int-pow-succ, Int-pow-zero
+from Dalek.Init.Data.Zero use One-of_of_nat1, Zero-of_of_nat0
+from Dalek.Mathlib.Algebra.Group.Defs use AddCommGroup, AddCommGroup-to_add_comm_monoid, AddGroup
+from Dalek.Mathlib.Algebra.Group.Monoid use AddCommMonoid, AddCommMonoid-to_add_comm_semigroup, AddMonoid, AddMonoid-to_add_semigroup, CommMonoid, CommMonoid-to_comm_semigroup, Monoid, Monoid-to_semigroup
+from Dalek.Mathlib.Algebra.Group.Semigroup use AddCommSemigroup, AddSemigroup, CommSemigroup, Semigroup
+from std.Path use ◌≡◌
+
+abbrev pub Int-inst_comm_monoid : CommMonoid {0} ℤ
+Int-inst_comm_monoid =
+  let s1 = ℤ.of_nat 1 in
+  record { to_monoid = record { to_one = One-of_of_nat1 {0} {α = ℤ} ⦃i1 = inst_of_nat {n = 1}⦄; to_mul = Int-inst_mul;
+  mul_assoc = λ a b c. ≡ᵖ_intro {0} ℤ (Int-mul (Int-mul a b) c) (Int-mul a (Int-mul b c)) (Int-mul_assoc
+  a b c); one_mul = λ a. ≡ᵖ_intro {0} ℤ (Int-mul s1 a) a (Int-one-mul a); mul_one = λ a. ≡ᵖ_intro {0}
+  ℤ (Int-mul a s1) a (Int-mul-one a); to_n_pow = record { npow = λ n b. Int-pow b n }; npow_zero = λ x. coe 1 0 (i. El
+  (Eqᵖ {0} ℤ (Int-pow-zero x i) s1)) (≡ᵖ_intro {0} ℤ s1 s1 (λ _. s1)); npow_succ = λ x x1.
+  let s2 : ℤ = Int-mul (Int-pow x1 x) x1 in
+  coe 1 0 (i. El (Eqᵖ {0} ℤ (Int-pow-succ x1 x i) s2)) (≡ᵖ_intro {0} ℤ s2 s2 (λ _. s2)) }; mul_comm = λ a b. ≡ᵖ_intro {0}
+  ℤ (Int-mul a b) (Int-mul b a) (Int-mul_comm a b) }
+
+abbrev pub Int-inst_monoid : Monoid {0} ℤ
+Int-inst_monoid = (Int-inst_comm_monoid).to_monoid
+
+abbrev pub Int-inst_semigroup : Semigroup {0} ℤ
+Int-inst_semigroup = Monoid-to_semigroup {0} {M = ℤ} ⦃self = Int-inst_monoid⦄
+
+abbrev pub Int-inst_add_comm_group : AddCommGroup {0} ℤ
+Int-inst_add_comm_group =
+  let s1 = ℤ.of_nat 0 in
+  let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s3 : (a : ℤ) → El (Eqᵖ {0} ℤ (Int-mul (s2 0) a) s1) = λ a. ≡ᵖ_intro {0} ℤ (Int-mul s1 a) s1
+  (Int-zero-mul a) in
+  let s4 = ℤ.of_nat 1 in
+  record { to_add_group = record { to_sub_neg_monoid = record { to_add_monoid = record { to_zero = Zero-of_of_nat0 {0}
+  {α = ℤ} ⦃i1 = inst_of_nat {n = 0}⦄; to_add = Int-inst_add; add_assoc = λ a b c. ≡ᵖ_intro {0} ℤ (Int-add
+  (Int-add a b) c) (Int-add a (Int-add b c)) (Int-add_assoc a b c); zero_add = λ a. ≡ᵖ_intro {0} ℤ (Int-add
+  s1 a) a (Int-zero-add a); add_zero = λ a. ≡ᵖ_intro {0} ℤ (Int-add a s1) a (Int-add-zero a); to_ns_mul = record {
+  nsmul = λ x1. Int-mul (s2 x1) }; nsmul_zero = s3; nsmul_succ = λ n x.
+  let s5 : ℤ = s2 n in
+  let s6 : ℤ = Int-mul s5 x in
+  let s7 : ℤ = Int-add s6 x in
+  coe 1 0 (i. El (Eqᵖ {0} ℤ (Int-add-mul s5 s4 x i) s7)) (≡ᵖ_intro {0} ℤ (Int-add s6 (Int-mul s4 x)) s7
+  (λ i. Int-add s6 (Int-one-mul x i))) }; to_neg = Int-inst_neg_int; to_sub = Int-inst_sub; to_zs_mul = record {
+  zsmul = Int-mul }; sub_eq_add_neg = λ c b. ≡ᵖ_intro {0} ℤ (Int-sub c b) (Int-add c (Int-neg b)) ((let a : (a1 : ℤ) →
+  (b1 : ℤ) → ◌≡◌ {0} {A = ℤ} (Int-sub a1 b1) (Int-add a1 (Int-neg b1)) = λ a1 b1. Int-sub-eq-add-neg
+  a1 b1 in a) c b); zsmul_zero' = s3; zsmul_succ' = λ m n.
+  let s5 : ℤ = s2 m in
+  let s6 : ℤ = Int-mul s5 n in
+  let s7 : ℤ = Int-add n s6 in
+  coe 1 0 (i. El (Eqᵖ {0} ℤ ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add-mul s5 s4 n i1) s7) (coe 0 1 (i1. ◌≡◌ {0}
+  {A = ℤ} (Int-add s6 (Int-mul s4 n)) (Int-add_comm s6 n i1)) (λ i1. Int-add s6 (Int-one-mul n i1)))) i) (Int-add_comm
+  s6 n i))) (≡ᵖ_intro {0} ℤ s7 s7 (λ _. s7)); zsmul_neg' = λ m n.
+  let s5 : ℤ = Int-add (s2 m) s4 in
+  let s6 : ℤ = Int-neg (Int-mul s5 n) in
+  coe 1 0 (i. El (Eqᵖ {0} ℤ (Int-neg-mul s5 n i) s6)) (≡ᵖ_intro {0} ℤ s6 s6 (λ _. s6)) }; neg_add_cancel = λ a. ≡ᵖ_intro {0}
+  ℤ (Int-add (Int-neg a) a) s1 (Int-add_left_neg a) }; add_comm = λ a b. ≡ᵖ_intro {0} ℤ (Int-add a b) (Int-add
+  b a) (Int-add_comm a b) }
+
+abbrev pub Int-inst_add_group : AddGroup {0} ℤ
+Int-inst_add_group = (Int-inst_add_comm_group).to_add_group
+
+abbrev pub Int-inst_add_comm_monoid : AddCommMonoid {0} ℤ
+Int-inst_add_comm_monoid = AddCommGroup-to_add_comm_monoid {0} {G = ℤ} ⦃self = Int-inst_add_comm_group⦄
+
+abbrev pub Int-inst_add_comm_semigroup : AddCommSemigroup {0} ℤ
+Int-inst_add_comm_semigroup = AddCommMonoid-to_add_comm_semigroup {0} {M = ℤ} ⦃self = Int-inst_add_comm_monoid⦄
+
+abbrev pub Int-inst_add_monoid : AddMonoid {0} ℤ
+Int-inst_add_monoid = (Int-inst_add_comm_group).to_add_group.to_sub_neg_monoid.to_add_monoid
+
+abbrev pub Int-inst_add_semigroup : AddSemigroup {0} ℤ
+Int-inst_add_semigroup = AddMonoid-to_add_semigroup {0} {M = ℤ} ⦃self = Int-inst_add_monoid⦄
+
+abbrev pub Int-inst_comm_semigroup : CommSemigroup {0} ℤ
+Int-inst_comm_semigroup = CommMonoid-to_comm_semigroup {0} {M = ℤ} ⦃self = Int-inst_comm_monoid⦄

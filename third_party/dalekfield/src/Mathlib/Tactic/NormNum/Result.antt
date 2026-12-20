@@ -1,0 +1,212 @@
+from Dalek.Base.Cases use heq-any
+from Dalek.Base.Data use ℕ
+from Dalek.Base.Explicit use El-coded', Eqᵖ, Prf-elim, Prf-intro, ≡ᵖ_elim, ≡ᵖ_intro
+from Dalek.Base.Int use ℤ
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Logic use HEqᵖ
+from Dalek.Base.Prop use El, Ω, ⟪◌⟫
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Int.Basic use Int-cast
+from Dalek.Mathlib.Algebra.Ring.Defs use Ring, Ring-to_add_group_with_one
+from Dalek.Mathlib.Algebra.Ring.Nat use Nat-inst_add_monoid_with_one
+from Dalek.Mathlib.Data.Int.Cast.Basic use Int-cast-nat_cast
+from Dalek.Mathlib.Data.Int.Cast.Defs use AddGroupWithOne
+from Dalek.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne
+from std.Path use ◌≡◌
+
+pub record IsNat {ℓu} {α : Type ℓu} ⦃i1 : AddMonoidWithOne {ℓu} α⦄ (a : α) (n : ℕ) : Type 0 where
+  pub out : El (Eqᵖ {ℓu} α a (Nat-cast {ℓu} {R = α} ⦃i1 = i1.to_nat_cast⦄ n))
+
+unfoldable pub IsNatᵖ {ℓu} : {α : Type ℓu} ⦃i1 : AddMonoidWithOne {ℓu} α⦄ (a : α) (n : ℕ) → Ω
+IsNatᵖ {α} ⦃i1⦄ a n = ⟪◌⟫ {0} (IsNat {ℓu} {α = α} ⦃i1 = i1⦄ a n)
+
+pub IsNat-enc {ℓu} : {α : Type ℓu} ⦃i1 : AddMonoidWithOne {ℓu} α⦄ (a : α) (n : ℕ) → IsNat {ℓu}
+    {α = α} ⦃i1 = i1⦄ a n → El (IsNatᵖ {ℓu} {α = α} ⦃i1 = i1⦄ a n)
+unfolding IsNatᵖ
+IsNat-enc {α} ⦃i1⦄ a n = Prf-intro {0} (IsNat {ℓu} {α = α} ⦃i1 = i1⦄ a n)
+
+pub IsNat-dec {ℓu} : {α : Type ℓu} ⦃i1 : AddMonoidWithOne {ℓu} α⦄ (a : α) (n : ℕ) → El (IsNatᵖ {ℓu}
+    {α = α} ⦃i1 = i1⦄ a n) → IsNat {ℓu} {α = α} ⦃i1 = i1⦄ a n
+unfolding IsNatᵖ
+IsNat-dec {α} ⦃i1⦄ a n = Prf-elim {0} (IsNat {ℓu} {α = α} ⦃i1 = i1⦄ a n) (λ h _ _. h)
+
+abbrev pub IsNat-mk {ℓu} : {α : Type ℓu} ⦃i1 : AddMonoidWithOne {ℓu} α⦄ {a : α} {n : ℕ} (out' : El
+    (Eqᵖ {ℓu} α a (Nat-cast {ℓu} {R = α} ⦃i1 = i1.to_nat_cast⦄ n))) → IsNat {ℓu} {α = α} ⦃i1 = i1⦄
+    a n
+IsNat-mk {α} ⦃i1⦄ {a} {n} out' = record { out = out' }
+
+pub record IsInt {ℓu} {α : Type ℓu} ⦃i1 : Ring {ℓu} α⦄ (a : α) (n : ℤ) : Type 0 where
+  pub out : El (Eqᵖ {ℓu} α a (Int-cast {ℓu} {R = α} ⦃i1 = i1.to_int_cast⦄ n))
+
+unfoldable pub IsIntᵖ {ℓu} : {α : Type ℓu} ⦃i1 : Ring {ℓu} α⦄ (a : α) (n : ℤ) → Ω
+IsIntᵖ {α} ⦃i1⦄ a n = ⟪◌⟫ {0} (IsInt {ℓu} {α = α} ⦃i1 = i1⦄ a n)
+
+pub IsInt-enc {ℓu} : {α : Type ℓu} ⦃i1 : Ring {ℓu} α⦄ (a : α) (n : ℤ) → IsInt {ℓu} {α = α}
+    ⦃i1 = i1⦄ a n → El (IsIntᵖ {ℓu} {α = α} ⦃i1 = i1⦄ a n)
+unfolding IsIntᵖ
+IsInt-enc {α} ⦃i1⦄ a n = Prf-intro {0} (IsInt {ℓu} {α = α} ⦃i1 = i1⦄ a n)
+
+pub IsInt-dec {ℓu} : {α : Type ℓu} ⦃i1 : Ring {ℓu} α⦄ (a : α) (n : ℤ) → El (IsIntᵖ {ℓu} {α = α}
+    ⦃i1 = i1⦄ a n) → IsInt {ℓu} {α = α} ⦃i1 = i1⦄ a n
+unfolding IsIntᵖ
+IsInt-dec {α} ⦃i1⦄ a n = Prf-elim {0} (IsInt {ℓu} {α = α} ⦃i1 = i1⦄ a n) (λ h _ _. h)
+
+abbrev pub IsInt-mk {ℓu} : {α : Type ℓu} ⦃i1 : Ring {ℓu} α⦄ {a : α} {n : ℤ} (out' : El (Eqᵖ {ℓu}
+    α a (Int-cast {ℓu} {R = α} ⦃i1 = i1.to_int_cast⦄ n))) → IsInt {ℓu} {α = α} ⦃i1 = i1⦄ a n
+IsInt-mk {α} ⦃i1⦄ {a} {n} out' = record { out = out' }
+
+abbrev pub IsInt-to_IsNat-match_1_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1}
+    α) →
+    let s1 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+    let s2 = IsInt-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+    (motive : (x1 : α) → (x2 : ℕ) → El (IsIntᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ x1 (ℤ.of_nat x2)) →
+    Ω) → (x : α) → (x' : ℕ) →
+    let s3 = ℤ.of_nat x' in
+    (x'' : IsInt {ℓu_1} {α = α} ⦃i1 = i1⦄ x s3) → (h_1 : (x1 : ℕ) →
+    let s4 = ℤ.of_nat x1 in
+    let s5 : α = s1 s4 in
+    El (motive s5 x1 (s2 s5 s4 (IsInt-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = s5} {n = s4} (≡ᵖ_intro {ℓu_1}
+    α s5 s5 (λ _. s5)))))) → El (motive x x' (s2 x s3 x''))
+IsInt-to_IsNat-match_1_1 = λ α. λ cα. λ i1.
+  let s1 = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ in
+  let s2 = IsInt-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  λ motive. λ x. λ x'.
+  let s3 = ℤ.of_nat x' in
+  λ x''. λ h_1.
+  let s4 : Ω = Eqᵖ {ℓu_1} α x x in
+  let s5 = El s4 in
+  let s6 : s5 = ≡ᵖ_intro {ℓu_1} α x x (λ _. x) in
+  let s7 : α = s1 s3 in
+  let s8 : Ω = Eqᵖ {ℓu_1} α x s7 in
+  let h : El (HEqᵖ {0} {α = El s8} ⦃c = El-coded' s8⦄ x''.out {β = s5} ⦃d = El-coded' s4⦄ s6) = heq-any
+  s8 x''.out s4 s6 in (coe 1 0 (i.
+  let s9 = ≡ᵖ_elim {ℓu_1} α cα x s7 x''.out i in
+  let s10 = Eqᵖ {ℓu_1} α s9 s7 in
+  let s11 = Eqᵖ {ℓu_1} α s9 s9 in
+  (out' : ◌≡◌ {ℓu_1} {A = α} s9 s7) →
+  let s12 = ≡ᵖ_intro {ℓu_1} α s9 s7 out' in
+  El (HEqᵖ {0} {α = El s10} ⦃c = El-coded' s10⦄ s12 {β = El s11} ⦃d = El-coded' s11⦄ (≡ᵖ_intro {ℓu_1}
+  α s9 s9 (λ _. s9))) → El (motive s9 x' (s2 s9 s3 (IsInt-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = s9} {n = s3}
+  s12)))) (λ _ _. h_1 x')) (≡ᵖ_elim {ℓu_1} α cα x s7 x''.out) h
+
+abbrev pub IsInt-to_IsNat {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1} α) →
+    let s1 : AddGroupWithOne {ℓu_1} α = Ring-to_add_group_with_one {ℓu_1} {R = α} ⦃self = i1⦄ in
+    let s2 : AddMonoidWithOne {ℓu_1} α = s1.to_add_monoid_with_one in
+    (a : α) → (n : ℕ) → (a' : IsInt {ℓu_1} {α = α} ⦃i1 = i1⦄ a (ℤ.of_nat n)) → IsNat {ℓu_1}
+    {α = α} ⦃i1 = s2⦄ a n
+IsInt-to_IsNat = λ α. λ cα. λ i1.
+  let s1 : AddGroupWithOne {ℓu_1} α = Ring-to_add_group_with_one {ℓu_1} {R = α} ⦃self = i1⦄ in
+  let s2 : AddMonoidWithOne {ℓu_1} α = s1.to_add_monoid_with_one in
+  λ a. λ n. λ a'. IsNat-dec {ℓu_1} {α = α} ⦃i1 = s2⦄ a n (IsInt-to_IsNat-match_1_1 {ℓu_1} α cα i1
+  (λ a1 n1 _. IsNatᵖ {ℓu_1} {α = α} ⦃i1 = s2⦄ a1 n1) a n a' (λ a1.
+  let s3 : α = Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ (ℤ.of_nat a1) in
+  let s4 : α = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_semiring.to_nat_cast⦄ a1 in
+  IsNat-enc {ℓu_1} {α = α} ⦃i1 = s2⦄ s3 a1 (IsNat-mk {ℓu_1} {α = α} ⦃i1 = s2⦄ {a = s3} {n = a1}
+  (coe 1 0 (i. El (Eqᵖ {ℓu_1} α (Int-cast-nat_cast {ℓu_1} α cα s1 a1 i) s4)) (≡ᵖ_intro {ℓu_1} α
+  s4 s4 (λ _. s4))))))
+
+abbrev pub Nat-raw_cast {ℓu} : {α : Type ℓu} ⦃i1 : AddMonoidWithOne {ℓu} α⦄ (n : ℕ) → α
+Nat-raw_cast {α} ⦃i1⦄ n = Nat-cast {ℓu} {R = α} ⦃i1 = i1.to_nat_cast⦄ n
+
+abbrev pub IsNat-to_raw_eq-match_1_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (a : α) (n : ℕ)
+    (i1 : AddMonoidWithOne {ℓu_1} α) (motive : El (IsNatᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ a n) → Ω) (x : IsNat {ℓu_1}
+    {α = α} ⦃i1 = i1⦄ a n) (h_1 : (e : ◌≡◌ {ℓu_1} {A = α} a (Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄
+    n)) → El (motive (IsNat-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ a n (IsNat-mk {ℓu_1} {α = α} ⦃i1 = i1⦄
+    {a = a} {n = n} (≡ᵖ_intro {ℓu_1} α a (Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ n) e))))) →
+    El (motive (IsNat-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ a n x))
+IsNat-to_raw_eq-match_1_1 α cα a n i1 motive x h_1 = h_1 (≡ᵖ_elim {ℓu_1} α cα a (Nat-cast {ℓu_1} {R = α}
+  ⦃i1 = i1.to_nat_cast⦄ n) x.out)
+
+abbrev pub IsNat-to_raw_eq {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (a : α) → (n : ℕ) →
+    (i1 : AddMonoidWithOne {ℓu} α) →
+    let s1 : α = Nat-raw_cast {ℓu} {α = α} ⦃i1 = i1⦄ n in
+    (a' : IsNat {ℓu} {α = α} ⦃i1 = i1⦄ a n) → ◌≡◌ {ℓu} {A = α} a s1
+IsNat-to_raw_eq = λ α. λ cα. λ a. λ n. λ i1.
+  let s1 : α = Nat-raw_cast {ℓu} {α = α} ⦃i1 = i1⦄ n in
+  λ a'. ≡ᵖ_elim {ℓu} α cα a s1 (IsNat-to_raw_eq-match_1_1 {ℓu} α cα a n i1 (λ _. Eqᵖ {ℓu} α a
+  s1) a' (≡ᵖ_intro {ℓu} α a (Nat-cast {ℓu} {R = α} ⦃i1 = i1.to_nat_cast⦄ n)))
+
+abbrev pub Int-raw_cast {ℓu} : {α : Type ℓu} ⦃i1 : Ring {ℓu} α⦄ (n : ℤ) → α
+Int-raw_cast {α} ⦃i1⦄ n = Int-cast {ℓu} {R = α} ⦃i1 = i1.to_int_cast⦄ n
+
+abbrev pub IsInt-of_raw {ℓu_1} : (α : Type ℓu_1) → (i1 : Ring {ℓu_1} α) → (n : ℤ) →
+    let s1 : α = Int-raw_cast {ℓu_1} {α = α} ⦃i1 = i1⦄ n in
+    IsInt {ℓu_1} {α = α} ⦃i1 = i1⦄ s1 n
+IsInt-of_raw = λ α. λ i1. λ n.
+  let s1 : α = Int-raw_cast {ℓu_1} {α = α} ⦃i1 = i1⦄ n in
+  IsInt-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = s1} {n = n} (≡ᵖ_intro {ℓu_1} α s1 (Int-cast {ℓu_1} {R = α}
+  ⦃i1 = i1.to_int_cast⦄ n) (λ _. s1))
+
+abbrev pub IsNat-of_raw {ℓu_1} : (α : Type ℓu_1) → (i1 : AddMonoidWithOne {ℓu_1} α) → (n : ℕ) →
+    let s1 : α = Nat-raw_cast {ℓu_1} {α = α} ⦃i1 = i1⦄ n in
+    IsNat {ℓu_1} {α = α} ⦃i1 = i1⦄ s1 n
+IsNat-of_raw = λ α. λ i1. λ n.
+  let s1 : α = Nat-raw_cast {ℓu_1} {α = α} ⦃i1 = i1⦄ n in
+  IsNat-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = s1} {n = n} (≡ᵖ_intro {ℓu_1} α s1 (Nat-cast {ℓu_1} {R = α}
+  ⦃i1 = i1.to_nat_cast⦄ n) (λ _. s1))
+
+abbrev pub IsNat-raw_refl : (n : ℕ) → IsNat {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ n n
+IsNat-raw_refl = λ n. IsNat-mk {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ {a = n} {n = n} (≡ᵖ_intro {0}
+  ℕ n (Nat-cast {0} {R = ℕ} ⦃i1 = (Nat-inst_add_monoid_with_one).to_nat_cast⦄ n) (λ _. n))
+
+abbrev pub IsInt-to_raw_eq-match_1_1 {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (a : α) (n : ℤ)
+    (i1 : Ring {ℓu_1} α) (motive : El (IsIntᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ a n) → Ω) (x : IsInt {ℓu_1}
+    {α = α} ⦃i1 = i1⦄ a n) (h_1 : (e : ◌≡◌ {ℓu_1} {A = α} a (Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄
+    n)) → El (motive (IsInt-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ a n (IsInt-mk {ℓu_1} {α = α} ⦃i1 = i1⦄
+    {a = a} {n = n} (≡ᵖ_intro {ℓu_1} α a (Int-cast {ℓu_1} {R = α} ⦃i1 = i1.to_int_cast⦄ n) e))))) →
+    El (motive (IsInt-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ a n x))
+IsInt-to_raw_eq-match_1_1 α cα a n i1 motive x h_1 = h_1 (≡ᵖ_elim {ℓu_1} α cα a (Int-cast {ℓu_1} {R = α}
+  ⦃i1 = i1.to_int_cast⦄ n) x.out)
+
+abbrev pub IsInt-to_raw_eq {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (a : α) → (n : ℤ) →
+    (i1 : Ring {ℓu} α) →
+    let s1 : α = Int-raw_cast {ℓu} {α = α} ⦃i1 = i1⦄ n in
+    (a' : IsInt {ℓu} {α = α} ⦃i1 = i1⦄ a n) → ◌≡◌ {ℓu} {A = α} a s1
+IsInt-to_raw_eq = λ α. λ cα. λ a. λ n. λ i1.
+  let s1 : α = Int-raw_cast {ℓu} {α = α} ⦃i1 = i1⦄ n in
+  λ a'. ≡ᵖ_elim {ℓu} α cα a s1 (IsInt-to_raw_eq-match_1_1 {ℓu} α cα a n i1 (λ _. Eqᵖ {ℓu} α a
+  s1) a' (≡ᵖ_intro {ℓu} α a (Int-cast {ℓu} {R = α} ⦃i1 = i1.to_int_cast⦄ n)))
+
+abbrev pub IsNat-to_IsInt-match_1_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1}
+    α) →
+    let s1 : AddMonoidWithOne {ℓu_1} α = (Ring-to_add_group_with_one {ℓu_1} {R = α} ⦃self = i1⦄).to_add_monoid_with_one in
+    let s2 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_semiring.to_nat_cast⦄ in
+    let s3 = IsNat-enc {ℓu_1} {α = α} ⦃i1 = s1⦄ in
+    (motive : (x1 : α) → (x2 : ℕ) → El (IsNatᵖ {ℓu_1} {α = α} ⦃i1 = s1⦄ x1 x2) → Ω) → (x : α) →
+    (x' : ℕ) → (x'' : IsNat {ℓu_1} {α = α} ⦃i1 = s1⦄ x x') → (h_1 : (x1 : ℕ) →
+    let s4 : α = s2 x1 in
+    El (motive s4 x1 (s3 s4 x1 (IsNat-mk {ℓu_1} {α = α} ⦃i1 = s1⦄ {a = s4} {n = x1} (≡ᵖ_intro {ℓu_1}
+    α s4 s4 (λ _. s4)))))) → El (motive x x' (s3 x x' x''))
+IsNat-to_IsInt-match_1_1 = λ α. λ cα. λ i1.
+  let s1 : AddMonoidWithOne {ℓu_1} α = (Ring-to_add_group_with_one {ℓu_1} {R = α} ⦃self = i1⦄).to_add_monoid_with_one in
+  let s2 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_semiring.to_nat_cast⦄ in
+  let s3 = IsNat-enc {ℓu_1} {α = α} ⦃i1 = s1⦄ in
+  λ motive. λ x. λ x'. λ x''. λ h_1.
+  let s4 : Ω = Eqᵖ {ℓu_1} α x x in
+  let s5 = El s4 in
+  let s6 : s5 = ≡ᵖ_intro {ℓu_1} α x x (λ _. x) in
+  let s7 : α = s2 x' in
+  let s8 : Ω = Eqᵖ {ℓu_1} α x s7 in
+  let h : El (HEqᵖ {0} {α = El s8} ⦃c = El-coded' s8⦄ x''.out {β = s5} ⦃d = El-coded' s4⦄ s6) = heq-any
+  s8 x''.out s4 s6 in (coe 1 0 (i.
+  let s9 = ≡ᵖ_elim {ℓu_1} α cα x s7 x''.out i in
+  let s10 = Eqᵖ {ℓu_1} α s9 s7 in
+  let s11 = Eqᵖ {ℓu_1} α s9 s9 in
+  (out' : ◌≡◌ {ℓu_1} {A = α} s9 s7) →
+  let s12 = ≡ᵖ_intro {ℓu_1} α s9 s7 out' in
+  El (HEqᵖ {0} {α = El s10} ⦃c = El-coded' s10⦄ s12 {β = El s11} ⦃d = El-coded' s11⦄ (≡ᵖ_intro {ℓu_1}
+  α s9 s9 (λ _. s9))) → El (motive s9 x' (s3 s9 x' (IsNat-mk {ℓu_1} {α = α} ⦃i1 = s1⦄ {a = s9} {n = x'}
+  s12)))) (λ _ _. h_1 x')) (≡ᵖ_elim {ℓu_1} α cα x s7 x''.out) h
+
+abbrev pub IsNat-to_IsInt {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Ring {ℓu_1} α) →
+    let s1 : AddGroupWithOne {ℓu_1} α = Ring-to_add_group_with_one {ℓu_1} {R = α} ⦃self = i1⦄ in
+    (a : α) → (n : ℕ) → (a' : IsNat {ℓu_1} {α = α} ⦃i1 = s1.to_add_monoid_with_one⦄ a n) → IsInt {ℓu_1}
+    {α = α} ⦃i1 = i1⦄ a (ℤ.of_nat n)
+IsNat-to_IsInt = λ α. λ cα. λ i1.
+  let s1 : AddGroupWithOne {ℓu_1} α = Ring-to_add_group_with_one {ℓu_1} {R = α} ⦃self = i1⦄ in
+  λ a. λ n. λ a'. IsInt-dec {ℓu_1} {α = α} ⦃i1 = i1⦄ a (ℤ.of_nat n) (IsNat-to_IsInt-match_1_1 {ℓu_1}
+  α cα i1 (λ a1 n1 _. IsIntᵖ {ℓu_1} {α = α} ⦃i1 = i1⦄ a1 (ℤ.of_nat n1)) a n a' (λ n1.
+  let s2 : α = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_semiring.to_nat_cast⦄ n1 in
+  IsInt-enc {ℓu_1} {α = α} ⦃i1 = i1⦄ s2 (ℤ.of_nat n1) (IsInt-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ {a = s2}
+  {n = ℤ.of_nat n1} (coe 1 0 (i. El (Eqᵖ {ℓu_1} α s2 (Int-cast-nat_cast {ℓu_1} α cα s1 n1 i))) (≡ᵖ_intro {ℓu_1}
+  α s2 s2 (λ _. s2))))))

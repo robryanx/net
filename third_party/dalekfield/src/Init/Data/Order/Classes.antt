@@ -1,0 +1,48 @@
+from Dalek.Base.Explicit use Eqᵖ, Orᵖ
+from Dalek.Base.Notation use LE, ◌≤◌
+from Dalek.Base.Prop use El
+
+pub record Std-IsPreorder {ℓu} (α : Type ℓu) ⦃i1 : LE {ℓu} α⦄ : Type ℓu where
+  pub le_refl : (a : α) → ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ a a
+  pub le_trans : (a : α) → (b : α) → (c : α) → ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ a b → ◌≤◌ {ℓu}
+      {α = α} ⦃i = i1⦄ b c → ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ a c
+
+abbrev pub Std-IsPreorder-mk {ℓu} : {α : Type ℓu} ⦃i1 : LE {ℓu} α⦄ (le_refl' : (a : α) → ◌≤◌ {ℓu}
+    {α = α} ⦃i = i1⦄ a a) (le_trans : (a : α) → (b : α) → (c : α) → ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄
+    a b → ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ b c → ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ a c) → Std-IsPreorder {ℓu}
+    α ⦃i1 = i1⦄
+Std-IsPreorder-mk {α} ⦃i1⦄ le_refl' le_trans = record { le_refl = le_refl'; le_trans = le_trans }
+
+pub record IsLinearPreorder {ℓu} (α : Type ℓu) ⦃i1 : LE {ℓu} α⦄ : Type ℓu where
+  pub to_is_preorder : Std-IsPreorder {ℓu} α ⦃i1 = i1⦄
+  pub le_total : (a : α) → (b : α) → El (Orᵖ (i1.le a b) (i1.le b a))
+
+abbrev pub IsLinearPreorder-mk {ℓu} : {α : Type ℓu} ⦃i1 : LE {ℓu} α⦄ ⦃toIsPreorder : Std-IsPreorder {ℓu}
+    α ⦃i1 = i1⦄⦄ (le_total' : (a : α) → (b : α) → El (Orᵖ (i1.le a b) (i1.le b a))) → IsLinearPreorder {ℓu}
+    α ⦃i1 = i1⦄
+IsLinearPreorder-mk {α} ⦃i1⦄ ⦃toIsPreorder⦄ le_total' = record { to_is_preorder = toIsPreorder; le_total = le_total' }
+
+pub record IsPartialOrder {ℓu} (α : Type ℓu) ⦃i1 : LE {ℓu} α⦄ : Type ℓu where
+  pub to_is_preorder : Std-IsPreorder {ℓu} α ⦃i1 = i1⦄
+  pub le_antisymm : (a : α) → (b : α) → ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ a b → ◌≤◌ {ℓu} {α = α}
+      ⦃i = i1⦄ b a → El (Eqᵖ {ℓu} α a b)
+
+abbrev pub IsPartialOrder-mk {ℓu} : {α : Type ℓu} ⦃i1 : LE {ℓu} α⦄ ⦃toIsPreorder : Std-IsPreorder {ℓu}
+    α ⦃i1 = i1⦄⦄ (le_antisymm : (a : α) → (b : α) → ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ a b →
+    ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ b a → El (Eqᵖ {ℓu} α a b)) → IsPartialOrder {ℓu} α ⦃i1 = i1⦄
+IsPartialOrder-mk {α} ⦃i1⦄ ⦃toIsPreorder⦄ le_antisymm = record { to_is_preorder = toIsPreorder; le_antisymm = le_antisymm }
+
+pub record IsLinearOrder {ℓu} (α : Type ℓu) ⦃i1 : LE {ℓu} α⦄ : Type ℓu where
+  pub to_is_partial_order : IsPartialOrder {ℓu} α ⦃i1 = i1⦄
+  pub le_total : (a : α) → (b : α) → El (Orᵖ (i1.le a b) (i1.le b a))
+
+abbrev pub IsLinearOrder-mk {ℓu} : {α : Type ℓu} ⦃i1 : LE {ℓu} α⦄ ⦃toIsPartialOrder : IsPartialOrder {ℓu}
+    α ⦃i1 = i1⦄⦄ (le_total' : (a : α) → (b : α) → El (Orᵖ (i1.le a b) (i1.le b a))) → IsLinearOrder {ℓu}
+    α ⦃i1 = i1⦄
+IsLinearOrder-mk {α} ⦃i1⦄ ⦃toIsPartialOrder⦄ le_total' = record { to_is_partial_order = toIsPartialOrder;
+  le_total = le_total' }
+
+abbrev pub IsLinearOrder-to_is_linear_preorder {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (self : IsLinearOrder {ℓu}
+    α ⦃i1 = i1⦄) → IsLinearPreorder {ℓu} α ⦃i1 = i1⦄
+IsLinearOrder-to_is_linear_preorder α i1 self = IsLinearPreorder-mk {ℓu} {α = α} ⦃i1 = i1⦄ ⦃toIsPreorder = self.to_is_partial_order.to_is_preorder⦄
+  self.le_total

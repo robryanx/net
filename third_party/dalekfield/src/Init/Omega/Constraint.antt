@@ -1,0 +1,2384 @@
+from Dalek.Base.Cases use by_cases, path-prop, void
+from Dalek.Base.Codes use Ω-coded
+from Dalek.Base.Data use Bool, Bool-coded, Prod, Prod-coded, false, true, ℕ, ℕ_coded
+from Dalek.Base.Explicit use Andᵖ, Eqᵖ, Falseᵖ, Iffᵖ, Notᵖ, Trueᵖ, ¬ᵖ_intro, Σ_coded', ↔ᵖ_intro, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from Dalek.Base.Inductive use ind_field, same_field, same_refl
+from Dalek.Base.Int use ℤ, ℤ_coded
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Lemmas use Iff-rfl, eq_self, eq_true, no_confusion_of_nat
+from Dalek.Base.Logic use Allᵖ
+from Dalek.Base.Nat use Nat-shift_right
+from Dalek.Base.Notation use Membership, ◌<◌, ◌>◌, ◌∣◌, ◌≤◌, ◌≥◌
+from Dalek.Base.Primitives use propext
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Core use And-comm, Bool-of_not_eq_true, and_comm, decide_true, eq_iff_iff-simp_1, ge_iff_le-simp_1, inst_decidable_true, ite-eq_left, ite-eq_right
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Int.Basic use Int-add, Int-dec_le, Int-dec_lt, Int-inst_decidable_eq, Int-inst_dvd, Int-inst_le_int, Int-inst_lt_int, Int-inst_max, Int-inst_min, Int-mul, Int-neg, Int-sub, inst_nat_cast_int
+from Dalek.Init.Data.Int.DivMod.Basic use Int-ediv
+from Dalek.Init.Data.Int.DivMod.Bootstrap use Int-add-ediv_of_dvd_left, Int-dvd_refl, Int-ediv_nonneg_iff_of_pos, Int-sub-ediv_of_dvd
+from Dalek.Init.Data.Int.Lemmas use Int-neg-eq-neg-one-mul, Int-sub-neg, Int-zero-mul, Int-zero-sub
+from Dalek.Init.Data.Int.Order use Int-add-le-add, Int-eq_iff_le_and_ge, Int-le-min, Int-le_of_lt, Int-le_of_sub_nonneg, Int-le_refl-simp_1, Int-lt_of_lt_of_le, Int-max-le, Int-mul-le-mul_of_nonneg_left, Int-mul-le-mul_of_nonpos_left, Int-neg-le-neg_iff-simp_1, Int-not_le-simp_1, Int-not_lt-simp_1, Int-of_nat-lt, Int-sub_left_le_of_le-add, Int-sub_nonneg_of_le
+from Dalek.Init.Data.List.Basic use List-inst_membership
+from Dalek.Init.Data.Nat.Basic use Nat-pos_of_ne-zero
+from Dalek.Init.Data.Nat.Bitwise.Basic use Nat-HasNotBitᵖ, Nat-bitwise, Nat-land
+from Dalek.Init.Data.Option.Basic use Option-all, Option-bind, Option-merge
+from Dalek.Init.Omega.Coeffs use Coeffs-combo, Coeffs-combo-eq-smul-add-smul, Coeffs-dot, Coeffs-dot-sdiv_left, Coeffs-dot-smul_left, Coeffs-dot_distrib_left, Coeffs-gcd, Coeffs-gcd-dvd-dot_left, Coeffs-leading, Coeffs-sdiv, Coeffs-smul
+from Dalek.Init.Omega.Int use Int-add-le-zero_iff_le-neg', Int-add_nonneg_iff_neg-le'
+from Dalek.Init.Omega.IntList use IntList-dot-eq-zero_of_left_eq-zero, IntList-gcd, IntList-gcd-eq-zero, IntList-smul
+from Dalek.Init.Prelude use Bool-and, Bool-beq, Bool-ctor_idx, Decidable, List, List-coded, Nat-ne_of_beq-eq_false, Option, Option-cases_on, Option-coded, Option-ctor_idx, Option-get_d, Option-map, Option-none-con, Option-some-con, PUnit, Prod-cases_on, Unit-unit, inst_decidable_and, inst_decidable_eq_bool, inst_decidable_eq_nat, ite
+from Dalek.Init.SimpLemmas use Decidable-decide-congr_simp, and_assoc, and_self, and_true, decide-eq_true_eq, not_and-simp_1, not_true_eq_false, true_and
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub Constraint-is_impossible-sparse_cases_on_1-aux1 {ℓu_1 ℓu} : (α : Type ℓu) → El (Nat-HasNotBitᵖ 2
+    (Option-ctor_idx {ℓu} {α = α} Option-none-con))
+unfolding Nat-bitwise
+Constraint-is_impossible-sparse_cases_on_1-aux1 α = ¬ᵖ_intro (Eqᵖ {0} ℕ (Nat-land 1 (Nat-shift_right 2 0))
+  1) (λ x. Nat-ne_of_beq-eq_false (Nat-land 1 (Nat-shift_right 2 0)) 1 (λ _. false) (≡ᵖ_elim {0} ℕ ℕ_coded
+  (Nat-land 1 (Nat-shift_right 2 0)) 1 x))
+
+abbrev pub Constraint-is_impossible-sparse_cases_on_1 {ℓu_1 ℓu} : {α : Type ℓu} {motive : Option {ℓu} α →
+    Type ℓu_1} (t : Option {ℓu} α) (some' : (val : α) → motive (Option-some-con val)) (else : El (Nat-HasNotBitᵖ
+    2 (Option-ctor_idx {ℓu} {α = α} t)) → motive t) → motive t
+Constraint-is_impossible-sparse_cases_on_1 {α} {motive} t some' else = (elim t as (λ t1. (El (Nat-HasNotBitᵖ
+  2 (Option-ctor_idx {ℓu} {α = α} t1)) → motive t1) → motive t1) [ Option-none-con ↦ λ else1. else1 (Constraint-is_impossible-sparse_cases_on_1-aux1 {ℓu_1, ℓu}
+  α) | Option-some-con val ↦ λ _. some' val ]) else
+
+pub record Constraint : Type 0 where
+  pub lower_bound : Option {0} ℤ
+  pub upper_bound : Option {0} ℤ
+
+abbrev pub Constraint-coded : Coded {0} Constraint
+Constraint-coded =
+  let s1 = Option {0} ℤ in
+  let s2 = s1 × s1 in
+  let s3 = Option-coded {0} {α = ℤ} ⦃cα = ℤ_coded⦄ in
+  let s4 = Σ_coded' {0, 0} s1 (λ _. s1) s3 (λ _. s3) in
+  record { code = λ s. ind_field {0, 0} s2 s4 (s.lower_bound, s.upper_bound); inj = λ s t p. J {0, 0} s2 (s.lower_bound,
+  s.upper_bound) (λ w _. Id {0} Constraint s (record { lower_bound = w.0; upper_bound = w.1 })) (same_refl {0}
+  Constraint s) (t.lower_bound, t.upper_bound) (same_field {0, 0} s2 s4 (s.lower_bound, s.upper_bound) (t.lower_bound,
+  t.upper_bound) p) }
+
+abbrev pub Constraint-rec {ℓu} : {motive : Constraint → Type ℓu} (mk : (lowerBound : Option {0} ℤ) → (upperBound : Option {0}
+    ℤ) → motive (record { lower_bound = lowerBound; upper_bound = upperBound })) (t : Constraint) → motive
+    t
+Constraint-rec {motive} mk t = mk t.lower_bound t.upper_bound
+
+abbrev pub Constraint-add : (x y : Constraint) → Constraint
+Constraint-add x y =
+  let s1 = Option-map {0, 0} {α = ℤ} {β = ℤ} in
+  record { lower_bound = Option-bind {0, 0} {α = ℤ} {β = ℤ} x.lower_bound (λ a. s1 (Int-add a) y.lower_bound);
+  upper_bound = Option-bind {0, 0} {α = ℤ} {β = ℤ} x.upper_bound (λ a. s1 (Int-add a) y.upper_bound) }
+
+abbrev pub Constraint-is_impossible : (a : Constraint) → Bool
+Constraint-is_impossible a = Constraint-is_impossible-sparse_cases_on_1 {0, 0} {α = ℤ} {motive = λ _. Bool}
+  a.lower_bound (λ val. Constraint-is_impossible-sparse_cases_on_1 {0, 0} {α = ℤ} {motive = λ _. Bool} a.upper_bound
+  (λ y. (Int-dec_lt y val).decide) (λ _. false)) (λ _. false)
+
+abbrev pub Constraint-map : (c : Constraint) (f : ℤ → ℤ) → Constraint
+Constraint-map c f = record { lower_bound = Option-map {0, 0} {α = ℤ} {β = ℤ} f c.lower_bound; upper_bound = Option-map {0, 0}
+  {α = ℤ} {β = ℤ} f c.upper_bound }
+
+abbrev pub Constraint-flip : (c : Constraint) → Constraint
+Constraint-flip c = record { lower_bound = c.upper_bound; upper_bound = c.lower_bound }
+
+abbrev pub Constraint-scale : (k : ℤ) (c : Constraint) → Constraint
+Constraint-scale k c =
+  let s1 = ℤ.of_nat 0 in
+  let s2 : Bool = Constraint-is_impossible c in
+  ite {0} {α = Constraint} (Eqᵖ {0} ℤ k s1) ⦃h = Int-inst_decidable_eq k s1⦄ (ite {0} {α = Constraint}
+  (Eqᵖ {0} Bool s2 true) ⦃h = inst_decidable_eq_bool s2 true⦄ c (record { lower_bound = Option-some-con s1;
+  upper_bound = Option-some-con s1 })) (ite {0} {α = Constraint} ((Int-inst_lt_int).lt s1 k) ⦃h = Int-dec_lt
+  s1 k⦄ (Constraint-map c (Int-mul k)) (Constraint-map (Constraint-flip c) (Int-mul k)))
+
+abbrev pub Constraint-combo : (a : ℤ) (x : Constraint) (b : ℤ) (y : Constraint) → Constraint
+Constraint-combo a x b y = Constraint-add (Constraint-scale a x) (Constraint-scale b y)
+
+abbrev pub LowerBound-sat : (b : Option {0} ℤ) (t : ℤ) → Bool
+LowerBound-sat b t = Option-all {0} {α = ℤ} (λ x. (Int-dec_le x t).decide) b
+
+abbrev pub UpperBound-sat : (b : Option {0} ℤ) (t : ℤ) → Bool
+UpperBound-sat b t = Option-all {0} {α = ℤ} (λ y. (Int-dec_le t y).decide) b
+
+abbrev pub Constraint-sat : (c : Constraint) (t : ℤ) → Bool
+Constraint-sat c t = Bool-and (Bool-beq (LowerBound-sat c.lower_bound t) true) (Bool-beq (UpperBound-sat c.upper_bound
+  t) true)
+
+abbrev pub Constraint-neg : (c : Constraint) → Constraint
+Constraint-neg c = Constraint-map (Constraint-flip c) Int-neg
+
+abbrev pub Constraint-neg-sat : (c : Constraint) → (v : ℤ) → (a : ◌≡◌ {0} {A = Bool} (Constraint-sat
+    c v) true) → ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-neg c) (Int-neg v)) true
+Constraint-neg-sat = λ c. λ v. λ a.
+  let s1 : Constraint = Constraint-neg (record { lower_bound = Option-none-con; upper_bound = Option-none-con }) in
+  let s2 = eq_self {0} {α = Bool} in
+  let s3 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s4 = λ (p : Ω). eq_true {p = p} in
+  let s5 = λ (v1 : ℤ) (v2 : ℤ). Int-neg-le-neg_iff-simp_1 v1 v2 in
+  let s6 : Option {0} ℤ = c.upper_bound in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x. (v1 : ℤ) → ◌≡◌ {0} {A = Bool} (Constraint-sat (record {
+  lower_bound = x; upper_bound = s6 }) v1) true → ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-neg (record {
+  lower_bound = x; upper_bound = s6 })) (Int-neg v1)) true} c.lower_bound (Option-cases_on {0, 0} {α = ℤ} {motive = λ x. (v1 : ℤ) →
+  ◌≡◌ {0} {A = Bool} (Constraint-sat (record { lower_bound = Option-none-con; upper_bound = x }) v1) true →
+  ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-neg (record { lower_bound = Option-none-con; upper_bound = x }))
+  (Int-neg v1)) true} s6 (λ v1 _.
+  let s7 : Bool = LowerBound-sat s1.lower_bound (Int-neg v1) in
+  let s8 : Bool = UpperBound-sat s1.upper_bound (Int-neg v1) in
+  let s9 : Ω = Eqᵖ {0} Bool s7 true in
+  let s10 : Ω = Eqᵖ {0} Bool s8 true in
+  let s11 : Ω = Andᵖ s9 s10 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq s7 true) (Bool-beq
+  s8 true)) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp s11 Trueᵖ (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s11 (and_self Trueᵖ i1)) (λ i1.
+  let s12 = s2 true i1 in
+  Andᵖ s12 s12)) (inst_decidable_and {p = s9} {q = s10} ⦃dp = inst_decidable_eq_bool s7 true⦄ ⦃dq = inst_decidable_eq_bool
+  s8 true⦄) inst_decidable_true)) i) true) (λ _. true)) (λ v1 v2 w.
+  let s7 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-some-con v1 } in
+  let s8 : Constraint = Constraint-neg s7 in
+  let s9 : Bool = LowerBound-sat s8.lower_bound (Int-neg v2) in
+  let s10 : Bool = UpperBound-sat s8.upper_bound (Int-neg v2) in
+  let s11 : Ω = Eqᵖ {0} Bool s9 true in
+  let s12 : Ω = Eqᵖ {0} Bool s10 true in
+  let s13 : Ω = Andᵖ s11 s12 in
+  let s14 : Ω = s3 (Int-neg v1) (Int-neg v2) in
+  let s15 : Decidable s14 = Int-dec_le (Int-neg v1) (Int-neg v2) in
+  let s16 : Ω = s3 v2 v1 in
+  let s17 : Decidable s16 = Int-dec_le v2 v1 in
+  let s18 : Bool = LowerBound-sat Option-none-con v2 in
+  let s19 : Ω = Eqᵖ {0} Bool s18 true in
+  let s20 : Bool = UpperBound-sat (Option-some-con v1) v2 in
+  let s21 : Ω = Eqᵖ {0} Bool s20 true in
+  let s22 : Ω = Andᵖ s19 s21 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq s9 true) (Bool-beq
+  s10 true)) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp s13 Trueᵖ (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s13 (and_self Trueᵖ i1)) (λ i1. Andᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s11 (s2 true i2)) (λ i2. Eqᵖ {0}
+  Bool ((coe 0 1 (i3. ◌≡◌ {0} {A = Bool} s15.decide (decide_true inst_decidable_true i3)) (Decidable-decide-congr_simp
+  s14 Trueᵖ (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s14 (s4 s16 (coe 0 1 (i4. El (decide-eq_true_eq s16 s17 i4))
+  (coe 0 1 (i4. El (Eqᵖ {0} Bool (Decidable-decide-congr_simp s22 s16 (coe 0 1 (i5. ◌≡◌ {0} {A = Ω} s22
+  (true_and s16 i5)) (λ i5. Andᵖ (s2 true i5) (decide-eq_true_eq s16 s17 i5))) (inst_decidable_and {p = s19}
+  {q = s21} ⦃dp = inst_decidable_eq_bool s18 true⦄ ⦃dq = inst_decidable_eq_bool s20 true⦄) s17 i4) true))
+  (≡ᵖ_intro {0} Bool (Constraint-sat s7 v2) true w))) i3)) (s5 v1 v2)) s15 inst_decidable_true)) i2) true))
+  i1) (s2 true i1))) (inst_decidable_and {p = s11} {q = s12} ⦃dp = inst_decidable_eq_bool s9 true⦄ ⦃dq = inst_decidable_eq_bool
+  s10 true⦄) inst_decidable_true)) i) true) (λ _. true))) (λ v1.
+  let s7 : Constraint = record { lower_bound = Option-some-con v1; upper_bound = Option-none-con } in
+  let s8 : Constraint = Constraint-neg s7 in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x.
+  let s9 : Constraint = record { lower_bound = Option-some-con v1; upper_bound = x } in
+  (v2 : ℤ) → ◌≡◌ {0} {A = Bool} (Constraint-sat s9 v2) true → ◌≡◌ {0} {A = Bool} (Constraint-sat
+  (Constraint-neg s9) (Int-neg v2)) true} s6 (λ v2 w.
+  let s9 : Bool = LowerBound-sat s8.lower_bound (Int-neg v2) in
+  let s10 : Bool = UpperBound-sat s8.upper_bound (Int-neg v2) in
+  let s11 : Ω = Eqᵖ {0} Bool s9 true in
+  let s12 : Ω = Eqᵖ {0} Bool s10 true in
+  let s13 : Ω = Andᵖ s11 s12 in
+  let s14 : Ω = s3 (Int-neg v2) (Int-neg v1) in
+  let s15 : Decidable s14 = Int-dec_le (Int-neg v2) (Int-neg v1) in
+  let s16 : Ω = s3 v1 v2 in
+  let s17 : Decidable s16 = Int-dec_le v1 v2 in
+  let s18 : Bool = LowerBound-sat (Option-some-con v1) v2 in
+  let s19 : Ω = Eqᵖ {0} Bool s18 true in
+  let s20 : Bool = UpperBound-sat Option-none-con v2 in
+  let s21 : Ω = Eqᵖ {0} Bool s20 true in
+  let s22 : Ω = Andᵖ s19 s21 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq s9 true) (Bool-beq
+  s10 true)) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp s13 Trueᵖ (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s13 (and_self Trueᵖ i1)) (λ i1. Andᵖ (s2 true i1) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s12 (s2
+  true i2)) (λ i2. Eqᵖ {0} Bool ((coe 0 1 (i3. ◌≡◌ {0} {A = Bool} s15.decide (decide_true inst_decidable_true
+  i3)) (Decidable-decide-congr_simp s14 Trueᵖ (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s14 (s4 s16 (coe 0 1 (i4. El
+  (decide-eq_true_eq s16 s17 i4)) (coe 0 1 (i4. El (Eqᵖ {0} Bool (Decidable-decide-congr_simp s22 s16 (coe 0 1 (i5. ◌≡◌ {0}
+  {A = Ω} s22 (and_true s16 i5)) (λ i5. Andᵖ (decide-eq_true_eq s16 s17 i5) (s2 true i5))) (inst_decidable_and
+  {p = s19} {q = s21} ⦃dp = inst_decidable_eq_bool s18 true⦄ ⦃dq = inst_decidable_eq_bool s20 true⦄) s17
+  i4) true)) (≡ᵖ_intro {0} Bool (Constraint-sat s7 v2) true w))) i3)) (s5 v2 v1)) s15 inst_decidable_true))
+  i2) true)) i1))) (inst_decidable_and {p = s11} {q = s12} ⦃dp = inst_decidable_eq_bool s9 true⦄ ⦃dq = inst_decidable_eq_bool
+  s10 true⦄) inst_decidable_true)) i) true) (λ _. true)) (λ v2 v3 w.
+  let s9 : Constraint = record { lower_bound = Option-some-con v1; upper_bound = Option-some-con v2 } in
+  let s10 : Constraint = Constraint-neg s9 in
+  let s11 : Bool = LowerBound-sat s10.lower_bound (Int-neg v3) in
+  let s12 : Bool = UpperBound-sat s10.upper_bound (Int-neg v3) in
+  let s13 : Ω = Eqᵖ {0} Bool s11 true in
+  let s14 : Ω = Eqᵖ {0} Bool s12 true in
+  let s15 : Ω = Andᵖ s13 s14 in
+  let s16 : Ω = s3 (Int-neg v2) (Int-neg v3) in
+  let s17 : Decidable s16 = Int-dec_le (Int-neg v2) (Int-neg v3) in
+  let s18 : Ω = s3 v3 v2 in
+  let s19 : Ω = s3 v1 v3 in
+  let s20 : Ω = Andᵖ s19 s18 in
+  let s21 : Decidable s20 = inst_decidable_and {p = s19} {q = s18} ⦃dp = Int-dec_le v1 v3⦄ ⦃dq = Int-dec_le
+  v3 v2⦄ in
+  let s22 : Bool = LowerBound-sat (Option-some-con v1) v3 in
+  let s23 : Ω = Eqᵖ {0} Bool s22 true in
+  let s24 : Bool = UpperBound-sat (Option-some-con v2) v3 in
+  let s25 : Ω = Eqᵖ {0} Bool s24 true in
+  let s26 : Ω = s3 (Int-neg v3) (Int-neg v1) in
+  let s27 : Decidable s26 = Int-dec_le (Int-neg v3) (Int-neg v1) in
+  let s28 : El s20 = coe 0 1 (i. El (decide-eq_true_eq s20 s21 i)) (coe 0 1 (i. El (Eqᵖ {0} Bool (Decidable-decide-congr_simp
+  (Andᵖ s23 s25) s20 (λ i1. Andᵖ (decide-eq_true_eq s19 (Int-dec_le v1 v3) i1) (decide-eq_true_eq s18 (Int-dec_le
+  v3 v2) i1)) (inst_decidable_and {p = s23} {q = s25} ⦃dp = inst_decidable_eq_bool s22 true⦄ ⦃dq = inst_decidable_eq_bool
+  s24 true⦄) s21 i) true)) (≡ᵖ_intro {0} Bool (Constraint-sat s9 v3) true w)) in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq s11 true) (Bool-beq
+  s12 true)) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp s15 Trueᵖ (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s15 (and_self Trueᵖ i1)) (λ i1. Andᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s13 (s2 true i2)) (λ i2. Eqᵖ {0}
+  Bool ((coe 0 1 (i3. ◌≡◌ {0} {A = Bool} s17.decide (decide_true inst_decidable_true i3)) (Decidable-decide-congr_simp
+  s16 Trueᵖ (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s16 (s4 s18 (∧ᵖ_right s19 s18 s28) i3)) (s5 v2 v3)) s17 inst_decidable_true))
+  i2) true)) i1) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s14 (s2 true i2)) (λ i2. Eqᵖ {0} Bool ((coe 0 1 (i3. ◌≡◌ {0}
+  {A = Bool} s27.decide (decide_true inst_decidable_true i3)) (Decidable-decide-congr_simp s26 Trueᵖ (coe 0 1 (i3. ◌≡◌ {0}
+  {A = Ω} s26 (s4 s19 (∧ᵖ_left s19 s18 s28) i3)) (s5 v3 v1)) s27 inst_decidable_true)) i2) true)) i1))) (inst_decidable_and
+  {p = s13} {q = s14} ⦃dp = inst_decidable_eq_bool s11 true⦄ ⦃dq = inst_decidable_eq_bool s12 true⦄) inst_decidable_true))
+  i) true) (λ _. true))) v a
+
+abbrev pub Constraint-sat' : (c : Constraint) (x y : List {0} ℤ) → Bool
+Constraint-sat' c x y = Constraint-sat c (Coeffs-dot x y)
+
+abbrev pub Constraint-not_sat_of_is_impossible : (c : Constraint) → (h : ◌≡◌ {0} {A = Bool} (Constraint-is_impossible
+    c) true) → (t : ℤ) → ◌≡◌ {0} {A = Bool} (Constraint-sat c t) true → ⊥
+Constraint-not_sat_of_is_impossible = λ c. λ h. λ t.
+  let s1 = no_confusion_of_nat {0} {α = Bool} Bool-ctor_idx {a = false} {b = true} in
+  let s2 : Option {0} ℤ = c.upper_bound in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x. ◌≡◌ {0} {A = Bool} (Constraint-is_impossible (record {
+  lower_bound = x; upper_bound = s2 })) true → ◌≡◌ {0} {A = Bool} (Constraint-sat (record { lower_bound = x;
+  upper_bound = s2 }) t) true → ⊥} c.lower_bound (Option-cases_on {0, 0} {α = ℤ} {motive = λ x. ◌≡◌ {0}
+  {A = Bool} (Constraint-is_impossible (record { lower_bound = Option-none-con; upper_bound = x })) true → ◌≡◌ {0}
+  {A = Bool} (Constraint-sat (record { lower_bound = Option-none-con; upper_bound = x }) t) true → ⊥} s2 (λ h1. void {0}
+  (◌≡◌ {0} {A = Bool} (Constraint-sat (record { lower_bound = Option-none-con; upper_bound = Option-none-con })
+  t) true → ⊥) (⊥ᵖ_elim (s1 h1))) (λ u h1. void {0} (◌≡◌ {0} {A = Bool} (Constraint-sat (record {
+  lower_bound = Option-none-con; upper_bound = Option-some-con u }) t) true → ⊥) (⊥ᵖ_elim (s1 h1)))) (λ u.
+  let s3 : Ω = (Int-inst_le_int).le u t in
+  let s4 : Bool = LowerBound-sat (Option-some-con u) t in
+  let s5 : Ω = Eqᵖ {0} Bool s4 true in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x.
+  let s6 : Constraint = record { lower_bound = Option-some-con u; upper_bound = x } in
+  ◌≡◌ {0} {A = Bool} (Constraint-is_impossible s6) true → ◌≡◌ {0} {A = Bool} (Constraint-sat s6 t)
+  true → ⊥} s2 (λ h1. void {0} (◌≡◌ {0} {A = Bool} (Constraint-sat (record { lower_bound = Option-some-con
+  u; upper_bound = Option-none-con }) t) true → ⊥) (⊥ᵖ_elim (s1 h1))) (λ u1 h1 x.
+  let s6 : Ω = (Int-inst_le_int).le t u1 in
+  let s7 : Ω = Andᵖ s3 s6 in
+  let s8 : Constraint = record { lower_bound = Option-some-con u; upper_bound = Option-some-con u1 } in
+  let s9 : Decidable s7 = inst_decidable_and {p = s3} {q = s6} ⦃dp = Int-dec_le u t⦄ ⦃dq = Int-dec_le t u1⦄ in
+  let s10 : Bool = UpperBound-sat (Option-some-con u1) t in
+  let s11 : Ω = Eqᵖ {0} Bool s10 true in
+  ⊥ᵖ_elim (∀ᵖ_elim {0} (El s7) (λ _. Falseᵖ) (coe 1 0 (i. El (not_and-simp_1 s3 s6 i)) (∀ᵖ_intro {0}
+  (El s3) (λ _. Notᵖ s6) (λ x1. coe 1 0 (i. El (Int-not_le-simp_1 t u1 i)) (Int-lt_of_lt_of_le u1 u t (record {
+  out = coe 0 1 (i. El (decide-eq_true_eq ((Int-inst_lt_int).lt u1 u) (Int-dec_lt u1 u) i)) (≡ᵖ_intro {0} Bool
+  (Constraint-is_impossible s8) true h1) }) (record { out = x1 })).out))) (coe 0 1 (i. El (decide-eq_true_eq s7
+  s9 i)) (coe 0 1 (i. El (Eqᵖ {0} Bool (Decidable-decide-congr_simp (Andᵖ s5 s11) s7 (λ i1. Andᵖ (decide-eq_true_eq
+  s3 (Int-dec_le u t) i1) (decide-eq_true_eq s6 (Int-dec_le t u1) i1)) (inst_decidable_and {p = s5} {q = s11} ⦃dp = inst_decidable_eq_bool
+  s4 true⦄ ⦃dq = inst_decidable_eq_bool s10 true⦄) s9 i) true)) (≡ᵖ_intro {0} Bool (Constraint-sat s8
+  t) true x)))))) h
+
+abbrev pub Constraint-not_sat'_of_is_impossible : (c : Constraint) (h : ◌≡◌ {0} {A = Bool} (Constraint-is_impossible
+    c) true) (x y : List {0} ℤ) → ◌≡◌ {0} {A = Bool} (Constraint-sat' c x y) true → ⊥
+Constraint-not_sat'_of_is_impossible c h x y = Constraint-not_sat_of_is_impossible c h (Coeffs-dot x y)
+
+abbrev pub Constraint-trivial : Constraint
+Constraint-trivial = record { lower_bound = Option-none-con; upper_bound = Option-none-con }
+
+abbrev pub tidy?-match_1 {ℓu_1} : (motive : Option {0} (Prod {0, 0} Constraint (List {0} ℤ)) → Type ℓu_1)
+    (x : Option {0} (Prod {0, 0} Constraint (List {0} ℤ))) (h_1 : PUnit {0} → motive Option-none-con) (h_2 : (s' : Constraint) →
+    (x' : List {0} ℤ) → motive (Option-some-con (record { 0 = s'; 1 = x' }))) → motive x
+tidy?-match_1 motive x h_1 h_2 = Option-cases_on {ℓu_1, 0} {α = Prod {0, 0} Constraint (List {0} ℤ)} {motive = motive}
+  x (h_1 Unit-unit) (λ val. Prod-cases_on {ℓu_1, 0, 0} {α = Constraint} {β = List {0} ℤ} {motive = λ x1. motive
+  (Option-some-con x1)} val h_2)
+
+abbrev pub positivize? : (a : Prod {0, 0} Constraint (List {0} ℤ)) → Option {0} (Prod {0, 0} Constraint (List {0}
+    ℤ))
+positivize? a = ite {0} {α = Option {0} (Prod {0, 0} Constraint (List {0} ℤ))} ((Int-inst_le_int).le (ℤ.of_nat
+  0) (Coeffs-leading a.1)) ⦃h = Int-dec_le (ℤ.of_nat 0) (Coeffs-leading a.1)⦄ Option-none-con (Option-some-con
+  (record { 0 = Constraint-neg a.0; 1 = Coeffs-smul a.1 (Int-neg (ℤ.of_nat 1)) }))
+
+abbrev pub Constraint-impossible : Constraint
+Constraint-impossible = record { lower_bound = Option-some-con (ℤ.of_nat 1); upper_bound = Option-some-con (ℤ.of_nat
+  0) }
+
+abbrev pub Constraint-div : (c : Constraint) (k : ℕ) → Constraint
+Constraint-div c k =
+  let s1 = Option-map {0, 0} {α = ℤ} {β = ℤ} in
+  let s2 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ k in
+  record { lower_bound = s1 (λ x. Int-neg (Int-ediv (Int-neg x) s2)) c.lower_bound; upper_bound = s1 (λ x. Int-ediv
+  x s2) c.upper_bound }
+
+abbrev pub normalize? : (a : Prod {0, 0} Constraint (List {0} ℤ)) → Option {0} (Prod {0, 0} Constraint (List {0}
+    ℤ))
+normalize? a =
+  let s1 = Option {0} (Prod {0, 0} Constraint (List {0} ℤ)) in
+  let s2 : ℕ = Coeffs-gcd a.1 in
+  let s3 : Bool = Constraint-sat a.0 (ℤ.of_nat 0) in
+  ite {0} {α = s1} (Eqᵖ {0} ℕ s2 0) ⦃h = inst_decidable_eq_nat s2 0⦄ (ite {0} {α = s1} (Eqᵖ {0} Bool
+  s3 true) ⦃h = inst_decidable_eq_bool s3 true⦄ (Option-some-con (record { 0 = Constraint-trivial; 1 = a.1 }))
+  (Option-some-con (record { 0 = Constraint-impossible; 1 = a.1 }))) (ite {0} {α = s1} (Eqᵖ {0} ℕ s2 1) ⦃h = inst_decidable_eq_nat
+  s2 1⦄ Option-none-con (Option-some-con (record { 0 = Constraint-div a.0 s2; 1 = Coeffs-sdiv a.1 (Nat-cast {0}
+  {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ s2) })))
+
+abbrev pub normalize : (p : Prod {0, 0} Constraint (List {0} ℤ)) → Prod {0, 0} Constraint (List {0} ℤ)
+normalize p = Option-get_d {0} {α = Prod {0, 0} Constraint (List {0} ℤ)} (normalize? p) p
+
+abbrev pub tidy? : (a : Prod {0, 0} Constraint (List {0} ℤ)) → Option {0} (Prod {0, 0} Constraint (List {0}
+    ℤ))
+tidy? a =
+  let s1 = Option {0} (Prod {0, 0} Constraint (List {0} ℤ)) in
+  elim (positivize? (record { 0 = a.0; 1 = a.1 })) as (λ _. s1) [ Option-none-con ↦ elim (normalize? (record {
+  0 = a.0; 1 = a.1 })) as (λ _. s1) [ Option-none-con ↦ Option-none-con | Option-some-con a1 ↦ Option-some-con
+  (record { 0 = a1.0; 1 = a1.1 }) ] | Option-some-con a1 ↦ Option-some-con (normalize (record { 0 = a1.0; 1 = a1.1 })) ]
+
+abbrev pub Lean-Omega-tidy : (p : Prod {0, 0} Constraint (List {0} ℤ)) → Prod {0, 0} Constraint (List {0} ℤ)
+Lean-Omega-tidy p = Option-get_d {0} {α = Prod {0, 0} Constraint (List {0} ℤ)} (tidy? p) p
+
+abbrev pub tidy_constraint : (s : Constraint) (x : List {0} ℤ) → Constraint
+tidy_constraint s x = (Lean-Omega-tidy (record { 0 = s; 1 = x })).0
+
+abbrev pub Constraint-scale-sat-simp_1_2 : (c : Constraint) (h : ◌≡◌ {0} {A = Bool} (Constraint-is_impossible
+    c) true) (t : ℤ) → ◌≡◌ {0} {A = Bool} (Constraint-sat c t) false
+Constraint-scale-sat-simp_1_2 c h t = Bool-of_not_eq_true (Constraint-sat c t) (Constraint-not_sat_of_is_impossible
+  c h t)
+
+abbrev pub positivize : (p : Prod {0, 0} Constraint (List {0} ℤ)) → Prod {0, 0} Constraint (List {0} ℤ)
+positivize p = Option-get_d {0} {α = Prod {0, 0} Constraint (List {0} ℤ)} (positivize? p) p
+
+abbrev pub positivize_constraint : (s : Constraint) (x : List {0} ℤ) → Constraint
+positivize_constraint s x = (positivize (record { 0 = s; 1 = x })).0
+
+abbrev pub positivize_coeffs : (s : Constraint) (x : List {0} ℤ) → List {0} ℤ
+positivize_coeffs s x = (positivize (record { 0 = s; 1 = x })).1
+
+abbrev pub positivize-sat :
+    let s2 = List {0} ℤ in
+    (s : Constraint) → (x : s2) → (v : s2) →
+    let s3 = ◌≡◌ {0} {A = Bool} (Constraint-sat' (positivize_constraint s x) (positivize_coeffs s x) v) true in
+    (w : ◌≡◌ {0} {A = Bool} (Constraint-sat' s x v) true) → s3
+positivize-sat =
+  let s2 = List {0} ℤ in
+  λ s. λ x. λ v.
+  let s3 = ◌≡◌ {0} {A = Bool} (Constraint-sat' (positivize_constraint s x) (positivize_coeffs s x) v) true in
+  λ w.
+  let s4 = ℤ.of_nat 0 in
+  let s5 = Prod {0, 0} Constraint s2 in
+  let s6 = Option-get_d {0} {α = s5} in
+  let s7 = Option {0} s5 in
+  let s8 : ℤ = Int-neg (ℤ.of_nat 1) in
+  let s9 : Coded {0} s7 = Option-coded {0} {α = s5} ⦃cα = Prod-coded {0, 0} Constraint ⦃cα = Constraint-coded⦄
+  s2 ⦃cβ = List-coded {0} {α = ℤ} ⦃cα = ℤ_coded⦄⦄⦄ in
+  let s10 : Constraint = Constraint-neg s in
+  let s11 : ℤ = Coeffs-leading x in
+  let s12 : Ω = (Int-inst_le_int).le s4 s11 in
+  let s13 : Decidable s12 = Int-dec_le s4 s11 in
+  let s14 : s7 = Option-some-con (record { 0 = s10; 1 = Coeffs-smul x s8 }) in
+  by_cases {0, 0} (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ s4 s11) (λ x1 _ _. x1) s3 (λ h. coe 1 0 (i.
+  let s15 = s6 (ite-eq_left {0} s12 s13 h.out s7 s9 Option-none-con s14 i) (record { 0 = s; 1 = x }) in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat' s15.0 s15.1 v) true) w) (λ h. coe 1 0 (i.
+  let s15 = s6 (ite-eq_right {0} s12 s13 (λ x1. h (record { out = x1 })) s7 s9 Option-none-con s14 i) (record {
+  0 = s; 1 = x }) in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat' s15.0 s15.1 v) true) (coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Constraint-sat
+  s10 (Coeffs-dot-smul_left x v s8 i)) true) (coe 0 1 (i. ◌≡◌ {0} {A = Bool} (Constraint-sat s10 (Int-neg-eq-neg-one-mul
+  (Coeffs-dot x v) i)) true) (Constraint-neg-sat s (Coeffs-dot x v) w))))
+
+abbrev pub Constraint-combine : (x y : Constraint) → Constraint
+Constraint-combine x y = record { lower_bound = Option-merge {0} {α = ℤ} (Int-inst_max).max x.lower_bound y.lower_bound;
+  upper_bound = Option-merge {0} {α = ℤ} (Int-inst_min).min x.upper_bound y.upper_bound }
+
+abbrev pub positivize?-eq-some :
+    let s2 = List {0} ℤ in
+    let s3 = Prod {0, 0} Constraint s2 in
+    (s : Constraint) → (x : s2) → (s' : Constraint) → (x' : s2) → (w : ◌≡◌ {0} {A = Option {0} s3}
+    (positivize? (record { 0 = s; 1 = x })) (Option-some-con (record { 0 = s'; 1 = x' }))) → (◌≡◌ {0} {A = Constraint}
+    (positivize_constraint s x) s') × ◌≡◌ {0} {A = s2} (positivize_coeffs s x) x'
+positivize?-eq-some =
+  let s2 = List {0} ℤ in
+  let s3 = Prod {0, 0} Constraint s2 in
+  λ s. λ x. λ s'. λ x'. λ w. (coe 1 0 (i. ◌≡◌ {0} {A = Constraint} (Option-get_d {0} {α = s3} (w i)
+  (record { 0 = s; 1 = x })).0 s') (λ _. s'), coe 1 0 (i. ◌≡◌ {0} {A = s2} (Option-get_d {0} {α = s3} (w
+  i) (record { 0 = s; 1 = x })).1 x') (λ _. x'))
+
+abbrev pub Constraint-add-sat : (c₁ : Constraint) → (c₂ : Constraint) → (x₁ : ℤ) → (x₂ : ℤ) →
+    let s1 : ℤ = Int-add x₁ x₂ in
+    (w₁ : ◌≡◌ {0} {A = Bool} (Constraint-sat c₁ x₁) true) → (w₂ : ◌≡◌ {0} {A = Bool} (Constraint-sat
+    c₂ x₂) true) → ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-add c₁ c₂) s1) true
+Constraint-add-sat = λ c₁. λ c₂. λ x₁. λ x₂.
+  let s1 : ℤ = Int-add x₁ x₂ in
+  λ w₁. λ w₂.
+  let s2 = Option {0} ℤ in
+  let s3 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-none-con } in
+  let s4 : Constraint = Constraint-add s3 s3 in
+  let s5 = eq_self {0} {α = Bool} in
+  let s6 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s7 = λ (a : ℤ) (b : ℤ) (x₁1 : ℤ) (x₂1 : ℤ). Int-add-le-add a b x₁1 x₂1 in
+  let s8 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s9 : s2 = c₁.upper_bound in
+  let s10 : s2 = c₂.upper_bound in
+  let s11 : s2 = c₂.lower_bound in
+  let s12 : Bool = LowerBound-sat Option-none-con x₁ in
+  let s13 : Ω = Eqᵖ {0} Bool s12 true in
+  let s14 : Bool = UpperBound-sat Option-none-con x₁ in
+  let s15 : Ω = Eqᵖ {0} Bool s14 true in
+  let s16 : Bool = LowerBound-sat s4.lower_bound s1 in
+  let s17 : Bool = UpperBound-sat s4.upper_bound s1 in
+  let s18 : Ω = Eqᵖ {0} Bool s16 true in
+  let s19 : Ω = Eqᵖ {0} Bool s17 true in
+  let s20 : Ω = Andᵖ s18 s19 in
+  let s21 : Bool = LowerBound-sat Option-none-con x₂ in
+  let s22 : Ω = Eqᵖ {0} Bool s21 true in
+  let s23 : Decidable s22 = inst_decidable_eq_bool s21 true in
+  let s24 : Bool = UpperBound-sat Option-none-con x₂ in
+  let s25 : Ω = Eqᵖ {0} Bool s24 true in
+  let s26 : Decidable s25 = inst_decidable_eq_bool s24 true in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x. ◌≡◌ {0} {A = Bool} (Constraint-sat (record { lower_bound = x;
+  upper_bound = s9 }) x₁) true → ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-add (record { lower_bound = x;
+  upper_bound = s9 }) c₂) s1) true} c₁.lower_bound (Option-cases_on {0, 0} {α = ℤ} {motive = λ x. ◌≡◌ {0}
+  {A = Bool} (Constraint-sat (record { lower_bound = Option-none-con; upper_bound = x }) x₁) true → ◌≡◌ {0}
+  {A = Bool} (Constraint-sat (Constraint-add (record { lower_bound = Option-none-con; upper_bound = x }) c₂) s1)
+  true} s9 (λ _. Option-cases_on {0, 0} {α = ℤ} {motive = λ x. ◌≡◌ {0} {A = Bool} (Constraint-sat (record {
+  lower_bound = x; upper_bound = s10 }) x₂) true → ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-add
+  s3 (record { lower_bound = x; upper_bound = s10 })) s1) true} s11 (Option-cases_on {0, 0} {α = ℤ} {motive = λ x. ◌≡◌ {0}
+  {A = Bool} (Constraint-sat (record { lower_bound = Option-none-con; upper_bound = x }) x₂) true → ◌≡◌ {0}
+  {A = Bool} (Constraint-sat (Constraint-add s3 (record { lower_bound = Option-none-con; upper_bound = x })) s1)
+  true} s10 (λ _. coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq
+  s16 true) (Bool-beq s17 true)) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp s20 Trueᵖ
+  (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s20 (and_self Trueᵖ i1)) (λ i1.
+  let s27 = s5 true i1 in
+  Andᵖ s27 s27)) (inst_decidable_and {p = s18} {q = s19} ⦃dp = inst_decidable_eq_bool s16 true⦄ ⦃dq = inst_decidable_eq_bool
+  s17 true⦄) inst_decidable_true)) i) true) (λ _. true)) (λ u₂ _.
+  let s27 : Constraint = Constraint-add s3 (record { lower_bound = Option-none-con; upper_bound = Option-some-con
+  u₂ }) in
+  let s28 : Bool = LowerBound-sat s27.lower_bound s1 in
+  let s29 : Bool = UpperBound-sat s27.upper_bound s1 in
+  let s30 : Ω = Eqᵖ {0} Bool s28 true in
+  let s31 : Ω = Eqᵖ {0} Bool s29 true in
+  let s32 : Ω = Andᵖ s30 s31 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq s28 true) (Bool-beq
+  s29 true)) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp s32 Trueᵖ (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s32 (and_self Trueᵖ i1)) (λ i1.
+  let s33 = s5 true i1 in
+  Andᵖ s33 s33)) (inst_decidable_and {p = s30} {q = s31} ⦃dp = inst_decidable_eq_bool s28 true⦄ ⦃dq = inst_decidable_eq_bool
+  s29 true⦄) inst_decidable_true)) i) true) (λ _. true))) (λ u₂.
+  let s27 : Constraint = Constraint-add s3 (record { lower_bound = Option-some-con u₂; upper_bound = Option-none-con }) in
+  let s28 : Bool = LowerBound-sat s27.lower_bound s1 in
+  let s29 : Bool = UpperBound-sat s27.upper_bound s1 in
+  let s30 : Ω = Eqᵖ {0} Bool s28 true in
+  let s31 : Ω = Eqᵖ {0} Bool s29 true in
+  let s32 : Ω = Andᵖ s30 s31 in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x.
+  let s33 : Constraint = record { lower_bound = Option-some-con u₂; upper_bound = x } in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat s33 x₂) true → ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-add
+  s3 s33) s1) true} s10 (λ _. coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Bool-and
+  (Bool-beq s28 true) (Bool-beq s29 true)) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp s32
+  Trueᵖ (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s32 (and_self Trueᵖ i1)) (λ i1.
+  let s33 = s5 true i1 in
+  Andᵖ s33 s33)) (inst_decidable_and {p = s30} {q = s31} ⦃dp = inst_decidable_eq_bool s28 true⦄ ⦃dq = inst_decidable_eq_bool
+  s29 true⦄) inst_decidable_true)) i) true) (λ _. true)) (λ u₂1 _.
+  let s33 : Constraint = Constraint-add s3 (record { lower_bound = Option-some-con u₂; upper_bound = Option-some-con
+  u₂1 }) in
+  let s34 : Bool = LowerBound-sat s33.lower_bound s1 in
+  let s35 : Bool = UpperBound-sat s33.upper_bound s1 in
+  let s36 : Ω = Eqᵖ {0} Bool s34 true in
+  let s37 : Ω = Eqᵖ {0} Bool s35 true in
+  let s38 : Ω = Andᵖ s36 s37 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq s34 true) (Bool-beq
+  s35 true)) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp s38 Trueᵖ (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s38 (and_self Trueᵖ i1)) (λ i1.
+  let s39 = s5 true i1 in
+  Andᵖ s39 s39)) (inst_decidable_and {p = s36} {q = s37} ⦃dp = inst_decidable_eq_bool s34 true⦄ ⦃dq = inst_decidable_eq_bool
+  s35 true⦄) inst_decidable_true)) i) true) (λ _. true))) w₂) (λ u₁ w₁1.
+  let s27 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-some-con u₁ } in
+  let s28 : Constraint = Constraint-add s27 s3 in
+  let s29 : Bool = LowerBound-sat s28.lower_bound s1 in
+  let s30 : Bool = UpperBound-sat s28.upper_bound s1 in
+  let s31 : Ω = Eqᵖ {0} Bool s29 true in
+  let s32 : Ω = Eqᵖ {0} Bool s30 true in
+  let s33 : Ω = Andᵖ s31 s32 in
+  let s34 : Ω = s6 x₁ u₁ in
+  let s35 : Decidable s34 = Int-dec_le x₁ u₁ in
+  let s36 : Bool = UpperBound-sat (Option-some-con u₁) x₁ in
+  let s37 : Ω = Eqᵖ {0} Bool s36 true in
+  let s38 : Ω = Andᵖ s13 s37 in
+  let s39 : s8 x₁ u₁ = record { out = coe 0 1 (i. El (decide-eq_true_eq s34 s35 i)) (coe 0 1 (i. El (Eqᵖ {0}
+  Bool (Decidable-decide-congr_simp s38 s34 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s38 (true_and s34 i1)) (λ i1. Andᵖ
+  (s5 true i1) (decide-eq_true_eq s34 s35 i1))) (inst_decidable_and {p = s13} {q = s37} ⦃dp = inst_decidable_eq_bool
+  s12 true⦄ ⦃dq = inst_decidable_eq_bool s36 true⦄) s35 i) true)) (≡ᵖ_intro {0} Bool (Constraint-sat s27
+  x₁) true w₁1)) } in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x. ◌≡◌ {0} {A = Bool} (Constraint-sat (record { lower_bound = x;
+  upper_bound = s10 }) x₂) true → ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-add s27 (record { lower_bound = x;
+  upper_bound = s10 })) s1) true} s11 (Option-cases_on {0, 0} {α = ℤ} {motive = λ x. ◌≡◌ {0} {A = Bool}
+  (Constraint-sat (record { lower_bound = Option-none-con; upper_bound = x }) x₂) true → ◌≡◌ {0} {A = Bool}
+  (Constraint-sat (Constraint-add s27 (record { lower_bound = Option-none-con; upper_bound = x })) s1) true} s10
+  (λ _. coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq s29 true)
+  (Bool-beq s30 true)) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp s33 Trueᵖ (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s33 (and_self Trueᵖ i1)) (λ i1.
+  let s40 = s5 true i1 in
+  Andᵖ s40 s40)) (inst_decidable_and {p = s31} {q = s32} ⦃dp = inst_decidable_eq_bool s29 true⦄ ⦃dq = inst_decidable_eq_bool
+  s30 true⦄) inst_decidable_true)) i) true) (λ _. true)) (λ u₂ w₂1.
+  let s40 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-some-con u₂ } in
+  let s41 : Constraint = Constraint-add s27 s40 in
+  let s42 : Bool = LowerBound-sat s41.lower_bound s1 in
+  let s43 : Ω = Eqᵖ {0} Bool s42 true in
+  let s44 : Bool = UpperBound-sat s41.upper_bound s1 in
+  let s45 : Ω = Eqᵖ {0} Bool s44 true in
+  let s46 : Ω = Andᵖ s43 s45 in
+  let s47 : Ω = s6 s1 (Int-add u₁ u₂) in
+  let s48 : Decidable s47 = Int-dec_le s1 (Int-add u₁ u₂) in
+  let s49 : Ω = s6 x₂ u₂ in
+  let s50 : Decidable s49 = Int-dec_le x₂ u₂ in
+  let s51 : Bool = UpperBound-sat (Option-some-con u₂) x₂ in
+  let s52 : Ω = Eqᵖ {0} Bool s51 true in
+  let s53 : Ω = Andᵖ s22 s52 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Decidable-decide-congr_simp s46 s47 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  s46 (true_and s47 i1)) (λ i1. Andᵖ (s5 true i1) (decide-eq_true_eq s47 s48 i1))) (inst_decidable_and {p = s43}
+  {q = s45} ⦃dp = inst_decidable_eq_bool s42 true⦄ ⦃dq = inst_decidable_eq_bool s44 true⦄) s48 i) true)
+  (≡ᵖ_elim {0} Bool Bool-coded s48.decide true (coe 1 0 (i. El (decide-eq_true_eq s47 s48 i)) (s7 x₁ u₁
+  x₂ u₂ s39 (record { out = coe 0 1 (i. El (decide-eq_true_eq s49 s50 i)) (coe 0 1 (i. El (Eqᵖ {0} Bool (Decidable-decide-congr_simp
+  s53 s49 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s53 (true_and s49 i1)) (λ i1. Andᵖ (s5 true i1) (decide-eq_true_eq
+  s49 s50 i1))) (inst_decidable_and {p = s22} {q = s52} ⦃dp = s23⦄ ⦃dq = inst_decidable_eq_bool s51 true⦄)
+  s50 i) true)) (≡ᵖ_intro {0} Bool (Constraint-sat s40 x₂) true w₂1)) })).out)))) (λ u₂.
+  let s40 : Constraint = Constraint-add s27 (record { lower_bound = Option-some-con u₂; upper_bound = Option-none-con }) in
+  let s41 : Bool = LowerBound-sat s40.lower_bound s1 in
+  let s42 : Bool = UpperBound-sat s40.upper_bound s1 in
+  let s43 : Ω = Eqᵖ {0} Bool s41 true in
+  let s44 : Ω = Eqᵖ {0} Bool s42 true in
+  let s45 : Ω = Andᵖ s43 s44 in
+  let s46 : Ω = s6 u₂ x₂ in
+  let s47 : Bool = LowerBound-sat (Option-some-con u₂) x₂ in
+  let s48 : Ω = Eqᵖ {0} Bool s47 true in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x.
+  let s49 : Constraint = record { lower_bound = Option-some-con u₂; upper_bound = x } in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat s49 x₂) true → ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-add
+  s27 s49) s1) true} s10 (λ _. coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Bool-and
+  (Bool-beq s41 true) (Bool-beq s42 true)) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp s45
+  Trueᵖ (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s45 (and_self Trueᵖ i1)) (λ i1.
+  let s49 = s5 true i1 in
+  Andᵖ s49 s49)) (inst_decidable_and {p = s43} {q = s44} ⦃dp = inst_decidable_eq_bool s41 true⦄ ⦃dq = inst_decidable_eq_bool
+  s42 true⦄) inst_decidable_true)) i) true) (λ _. true)) (λ u₂1 w₂1.
+  let s49 : Constraint = record { lower_bound = Option-some-con u₂; upper_bound = Option-some-con u₂1 } in
+  let s50 : Constraint = Constraint-add s27 s49 in
+  let s51 : Bool = LowerBound-sat s50.lower_bound s1 in
+  let s52 : Ω = Eqᵖ {0} Bool s51 true in
+  let s53 : Bool = UpperBound-sat s50.upper_bound s1 in
+  let s54 : Ω = Eqᵖ {0} Bool s53 true in
+  let s55 : Ω = Andᵖ s52 s54 in
+  let s56 : Ω = s6 s1 (Int-add u₁ u₂1) in
+  let s57 : Decidable s56 = Int-dec_le s1 (Int-add u₁ u₂1) in
+  let s58 : Ω = s6 x₂ u₂1 in
+  let s59 : Ω = Andᵖ s46 s58 in
+  let s60 : Decidable s59 = inst_decidable_and {p = s46} {q = s58} ⦃dp = Int-dec_le u₂ x₂⦄ ⦃dq = Int-dec_le
+  x₂ u₂1⦄ in
+  let s61 : Bool = UpperBound-sat (Option-some-con u₂1) x₂ in
+  let s62 : Ω = Eqᵖ {0} Bool s61 true in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Decidable-decide-congr_simp s55 s56 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  s55 (true_and s56 i1)) (λ i1. Andᵖ (s5 true i1) (decide-eq_true_eq s56 s57 i1))) (inst_decidable_and {p = s52}
+  {q = s54} ⦃dp = inst_decidable_eq_bool s51 true⦄ ⦃dq = inst_decidable_eq_bool s53 true⦄) s57 i) true)
+  (≡ᵖ_elim {0} Bool Bool-coded s57.decide true (coe 1 0 (i. El (decide-eq_true_eq s56 s57 i)) (s7 x₁ u₁
+  x₂ u₂1 s39 (record { out = ∧ᵖ_right s46 s58 (coe 0 1 (i. El (decide-eq_true_eq s59 s60 i)) (coe 0 1 (i. El
+  (Eqᵖ {0} Bool (Decidable-decide-congr_simp (Andᵖ s48 s62) s59 (λ i1. Andᵖ (decide-eq_true_eq s46 (Int-dec_le
+  u₂ x₂) i1) (decide-eq_true_eq s58 (Int-dec_le x₂ u₂1) i1)) (inst_decidable_and {p = s48} {q = s62} ⦃dp = inst_decidable_eq_bool
+  s47 true⦄ ⦃dq = inst_decidable_eq_bool s61 true⦄) s60 i) true)) (≡ᵖ_intro {0} Bool (Constraint-sat s49
+  x₂) true w₂1))) })).out)))) w₂)) (λ u₁.
+  let s27 : Constraint = record { lower_bound = Option-some-con u₁; upper_bound = Option-none-con } in
+  let s28 : Constraint = Constraint-add s27 s3 in
+  let s29 : Bool = LowerBound-sat s28.lower_bound s1 in
+  let s30 : Bool = UpperBound-sat s28.upper_bound s1 in
+  let s31 : Ω = Eqᵖ {0} Bool s29 true in
+  let s32 : Ω = Eqᵖ {0} Bool s30 true in
+  let s33 : Ω = Andᵖ s31 s32 in
+  let s34 = s8 u₁ x₁ in
+  let s35 : Ω = s6 u₁ x₁ in
+  let s36 : Decidable s35 = Int-dec_le u₁ x₁ in
+  let s37 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s36.decide true) s35 = decide-eq_true_eq s35 s36 in
+  let s38 : Bool = LowerBound-sat (Option-some-con u₁) x₁ in
+  let s39 : Ω = Eqᵖ {0} Bool s38 true in
+  let s40 : Ω = Andᵖ s39 s15 in
+  let s41 : Decidable s39 = inst_decidable_eq_bool s38 true in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x.
+  let s42 : Constraint = record { lower_bound = Option-some-con u₁; upper_bound = x } in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat s42 x₁) true → ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-add
+  s42 c₂) s1) true} s9 (λ w₁1.
+  let s42 : s34 = record { out = coe 0 1 (i. El (s37 i)) (coe 0 1 (i. El (Eqᵖ {0} Bool (Decidable-decide-congr_simp
+  s40 s35 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s40 (and_true s35 i1)) (λ i1. Andᵖ (s37 i1) (s5 true i1))) (inst_decidable_and
+  {p = s39} {q = s15} ⦃dp = s41⦄ ⦃dq = inst_decidable_eq_bool s14 true⦄) s36 i) true)) (≡ᵖ_intro {0}
+  Bool (Constraint-sat s27 x₁) true w₁1)) } in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x. ◌≡◌ {0} {A = Bool} (Constraint-sat (record { lower_bound = x;
+  upper_bound = s10 }) x₂) true → ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-add s27 (record { lower_bound = x;
+  upper_bound = s10 })) s1) true} s11 (Option-cases_on {0, 0} {α = ℤ} {motive = λ x. ◌≡◌ {0} {A = Bool}
+  (Constraint-sat (record { lower_bound = Option-none-con; upper_bound = x }) x₂) true → ◌≡◌ {0} {A = Bool}
+  (Constraint-sat (Constraint-add s27 (record { lower_bound = Option-none-con; upper_bound = x })) s1) true} s10
+  (λ _. coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq s29 true)
+  (Bool-beq s30 true)) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp s33 Trueᵖ (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s33 (and_self Trueᵖ i1)) (λ i1.
+  let s43 = s5 true i1 in
+  Andᵖ s43 s43)) (inst_decidable_and {p = s31} {q = s32} ⦃dp = inst_decidable_eq_bool s29 true⦄ ⦃dq = inst_decidable_eq_bool
+  s30 true⦄) inst_decidable_true)) i) true) (λ _. true)) (λ u₂ _.
+  let s43 : Constraint = Constraint-add s27 (record { lower_bound = Option-none-con; upper_bound = Option-some-con
+  u₂ }) in
+  let s44 : Bool = LowerBound-sat s43.lower_bound s1 in
+  let s45 : Bool = UpperBound-sat s43.upper_bound s1 in
+  let s46 : Ω = Eqᵖ {0} Bool s44 true in
+  let s47 : Ω = Eqᵖ {0} Bool s45 true in
+  let s48 : Ω = Andᵖ s46 s47 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq s44 true) (Bool-beq
+  s45 true)) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp s48 Trueᵖ (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s48 (and_self Trueᵖ i1)) (λ i1.
+  let s49 = s5 true i1 in
+  Andᵖ s49 s49)) (inst_decidable_and {p = s46} {q = s47} ⦃dp = inst_decidable_eq_bool s44 true⦄ ⦃dq = inst_decidable_eq_bool
+  s45 true⦄) inst_decidable_true)) i) true) (λ _. true))) (λ u₂.
+  let s43 : Constraint = record { lower_bound = Option-some-con u₂; upper_bound = Option-none-con } in
+  let s44 : Constraint = Constraint-add s27 s43 in
+  let s45 : Bool = LowerBound-sat s44.lower_bound s1 in
+  let s46 : Ω = Eqᵖ {0} Bool s45 true in
+  let s47 : Bool = UpperBound-sat s44.upper_bound s1 in
+  let s48 : Ω = Eqᵖ {0} Bool s47 true in
+  let s49 : Ω = Andᵖ s46 s48 in
+  let s50 : Ω = s6 (Int-add u₁ u₂) s1 in
+  let s51 : Decidable s50 = Int-dec_le (Int-add u₁ u₂) s1 in
+  let s52 : Bool = s51.decide in
+  let s53 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s52 true) s50 = decide-eq_true_eq s50 s51 in
+  let s54 : Ω = s6 u₂ x₂ in
+  let s55 : Decidable s54 = Int-dec_le u₂ x₂ in
+  let s56 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s55.decide true) s54 = decide-eq_true_eq s54 s55 in
+  let s57 : Bool = LowerBound-sat (Option-some-con u₂) x₂ in
+  let s58 : Ω = Eqᵖ {0} Bool s57 true in
+  let s59 : Ω = Andᵖ s58 s25 in
+  let s60 : Decidable s58 = inst_decidable_eq_bool s57 true in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x.
+  let s61 : Constraint = record { lower_bound = Option-some-con u₂; upper_bound = x } in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat s61 x₂) true → ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-add
+  s27 s61) s1) true} s10 (λ w₂1. coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Decidable-decide-congr_simp s49 s50 (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s49 (and_true s50 i1)) (λ i1. Andᵖ (s53 i1) (s5 true i1))) (inst_decidable_and {p = s46} {q = s48}
+  ⦃dp = inst_decidable_eq_bool s45 true⦄ ⦃dq = inst_decidable_eq_bool s47 true⦄) s51 i) true) (≡ᵖ_elim {0}
+  Bool Bool-coded s52 true (coe 1 0 (i. El (s53 i)) (s7 u₁ x₁ u₂ x₂ s42 (record { out = coe 0 1 (i. El (s56
+  i)) (coe 0 1 (i. El (Eqᵖ {0} Bool (Decidable-decide-congr_simp s59 s54 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  s59 (and_true s54 i1)) (λ i1. Andᵖ (s56 i1) (s5 true i1))) (inst_decidable_and {p = s58} {q = s25} ⦃dp = s60⦄
+  ⦃dq = s26⦄) s55 i) true)) (≡ᵖ_intro {0} Bool (Constraint-sat s43 x₂) true w₂1)) })).out))) (λ u₂1 w₂1.
+  let s61 : Constraint = record { lower_bound = Option-some-con u₂; upper_bound = Option-some-con u₂1 } in
+  let s62 : Constraint = Constraint-add s27 s61 in
+  let s63 : Bool = LowerBound-sat s62.lower_bound s1 in
+  let s64 : Ω = Eqᵖ {0} Bool s63 true in
+  let s65 : Bool = UpperBound-sat s62.upper_bound s1 in
+  let s66 : Ω = Eqᵖ {0} Bool s65 true in
+  let s67 : Ω = Andᵖ s64 s66 in
+  let s68 : Ω = s6 x₂ u₂1 in
+  let s69 : Ω = Andᵖ s54 s68 in
+  let s70 : Decidable s69 = inst_decidable_and {p = s54} {q = s68} ⦃dp = s55⦄ ⦃dq = Int-dec_le x₂ u₂1⦄ in
+  let s71 : Bool = UpperBound-sat (Option-some-con u₂1) x₂ in
+  let s72 : Ω = Eqᵖ {0} Bool s71 true in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Decidable-decide-congr_simp s67 s50 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  s67 (and_true s50 i1)) (λ i1. Andᵖ (s53 i1) (s5 true i1))) (inst_decidable_and {p = s64} {q = s66} ⦃dp = inst_decidable_eq_bool
+  s63 true⦄ ⦃dq = inst_decidable_eq_bool s65 true⦄) s51 i) true) (≡ᵖ_elim {0} Bool Bool-coded s52 true
+  (coe 1 0 (i. El (s53 i)) (s7 u₁ x₁ u₂ x₂ s42 (record { out = ∧ᵖ_left s54 s68 (coe 0 1 (i. El (decide-eq_true_eq
+  s69 s70 i)) (coe 0 1 (i. El (Eqᵖ {0} Bool (Decidable-decide-congr_simp (Andᵖ s58 s72) s69 (λ i1. Andᵖ (s56
+  i1) (decide-eq_true_eq s68 (Int-dec_le x₂ u₂1) i1)) (inst_decidable_and {p = s58} {q = s72} ⦃dp = s60⦄
+  ⦃dq = inst_decidable_eq_bool s71 true⦄) s70 i) true)) (≡ᵖ_intro {0} Bool (Constraint-sat s61 x₂) true
+  w₂1))) })).out)))) w₂) (λ u₂ w₁1.
+  let s42 : Constraint = record { lower_bound = Option-some-con u₁; upper_bound = Option-some-con u₂ } in
+  let s43 : Constraint = Constraint-add s42 s3 in
+  let s44 : Bool = LowerBound-sat s43.lower_bound s1 in
+  let s45 : Bool = UpperBound-sat s43.upper_bound s1 in
+  let s46 : Ω = Eqᵖ {0} Bool s44 true in
+  let s47 : Ω = Eqᵖ {0} Bool s45 true in
+  let s48 : Ω = Andᵖ s46 s47 in
+  let s49 : Ω = s6 x₁ u₂ in
+  let s50 : Ω = Andᵖ s35 s49 in
+  let s51 : Decidable s50 = inst_decidable_and {p = s35} {q = s49} ⦃dp = s36⦄ ⦃dq = Int-dec_le x₁ u₂⦄ in
+  let s52 : Bool = UpperBound-sat (Option-some-con u₂) x₁ in
+  let s53 : Ω = Eqᵖ {0} Bool s52 true in
+  let s54 : El s50 = coe 0 1 (i. El (decide-eq_true_eq s50 s51 i)) (coe 0 1 (i. El (Eqᵖ {0} Bool (Decidable-decide-congr_simp
+  (Andᵖ s39 s53) s50 (λ i1. Andᵖ (s37 i1) (decide-eq_true_eq s49 (Int-dec_le x₁ u₂) i1)) (inst_decidable_and
+  {p = s39} {q = s53} ⦃dp = s41⦄ ⦃dq = inst_decidable_eq_bool s52 true⦄) s51 i) true)) (≡ᵖ_intro {0}
+  Bool (Constraint-sat s42 x₁) true w₁1)) in
+  let s55 : s8 x₁ u₂ = record { out = ∧ᵖ_right s35 s49 s54 } in
+  let s56 : s34 = record { out = ∧ᵖ_left s35 s49 s54 } in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x. ◌≡◌ {0} {A = Bool} (Constraint-sat (record { lower_bound = x;
+  upper_bound = s10 }) x₂) true → ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-add s42 (record { lower_bound = x;
+  upper_bound = s10 })) s1) true} s11 (Option-cases_on {0, 0} {α = ℤ} {motive = λ x. ◌≡◌ {0} {A = Bool}
+  (Constraint-sat (record { lower_bound = Option-none-con; upper_bound = x }) x₂) true → ◌≡◌ {0} {A = Bool}
+  (Constraint-sat (Constraint-add s42 (record { lower_bound = Option-none-con; upper_bound = x })) s1) true} s10
+  (λ _. coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq s44 true)
+  (Bool-beq s45 true)) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp s48 Trueᵖ (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s48 (and_self Trueᵖ i1)) (λ i1.
+  let s57 = s5 true i1 in
+  Andᵖ s57 s57)) (inst_decidable_and {p = s46} {q = s47} ⦃dp = inst_decidable_eq_bool s44 true⦄ ⦃dq = inst_decidable_eq_bool
+  s45 true⦄) inst_decidable_true)) i) true) (λ _. true)) (λ u₂1 w₂1.
+  let s57 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-some-con u₂1 } in
+  let s58 : Constraint = Constraint-add s42 s57 in
+  let s59 : Bool = LowerBound-sat s58.lower_bound s1 in
+  let s60 : Ω = Eqᵖ {0} Bool s59 true in
+  let s61 : Bool = UpperBound-sat s58.upper_bound s1 in
+  let s62 : Ω = Eqᵖ {0} Bool s61 true in
+  let s63 : Ω = Andᵖ s60 s62 in
+  let s64 : Ω = s6 s1 (Int-add u₂ u₂1) in
+  let s65 : Decidable s64 = Int-dec_le s1 (Int-add u₂ u₂1) in
+  let s66 : Ω = s6 x₂ u₂1 in
+  let s67 : Decidable s66 = Int-dec_le x₂ u₂1 in
+  let s68 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s67.decide true) s66 = decide-eq_true_eq s66 s67 in
+  let s69 : Bool = UpperBound-sat (Option-some-con u₂1) x₂ in
+  let s70 : Ω = Eqᵖ {0} Bool s69 true in
+  let s71 : Ω = Andᵖ s22 s70 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Decidable-decide-congr_simp s63 s64 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  s63 (true_and s64 i1)) (λ i1. Andᵖ (s5 true i1) (decide-eq_true_eq s64 s65 i1))) (inst_decidable_and {p = s60}
+  {q = s62} ⦃dp = inst_decidable_eq_bool s59 true⦄ ⦃dq = inst_decidable_eq_bool s61 true⦄) s65 i) true)
+  (≡ᵖ_elim {0} Bool Bool-coded s65.decide true (coe 1 0 (i. El (decide-eq_true_eq s64 s65 i)) (s7 x₁ u₂
+  x₂ u₂1 s55 (record { out = coe 0 1 (i. El (s68 i)) (coe 0 1 (i. El (Eqᵖ {0} Bool (Decidable-decide-congr_simp
+  s71 s66 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s71 (true_and s66 i1)) (λ i1. Andᵖ (s5 true i1) (s68 i1))) (inst_decidable_and
+  {p = s22} {q = s70} ⦃dp = s23⦄ ⦃dq = inst_decidable_eq_bool s69 true⦄) s67 i) true)) (≡ᵖ_intro {0}
+  Bool (Constraint-sat s57 x₂) true w₂1)) })).out)))) (λ u₂1.
+  let s57 : Constraint = record { lower_bound = Option-some-con u₂1; upper_bound = Option-none-con } in
+  let s58 : Constraint = Constraint-add s42 s57 in
+  let s59 : Bool = LowerBound-sat s58.lower_bound s1 in
+  let s60 : Ω = Eqᵖ {0} Bool s59 true in
+  let s61 : Bool = UpperBound-sat s58.upper_bound s1 in
+  let s62 : Ω = Eqᵖ {0} Bool s61 true in
+  let s63 : Ω = Andᵖ s60 s62 in
+  let s64 : Ω = s6 (Int-add u₁ u₂1) s1 in
+  let s65 : Decidable s64 = Int-dec_le (Int-add u₁ u₂1) s1 in
+  let s66 : Bool = s65.decide in
+  let s67 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s66 true) s64 = decide-eq_true_eq s64 s65 in
+  let s68 : Ω = s6 u₂1 x₂ in
+  let s69 : Decidable s68 = Int-dec_le u₂1 x₂ in
+  let s70 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s69.decide true) s68 = decide-eq_true_eq s68 s69 in
+  let s71 : Bool = LowerBound-sat (Option-some-con u₂1) x₂ in
+  let s72 : Ω = Eqᵖ {0} Bool s71 true in
+  let s73 : Ω = Andᵖ s72 s25 in
+  let s74 : Decidable s72 = inst_decidable_eq_bool s71 true in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x.
+  let s75 : Constraint = record { lower_bound = Option-some-con u₂1; upper_bound = x } in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat s75 x₂) true → ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-add
+  s42 s75) s1) true} s10 (λ w₂1. coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Decidable-decide-congr_simp s63 s64 (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s63 (and_true s64 i1)) (λ i1. Andᵖ (s67 i1) (s5 true i1))) (inst_decidable_and {p = s60} {q = s62}
+  ⦃dp = inst_decidable_eq_bool s59 true⦄ ⦃dq = inst_decidable_eq_bool s61 true⦄) s65 i) true) (≡ᵖ_elim {0}
+  Bool Bool-coded s66 true (coe 1 0 (i. El (s67 i)) (s7 u₁ x₁ u₂1 x₂ s56 (record { out = coe 0 1 (i. El
+  (s70 i)) (coe 0 1 (i. El (Eqᵖ {0} Bool (Decidable-decide-congr_simp s73 s68 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  s73 (and_true s68 i1)) (λ i1. Andᵖ (s70 i1) (s5 true i1))) (inst_decidable_and {p = s72} {q = s25} ⦃dp = s74⦄
+  ⦃dq = s26⦄) s69 i) true)) (≡ᵖ_intro {0} Bool (Constraint-sat s57 x₂) true w₂1)) })).out))) (λ u₂2 w₂1.
+  let s75 : Constraint = record { lower_bound = Option-some-con u₂1; upper_bound = Option-some-con u₂2 } in
+  let s76 : Constraint = Constraint-add s42 s75 in
+  let s77 : Bool = LowerBound-sat s76.lower_bound s1 in
+  let s78 : Ω = Eqᵖ {0} Bool s77 true in
+  let s79 : Bool = UpperBound-sat s76.upper_bound s1 in
+  let s80 : Ω = Eqᵖ {0} Bool s79 true in
+  let s81 : Ω = s6 s1 (Int-add u₂ u₂2) in
+  let s82 : Ω = Andᵖ s64 s81 in
+  let s83 : Decidable s81 = Int-dec_le s1 (Int-add u₂ u₂2) in
+  let s84 : Decidable s82 = inst_decidable_and {p = s64} {q = s81} ⦃dp = s65⦄ ⦃dq = s83⦄ in
+  let s85 : Ω = s6 x₂ u₂2 in
+  let s86 : Ω = Andᵖ s68 s85 in
+  let s87 : Decidable s86 = inst_decidable_and {p = s68} {q = s85} ⦃dp = s69⦄ ⦃dq = Int-dec_le x₂ u₂2⦄ in
+  let s88 : Bool = UpperBound-sat (Option-some-con u₂2) x₂ in
+  let s89 : Ω = Eqᵖ {0} Bool s88 true in
+  let s90 : El s86 = coe 0 1 (i. El (decide-eq_true_eq s86 s87 i)) (coe 0 1 (i. El (Eqᵖ {0} Bool (Decidable-decide-congr_simp
+  (Andᵖ s72 s89) s86 (λ i1. Andᵖ (s70 i1) (decide-eq_true_eq s85 (Int-dec_le x₂ u₂2) i1)) (inst_decidable_and
+  {p = s72} {q = s89} ⦃dp = s74⦄ ⦃dq = inst_decidable_eq_bool s88 true⦄) s87 i) true)) (≡ᵖ_intro {0}
+  Bool (Constraint-sat s75 x₂) true w₂1)) in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Decidable-decide-congr_simp (Andᵖ s78 s80) s82 (λ i1. Andᵖ (s67 i1)
+  (decide-eq_true_eq s81 s83 i1)) (inst_decidable_and {p = s78} {q = s80} ⦃dp = inst_decidable_eq_bool s77 true⦄
+  ⦃dq = inst_decidable_eq_bool s79 true⦄) s84 i) true) (≡ᵖ_elim {0} Bool Bool-coded (Bool-and s66 s83.decide)
+  true (coe 1 0 (i. El (decide-eq_true_eq s82 s84 i)) (∧ᵖ_intro s64 s81 (s7 u₁ x₁ u₂1 x₂ s56 (record {
+  out = ∧ᵖ_left s68 s85 s90 })).out (s7 x₁ u₂ x₂ u₂2 s55 (record { out = ∧ᵖ_right s68 s85 s90 })).out)))))
+  w₂)) w₁
+
+abbrev pub Constraint-combine-sat-simp_1_3 :
+    let s1 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+    (a : ℤ) → (b : ℤ) →
+    let s2 : Ω = s1 a b in
+    (c : ℤ) →
+    let s3 : ℤ = (Int-inst_min).min b c in
+    let s4 : Ω = s1 a s3 in
+    let s5 : Ω = s1 a c in
+    let s6 : Ω = Andᵖ s2 s5 in
+    ◌≡◌ {0} {A = Ω} s4 s6
+Constraint-combine-sat-simp_1_3 =
+  let s1 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  λ a. λ b.
+  let s2 : Ω = s1 a b in
+  λ c.
+  let s3 : ℤ = (Int-inst_min).min b c in
+  let s4 : Ω = s1 a s3 in
+  let s5 : Ω = s1 a c in
+  let s6 : Ω = Andᵖ s2 s5 in
+  let s7 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s8 : ◌↔◌ {0, 0} (s7 a s3) ((s7 a b) × s7 a c) = Int-le-min a b c in
+  propext {a = s4} {b = s6} (λ x.
+  let s9 = s8.0 (record { out = x }) in
+  ∧ᵖ_intro s2 s5 s9.0.out s9.1.out, λ x. (s8.1 (record { out = ∧ᵖ_left s2 s5 x }, record { out = ∧ᵖ_right
+  s2 s5 x })).out)
+
+abbrev pub normalize_constraint : (s : Constraint) (x : List {0} ℤ) → Constraint
+normalize_constraint s x = (normalize (record { 0 = s; 1 = x })).0
+
+abbrev pub normalize_coeffs : (s : Constraint) (x : List {0} ℤ) → List {0} ℤ
+normalize_coeffs s x = (normalize (record { 0 = s; 1 = x })).1
+
+abbrev pub normalize?-eq-some :
+    let s2 = List {0} ℤ in
+    let s3 = Prod {0, 0} Constraint s2 in
+    (s : Constraint) → (x : s2) → (s' : Constraint) → (x' : s2) → (w : ◌≡◌ {0} {A = Option {0} s3}
+    (normalize? (record { 0 = s; 1 = x })) (Option-some-con (record { 0 = s'; 1 = x' }))) → (◌≡◌ {0} {A = Constraint}
+    (normalize_constraint s x) s') × ◌≡◌ {0} {A = s2} (normalize_coeffs s x) x'
+normalize?-eq-some =
+  let s2 = List {0} ℤ in
+  let s3 = Prod {0, 0} Constraint s2 in
+  λ s. λ x. λ s'. λ x'. λ w. (coe 1 0 (i. ◌≡◌ {0} {A = Constraint} (Option-get_d {0} {α = s3} (w i)
+  (record { 0 = s; 1 = x })).0 s') (λ _. s'), coe 1 0 (i. ◌≡◌ {0} {A = s2} (Option-get_d {0} {α = s3} (w
+  i) (record { 0 = s; 1 = x })).1 x') (λ _. x'))
+
+abbrev pub tidy_coeffs : (s : Constraint) (x : List {0} ℤ) → List {0} ℤ
+tidy_coeffs s x = (Lean-Omega-tidy (record { 0 = s; 1 = x })).1
+
+abbrev pub Constraint-sat'-eq_1 : (c : Constraint) (x y : List {0} ℤ) → ◌≡◌ {0} {A = Bool} (Constraint-sat'
+    c x y) (Constraint-sat c (Coeffs-dot x y))
+Constraint-sat'-eq_1 c x y = λ _. Constraint-sat' c x y
+
+abbrev pub Constraint-scale-sat : (t : ℤ) → (c : Constraint) → (k : ℤ) →
+    let s1 : ℤ = Int-mul k t in
+    let s2 = ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-scale k c) s1) true in
+    (w : ◌≡◌ {0} {A = Bool} (Constraint-sat c t) true) → s2
+Constraint-scale-sat = λ t. λ c. λ k.
+  let s1 : ℤ = Int-mul k t in
+  let s2 = ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-scale k c) s1) true in
+  λ w.
+  let s3 = ℤ.of_nat 0 in
+  let s4 : Constraint = record { lower_bound = Option-some-con s3; upper_bound = Option-some-con s3 } in
+  let s5 = eq_self {0} {α = Bool} in
+  let s6 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s7 : Ω = s6 s3 s3 in
+  let s8 : Decidable s7 = Int-dec_le s3 s3 in
+  let s9 : ◌≡◌ {0} {A = Bool} (LowerBound-sat (Option-some-con s3) s3) true = coe 0 1 (i. ◌≡◌ {0} {A = Bool}
+  s8.decide (decide_true inst_decidable_true i)) (Decidable-decide-congr_simp s7 Trueᵖ (Int-le_refl-simp_1 s3)
+  s8 inst_decidable_true) in
+  let s10 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-none-con } in
+  let s11 = λ (t1 : ℤ) (b : ℤ) (k1 : ℤ). Int-mul-le-mul_of_nonneg_left t1 b k1 in
+  let s12 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s13 = λ (t1 : ℤ) (b : ℤ) (k1 : ℤ). Int-mul-le-mul_of_nonpos_left t1 b k1 in
+  let s14 : Bool = LowerBound-sat Option-none-con t in
+  let s15 : Ω = Eqᵖ {0} Bool s14 true in
+  let s16 : Bool = UpperBound-sat Option-none-con t in
+  let s17 : Ω = Eqᵖ {0} Bool s16 true in
+  let s18 : Bool = Constraint-is_impossible c in
+  let s19 : Ω = Eqᵖ {0} Bool s18 true in
+  let s20 : Decidable s19 = inst_decidable_eq_bool s18 true in
+  let s21 : Constraint = ite {0} {α = Constraint} s19 ⦃h = s20⦄ c s4 in
+  let s22 : Option {0} ℤ = c.upper_bound in
+  let s23 : Ω = Eqᵖ {0} ℤ k s3 in
+  let s24 : Decidable s23 = Int-inst_decidable_eq k s3 in
+  let s25 : Ω = (Int-inst_lt_int).lt s3 k in
+  let s26 : Decidable s25 = Int-dec_lt s3 k in
+  let s27 = ite {0} {α = Constraint} s25 ⦃h = s26⦄ in
+  let s28 : Constraint = s27 (Constraint-map c (Int-mul k)) (Constraint-map (Constraint-flip c) (Int-mul k)) in
+  let s29 : Bool = LowerBound-sat (Option-some-con s3) s1 in
+  let s30 : Bool = UpperBound-sat (Option-some-con s3) s1 in
+  let s31 : Ω = Eqᵖ {0} Bool s29 true in
+  let s32 : Ω = Eqᵖ {0} Bool s30 true in
+  let s33 : Ω = Andᵖ s31 s32 in
+  let s34 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ s3 k in
+  let s35 : Constraint = Constraint-map s10 (Int-mul k) in
+  let s36 : Constraint = Constraint-map (Constraint-flip s10) (Int-mul k) in
+  let s37 : Bool = LowerBound-sat s35.lower_bound s1 in
+  let s38 : Bool = UpperBound-sat s35.upper_bound s1 in
+  let s39 : Ω = Eqᵖ {0} Bool s37 true in
+  let s40 : Ω = Eqᵖ {0} Bool s38 true in
+  let s41 : Ω = Andᵖ s39 s40 in
+  let s42 : Bool = LowerBound-sat s36.lower_bound s1 in
+  let s43 : Bool = UpperBound-sat s36.upper_bound s1 in
+  let s44 : Ω = Eqᵖ {0} Bool s42 true in
+  let s45 : Ω = Eqᵖ {0} Bool s43 true in
+  let s46 : Ω = Andᵖ s44 s45 in
+  let s47 = Int-le_of_lt s3 k in
+  let s48 : ◌≡◌ {0} {A = Ω} (Notᵖ s25) (s6 k s3) = Int-not_lt-simp_1 s3 k in
+  by_cases {0, 0} (◌≡◌ {0} {A = ℤ} k s3) (path-prop {0} ℤ ℤ_coded k s3) s2 (λ h.
+  let s49 : ◌≡◌ {0} {A = ℤ} s1 s3 = coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s1 (Int-zero-mul t i)) (λ i. Int-mul
+  (h i) t) in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Constraint-sat (ite-eq_left {0} s23 s24 (≡ᵖ_intro {0} ℤ k s3 h) Constraint
+  Constraint-coded s21 s28 i) s1) true) (by_cases {0, 0} (◌≡◌ {0} {A = Bool} s18 true) (path-prop {0} Bool
+  Bool-coded s18 true) (◌≡◌ {0} {A = Bool} (Constraint-sat s21 s1) true) (λ h1. coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} (Constraint-sat (ite-eq_left {0} s19 s20 (≡ᵖ_intro {0} Bool s18 true h1) Constraint Constraint-coded
+  c s4 i) s1) true) (void {0} (◌≡◌ {0} {A = Bool} (Constraint-sat c s1) true) (⊥ᵖ_elim (no_confusion_of_nat {0}
+  {α = Bool} Bool-ctor_idx {a = false} {b = true} (coe 0 1 (i. ◌≡◌ {0} {A = Bool} (Constraint-scale-sat-simp_1_2
+  c (coe 1 0 (i1. ◌≡◌ {0} {A = Bool} (h1 i1) true) (λ _. true)) t i) true) w))))) (λ h1. coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} (Constraint-sat (ite-eq_right {0} s19 s20 (λ x. h1 (≡ᵖ_elim {0} Bool Bool-coded s18 true x)) Constraint
+  Constraint-coded c s4 i) s1) true) (coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool}
+  (Bool-and (Bool-beq s29 true) (Bool-beq s30 true)) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp
+  s33 Trueᵖ (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s33 (and_self Trueᵖ i1)) (λ i1. Andᵖ ((coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s31 (s5 true i2)) (λ i2. Eqᵖ {0} Bool ((coe 1 0 (i3. ◌≡◌ {0} {A = Bool} (LowerBound-sat (Option-some-con
+  s3) (s49 i3)) true) s9) i2) true)) i1) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s32 (s5 true i2)) (λ i2. Eqᵖ {0}
+  Bool ((coe 1 0 (i3. ◌≡◌ {0} {A = Bool} (UpperBound-sat (Option-some-con s3) (s49 i3)) true) s9) i2) true))
+  i1))) (inst_decidable_and {p = s31} {q = s32} ⦃dp = inst_decidable_eq_bool s29 true⦄ ⦃dq = inst_decidable_eq_bool
+  s30 true⦄) inst_decidable_true)) i) true) (λ _. true))))) (λ h. coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Constraint-sat
+  (ite-eq_right {0} s23 s24 (λ x. h (≡ᵖ_elim {0} ℤ ℤ_coded k s3 x)) Constraint Constraint-coded s21 s28
+  i) s1) true) (Option-cases_on {0, 0} {α = ℤ} {motive = λ x. ◌≡◌ {0} {A = Bool} (Constraint-sat (record {
+  lower_bound = x; upper_bound = s22 }) t) true → ◌≡◌ {0} {A = Bool} (Constraint-sat (s27 (Constraint-map
+  (record { lower_bound = x; upper_bound = s22 }) (Int-mul k)) (Constraint-map (Constraint-flip (record { lower_bound = x;
+  upper_bound = s22 })) (Int-mul k))) s1) true} c.lower_bound (Option-cases_on {0, 0} {α = ℤ} {motive = λ x. ◌≡◌ {0}
+  {A = Bool} (Constraint-sat (record { lower_bound = Option-none-con; upper_bound = x }) t) true → ◌≡◌ {0}
+  {A = Bool} (Constraint-sat (s27 (Constraint-map (record { lower_bound = Option-none-con; upper_bound = x }) (Int-mul
+  k)) (Constraint-map (Constraint-flip (record { lower_bound = Option-none-con; upper_bound = x })) (Int-mul k)))
+  s1) true} s22 (λ _. by_cases {0, 0} s34 (λ x _ _. x) (◌≡◌ {0} {A = Bool} (Constraint-sat (s27 s35 s36)
+  s1) true) (λ h1. coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Constraint-sat (ite-eq_left {0} s25 s26 h1.out Constraint
+  Constraint-coded s35 s36 i) s1) true) (coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool}
+  (Bool-and (Bool-beq s37 true) (Bool-beq s38 true)) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp
+  s41 Trueᵖ (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s41 (and_self Trueᵖ i1)) (λ i1.
+  let s49 = s5 true i1 in
+  Andᵖ s49 s49)) (inst_decidable_and {p = s39} {q = s40} ⦃dp = inst_decidable_eq_bool s37 true⦄ ⦃dq = inst_decidable_eq_bool
+  s38 true⦄) inst_decidable_true)) i) true) (λ _. true))) (λ h1. coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Constraint-sat
+  (ite-eq_right {0} s25 s26 (λ x. h1 (record { out = x })) Constraint Constraint-coded s35 s36 i) s1) true) (coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq s42 true) (Bool-beq s43 true)) (decide_true
+  inst_decidable_true i1)) (Decidable-decide-congr_simp s46 Trueᵖ (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s46 (and_self
+  Trueᵖ i1)) (λ i1.
+  let s49 = s5 true i1 in
+  Andᵖ s49 s49)) (inst_decidable_and {p = s44} {q = s45} ⦃dp = inst_decidable_eq_bool s42 true⦄ ⦃dq = inst_decidable_eq_bool
+  s43 true⦄) inst_decidable_true)) i) true) (λ _. true)))) (λ u w1.
+  let s49 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-some-con u } in
+  let s50 : Constraint = Constraint-map s49 (Int-mul k) in
+  let s51 : Constraint = Constraint-map (Constraint-flip s49) (Int-mul k) in
+  let s52 : Bool = LowerBound-sat s50.lower_bound s1 in
+  let s53 : Ω = Eqᵖ {0} Bool s52 true in
+  let s54 : Bool = UpperBound-sat s50.upper_bound s1 in
+  let s55 : Ω = Eqᵖ {0} Bool s54 true in
+  let s56 : Ω = Andᵖ s53 s55 in
+  let s57 : ℤ = Int-mul k u in
+  let s58 : Ω = s6 s1 s57 in
+  let s59 : Decidable s58 = Int-dec_le s1 s57 in
+  let s60 : Bool = s59.decide in
+  let s61 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s60 true) s58 = decide-eq_true_eq s58 s59 in
+  let s62 : Ω = s6 t u in
+  let s63 : Decidable s62 = Int-dec_le t u in
+  let s64 : Bool = UpperBound-sat (Option-some-con u) t in
+  let s65 : Ω = Eqᵖ {0} Bool s64 true in
+  let s66 : Ω = Andᵖ s15 s65 in
+  let s67 : Bool = LowerBound-sat s51.lower_bound s1 in
+  let s68 : Ω = Eqᵖ {0} Bool s67 true in
+  let s69 : Bool = UpperBound-sat s51.upper_bound s1 in
+  let s70 : Ω = Eqᵖ {0} Bool s69 true in
+  let s71 : Ω = Andᵖ s68 s70 in
+  let s72 : Ω = s6 s57 s1 in
+  let s73 : Decidable s72 = Int-dec_le s57 s1 in
+  let s74 : Bool = s73.decide in
+  let s75 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s74 true) s72 = decide-eq_true_eq s72 s73 in
+  let s76 : s12 t u = record { out = coe 0 1 (i. El (decide-eq_true_eq s62 s63 i)) (coe 0 1 (i. El (Eqᵖ {0} Bool
+  (Decidable-decide-congr_simp s66 s62 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s66 (true_and s62 i1)) (λ i1. Andᵖ
+  (s5 true i1) (decide-eq_true_eq s62 s63 i1))) (inst_decidable_and {p = s15} {q = s65} ⦃dp = inst_decidable_eq_bool
+  s14 true⦄ ⦃dq = inst_decidable_eq_bool s64 true⦄) s63 i) true)) (≡ᵖ_intro {0} Bool (Constraint-sat s49
+  t) true w1)) } in
+  by_cases {0, 0} s34 (λ x _ _. x) (◌≡◌ {0} {A = Bool} (Constraint-sat (s27 s50 s51) s1) true) (λ h1. coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} (Constraint-sat (ite-eq_left {0} s25 s26 h1.out Constraint Constraint-coded s50 s51 i) s1) true) (coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} (Decidable-decide-congr_simp s56 s58 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s56 (true_and s58 i1)) (λ i1. Andᵖ
+  (s5 true i1) (s61 i1))) (inst_decidable_and {p = s53} {q = s55} ⦃dp = inst_decidable_eq_bool s52 true⦄ ⦃dq = inst_decidable_eq_bool
+  s54 true⦄) s59 i) true) (≡ᵖ_elim {0} Bool Bool-coded s60 true (coe 1 0 (i. El (s61 i)) (s11 t u k s76 (s47
+  h1)).out)))) (λ h1. coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Constraint-sat (ite-eq_right {0} s25 s26 (λ x. h1
+  (record { out = x })) Constraint Constraint-coded s50 s51 i) s1) true) (coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Decidable-decide-congr_simp
+  s71 s72 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s71 (and_true s72 i1)) (λ i1. Andᵖ (s75 i1) (s5 true i1))) (inst_decidable_and
+  {p = s68} {q = s70} ⦃dp = inst_decidable_eq_bool s67 true⦄ ⦃dq = inst_decidable_eq_bool s69 true⦄) s73
+  i) true) (≡ᵖ_elim {0} Bool Bool-coded s74 true (coe 1 0 (i. El (s75 i)) (s13 k u t (record { out = coe 0 1 (i. El
+  (s48 i)) (¬ᵖ_intro s25 (λ x. h1 (record { out = x }))) }) s76).out)))))) (λ u.
+  let s49 : Constraint = record { lower_bound = Option-some-con u; upper_bound = Option-none-con } in
+  let s50 : Constraint = Constraint-map s49 (Int-mul k) in
+  let s51 : Constraint = Constraint-map (Constraint-flip s49) (Int-mul k) in
+  let s52 : Bool = LowerBound-sat s50.lower_bound s1 in
+  let s53 : Ω = Eqᵖ {0} Bool s52 true in
+  let s54 : Bool = UpperBound-sat s50.upper_bound s1 in
+  let s55 : Ω = Eqᵖ {0} Bool s54 true in
+  let s56 : Ω = Andᵖ s53 s55 in
+  let s57 : ℤ = Int-mul k u in
+  let s58 : Ω = s6 s57 s1 in
+  let s59 : Decidable s58 = Int-dec_le s57 s1 in
+  let s60 : Bool = s59.decide in
+  let s61 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s60 true) s58 = decide-eq_true_eq s58 s59 in
+  let s62 = s12 u t in
+  let s63 : Ω = s6 u t in
+  let s64 : Decidable s63 = Int-dec_le u t in
+  let s65 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s64.decide true) s63 = decide-eq_true_eq s63 s64 in
+  let s66 : Bool = LowerBound-sat (Option-some-con u) t in
+  let s67 : Ω = Eqᵖ {0} Bool s66 true in
+  let s68 : Ω = Andᵖ s67 s17 in
+  let s69 : Decidable s67 = inst_decidable_eq_bool s66 true in
+  let s70 : Bool = LowerBound-sat s51.lower_bound s1 in
+  let s71 : Ω = Eqᵖ {0} Bool s70 true in
+  let s72 : Bool = UpperBound-sat s51.upper_bound s1 in
+  let s73 : Ω = Eqᵖ {0} Bool s72 true in
+  let s74 : Ω = Andᵖ s71 s73 in
+  let s75 : Ω = s6 s1 s57 in
+  let s76 : Decidable s75 = Int-dec_le s1 s57 in
+  let s77 : Bool = s76.decide in
+  let s78 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s77 true) s75 = decide-eq_true_eq s75 s76 in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x.
+  let s79 : Constraint = record { lower_bound = Option-some-con u; upper_bound = x } in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat s79 t) true → ◌≡◌ {0} {A = Bool} (Constraint-sat (s27 (Constraint-map
+  s79 (Int-mul k)) (Constraint-map (Constraint-flip s79) (Int-mul k))) s1) true} s22 (λ w1.
+  let s79 : s62 = record { out = coe 0 1 (i. El (s65 i)) (coe 0 1 (i. El (Eqᵖ {0} Bool (Decidable-decide-congr_simp
+  s68 s63 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s68 (and_true s63 i1)) (λ i1. Andᵖ (s65 i1) (s5 true i1))) (inst_decidable_and
+  {p = s67} {q = s17} ⦃dp = s69⦄ ⦃dq = inst_decidable_eq_bool s16 true⦄) s64 i) true)) (≡ᵖ_intro {0}
+  Bool (Constraint-sat s49 t) true w1)) } in
+  by_cases {0, 0} s34 (λ x _ _. x) (◌≡◌ {0} {A = Bool} (Constraint-sat (s27 s50 s51) s1) true) (λ h1. coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} (Constraint-sat (ite-eq_left {0} s25 s26 h1.out Constraint Constraint-coded s50 s51 i) s1) true) (coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} (Decidable-decide-congr_simp s56 s58 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s56 (and_true s58 i1)) (λ i1. Andᵖ
+  (s61 i1) (s5 true i1))) (inst_decidable_and {p = s53} {q = s55} ⦃dp = inst_decidable_eq_bool s52 true⦄ ⦃dq = inst_decidable_eq_bool
+  s54 true⦄) s59 i) true) (≡ᵖ_elim {0} Bool Bool-coded s60 true (coe 1 0 (i. El (s61 i)) (s11 u t k s79 (s47
+  h1)).out)))) (λ h1. coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Constraint-sat (ite-eq_right {0} s25 s26 (λ x. h1
+  (record { out = x })) Constraint Constraint-coded s50 s51 i) s1) true) (coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Decidable-decide-congr_simp
+  s74 s75 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s74 (true_and s75 i1)) (λ i1. Andᵖ (s5 true i1) (s78 i1))) (inst_decidable_and
+  {p = s71} {q = s73} ⦃dp = inst_decidable_eq_bool s70 true⦄ ⦃dq = inst_decidable_eq_bool s72 true⦄) s76
+  i) true) (≡ᵖ_elim {0} Bool Bool-coded s77 true (coe 1 0 (i. El (s78 i)) (s13 k t u (record { out = coe 0 1 (i. El
+  (s48 i)) (¬ᵖ_intro s25 (λ x. h1 (record { out = x }))) }) s79).out))))) (λ u1 w1.
+  let s79 : Constraint = record { lower_bound = Option-some-con u; upper_bound = Option-some-con u1 } in
+  let s80 : Constraint = Constraint-map s79 (Int-mul k) in
+  let s81 : Constraint = Constraint-map (Constraint-flip s79) (Int-mul k) in
+  let s82 : Bool = LowerBound-sat s80.lower_bound s1 in
+  let s83 : Ω = Eqᵖ {0} Bool s82 true in
+  let s84 : Bool = UpperBound-sat s80.upper_bound s1 in
+  let s85 : Ω = Eqᵖ {0} Bool s84 true in
+  let s86 : ℤ = Int-mul k u1 in
+  let s87 : Ω = s6 s1 s86 in
+  let s88 : Ω = Andᵖ s58 s87 in
+  let s89 : Decidable s87 = Int-dec_le s1 s86 in
+  let s90 : Decidable s88 = inst_decidable_and {p = s58} {q = s87} ⦃dp = s59⦄ ⦃dq = s89⦄ in
+  let s91 : Ω = s6 t u1 in
+  let s92 : Ω = Andᵖ s63 s91 in
+  let s93 : Decidable s92 = inst_decidable_and {p = s63} {q = s91} ⦃dp = s64⦄ ⦃dq = Int-dec_le t u1⦄ in
+  let s94 : Bool = UpperBound-sat (Option-some-con u1) t in
+  let s95 : Ω = Eqᵖ {0} Bool s94 true in
+  let s96 : Bool = LowerBound-sat s81.lower_bound s1 in
+  let s97 : Ω = Eqᵖ {0} Bool s96 true in
+  let s98 : Bool = UpperBound-sat s81.upper_bound s1 in
+  let s99 : Ω = Eqᵖ {0} Bool s98 true in
+  let s100 : Ω = s6 s86 s1 in
+  let s101 : Ω = Andᵖ s100 s75 in
+  let s102 : Decidable s100 = Int-dec_le s86 s1 in
+  let s103 : Decidable s101 = inst_decidable_and {p = s100} {q = s75} ⦃dp = s102⦄ ⦃dq = s76⦄ in
+  let s104 : El s92 = coe 0 1 (i. El (decide-eq_true_eq s92 s93 i)) (coe 0 1 (i. El (Eqᵖ {0} Bool (Decidable-decide-congr_simp
+  (Andᵖ s67 s95) s92 (λ i1. Andᵖ (s65 i1) (decide-eq_true_eq s91 (Int-dec_le t u1) i1)) (inst_decidable_and
+  {p = s67} {q = s95} ⦃dp = s69⦄ ⦃dq = inst_decidable_eq_bool s94 true⦄) s93 i) true)) (≡ᵖ_intro {0}
+  Bool (Constraint-sat s79 t) true w1)) in
+  let s105 : s62 = record { out = ∧ᵖ_left s63 s91 s104 } in
+  let s106 : s12 t u1 = record { out = ∧ᵖ_right s63 s91 s104 } in
+  by_cases {0, 0} s34 (λ x _ _. x) (◌≡◌ {0} {A = Bool} (Constraint-sat (s27 s80 s81) s1) true) (λ h1. coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} (Constraint-sat (ite-eq_left {0} s25 s26 h1.out Constraint Constraint-coded s80 s81 i) s1) true) (coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} (Decidable-decide-congr_simp (Andᵖ s83 s85) s88 (λ i1. Andᵖ (s61 i1) (decide-eq_true_eq s87 s89
+  i1)) (inst_decidable_and {p = s83} {q = s85} ⦃dp = inst_decidable_eq_bool s82 true⦄ ⦃dq = inst_decidable_eq_bool
+  s84 true⦄) s90 i) true) (≡ᵖ_elim {0} Bool Bool-coded (Bool-and s60 s89.decide) true (coe 1 0 (i. El (decide-eq_true_eq
+  s88 s90 i)) (∧ᵖ_intro s58 s87 (s11 u t k s105 (s47 h1)).out (s11 t u1 k s106 (s47 h1)).out))))) (λ h1.
+  let s107 : s12 k s3 = record { out = coe 0 1 (i. El (s48 i)) (¬ᵖ_intro s25 (λ x. h1 (record { out = x }))) } in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Constraint-sat (ite-eq_right {0} s25 s26 (λ x. h1 (record { out = x }))
+  Constraint Constraint-coded s80 s81 i) s1) true) (coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Decidable-decide-congr_simp
+  (Andᵖ s97 s99) s101 (λ i1. Andᵖ (decide-eq_true_eq s100 s102 i1) (s78 i1)) (inst_decidable_and {p = s97}
+  {q = s99} ⦃dp = inst_decidable_eq_bool s96 true⦄ ⦃dq = inst_decidable_eq_bool s98 true⦄) s103 i) true)
+  (≡ᵖ_elim {0} Bool Bool-coded (Bool-and s102.decide s77) true (coe 1 0 (i. El (decide-eq_true_eq s101 s103
+  i)) (∧ᵖ_intro s100 s75 (s13 k u1 t s107 s106).out (s13 k t u s107 s105).out))))))) w))
+
+abbrev pub Constraint-combo-sat : (c₁ : Constraint) → (c₂ : Constraint) → (x₁ : ℤ) → (x₂ : ℤ) →
+    (a : ℤ) → (w₁ : ◌≡◌ {0} {A = Bool} (Constraint-sat c₁ x₁) true) → (b : ℤ) → (w₂ : ◌≡◌ {0}
+    {A = Bool} (Constraint-sat c₂ x₂) true) → ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-combo a
+    c₁ b c₂) (Int-add (Int-mul a x₁) (Int-mul b x₂))) true
+Constraint-combo-sat = λ c₁. λ c₂. λ x₁. λ x₂. λ a. λ w₁. λ b. λ w₂. Constraint-add-sat (Constraint-scale
+  a c₁) (Constraint-scale b c₂) (Int-mul a x₁) (Int-mul b x₂) (Constraint-scale-sat x₁ c₁ a w₁) (Constraint-scale-sat
+  x₂ c₂ b w₂)
+
+abbrev pub combo-sat' :
+    let s2 = List {0} ℤ in
+    (s : Constraint) → (t : Constraint) → (a : ℤ) → (x : s2) → (b : ℤ) →
+    let s3 : Constraint = Constraint-combo a s b t in
+    (y : s2) →
+    let s4 : s2 = Coeffs-combo a x b y in
+    (v : s2) → (wx : ◌≡◌ {0} {A = Bool} (Constraint-sat' s x v) true) → (wy : ◌≡◌ {0} {A = Bool}
+    (Constraint-sat' t y v) true) → ◌≡◌ {0} {A = Bool} (Constraint-sat' s3 s4 v) true
+combo-sat' =
+  let s2 = List {0} ℤ in
+  λ s. λ t. λ a. λ x. λ b.
+  let s3 : Constraint = Constraint-combo a s b t in
+  λ y.
+  let s4 : s2 = Coeffs-combo a x b y in
+  λ v. λ wx. λ wy. coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Constraint-sat'-eq_1 s3 s4 v i) true) (coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} (Constraint-sat s3 (Coeffs-dot (Coeffs-combo-eq-smul-add-smul a x b y i) v)) true) (coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} (Constraint-sat s3 (Coeffs-dot_distrib_left (IntList-smul x a) (IntList-smul y b) v i)) true) (coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} (Constraint-sat s3 (Int-add (Coeffs-dot-smul_left x v a i) (Coeffs-dot (IntList-smul y b) v))) true)
+  (coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Constraint-sat s3 (Int-add (Int-mul a (Coeffs-dot x v)) (Coeffs-dot-smul_left
+  y v b i))) true) (Constraint-combo-sat s t (Coeffs-dot x v) (Coeffs-dot y v) a wx b wy)))))
+
+abbrev pub normalize-sat-simp_1_1 :
+    let s1 : Membership {0, 0} ℤ (List {0} ℤ) = List-inst_membership {0} {α = ℤ} in
+    let s2 = ℤ.of_nat 0 in
+    (xs : List {0} ℤ) →
+    let s3 : ℕ = IntList-gcd xs in
+    let s4 : Ω = Eqᵖ {0} ℕ s3 0 in
+    let s5 : Ω = Allᵖ {0} ℤ (λ x. Allᵖ {0} (El (s1.mem xs x)) (λ _. Eqᵖ {0} ℤ x s2)) in
+    ◌≡◌ {0} {A = Ω} s4 s5
+normalize-sat-simp_1_1 =
+  let s1 : Membership {0, 0} ℤ (List {0} ℤ) = List-inst_membership {0} {α = ℤ} in
+  let s2 = ℤ.of_nat 0 in
+  λ xs.
+  let s3 : ℕ = IntList-gcd xs in
+  let s4 : Ω = Eqᵖ {0} ℕ s3 0 in
+  let s5 : Ω = Allᵖ {0} ℤ (λ x. Allᵖ {0} (El (s1.mem xs x)) (λ _. Eqᵖ {0} ℤ x s2)) in
+  propext {a = s4} {b = s5} (λ x. ∀ᵖ_intro {0} ℤ (λ x1. Allᵖ {0} (El (s1.mem xs x1)) (λ _. Eqᵖ {0}
+  ℤ x1 s2)) (λ x1. ∀ᵖ_intro {0} (El (s1.mem xs x1)) (λ _. Eqᵖ {0} ℤ x1 s2) (λ a. ≡ᵖ_intro {0} ℤ
+  x1 s2 ((IntList-gcd-eq-zero xs).0 (≡ᵖ_elim {0} ℕ ℕ_coded s3 0 x) x1 (record { out = a })))), λ x. ≡ᵖ_intro {0}
+  ℕ s3 0 ((IntList-gcd-eq-zero xs).1 (λ x1 a. ≡ᵖ_elim {0} ℤ ℤ_coded x1 s2 (∀ᵖ_elim {0} (El (s1.mem
+  xs x1)) (λ _. Eqᵖ {0} ℤ x1 s2) (∀ᵖ_elim {0} ℤ (λ x2. Allᵖ {0} (El (s1.mem xs x2)) (λ _. Eqᵖ {0}
+  ℤ x2 s2)) x x1) a.out))))
+
+abbrev pub Constraint-add_inequality_sat : (c : ℤ) → (x : List {0} ℤ) → (y : List {0} ℤ) →
+    let s1 : ℤ = Coeffs-dot x y in
+    (w : ◌≥◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ (Int-add c s1) (ℤ.of_nat 0)) → ◌≡◌ {0} {A = Bool}
+    (Constraint-sat' (record { lower_bound = Option-some-con (Int-neg c); upper_bound = Option-none-con }) x y)
+    true
+Constraint-add_inequality_sat = λ c. λ x. λ y.
+  let s1 : ℤ = Coeffs-dot x y in
+  λ w.
+  let s2 : Bool = LowerBound-sat (Option-some-con (Int-neg c)) s1 in
+  let s3 : Ω = Eqᵖ {0} Bool s2 true in
+  let s4 : Bool = UpperBound-sat Option-none-con s1 in
+  let s5 : Ω = Eqᵖ {0} Bool s4 true in
+  let s6 : Ω = Andᵖ s3 s5 in
+  let s7 : Ω = (Int-inst_le_int).le (Int-neg c) s1 in
+  let s8 : Decidable s7 = Int-dec_le (Int-neg c) s1 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Decidable-decide-congr_simp s6 s7 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s6
+  (and_true s7 i1)) (λ i1. Andᵖ (decide-eq_true_eq s7 s8 i1) (eq_self {0} {α = Bool} true i1))) (inst_decidable_and
+  {p = s3} {q = s5} ⦃dp = inst_decidable_eq_bool s2 true⦄ ⦃dq = inst_decidable_eq_bool s4 true⦄) s8 i) true)
+  (≡ᵖ_elim {0} Bool Bool-coded s8.decide true (coe 1 0 (i. El (decide-eq_true_eq s7 s8 i)) (coe 0 1 (i. El ((Int-inst_le_int).le
+  (Int-zero-sub c i) s1)) (Int-sub_left_le_of_le-add (ℤ.of_nat 0) c s1 (record { out = w.out })).out)))
+
+abbrev pub Constraint-combine-sat-simp_1_4 :
+    let s1 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+    (a : ℤ) → (b : ℤ) →
+    let s2 : ℤ = (Int-inst_max).max a b in
+    (c : ℤ) →
+    let s3 : Ω = s1 s2 c in
+    let s4 : Ω = s1 a c in
+    let s5 : Ω = s1 b c in
+    let s6 : Ω = Andᵖ s4 s5 in
+    ◌≡◌ {0} {A = Ω} s3 s6
+Constraint-combine-sat-simp_1_4 =
+  let s1 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  λ a. λ b.
+  let s2 : ℤ = (Int-inst_max).max a b in
+  λ c.
+  let s3 : Ω = s1 s2 c in
+  let s4 : Ω = s1 a c in
+  let s5 : Ω = s1 b c in
+  let s6 : Ω = Andᵖ s4 s5 in
+  let s7 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s8 : ◌↔◌ {0, 0} (s7 s2 c) ((s7 a c) × s7 b c) = Int-max-le a b c in
+  propext {a = s3} {b = s6} (λ x.
+  let s9 = s8.0 (record { out = x }) in
+  ∧ᵖ_intro s4 s5 s9.0.out s9.1.out, λ x. (s8.1 (record { out = ∧ᵖ_left s4 s5 x }, record { out = ∧ᵖ_right
+  s4 s5 x })).out)
+
+pub Constraint-combine-sat : (c c' : Constraint) (t : ℤ) → ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat
+    (Constraint-combine c c') t) true) (Andᵖ (Eqᵖ {0} Bool (Constraint-sat c t) true) (Eqᵖ {0} Bool (Constraint-sat
+    c' t) true))
+Constraint-combine-sat c c' t =
+  let s1 = Option {0} ℤ in
+  let s2 : s1 = c.upper_bound in
+  let s3 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-none-con } in
+  let s4 : Constraint = Constraint-combine s3 s3 in
+  let s5 = eq_self {0} {α = Bool} in
+  let s6 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s7 : ℤ → ℤ → ℤ = (Int-inst_min).min in
+  let s8 = λ (t1 : ℤ) (t2 : ℤ) (t3 : ℤ). Constraint-combine-sat-simp_1_3 t1 t2 t3 in
+  let s9 = λ (a : Ω) (b : Ω). eq_iff_iff-simp_1 a b in
+  let s10 = λ (a : Ω) (b : Ω). propext {a = a} {b = b} in
+  let s11 = λ (a : Ω) (b : Ω). And-comm a b in
+  let s12 = λ (a : Ω). Iff-rfl {a = a} in
+  let s13 = λ (a : Ω) (b : Ω) (x : Ω). and_assoc a b x in
+  let s14 = λ (t1 : ℤ) (t2 : ℤ) (t3 : ℤ). Constraint-combine-sat-simp_1_4 t1 t2 t3 in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x. (c'1 : Constraint) → (t1 : ℤ) → ◌≡◌ {0} {A = Ω}
+  (Eqᵖ {0} Bool (Constraint-sat (Constraint-combine (record { lower_bound = x; upper_bound = s2 }) c'1) t1) true)
+  (Andᵖ (Eqᵖ {0} Bool (Constraint-sat (record { lower_bound = x; upper_bound = s2 }) t1) true) (Eqᵖ {0} Bool
+  (Constraint-sat c'1 t1) true))} c.lower_bound (Option-cases_on {0, 0} {α = ℤ} {motive = λ x. (c'1 : Constraint) →
+  (t1 : ℤ) → ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat (Constraint-combine (record { lower_bound = Option-none-con;
+  upper_bound = x }) c'1) t1) true) (Andᵖ (Eqᵖ {0} Bool (Constraint-sat (record { lower_bound = Option-none-con;
+  upper_bound = x }) t1) true) (Eqᵖ {0} Bool (Constraint-sat c'1 t1) true))} s2 (λ c1.
+  let s15 : s1 = c1.upper_bound in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x. (t1 : ℤ) → ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat
+  (Constraint-combine s3 (record { lower_bound = x; upper_bound = s15 })) t1) true) (Andᵖ (Eqᵖ {0} Bool (Constraint-sat
+  s3 t1) true) (Eqᵖ {0} Bool (Constraint-sat (record { lower_bound = x; upper_bound = s15 }) t1) true))} c1.lower_bound
+  (Option-cases_on {0, 0} {α = ℤ} {motive = λ x. (t1 : ℤ) → ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat
+  (Constraint-combine s3 (record { lower_bound = Option-none-con; upper_bound = x })) t1) true) (Andᵖ (Eqᵖ {0}
+  Bool (Constraint-sat s3 t1) true) (Eqᵖ {0} Bool (Constraint-sat (record { lower_bound = Option-none-con; upper_bound = x })
+  t1) true))} s15 (λ t1.
+  let s16 : Bool = LowerBound-sat s4.lower_bound t1 in
+  let s17 : Bool = UpperBound-sat s4.upper_bound t1 in
+  let s18 : Ω = Eqᵖ {0} Bool s16 true in
+  let s19 : Ω = Eqᵖ {0} Bool s17 true in
+  let s20 : Ω = Andᵖ s18 s19 in
+  let s21 : Ω = Eqᵖ {0} Bool (Constraint-sat s3 t1) true in
+  let s22 : Bool = LowerBound-sat Option-none-con t1 in
+  let s23 : Bool = UpperBound-sat Option-none-con t1 in
+  let s24 : Ω = Eqᵖ {0} Bool s22 true in
+  let s25 : Ω = Eqᵖ {0} Bool s23 true in
+  let s26 : Ω = Andᵖ s24 s25 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s4 t1)
+  true) (s5 true i1)) (λ i1. Eqᵖ {0} Bool ((coe 0 1 (i2. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq s16 true)
+  (Bool-beq s17 true)) (decide_true inst_decidable_true i2)) (Decidable-decide-congr_simp s20 Trueᵖ (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s20 (and_self Trueᵖ i2)) (λ i2.
+  let s27 = s5 true i2 in
+  Andᵖ s27 s27)) (inst_decidable_and {p = s18} {q = s19} ⦃dp = inst_decidable_eq_bool s16 true⦄ ⦃dq = inst_decidable_eq_bool
+  s17 true⦄) inst_decidable_true)) i1) true)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Andᵖ s21 s21) (and_self
+  Trueᵖ i1)) (λ i1.
+  let s27 = (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s21 (s5 true i2)) (λ i2. Eqᵖ {0} Bool ((coe 0 1 (i3. ◌≡◌ {0}
+  {A = Bool} (Bool-and (Bool-beq s22 true) (Bool-beq s23 true)) (decide_true inst_decidable_true i3)) (Decidable-decide-congr_simp
+  s26 Trueᵖ (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s26 (and_self Trueᵖ i3)) (λ i3.
+  let s28 = s5 true i3 in
+  Andᵖ s28 s28)) (inst_decidable_and {p = s24} {q = s25} ⦃dp = inst_decidable_eq_bool s22 true⦄ ⦃dq = inst_decidable_eq_bool
+  s23 true⦄) inst_decidable_true)) i2) true)) i1 in
+  Andᵖ s27 s27)) i)) (λ _. Trueᵖ)) (λ t1 t2.
+  let s16 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-some-con t1 } in
+  let s17 : Constraint = Constraint-combine s3 s16 in
+  let s18 : Ω = s6 t2 t1 in
+  let s19 : Decidable s18 = Int-dec_le t2 t1 in
+  let s20 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s19.decide true) s18 = decide-eq_true_eq s18 s19 in
+  let s21 : Bool = LowerBound-sat s17.lower_bound t2 in
+  let s22 : Ω = Eqᵖ {0} Bool s21 true in
+  let s23 : Bool = UpperBound-sat s17.upper_bound t2 in
+  let s24 : Ω = Eqᵖ {0} Bool s23 true in
+  let s25 : Ω = Andᵖ s22 s24 in
+  let s26 : Ω = Eqᵖ {0} Bool (Constraint-sat s3 t2) true in
+  let s27 : Ω = Eqᵖ {0} Bool (Constraint-sat s16 t2) true in
+  let s28 : Bool = LowerBound-sat Option-none-con t2 in
+  let s29 : Bool = UpperBound-sat Option-none-con t2 in
+  let s30 : Ω = Eqᵖ {0} Bool s28 true in
+  let s31 : Ω = Eqᵖ {0} Bool s29 true in
+  let s32 : Ω = Andᵖ s30 s31 in
+  let s33 : Decidable s30 = inst_decidable_eq_bool s28 true in
+  let s34 : Bool = UpperBound-sat (Option-some-con t1) t2 in
+  let s35 : Ω = Eqᵖ {0} Bool s34 true in
+  let s36 : Ω = Andᵖ s30 s35 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s17 t2)
+  true) (s20 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp s25 s18 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω}
+  s25 (true_and s18 i2)) (λ i2. Andᵖ (s5 true i2) (s20 i2))) (inst_decidable_and {p = s22} {q = s24} ⦃dp = inst_decidable_eq_bool
+  s21 true⦄ ⦃dq = inst_decidable_eq_bool s23 true⦄) s19 i1) true)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  (Andᵖ s26 s27) (true_and s18 i1)) (λ i1. Andᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s26 (s5 true i2)) (λ i2. Eqᵖ {0}
+  Bool ((coe 0 1 (i3. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq s28 true) (Bool-beq s29 true)) (decide_true inst_decidable_true
+  i3)) (Decidable-decide-congr_simp s32 Trueᵖ (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s32 (and_self Trueᵖ i3))
+  (λ i3.
+  let s37 = s5 true i3 in
+  Andᵖ s37 s37)) (inst_decidable_and {p = s30} {q = s31} ⦃dp = s33⦄ ⦃dq = inst_decidable_eq_bool s29 true⦄)
+  inst_decidable_true)) i2) true)) i1) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s27 (s20 i2)) (λ i2. Eqᵖ {0} Bool
+  (Decidable-decide-congr_simp s36 s18 (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s36 (true_and s18 i3)) (λ i3. Andᵖ
+  (s5 true i3) (s20 i3))) (inst_decidable_and {p = s30} {q = s35} ⦃dp = s33⦄ ⦃dq = inst_decidable_eq_bool
+  s34 true⦄) s19 i2) true)) i1))) i)) (λ _. s18))) (λ t1.
+  let s16 : Constraint = record { lower_bound = Option-some-con t1; upper_bound = Option-none-con } in
+  let s17 : Constraint = Constraint-combine s3 s16 in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x.
+  let s18 : Constraint = record { lower_bound = Option-some-con t1; upper_bound = x } in
+  (t2 : ℤ) → ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat (Constraint-combine s3 s18) t2) true) (Andᵖ
+  (Eqᵖ {0} Bool (Constraint-sat s3 t2) true) (Eqᵖ {0} Bool (Constraint-sat s18 t2) true))} s15 (λ t2.
+  let s18 : Ω = s6 t1 t2 in
+  let s19 : Decidable s18 = Int-dec_le t1 t2 in
+  let s20 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s19.decide true) s18 = decide-eq_true_eq s18 s19 in
+  let s21 : Bool = LowerBound-sat s17.lower_bound t2 in
+  let s22 : Ω = Eqᵖ {0} Bool s21 true in
+  let s23 : Bool = UpperBound-sat s17.upper_bound t2 in
+  let s24 : Ω = Eqᵖ {0} Bool s23 true in
+  let s25 : Ω = Andᵖ s22 s24 in
+  let s26 : Ω = Eqᵖ {0} Bool (Constraint-sat s3 t2) true in
+  let s27 : Ω = Eqᵖ {0} Bool (Constraint-sat s16 t2) true in
+  let s28 : Bool = LowerBound-sat Option-none-con t2 in
+  let s29 : Bool = UpperBound-sat Option-none-con t2 in
+  let s30 : Ω = Eqᵖ {0} Bool s28 true in
+  let s31 : Ω = Eqᵖ {0} Bool s29 true in
+  let s32 : Ω = Andᵖ s30 s31 in
+  let s33 : Decidable s31 = inst_decidable_eq_bool s29 true in
+  let s34 : Bool = LowerBound-sat (Option-some-con t1) t2 in
+  let s35 : Ω = Eqᵖ {0} Bool s34 true in
+  let s36 : Ω = Andᵖ s35 s31 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s17 t2)
+  true) (s20 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp s25 s18 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω}
+  s25 (and_true s18 i2)) (λ i2. Andᵖ (s20 i2) (s5 true i2))) (inst_decidable_and {p = s22} {q = s24} ⦃dp = inst_decidable_eq_bool
+  s21 true⦄ ⦃dq = inst_decidable_eq_bool s23 true⦄) s19 i1) true)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  (Andᵖ s26 s27) (true_and s18 i1)) (λ i1. Andᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s26 (s5 true i2)) (λ i2. Eqᵖ {0}
+  Bool ((coe 0 1 (i3. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq s28 true) (Bool-beq s29 true)) (decide_true inst_decidable_true
+  i3)) (Decidable-decide-congr_simp s32 Trueᵖ (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s32 (and_self Trueᵖ i3))
+  (λ i3.
+  let s37 = s5 true i3 in
+  Andᵖ s37 s37)) (inst_decidable_and {p = s30} {q = s31} ⦃dp = inst_decidable_eq_bool s28 true⦄ ⦃dq = s33⦄)
+  inst_decidable_true)) i2) true)) i1) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s27 (s20 i2)) (λ i2. Eqᵖ {0} Bool
+  (Decidable-decide-congr_simp s36 s18 (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s36 (and_true s18 i3)) (λ i3. Andᵖ
+  (s20 i3) (s5 true i3))) (inst_decidable_and {p = s35} {q = s31} ⦃dp = inst_decidable_eq_bool s34 true⦄ ⦃dq = s33⦄)
+  s19 i2) true)) i1))) i)) (λ _. s18)) (λ t2 t3.
+  let s18 : Constraint = record { lower_bound = Option-some-con t1; upper_bound = Option-some-con t2 } in
+  let s19 : Constraint = Constraint-combine s3 s18 in
+  let s20 : Ω = s6 t1 t3 in
+  let s21 : Decidable s20 = Int-dec_le t1 t3 in
+  let s22 = s21.decide in
+  let s23 : Ω = s6 t3 t2 in
+  let s24 : Decidable s23 = Int-dec_le t3 t2 in
+  let s25 = s24.decide in
+  let s26 : Ω = Andᵖ s20 s23 in
+  let s27 : Decidable s26 = inst_decidable_and {p = s20} {q = s23} ⦃dp = s21⦄ ⦃dq = s24⦄ in
+  let s28 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Bool-and s22 s25) true) s26 = decide-eq_true_eq s26 s27 in
+  let s29 : Bool = LowerBound-sat s19.lower_bound t3 in
+  let s30 : Ω = Eqᵖ {0} Bool s29 true in
+  let s31 : Bool = UpperBound-sat s19.upper_bound t3 in
+  let s32 : Ω = Eqᵖ {0} Bool s31 true in
+  let s33 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s22 true) s20 = decide-eq_true_eq s20 s21 in
+  let s34 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s25 true) s23 = decide-eq_true_eq s23 s24 in
+  let s35 : Ω = Eqᵖ {0} Bool (Constraint-sat s3 t3) true in
+  let s36 : Ω = Eqᵖ {0} Bool (Constraint-sat s18 t3) true in
+  let s37 : Bool = LowerBound-sat Option-none-con t3 in
+  let s38 : Bool = UpperBound-sat Option-none-con t3 in
+  let s39 : Ω = Eqᵖ {0} Bool s37 true in
+  let s40 : Ω = Eqᵖ {0} Bool s38 true in
+  let s41 : Ω = Andᵖ s39 s40 in
+  let s42 : Bool = LowerBound-sat (Option-some-con t1) t3 in
+  let s43 : Ω = Eqᵖ {0} Bool s42 true in
+  let s44 : Bool = UpperBound-sat (Option-some-con t2) t3 in
+  let s45 : Ω = Eqᵖ {0} Bool s44 true in
+  coe 1 0 (i. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s19 t3)
+  true) (s28 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp (Andᵖ s30 s32) s26 (λ i2. Andᵖ (s33 i2)
+  (s34 i2)) (inst_decidable_and {p = s30} {q = s32} ⦃dp = inst_decidable_eq_bool s29 true⦄ ⦃dq = inst_decidable_eq_bool
+  s31 true⦄) s27 i1) true)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Andᵖ s35 s36) (true_and s26 i1)) (λ i1. Andᵖ
+  ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s35 (s5 true i2)) (λ i2. Eqᵖ {0} Bool ((coe 0 1 (i3. ◌≡◌ {0} {A = Bool}
+  (Bool-and (Bool-beq s37 true) (Bool-beq s38 true)) (decide_true inst_decidable_true i3)) (Decidable-decide-congr_simp
+  s41 Trueᵖ (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s41 (and_self Trueᵖ i3)) (λ i3.
+  let s46 = s5 true i3 in
+  Andᵖ s46 s46)) (inst_decidable_and {p = s39} {q = s40} ⦃dp = inst_decidable_eq_bool s37 true⦄ ⦃dq = inst_decidable_eq_bool
+  s38 true⦄) inst_decidable_true)) i2) true)) i1) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s36 (s28 i2)) (λ i2. Eqᵖ {0}
+  Bool (Decidable-decide-congr_simp (Andᵖ s43 s45) s26 (λ i3. Andᵖ (s33 i3) (s34 i3)) (inst_decidable_and {p = s43}
+  {q = s45} ⦃dp = inst_decidable_eq_bool s42 true⦄ ⦃dq = inst_decidable_eq_bool s44 true⦄) s27 i2) true))
+  i1))) i)) (λ _. s26)))) (λ t1 c'1.
+  let s15 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-some-con t1 } in
+  let s16 : Constraint = Constraint-combine s15 s3 in
+  let s17 : s1 = c'1.upper_bound in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x. (t2 : ℤ) → ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat
+  (Constraint-combine s15 (record { lower_bound = x; upper_bound = s17 })) t2) true) (Andᵖ (Eqᵖ {0} Bool (Constraint-sat
+  s15 t2) true) (Eqᵖ {0} Bool (Constraint-sat (record { lower_bound = x; upper_bound = s17 }) t2) true))} c'1.lower_bound
+  (Option-cases_on {0, 0} {α = ℤ} {motive = λ x. (t2 : ℤ) → ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat
+  (Constraint-combine s15 (record { lower_bound = Option-none-con; upper_bound = x })) t2) true) (Andᵖ (Eqᵖ {0}
+  Bool (Constraint-sat s15 t2) true) (Eqᵖ {0} Bool (Constraint-sat (record { lower_bound = Option-none-con; upper_bound = x })
+  t2) true))} s17 (λ t2.
+  let s18 : Ω = s6 t2 t1 in
+  let s19 : Decidable s18 = Int-dec_le t2 t1 in
+  let s20 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s19.decide true) s18 = decide-eq_true_eq s18 s19 in
+  let s21 : Bool = LowerBound-sat s16.lower_bound t2 in
+  let s22 : Ω = Eqᵖ {0} Bool s21 true in
+  let s23 : Bool = UpperBound-sat s16.upper_bound t2 in
+  let s24 : Ω = Eqᵖ {0} Bool s23 true in
+  let s25 : Ω = Andᵖ s22 s24 in
+  let s26 : Ω = Eqᵖ {0} Bool (Constraint-sat s15 t2) true in
+  let s27 : Ω = Eqᵖ {0} Bool (Constraint-sat s3 t2) true in
+  let s28 : Bool = LowerBound-sat Option-none-con t2 in
+  let s29 : Ω = Eqᵖ {0} Bool s28 true in
+  let s30 : Bool = UpperBound-sat (Option-some-con t1) t2 in
+  let s31 : Ω = Eqᵖ {0} Bool s30 true in
+  let s32 : Ω = Andᵖ s29 s31 in
+  let s33 : Decidable s29 = inst_decidable_eq_bool s28 true in
+  let s34 : Bool = UpperBound-sat Option-none-con t2 in
+  let s35 : Ω = Eqᵖ {0} Bool s34 true in
+  let s36 : Ω = Andᵖ s29 s35 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s16 t2)
+  true) (s20 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp s25 s18 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω}
+  s25 (true_and s18 i2)) (λ i2. Andᵖ (s5 true i2) (s20 i2))) (inst_decidable_and {p = s22} {q = s24} ⦃dp = inst_decidable_eq_bool
+  s21 true⦄ ⦃dq = inst_decidable_eq_bool s23 true⦄) s19 i1) true)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  (Andᵖ s26 s27) (and_true s18 i1)) (λ i1. Andᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s26 (s20 i2)) (λ i2. Eqᵖ {0}
+  Bool (Decidable-decide-congr_simp s32 s18 (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s32 (true_and s18 i3)) (λ i3. Andᵖ
+  (s5 true i3) (s20 i3))) (inst_decidable_and {p = s29} {q = s31} ⦃dp = s33⦄ ⦃dq = inst_decidable_eq_bool
+  s30 true⦄) s19 i2) true)) i1) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s27 (s5 true i2)) (λ i2. Eqᵖ {0} Bool
+  ((coe 0 1 (i3. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq s28 true) (Bool-beq s34 true)) (decide_true inst_decidable_true
+  i3)) (Decidable-decide-congr_simp s36 Trueᵖ (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s36 (and_self Trueᵖ i3))
+  (λ i3.
+  let s37 = s5 true i3 in
+  Andᵖ s37 s37)) (inst_decidable_and {p = s29} {q = s35} ⦃dp = s33⦄ ⦃dq = inst_decidable_eq_bool s34 true⦄)
+  inst_decidable_true)) i2) true)) i1))) i)) (λ _. s18)) (λ t2 t3.
+  let s18 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-some-con t2 } in
+  let s19 : Constraint = Constraint-combine s15 s18 in
+  let s20 : ℤ = s7 t1 t2 in
+  let s21 : Ω = s6 t3 t1 in
+  let s22 : Ω = s6 t3 t2 in
+  let s23 : Ω = Andᵖ s21 s22 in
+  let s24 : Decidable s21 = Int-dec_le t3 t1 in
+  let s25 : Decidable s22 = Int-dec_le t3 t2 in
+  let s26 : Decidable s23 = inst_decidable_and {p = s21} {q = s22} ⦃dp = s24⦄ ⦃dq = s25⦄ in
+  let s27 : Bool = LowerBound-sat s19.lower_bound t3 in
+  let s28 : Ω = Eqᵖ {0} Bool s27 true in
+  let s29 : Bool = UpperBound-sat s19.upper_bound t3 in
+  let s30 : Ω = Eqᵖ {0} Bool s29 true in
+  let s31 : Ω = Andᵖ s28 s30 in
+  let s32 : Bool = LowerBound-sat Option-none-con t3 in
+  let s33 : Ω = Eqᵖ {0} Bool s32 true in
+  let s34 : Bool = UpperBound-sat (Option-some-con t1) t3 in
+  let s35 : Ω = Eqᵖ {0} Bool s34 true in
+  let s36 : Ω = Andᵖ s33 s35 in
+  let s37 : Decidable s33 = inst_decidable_eq_bool s32 true in
+  let s38 : Bool = UpperBound-sat (Option-some-con t2) t3 in
+  let s39 : Ω = Eqᵖ {0} Bool s38 true in
+  let s40 : Ω = Andᵖ s33 s39 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s19 t3)
+  true) (decide-eq_true_eq s23 s26 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp s31 s23 (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s31 (true_and s23 i2)) (λ i2. Andᵖ (s5 true i2) ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s30 (decide-eq_true_eq
+  s23 s26 i3)) (λ i3. Eqᵖ {0} Bool (Decidable-decide-congr_simp (s6 t3 s20) s23 (s8 t3 t1 t2) (Int-dec_le t3
+  s20) s26 i3) true)) i2))) (inst_decidable_and {p = s28} {q = s30} ⦃dp = inst_decidable_eq_bool s27 true⦄ ⦃dq = inst_decidable_eq_bool
+  s29 true⦄) s26 i1) true)) i) (Andᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s15
+  t3) true) (decide-eq_true_eq s21 s24 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp s36 s21 (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s36 (true_and s21 i2)) (λ i2. Andᵖ (s5 true i2) (decide-eq_true_eq s21 s24 i2))) (inst_decidable_and
+  {p = s33} {q = s35} ⦃dp = s37⦄ ⦃dq = inst_decidable_eq_bool s34 true⦄) s24 i1) true)) i) ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s18 t3) true) (decide-eq_true_eq s22 s25 i1)) (λ i1. Eqᵖ {0} Bool
+  (Decidable-decide-congr_simp s40 s22 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s40 (true_and s22 i2)) (λ i2. Andᵖ
+  (s5 true i2) (decide-eq_true_eq s22 s25 i2))) (inst_decidable_and {p = s33} {q = s39} ⦃dp = s37⦄ ⦃dq = inst_decidable_eq_bool
+  s38 true⦄) s25 i1) true)) i))) (λ _. s23))) (λ t2.
+  let s18 : Constraint = record { lower_bound = Option-some-con t2; upper_bound = Option-none-con } in
+  let s19 : Constraint = Constraint-combine s15 s18 in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x.
+  let s20 : Constraint = record { lower_bound = Option-some-con t2; upper_bound = x } in
+  (t3 : ℤ) → ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat (Constraint-combine s15 s20) t3) true) (Andᵖ
+  (Eqᵖ {0} Bool (Constraint-sat s15 t3) true) (Eqᵖ {0} Bool (Constraint-sat s20 t3) true))} s17 (λ t3.
+  let s20 : Ω = s6 t2 t3 in
+  let s21 : Ω = s6 t3 t1 in
+  let s22 : Ω = Andᵖ s20 s21 in
+  let s23 : Decidable s20 = Int-dec_le t2 t3 in
+  let s24 : Decidable s21 = Int-dec_le t3 t1 in
+  let s25 : Decidable s22 = inst_decidable_and {p = s20} {q = s21} ⦃dp = s23⦄ ⦃dq = s24⦄ in
+  let s26 : Bool = LowerBound-sat s19.lower_bound t3 in
+  let s27 : Ω = Eqᵖ {0} Bool s26 true in
+  let s28 : Bool = UpperBound-sat s19.upper_bound t3 in
+  let s29 : Ω = Eqᵖ {0} Bool s28 true in
+  let s30 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s23.decide true) s20 = decide-eq_true_eq s20 s23 in
+  let s31 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s24.decide true) s21 = decide-eq_true_eq s21 s24 in
+  let s32 : Bool = LowerBound-sat Option-none-con t3 in
+  let s33 : Ω = Eqᵖ {0} Bool s32 true in
+  let s34 : Bool = UpperBound-sat (Option-some-con t1) t3 in
+  let s35 : Ω = Eqᵖ {0} Bool s34 true in
+  let s36 : Ω = Andᵖ s33 s35 in
+  let s37 : Bool = LowerBound-sat (Option-some-con t2) t3 in
+  let s38 : Ω = Eqᵖ {0} Bool s37 true in
+  let s39 : Bool = UpperBound-sat Option-none-con t3 in
+  let s40 : Ω = Eqᵖ {0} Bool s39 true in
+  let s41 : Ω = Andᵖ s38 s40 in
+  let s42 : Ω = Andᵖ s21 s20 in
+  let s43 = El s20 in
+  let s44 = El s21 in
+  let s45 : ◌↔◌ {0, 0} (s43 × s44) (s44 × s43) = s11 s20 s21 in
+  let s46 = El s42 in
+  let s47 : ◌↔◌ {0, 0} s46 s46 = s12 s42 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s19 t3)
+  true) (decide-eq_true_eq s22 s25 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp (Andᵖ s27 s29) s22
+  (λ i2. Andᵖ (s30 i2) (s31 i2)) (inst_decidable_and {p = s27} {q = s29} ⦃dp = inst_decidable_eq_bool s26 true⦄
+  ⦃dq = inst_decidable_eq_bool s28 true⦄) s25 i1) true)) i) (Andᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0}
+  Bool (Constraint-sat s15 t3) true) (s31 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp s36 s21 (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s36 (true_and s21 i2)) (λ i2. Andᵖ (s5 true i2) (s31 i2))) (inst_decidable_and {p = s33} {q = s35}
+  ⦃dp = inst_decidable_eq_bool s32 true⦄ ⦃dq = inst_decidable_eq_bool s34 true⦄) s24 i1) true)) i) ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s18 t3) true) (s30 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp
+  s41 s20 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s41 (and_true s20 i2)) (λ i2. Andᵖ (s30 i2) (s5 true i2))) (inst_decidable_and
+  {p = s38} {q = s40} ⦃dp = inst_decidable_eq_bool s37 true⦄ ⦃dq = inst_decidable_eq_bool s39 true⦄) s23
+  i1) true)) i))) (≡ᵖ_elim {0} Ω Ω-coded s22 s42 (coe 1 0 (i. El (s9 s22 s42 i)) (coe 1 0 (i. El (Iffᵖ (s10
+  s22 s42 (λ x.
+  let s48 = s45.0 (∧ᵖ_left s20 s21 x, ∧ᵖ_right s20 s21 x) in
+  ∧ᵖ_intro s21 s20 s48.0 s48.1, λ x.
+  let s48 = s45.1 (∧ᵖ_left s21 s20 x, ∧ᵖ_right s21 s20 x) in
+  ∧ᵖ_intro s20 s21 s48.0 s48.1) i) s42)) (↔ᵖ_intro s42 s42 s47.0 s47.1))))) (λ t3 t4.
+  let s20 : Constraint = record { lower_bound = Option-some-con t2; upper_bound = Option-some-con t3 } in
+  let s21 : Constraint = Constraint-combine s15 s20 in
+  let s22 : ℤ = s7 t1 t3 in
+  let s23 : Ω = s6 t2 t4 in
+  let s24 : Ω = s6 t4 t1 in
+  let s25 : Ω = s6 t4 t3 in
+  let s26 : Ω = Andᵖ s24 s25 in
+  let s27 : Ω = Andᵖ s23 s26 in
+  let s28 : Decidable s23 = Int-dec_le t2 t4 in
+  let s29 : Decidable s24 = Int-dec_le t4 t1 in
+  let s30 : Decidable s25 = Int-dec_le t4 t3 in
+  let s31 : Decidable s26 = inst_decidable_and {p = s24} {q = s25} ⦃dp = s29⦄ ⦃dq = s30⦄ in
+  let s32 : Decidable s27 = inst_decidable_and {p = s23} {q = s26} ⦃dp = s28⦄ ⦃dq = s31⦄ in
+  let s33 : Bool = LowerBound-sat s21.lower_bound t4 in
+  let s34 : Ω = Eqᵖ {0} Bool s33 true in
+  let s35 : Bool = UpperBound-sat s21.upper_bound t4 in
+  let s36 : Ω = Eqᵖ {0} Bool s35 true in
+  let s37 : Bool = LowerBound-sat Option-none-con t4 in
+  let s38 : Ω = Eqᵖ {0} Bool s37 true in
+  let s39 : Bool = UpperBound-sat (Option-some-con t1) t4 in
+  let s40 : Ω = Eqᵖ {0} Bool s39 true in
+  let s41 : Ω = Andᵖ s38 s40 in
+  let s42 : Ω = Andᵖ s23 s25 in
+  let s43 : Decidable s42 = inst_decidable_and {p = s23} {q = s25} ⦃dp = s28⦄ ⦃dq = s30⦄ in
+  let s44 : Bool = LowerBound-sat (Option-some-con t2) t4 in
+  let s45 : Ω = Eqᵖ {0} Bool s44 true in
+  let s46 : Bool = UpperBound-sat (Option-some-con t3) t4 in
+  let s47 : Ω = Eqᵖ {0} Bool s46 true in
+  let s48 : Ω = Andᵖ s24 s42 in
+  let s49 : Ω = Andᵖ s23 s24 in
+  let s50 = El s23 in
+  let s51 = El s24 in
+  let s52 = s50 × s51 in
+  let s53 = El s25 in
+  let s54 : ◌↔◌ {0, 0} (s52 × s53) (s50 × (s51 × s53)) = s13 s23 s24 s25 in
+  let s55 : Ω = Andᵖ s24 s23 in
+  let s56 = s51 × s50 in
+  let s57 : ◌↔◌ {0, 0} s52 s56 = s11 s23 s24 in
+  let s58 : ◌↔◌ {0, 0} (s56 × s53) (s51 × (s50 × s53)) = s13 s24 s23 s25 in
+  let s59 = El s48 in
+  let s60 : ◌↔◌ {0, 0} s59 s59 = s12 s48 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s21 t4)
+  true) (decide-eq_true_eq s27 s32 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp (Andᵖ s34 s36) s27
+  (λ i2. Andᵖ (decide-eq_true_eq s23 s28 i2) ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s36 (decide-eq_true_eq s26
+  s31 i3)) (λ i3. Eqᵖ {0} Bool (Decidable-decide-congr_simp (s6 t4 s22) s26 (s8 t4 t1 t3) (Int-dec_le t4 s22)
+  s31 i3) true)) i2)) (inst_decidable_and {p = s34} {q = s36} ⦃dp = inst_decidable_eq_bool s33 true⦄ ⦃dq = inst_decidable_eq_bool
+  s35 true⦄) s32 i1) true)) i) (Andᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s15
+  t4) true) (decide-eq_true_eq s24 s29 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp s41 s24 (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s41 (true_and s24 i2)) (λ i2. Andᵖ (s5 true i2) (decide-eq_true_eq s24 s29 i2))) (inst_decidable_and
+  {p = s38} {q = s40} ⦃dp = inst_decidable_eq_bool s37 true⦄ ⦃dq = inst_decidable_eq_bool s39 true⦄) s29
+  i1) true)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s20 t4) true) (decide-eq_true_eq
+  s42 s43 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp (Andᵖ s45 s47) s42 (λ i2. Andᵖ (decide-eq_true_eq
+  s23 s28 i2) (decide-eq_true_eq s25 s30 i2)) (inst_decidable_and {p = s45} {q = s47} ⦃dp = inst_decidable_eq_bool
+  s44 true⦄ ⦃dq = inst_decidable_eq_bool s46 true⦄) s43 i1) true)) i))) (≡ᵖ_elim {0} Ω Ω-coded s27 s48
+  (coe 1 0 (i. El (s9 s27 s48 i)) (coe 0 1 (i. El (Iffᵖ (s10 (Andᵖ s49 s25) s27 (λ x.
+  let s61 = ∧ᵖ_left s49 s25 x in
+  let s62 = s54.0 ((∧ᵖ_left s23 s24 s61, ∧ᵖ_right s23 s24 s61), ∧ᵖ_right s49 s25 x) in
+  let s63 = s62.1 in
+  ∧ᵖ_intro s23 s26 s62.0 (∧ᵖ_intro s24 s25 s63.0 s63.1), λ x.
+  let s61 = ∧ᵖ_right s23 s26 x in
+  let s62 = s54.1 (∧ᵖ_left s23 s26 x, (∧ᵖ_left s24 s25 s61, ∧ᵖ_right s24 s25 s61)) in
+  let s63 = s62.0 in
+  ∧ᵖ_intro s49 s25 (∧ᵖ_intro s23 s24 s63.0 s63.1) s62.1) i) s48)) (coe 1 0 (i. El (Iffᵖ (Andᵖ (s10 s49
+  s55 (λ x.
+  let s61 = s57.0 (∧ᵖ_left s23 s24 x, ∧ᵖ_right s23 s24 x) in
+  ∧ᵖ_intro s24 s23 s61.0 s61.1, λ x.
+  let s61 = s57.1 (∧ᵖ_left s24 s23 x, ∧ᵖ_right s24 s23 x) in
+  ∧ᵖ_intro s23 s24 s61.0 s61.1) i) s25) s48)) (coe 1 0 (i. El (Iffᵖ (s10 (Andᵖ s55 s25) s48 (λ x.
+  let s61 = ∧ᵖ_left s55 s25 x in
+  let s62 = s58.0 ((∧ᵖ_left s24 s23 s61, ∧ᵖ_right s24 s23 s61), ∧ᵖ_right s55 s25 x) in
+  let s63 = s62.1 in
+  ∧ᵖ_intro s24 s42 s62.0 (∧ᵖ_intro s23 s25 s63.0 s63.1), λ x.
+  let s61 = ∧ᵖ_right s24 s42 x in
+  let s62 = s58.1 (∧ᵖ_left s24 s42 x, (∧ᵖ_left s23 s25 s61, ∧ᵖ_right s23 s25 s61)) in
+  let s63 = s62.0 in
+  ∧ᵖ_intro s55 s25 (∧ᵖ_intro s24 s23 s63.0 s63.1) s62.1) i) s48)) (↔ᵖ_intro s48 s48 s60.0 s60.1))))))))))
+  (λ t1.
+  let s15 : Constraint = record { lower_bound = Option-some-con t1; upper_bound = Option-none-con } in
+  let s16 : Constraint = Constraint-combine s15 s3 in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x.
+  let s17 : Constraint = record { lower_bound = Option-some-con t1; upper_bound = x } in
+  (c'1 : Constraint) → (t2 : ℤ) → ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat (Constraint-combine
+  s17 c'1) t2) true) (Andᵖ (Eqᵖ {0} Bool (Constraint-sat s17 t2) true) (Eqᵖ {0} Bool (Constraint-sat c'1 t2)
+  true))} s2 (λ c'1.
+  let s17 : s1 = c'1.upper_bound in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x. (t2 : ℤ) → ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat
+  (Constraint-combine s15 (record { lower_bound = x; upper_bound = s17 })) t2) true) (Andᵖ (Eqᵖ {0} Bool (Constraint-sat
+  s15 t2) true) (Eqᵖ {0} Bool (Constraint-sat (record { lower_bound = x; upper_bound = s17 }) t2) true))} c'1.lower_bound
+  (Option-cases_on {0, 0} {α = ℤ} {motive = λ x. (t2 : ℤ) → ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat
+  (Constraint-combine s15 (record { lower_bound = Option-none-con; upper_bound = x })) t2) true) (Andᵖ (Eqᵖ {0}
+  Bool (Constraint-sat s15 t2) true) (Eqᵖ {0} Bool (Constraint-sat (record { lower_bound = Option-none-con; upper_bound = x })
+  t2) true))} s17 (λ t2.
+  let s18 : Ω = s6 t1 t2 in
+  let s19 : Decidable s18 = Int-dec_le t1 t2 in
+  let s20 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s19.decide true) s18 = decide-eq_true_eq s18 s19 in
+  let s21 : Bool = LowerBound-sat s16.lower_bound t2 in
+  let s22 : Ω = Eqᵖ {0} Bool s21 true in
+  let s23 : Bool = UpperBound-sat s16.upper_bound t2 in
+  let s24 : Ω = Eqᵖ {0} Bool s23 true in
+  let s25 : Ω = Andᵖ s22 s24 in
+  let s26 : Ω = Eqᵖ {0} Bool (Constraint-sat s15 t2) true in
+  let s27 : Ω = Eqᵖ {0} Bool (Constraint-sat s3 t2) true in
+  let s28 : Bool = LowerBound-sat (Option-some-con t1) t2 in
+  let s29 : Ω = Eqᵖ {0} Bool s28 true in
+  let s30 : Bool = UpperBound-sat Option-none-con t2 in
+  let s31 : Ω = Eqᵖ {0} Bool s30 true in
+  let s32 : Ω = Andᵖ s29 s31 in
+  let s33 : Decidable s31 = inst_decidable_eq_bool s30 true in
+  let s34 : Bool = LowerBound-sat Option-none-con t2 in
+  let s35 : Ω = Eqᵖ {0} Bool s34 true in
+  let s36 : Ω = Andᵖ s35 s31 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s16 t2)
+  true) (s20 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp s25 s18 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω}
+  s25 (and_true s18 i2)) (λ i2. Andᵖ (s20 i2) (s5 true i2))) (inst_decidable_and {p = s22} {q = s24} ⦃dp = inst_decidable_eq_bool
+  s21 true⦄ ⦃dq = inst_decidable_eq_bool s23 true⦄) s19 i1) true)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  (Andᵖ s26 s27) (and_true s18 i1)) (λ i1. Andᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s26 (s20 i2)) (λ i2. Eqᵖ {0}
+  Bool (Decidable-decide-congr_simp s32 s18 (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s32 (and_true s18 i3)) (λ i3. Andᵖ
+  (s20 i3) (s5 true i3))) (inst_decidable_and {p = s29} {q = s31} ⦃dp = inst_decidable_eq_bool s28 true⦄ ⦃dq = s33⦄)
+  s19 i2) true)) i1) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s27 (s5 true i2)) (λ i2. Eqᵖ {0} Bool ((coe 0 1 (i3. ◌≡◌ {0}
+  {A = Bool} (Bool-and (Bool-beq s34 true) (Bool-beq s30 true)) (decide_true inst_decidable_true i3)) (Decidable-decide-congr_simp
+  s36 Trueᵖ (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s36 (and_self Trueᵖ i3)) (λ i3.
+  let s37 = s5 true i3 in
+  Andᵖ s37 s37)) (inst_decidable_and {p = s35} {q = s31} ⦃dp = inst_decidable_eq_bool s34 true⦄ ⦃dq = s33⦄)
+  inst_decidable_true)) i2) true)) i1))) i)) (λ _. s18)) (λ t2 t3.
+  let s18 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-some-con t2 } in
+  let s19 : Constraint = Constraint-combine s15 s18 in
+  let s20 : Ω = s6 t1 t3 in
+  let s21 : Decidable s20 = Int-dec_le t1 t3 in
+  let s22 : Ω = s6 t3 t2 in
+  let s23 : Decidable s22 = Int-dec_le t3 t2 in
+  let s24 : Ω = Andᵖ s20 s22 in
+  let s25 : Decidable s24 = inst_decidable_and {p = s20} {q = s22} ⦃dp = s21⦄ ⦃dq = s23⦄ in
+  let s26 : Bool = LowerBound-sat s19.lower_bound t3 in
+  let s27 : Ω = Eqᵖ {0} Bool s26 true in
+  let s28 : Bool = UpperBound-sat s19.upper_bound t3 in
+  let s29 : Ω = Eqᵖ {0} Bool s28 true in
+  let s30 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s21.decide true) s20 = decide-eq_true_eq s20 s21 in
+  let s31 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s23.decide true) s22 = decide-eq_true_eq s22 s23 in
+  let s32 : Bool = LowerBound-sat (Option-some-con t1) t3 in
+  let s33 : Ω = Eqᵖ {0} Bool s32 true in
+  let s34 : Bool = UpperBound-sat Option-none-con t3 in
+  let s35 : Ω = Eqᵖ {0} Bool s34 true in
+  let s36 : Ω = Andᵖ s33 s35 in
+  let s37 : Bool = LowerBound-sat Option-none-con t3 in
+  let s38 : Ω = Eqᵖ {0} Bool s37 true in
+  let s39 : Bool = UpperBound-sat (Option-some-con t2) t3 in
+  let s40 : Ω = Eqᵖ {0} Bool s39 true in
+  let s41 : Ω = Andᵖ s38 s40 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s19 t3)
+  true) (decide-eq_true_eq s24 s25 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp (Andᵖ s27 s29) s24
+  (λ i2. Andᵖ (s30 i2) (s31 i2)) (inst_decidable_and {p = s27} {q = s29} ⦃dp = inst_decidable_eq_bool s26 true⦄
+  ⦃dq = inst_decidable_eq_bool s28 true⦄) s25 i1) true)) i) (Andᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0}
+  Bool (Constraint-sat s15 t3) true) (s30 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp s36 s20 (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s36 (and_true s20 i2)) (λ i2. Andᵖ (s30 i2) (s5 true i2))) (inst_decidable_and {p = s33} {q = s35}
+  ⦃dp = inst_decidable_eq_bool s32 true⦄ ⦃dq = inst_decidable_eq_bool s34 true⦄) s21 i1) true)) i) ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s18 t3) true) (s31 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp
+  s41 s22 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s41 (true_and s22 i2)) (λ i2. Andᵖ (s5 true i2) (s31 i2))) (inst_decidable_and
+  {p = s38} {q = s40} ⦃dp = inst_decidable_eq_bool s37 true⦄ ⦃dq = inst_decidable_eq_bool s39 true⦄) s23
+  i1) true)) i))) (λ _. s24))) (λ t2.
+  let s18 : Constraint = record { lower_bound = Option-some-con t2; upper_bound = Option-none-con } in
+  let s19 : Constraint = Constraint-combine s15 s18 in
+  let s20 : ℤ = (Int-inst_max).max t1 t2 in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x.
+  let s21 : Constraint = record { lower_bound = Option-some-con t2; upper_bound = x } in
+  (t3 : ℤ) → ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat (Constraint-combine s15 s21) t3) true) (Andᵖ
+  (Eqᵖ {0} Bool (Constraint-sat s15 t3) true) (Eqᵖ {0} Bool (Constraint-sat s21 t3) true))} s17 (λ t3.
+  let s21 : Ω = s6 t1 t3 in
+  let s22 : Ω = s6 t2 t3 in
+  let s23 : Ω = Andᵖ s21 s22 in
+  let s24 : Decidable s21 = Int-dec_le t1 t3 in
+  let s25 : Decidable s22 = Int-dec_le t2 t3 in
+  let s26 : Decidable s23 = inst_decidable_and {p = s21} {q = s22} ⦃dp = s24⦄ ⦃dq = s25⦄ in
+  let s27 : Bool = LowerBound-sat s19.lower_bound t3 in
+  let s28 : Ω = Eqᵖ {0} Bool s27 true in
+  let s29 : Bool = UpperBound-sat s19.upper_bound t3 in
+  let s30 : Ω = Eqᵖ {0} Bool s29 true in
+  let s31 : Ω = Andᵖ s28 s30 in
+  let s32 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s24.decide true) s21 = decide-eq_true_eq s21 s24 in
+  let s33 : Bool = LowerBound-sat (Option-some-con t1) t3 in
+  let s34 : Ω = Eqᵖ {0} Bool s33 true in
+  let s35 : Bool = UpperBound-sat Option-none-con t3 in
+  let s36 : Ω = Eqᵖ {0} Bool s35 true in
+  let s37 : Ω = Andᵖ s34 s36 in
+  let s38 : Decidable s36 = inst_decidable_eq_bool s35 true in
+  let s39 : Bool = LowerBound-sat (Option-some-con t2) t3 in
+  let s40 : Ω = Eqᵖ {0} Bool s39 true in
+  let s41 : Ω = Andᵖ s40 s36 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s19 t3)
+  true) (decide-eq_true_eq s23 s26 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp s31 s23 (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s31 (and_true s23 i2)) (λ i2. Andᵖ ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s28 (decide-eq_true_eq s23
+  s26 i3)) (λ i3. Eqᵖ {0} Bool (Decidable-decide-congr_simp (s6 s20 t3) s23 (s14 t1 t2 t3) (Int-dec_le s20 t3)
+  s26 i3) true)) i2) (s5 true i2))) (inst_decidable_and {p = s28} {q = s30} ⦃dp = inst_decidable_eq_bool s27 true⦄
+  ⦃dq = inst_decidable_eq_bool s29 true⦄) s26 i1) true)) i) (Andᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0}
+  Bool (Constraint-sat s15 t3) true) (s32 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp s37 s21 (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s37 (and_true s21 i2)) (λ i2. Andᵖ (s32 i2) (s5 true i2))) (inst_decidable_and {p = s34} {q = s36}
+  ⦃dp = inst_decidable_eq_bool s33 true⦄ ⦃dq = s38⦄) s24 i1) true)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  (Eqᵖ {0} Bool (Constraint-sat s18 t3) true) (decide-eq_true_eq s22 s25 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp
+  s41 s22 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s41 (and_true s22 i2)) (λ i2. Andᵖ (decide-eq_true_eq s22 s25
+  i2) (s5 true i2))) (inst_decidable_and {p = s40} {q = s36} ⦃dp = inst_decidable_eq_bool s39 true⦄ ⦃dq = s38⦄)
+  s25 i1) true)) i))) (λ _. s23)) (λ t3 t4.
+  let s21 : Constraint = record { lower_bound = Option-some-con t2; upper_bound = Option-some-con t3 } in
+  let s22 : Constraint = Constraint-combine s15 s21 in
+  let s23 : Ω = s6 t1 t4 in
+  let s24 : Ω = s6 t2 t4 in
+  let s25 : Ω = Andᵖ s23 s24 in
+  let s26 : Ω = s6 t4 t3 in
+  let s27 : Ω = Andᵖ s25 s26 in
+  let s28 : Decidable s23 = Int-dec_le t1 t4 in
+  let s29 : Decidable s24 = Int-dec_le t2 t4 in
+  let s30 : Decidable s25 = inst_decidable_and {p = s23} {q = s24} ⦃dp = s28⦄ ⦃dq = s29⦄ in
+  let s31 : Decidable s26 = Int-dec_le t4 t3 in
+  let s32 : Decidable s27 = inst_decidable_and {p = s25} {q = s26} ⦃dp = s30⦄ ⦃dq = s31⦄ in
+  let s33 : Bool = LowerBound-sat s22.lower_bound t4 in
+  let s34 : Ω = Eqᵖ {0} Bool s33 true in
+  let s35 : Bool = UpperBound-sat s22.upper_bound t4 in
+  let s36 : Ω = Eqᵖ {0} Bool s35 true in
+  let s37 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s28.decide true) s23 = decide-eq_true_eq s23 s28 in
+  let s38 : Bool = LowerBound-sat (Option-some-con t1) t4 in
+  let s39 : Ω = Eqᵖ {0} Bool s38 true in
+  let s40 : Bool = UpperBound-sat Option-none-con t4 in
+  let s41 : Ω = Eqᵖ {0} Bool s40 true in
+  let s42 : Ω = Andᵖ s39 s41 in
+  let s43 : Ω = Andᵖ s24 s26 in
+  let s44 : Decidable s43 = inst_decidable_and {p = s24} {q = s26} ⦃dp = s29⦄ ⦃dq = s31⦄ in
+  let s45 : Bool = LowerBound-sat (Option-some-con t2) t4 in
+  let s46 : Ω = Eqᵖ {0} Bool s45 true in
+  let s47 : Bool = UpperBound-sat (Option-some-con t3) t4 in
+  let s48 : Ω = Eqᵖ {0} Bool s47 true in
+  let s49 : Ω = Andᵖ s23 s43 in
+  let s50 = El s23 in
+  let s51 = El s24 in
+  let s52 = El s26 in
+  let s53 : ◌↔◌ {0, 0} ((s50 × s51) × s52) (s50 × (s51 × s52)) = s13 s23 s24 s26 in
+  let s54 = El s49 in
+  let s55 : ◌↔◌ {0, 0} s54 s54 = s12 s49 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s22 t4)
+  true) (decide-eq_true_eq s27 s32 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp (Andᵖ s34 s36) s27
+  (λ i2. Andᵖ ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s34 (decide-eq_true_eq s25 s30 i3)) (λ i3. Eqᵖ {0} Bool
+  (Decidable-decide-congr_simp (s6 s20 t4) s25 (s14 t1 t2 t4) (Int-dec_le s20 t4) s30 i3) true)) i2) (decide-eq_true_eq
+  s26 s31 i2)) (inst_decidable_and {p = s34} {q = s36} ⦃dp = inst_decidable_eq_bool s33 true⦄ ⦃dq = inst_decidable_eq_bool
+  s35 true⦄) s32 i1) true)) i) (Andᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s15
+  t4) true) (s37 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp s42 s23 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω}
+  s42 (and_true s23 i2)) (λ i2. Andᵖ (s37 i2) (s5 true i2))) (inst_decidable_and {p = s39} {q = s41} ⦃dp = inst_decidable_eq_bool
+  s38 true⦄ ⦃dq = inst_decidable_eq_bool s40 true⦄) s28 i1) true)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  (Eqᵖ {0} Bool (Constraint-sat s21 t4) true) (decide-eq_true_eq s43 s44 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp
+  (Andᵖ s46 s48) s43 (λ i2. Andᵖ (decide-eq_true_eq s24 s29 i2) (decide-eq_true_eq s26 s31 i2)) (inst_decidable_and
+  {p = s46} {q = s48} ⦃dp = inst_decidable_eq_bool s45 true⦄ ⦃dq = inst_decidable_eq_bool s47 true⦄) s44
+  i1) true)) i))) (≡ᵖ_elim {0} Ω Ω-coded s27 s49 (coe 1 0 (i. El (s9 s27 s49 i)) (coe 1 0 (i. El (Iffᵖ (s10
+  s27 s49 (λ x.
+  let s56 = ∧ᵖ_left s25 s26 x in
+  let s57 = s53.0 ((∧ᵖ_left s23 s24 s56, ∧ᵖ_right s23 s24 s56), ∧ᵖ_right s25 s26 x) in
+  let s58 = s57.1 in
+  ∧ᵖ_intro s23 s43 s57.0 (∧ᵖ_intro s24 s26 s58.0 s58.1), λ x.
+  let s56 = ∧ᵖ_right s23 s43 x in
+  let s57 = s53.1 (∧ᵖ_left s23 s43 x, (∧ᵖ_left s24 s26 s56, ∧ᵖ_right s24 s26 s56)) in
+  let s58 = s57.0 in
+  ∧ᵖ_intro s25 s26 (∧ᵖ_intro s23 s24 s58.0 s58.1) s57.1) i) s49)) (↔ᵖ_intro s49 s49 s55.0 s55.1)))))))
+  (λ t2 c'1.
+  let s17 : Constraint = record { lower_bound = Option-some-con t1; upper_bound = Option-some-con t2 } in
+  let s18 : Constraint = Constraint-combine s17 s3 in
+  let s19 : s1 = c'1.upper_bound in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x. (t3 : ℤ) → ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat
+  (Constraint-combine s17 (record { lower_bound = x; upper_bound = s19 })) t3) true) (Andᵖ (Eqᵖ {0} Bool (Constraint-sat
+  s17 t3) true) (Eqᵖ {0} Bool (Constraint-sat (record { lower_bound = x; upper_bound = s19 }) t3) true))} c'1.lower_bound
+  (Option-cases_on {0, 0} {α = ℤ} {motive = λ x. (t3 : ℤ) → ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat
+  (Constraint-combine s17 (record { lower_bound = Option-none-con; upper_bound = x })) t3) true) (Andᵖ (Eqᵖ {0}
+  Bool (Constraint-sat s17 t3) true) (Eqᵖ {0} Bool (Constraint-sat (record { lower_bound = Option-none-con; upper_bound = x })
+  t3) true))} s19 (λ t3.
+  let s20 : Ω = s6 t1 t3 in
+  let s21 : Decidable s20 = Int-dec_le t1 t3 in
+  let s22 = s21.decide in
+  let s23 : Ω = s6 t3 t2 in
+  let s24 : Decidable s23 = Int-dec_le t3 t2 in
+  let s25 = s24.decide in
+  let s26 : Ω = Andᵖ s20 s23 in
+  let s27 : Decidable s26 = inst_decidable_and {p = s20} {q = s23} ⦃dp = s21⦄ ⦃dq = s24⦄ in
+  let s28 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Bool-and s22 s25) true) s26 = decide-eq_true_eq s26 s27 in
+  let s29 : Bool = LowerBound-sat s18.lower_bound t3 in
+  let s30 : Ω = Eqᵖ {0} Bool s29 true in
+  let s31 : Bool = UpperBound-sat s18.upper_bound t3 in
+  let s32 : Ω = Eqᵖ {0} Bool s31 true in
+  let s33 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s22 true) s20 = decide-eq_true_eq s20 s21 in
+  let s34 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s25 true) s23 = decide-eq_true_eq s23 s24 in
+  let s35 : Ω = Eqᵖ {0} Bool (Constraint-sat s17 t3) true in
+  let s36 : Ω = Eqᵖ {0} Bool (Constraint-sat s3 t3) true in
+  let s37 : Bool = LowerBound-sat (Option-some-con t1) t3 in
+  let s38 : Ω = Eqᵖ {0} Bool s37 true in
+  let s39 : Bool = UpperBound-sat (Option-some-con t2) t3 in
+  let s40 : Ω = Eqᵖ {0} Bool s39 true in
+  let s41 : Bool = LowerBound-sat Option-none-con t3 in
+  let s42 : Bool = UpperBound-sat Option-none-con t3 in
+  let s43 : Ω = Eqᵖ {0} Bool s41 true in
+  let s44 : Ω = Eqᵖ {0} Bool s42 true in
+  let s45 : Ω = Andᵖ s43 s44 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s18 t3)
+  true) (s28 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp (Andᵖ s30 s32) s26 (λ i2. Andᵖ (s33 i2)
+  (s34 i2)) (inst_decidable_and {p = s30} {q = s32} ⦃dp = inst_decidable_eq_bool s29 true⦄ ⦃dq = inst_decidable_eq_bool
+  s31 true⦄) s27 i1) true)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Andᵖ s35 s36) (and_true s26 i1)) (λ i1. Andᵖ
+  ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s35 (s28 i2)) (λ i2. Eqᵖ {0} Bool (Decidable-decide-congr_simp (Andᵖ
+  s38 s40) s26 (λ i3. Andᵖ (s33 i3) (s34 i3)) (inst_decidable_and {p = s38} {q = s40} ⦃dp = inst_decidable_eq_bool
+  s37 true⦄ ⦃dq = inst_decidable_eq_bool s39 true⦄) s27 i2) true)) i1) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω}
+  s36 (s5 true i2)) (λ i2. Eqᵖ {0} Bool ((coe 0 1 (i3. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq s41 true)
+  (Bool-beq s42 true)) (decide_true inst_decidable_true i3)) (Decidable-decide-congr_simp s45 Trueᵖ (coe 0 1 (i3. ◌≡◌ {0}
+  {A = Ω} s45 (and_self Trueᵖ i3)) (λ i3.
+  let s46 = s5 true i3 in
+  Andᵖ s46 s46)) (inst_decidable_and {p = s43} {q = s44} ⦃dp = inst_decidable_eq_bool s41 true⦄ ⦃dq = inst_decidable_eq_bool
+  s42 true⦄) inst_decidable_true)) i2) true)) i1))) i)) (λ _. s26)) (λ t3 t4.
+  let s20 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-some-con t3 } in
+  let s21 : Constraint = Constraint-combine s17 s20 in
+  let s22 : ℤ = s7 t2 t3 in
+  let s23 : Ω = s6 t1 t4 in
+  let s24 : Ω = s6 t4 t2 in
+  let s25 : Ω = s6 t4 t3 in
+  let s26 : Ω = Andᵖ s24 s25 in
+  let s27 : Ω = Andᵖ s23 s26 in
+  let s28 : Decidable s23 = Int-dec_le t1 t4 in
+  let s29 : Decidable s24 = Int-dec_le t4 t2 in
+  let s30 : Decidable s25 = Int-dec_le t4 t3 in
+  let s31 : Decidable s26 = inst_decidable_and {p = s24} {q = s25} ⦃dp = s29⦄ ⦃dq = s30⦄ in
+  let s32 : Decidable s27 = inst_decidable_and {p = s23} {q = s26} ⦃dp = s28⦄ ⦃dq = s31⦄ in
+  let s33 : Bool = LowerBound-sat s21.lower_bound t4 in
+  let s34 : Ω = Eqᵖ {0} Bool s33 true in
+  let s35 : Bool = UpperBound-sat s21.upper_bound t4 in
+  let s36 : Ω = Eqᵖ {0} Bool s35 true in
+  let s37 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s28.decide true) s23 = decide-eq_true_eq s23 s28 in
+  let s38 : Ω = Andᵖ s23 s24 in
+  let s39 : Decidable s38 = inst_decidable_and {p = s23} {q = s24} ⦃dp = s28⦄ ⦃dq = s29⦄ in
+  let s40 : Bool = LowerBound-sat (Option-some-con t1) t4 in
+  let s41 : Ω = Eqᵖ {0} Bool s40 true in
+  let s42 : Bool = UpperBound-sat (Option-some-con t2) t4 in
+  let s43 : Ω = Eqᵖ {0} Bool s42 true in
+  let s44 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s30.decide true) s25 = decide-eq_true_eq s25 s30 in
+  let s45 : Bool = LowerBound-sat Option-none-con t4 in
+  let s46 : Ω = Eqᵖ {0} Bool s45 true in
+  let s47 : Bool = UpperBound-sat (Option-some-con t3) t4 in
+  let s48 : Ω = Eqᵖ {0} Bool s47 true in
+  let s49 : Ω = Andᵖ s46 s48 in
+  let s50 : Ω = Andᵖ s38 s25 in
+  let s51 = El s23 in
+  let s52 = El s24 in
+  let s53 = El s25 in
+  let s54 : ◌↔◌ {0, 0} ((s51 × s52) × s53) (s51 × (s52 × s53)) = s13 s23 s24 s25 in
+  let s55 = El s27 in
+  let s56 : ◌↔◌ {0, 0} s55 s55 = s12 s27 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s21 t4)
+  true) (decide-eq_true_eq s27 s32 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp (Andᵖ s34 s36) s27
+  (λ i2. Andᵖ (s37 i2) ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s36 (decide-eq_true_eq s26 s31 i3)) (λ i3. Eqᵖ {0}
+  Bool (Decidable-decide-congr_simp (s6 t4 s22) s26 (s8 t4 t2 t3) (Int-dec_le t4 s22) s31 i3) true)) i2)) (inst_decidable_and
+  {p = s34} {q = s36} ⦃dp = inst_decidable_eq_bool s33 true⦄ ⦃dq = inst_decidable_eq_bool s35 true⦄) s32
+  i1) true)) i) (Andᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s17 t4) true) (decide-eq_true_eq
+  s38 s39 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp (Andᵖ s41 s43) s38 (λ i2. Andᵖ (s37 i2)
+  (decide-eq_true_eq s24 s29 i2)) (inst_decidable_and {p = s41} {q = s43} ⦃dp = inst_decidable_eq_bool s40 true⦄
+  ⦃dq = inst_decidable_eq_bool s42 true⦄) s39 i1) true)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0}
+  Bool (Constraint-sat s20 t4) true) (s44 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp s49 s25 (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s49 (true_and s25 i2)) (λ i2. Andᵖ (s5 true i2) (s44 i2))) (inst_decidable_and {p = s46} {q = s48}
+  ⦃dp = inst_decidable_eq_bool s45 true⦄ ⦃dq = inst_decidable_eq_bool s47 true⦄) s30 i1) true)) i))) (≡ᵖ_elim {0}
+  Ω Ω-coded s27 s50 (coe 1 0 (i. El (s9 s27 s50 i)) (coe 1 0 (i. El (Iffᵖ s27 (s10 s50 s27 (λ x.
+  let s57 = ∧ᵖ_left s38 s25 x in
+  let s58 = s54.0 ((∧ᵖ_left s23 s24 s57, ∧ᵖ_right s23 s24 s57), ∧ᵖ_right s38 s25 x) in
+  let s59 = s58.1 in
+  ∧ᵖ_intro s23 s26 s58.0 (∧ᵖ_intro s24 s25 s59.0 s59.1), λ x.
+  let s57 = ∧ᵖ_right s23 s26 x in
+  let s58 = s54.1 (∧ᵖ_left s23 s26 x, (∧ᵖ_left s24 s25 s57, ∧ᵖ_right s24 s25 s57)) in
+  let s59 = s58.0 in
+  ∧ᵖ_intro s38 s25 (∧ᵖ_intro s23 s24 s59.0 s59.1) s58.1) i))) (↔ᵖ_intro s27 s27 s56.0 s56.1)))))) (λ t3.
+  let s20 : Constraint = record { lower_bound = Option-some-con t3; upper_bound = Option-none-con } in
+  let s21 : Constraint = Constraint-combine s17 s20 in
+  let s22 : ℤ = (Int-inst_max).max t1 t3 in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x.
+  let s23 : Constraint = record { lower_bound = Option-some-con t3; upper_bound = x } in
+  (t4 : ℤ) → ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat (Constraint-combine s17 s23) t4) true) (Andᵖ
+  (Eqᵖ {0} Bool (Constraint-sat s17 t4) true) (Eqᵖ {0} Bool (Constraint-sat s23 t4) true))} s19 (λ t4.
+  let s23 : Ω = s6 t1 t4 in
+  let s24 : Ω = s6 t3 t4 in
+  let s25 : Ω = Andᵖ s23 s24 in
+  let s26 : Ω = s6 t4 t2 in
+  let s27 : Ω = Andᵖ s25 s26 in
+  let s28 : Decidable s23 = Int-dec_le t1 t4 in
+  let s29 : Decidable s24 = Int-dec_le t3 t4 in
+  let s30 : Decidable s25 = inst_decidable_and {p = s23} {q = s24} ⦃dp = s28⦄ ⦃dq = s29⦄ in
+  let s31 : Decidable s26 = Int-dec_le t4 t2 in
+  let s32 : Decidable s27 = inst_decidable_and {p = s25} {q = s26} ⦃dp = s30⦄ ⦃dq = s31⦄ in
+  let s33 : Bool = LowerBound-sat s21.lower_bound t4 in
+  let s34 : Ω = Eqᵖ {0} Bool s33 true in
+  let s35 : Bool = UpperBound-sat s21.upper_bound t4 in
+  let s36 : Ω = Eqᵖ {0} Bool s35 true in
+  let s37 : Ω = Andᵖ s23 s26 in
+  let s38 : Decidable s37 = inst_decidable_and {p = s23} {q = s26} ⦃dp = s28⦄ ⦃dq = s31⦄ in
+  let s39 : Bool = LowerBound-sat (Option-some-con t1) t4 in
+  let s40 : Ω = Eqᵖ {0} Bool s39 true in
+  let s41 : Bool = UpperBound-sat (Option-some-con t2) t4 in
+  let s42 : Ω = Eqᵖ {0} Bool s41 true in
+  let s43 : Bool = LowerBound-sat (Option-some-con t3) t4 in
+  let s44 : Ω = Eqᵖ {0} Bool s43 true in
+  let s45 : Bool = UpperBound-sat Option-none-con t4 in
+  let s46 : Ω = Eqᵖ {0} Bool s45 true in
+  let s47 : Ω = Andᵖ s44 s46 in
+  let s48 : Ω = Andᵖ s37 s24 in
+  let s49 : Ω = Andᵖ s24 s26 in
+  let s50 : Ω = Andᵖ s23 s49 in
+  let s51 = El s23 in
+  let s52 = El s24 in
+  let s53 = El s26 in
+  let s54 = s52 × s53 in
+  let s55 : ◌↔◌ {0, 0} ((s51 × s52) × s53) (s51 × s54) = s13 s23 s24 s26 in
+  let s56 : Ω = Andᵖ s26 s24 in
+  let s57 : Ω = Andᵖ s23 s56 in
+  let s58 = s53 × s52 in
+  let s59 : ◌↔◌ {0, 0} ((s51 × s53) × s52) (s51 × s58) = s13 s23 s26 s24 in
+  let s60 : ◌↔◌ {0, 0} s54 s58 = s11 s24 s26 in
+  let s61 = El s57 in
+  let s62 : ◌↔◌ {0, 0} s61 s61 = s12 s57 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s21 t4)
+  true) (decide-eq_true_eq s27 s32 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp (Andᵖ s34 s36) s27
+  (λ i2. Andᵖ ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s34 (decide-eq_true_eq s25 s30 i3)) (λ i3. Eqᵖ {0} Bool
+  (Decidable-decide-congr_simp (s6 s22 t4) s25 (s14 t1 t3 t4) (Int-dec_le s22 t4) s30 i3) true)) i2) (decide-eq_true_eq
+  s26 s31 i2)) (inst_decidable_and {p = s34} {q = s36} ⦃dp = inst_decidable_eq_bool s33 true⦄ ⦃dq = inst_decidable_eq_bool
+  s35 true⦄) s32 i1) true)) i) (Andᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s17
+  t4) true) (decide-eq_true_eq s37 s38 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp (Andᵖ s40 s42)
+  s37 (λ i2. Andᵖ (decide-eq_true_eq s23 s28 i2) (decide-eq_true_eq s26 s31 i2)) (inst_decidable_and {p = s40}
+  {q = s42} ⦃dp = inst_decidable_eq_bool s39 true⦄ ⦃dq = inst_decidable_eq_bool s41 true⦄) s38 i1) true))
+  i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s20 t4) true) (decide-eq_true_eq s24
+  s29 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp s47 s24 (coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s47
+  (and_true s24 i2)) (λ i2. Andᵖ (decide-eq_true_eq s24 s29 i2) (s5 true i2))) (inst_decidable_and {p = s44}
+  {q = s46} ⦃dp = inst_decidable_eq_bool s43 true⦄ ⦃dq = inst_decidable_eq_bool s45 true⦄) s29 i1) true))
+  i))) (≡ᵖ_elim {0} Ω Ω-coded s27 s48 (coe 1 0 (i. El (s9 s27 s48 i)) (coe 1 0 (i. El (Iffᵖ (s10 s27 s50
+  (λ x.
+  let s63 = ∧ᵖ_left s25 s26 x in
+  let s64 = s55.0 ((∧ᵖ_left s23 s24 s63, ∧ᵖ_right s23 s24 s63), ∧ᵖ_right s25 s26 x) in
+  let s65 = s64.1 in
+  ∧ᵖ_intro s23 s49 s64.0 (∧ᵖ_intro s24 s26 s65.0 s65.1), λ x.
+  let s63 = ∧ᵖ_right s23 s49 x in
+  let s64 = s55.1 (∧ᵖ_left s23 s49 x, (∧ᵖ_left s24 s26 s63, ∧ᵖ_right s24 s26 s63)) in
+  let s65 = s64.0 in
+  ∧ᵖ_intro s25 s26 (∧ᵖ_intro s23 s24 s65.0 s65.1) s64.1) i) s48)) (coe 1 0 (i. El (Iffᵖ s50 (s10 s48 s57
+  (λ x.
+  let s63 = ∧ᵖ_left s37 s24 x in
+  let s64 = s59.0 ((∧ᵖ_left s23 s26 s63, ∧ᵖ_right s23 s26 s63), ∧ᵖ_right s37 s24 x) in
+  let s65 = s64.1 in
+  ∧ᵖ_intro s23 s56 s64.0 (∧ᵖ_intro s26 s24 s65.0 s65.1), λ x.
+  let s63 = ∧ᵖ_right s23 s56 x in
+  let s64 = s59.1 (∧ᵖ_left s23 s56 x, (∧ᵖ_left s26 s24 s63, ∧ᵖ_right s26 s24 s63)) in
+  let s65 = s64.0 in
+  ∧ᵖ_intro s37 s24 (∧ᵖ_intro s23 s26 s65.0 s65.1) s64.1) i))) (coe 1 0 (i. El (Iffᵖ (Andᵖ s23 (s10 s49
+  s56 (λ x.
+  let s63 = s60.0 (∧ᵖ_left s24 s26 x, ∧ᵖ_right s24 s26 x) in
+  ∧ᵖ_intro s26 s24 s63.0 s63.1, λ x.
+  let s63 = s60.1 (∧ᵖ_left s26 s24 x, ∧ᵖ_right s26 s24 x) in
+  ∧ᵖ_intro s24 s26 s63.0 s63.1) i)) s57)) (↔ᵖ_intro s57 s57 s62.0 s62.1))))))) (λ t4 t5.
+  let s23 : Constraint = record { lower_bound = Option-some-con t3; upper_bound = Option-some-con t4 } in
+  let s24 : Constraint = Constraint-combine s17 s23 in
+  let s25 : ℤ = s7 t2 t4 in
+  let s26 : Ω = s6 t1 t5 in
+  let s27 : Ω = s6 t3 t5 in
+  let s28 : Ω = Andᵖ s26 s27 in
+  let s29 : Ω = s6 t5 t2 in
+  let s30 : Ω = s6 t5 t4 in
+  let s31 : Ω = Andᵖ s29 s30 in
+  let s32 : Ω = Andᵖ s28 s31 in
+  let s33 : Decidable s26 = Int-dec_le t1 t5 in
+  let s34 : Decidable s27 = Int-dec_le t3 t5 in
+  let s35 : Decidable s28 = inst_decidable_and {p = s26} {q = s27} ⦃dp = s33⦄ ⦃dq = s34⦄ in
+  let s36 : Decidable s29 = Int-dec_le t5 t2 in
+  let s37 : Decidable s30 = Int-dec_le t5 t4 in
+  let s38 : Decidable s31 = inst_decidable_and {p = s29} {q = s30} ⦃dp = s36⦄ ⦃dq = s37⦄ in
+  let s39 : Decidable s32 = inst_decidable_and {p = s28} {q = s31} ⦃dp = s35⦄ ⦃dq = s38⦄ in
+  let s40 : Bool = LowerBound-sat s24.lower_bound t5 in
+  let s41 : Ω = Eqᵖ {0} Bool s40 true in
+  let s42 : Bool = UpperBound-sat s24.upper_bound t5 in
+  let s43 : Ω = Eqᵖ {0} Bool s42 true in
+  let s44 : Ω = Andᵖ s26 s29 in
+  let s45 : Decidable s44 = inst_decidable_and {p = s26} {q = s29} ⦃dp = s33⦄ ⦃dq = s36⦄ in
+  let s46 : Bool = LowerBound-sat (Option-some-con t1) t5 in
+  let s47 : Ω = Eqᵖ {0} Bool s46 true in
+  let s48 : Bool = UpperBound-sat (Option-some-con t2) t5 in
+  let s49 : Ω = Eqᵖ {0} Bool s48 true in
+  let s50 : Ω = Andᵖ s27 s30 in
+  let s51 : Decidable s50 = inst_decidable_and {p = s27} {q = s30} ⦃dp = s34⦄ ⦃dq = s37⦄ in
+  let s52 : Bool = LowerBound-sat (Option-some-con t3) t5 in
+  let s53 : Ω = Eqᵖ {0} Bool s52 true in
+  let s54 : Bool = UpperBound-sat (Option-some-con t4) t5 in
+  let s55 : Ω = Eqᵖ {0} Bool s54 true in
+  let s56 : Ω = Andᵖ s44 s50 in
+  let s57 : Ω = Andᵖ s27 s31 in
+  let s58 = El s26 in
+  let s59 = El s27 in
+  let s60 = El s31 in
+  let s61 : ◌↔◌ {0, 0} ((s58 × s59) × s60) (s58 × (s59 × s60)) = s13 s26 s27 s31 in
+  let s62 : Ω = Andᵖ s27 s29 in
+  let s63 = El s29 in
+  let s64 = s59 × s63 in
+  let s65 = El s30 in
+  let s66 : ◌↔◌ {0, 0} (s64 × s65) (s59 × (s63 × s65)) = s13 s27 s29 s30 in
+  let s67 : Ω = Andᵖ s29 s27 in
+  let s68 = s63 × s59 in
+  let s69 : ◌↔◌ {0, 0} s64 s68 = s11 s27 s29 in
+  let s70 : Ω = Andᵖ s29 s50 in
+  let s71 : ◌↔◌ {0, 0} (s68 × s65) (s63 × (s59 × s65)) = s13 s29 s27 s30 in
+  let s72 : Ω = Andᵖ s26 s70 in
+  let s73 = El s50 in
+  let s74 : ◌↔◌ {0, 0} ((s58 × s63) × s73) (s58 × (s63 × s73)) = s13 s26 s29 s50 in
+  let s75 = El s72 in
+  let s76 : ◌↔◌ {0, 0} s75 s75 = s12 s72 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Ω} ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s24 t5)
+  true) (decide-eq_true_eq s32 s39 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp (Andᵖ s41 s43) s32
+  (λ i2. Andᵖ ((coe 0 1 (i3. ◌≡◌ {0} {A = Ω} s41 (decide-eq_true_eq s28 s35 i3)) (λ i3. Eqᵖ {0} Bool
+  (Decidable-decide-congr_simp (s6 s22 t5) s28 (s14 t1 t3 t5) (Int-dec_le s22 t5) s35 i3) true)) i2) ((coe 0 1 (i3. ◌≡◌ {0}
+  {A = Ω} s43 (decide-eq_true_eq s31 s38 i3)) (λ i3. Eqᵖ {0} Bool (Decidable-decide-congr_simp (s6 t5 s25) s31
+  (s8 t5 t2 t4) (Int-dec_le t5 s25) s38 i3) true)) i2)) (inst_decidable_and {p = s41} {q = s43} ⦃dp = inst_decidable_eq_bool
+  s40 true⦄ ⦃dq = inst_decidable_eq_bool s42 true⦄) s39 i1) true)) i) (Andᵖ ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s17 t5) true) (decide-eq_true_eq s44 s45 i1)) (λ i1. Eqᵖ {0} Bool
+  (Decidable-decide-congr_simp (Andᵖ s47 s49) s44 (λ i2. Andᵖ (decide-eq_true_eq s26 s33 i2) (decide-eq_true_eq
+  s29 s36 i2)) (inst_decidable_and {p = s47} {q = s49} ⦃dp = inst_decidable_eq_bool s46 true⦄ ⦃dq = inst_decidable_eq_bool
+  s48 true⦄) s45 i1) true)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat s23 t5) true)
+  (decide-eq_true_eq s50 s51 i1)) (λ i1. Eqᵖ {0} Bool (Decidable-decide-congr_simp (Andᵖ s53 s55) s50 (λ i2. Andᵖ
+  (decide-eq_true_eq s27 s34 i2) (decide-eq_true_eq s30 s37 i2)) (inst_decidable_and {p = s53} {q = s55} ⦃dp = inst_decidable_eq_bool
+  s52 true⦄ ⦃dq = inst_decidable_eq_bool s54 true⦄) s51 i1) true)) i))) (≡ᵖ_elim {0} Ω Ω-coded s32 s56
+  (coe 1 0 (i. El (s9 s32 s56 i)) (coe 1 0 (i. El (Iffᵖ (s10 s32 (Andᵖ s26 s57) (λ x.
+  let s77 = ∧ᵖ_left s28 s31 x in
+  let s78 = s61.0 ((∧ᵖ_left s26 s27 s77, ∧ᵖ_right s26 s27 s77), ∧ᵖ_right s28 s31 x) in
+  let s79 = s78.1 in
+  ∧ᵖ_intro s26 s57 s78.0 (∧ᵖ_intro s27 s31 s79.0 s79.1), λ x.
+  let s77 = ∧ᵖ_right s26 s57 x in
+  let s78 = s61.1 (∧ᵖ_left s26 s57 x, (∧ᵖ_left s27 s31 s77, ∧ᵖ_right s27 s31 s77)) in
+  let s79 = s78.0 in
+  ∧ᵖ_intro s28 s31 (∧ᵖ_intro s26 s27 s79.0 s79.1) s78.1) i) s56)) (coe 0 1 (i. El (Iffᵖ (Andᵖ s26 (s10
+  (Andᵖ s62 s30) s57 (λ x.
+  let s77 = ∧ᵖ_left s62 s30 x in
+  let s78 = s66.0 ((∧ᵖ_left s27 s29 s77, ∧ᵖ_right s27 s29 s77), ∧ᵖ_right s62 s30 x) in
+  let s79 = s78.1 in
+  ∧ᵖ_intro s27 s31 s78.0 (∧ᵖ_intro s29 s30 s79.0 s79.1), λ x.
+  let s77 = ∧ᵖ_right s27 s31 x in
+  let s78 = s66.1 (∧ᵖ_left s27 s31 x, (∧ᵖ_left s29 s30 s77, ∧ᵖ_right s29 s30 s77)) in
+  let s79 = s78.0 in
+  ∧ᵖ_intro s62 s30 (∧ᵖ_intro s27 s29 s79.0 s79.1) s78.1) i)) s56)) (coe 1 0 (i. El (Iffᵖ (Andᵖ s26 (Andᵖ
+  (s10 s62 s67 (λ x.
+  let s77 = s69.0 (∧ᵖ_left s27 s29 x, ∧ᵖ_right s27 s29 x) in
+  ∧ᵖ_intro s29 s27 s77.0 s77.1, λ x.
+  let s77 = s69.1 (∧ᵖ_left s29 s27 x, ∧ᵖ_right s29 s27 x) in
+  ∧ᵖ_intro s27 s29 s77.0 s77.1) i) s30)) s56)) (coe 1 0 (i. El (Iffᵖ (Andᵖ s26 (s10 (Andᵖ s67 s30) s70
+  (λ x.
+  let s77 = ∧ᵖ_left s67 s30 x in
+  let s78 = s71.0 ((∧ᵖ_left s29 s27 s77, ∧ᵖ_right s29 s27 s77), ∧ᵖ_right s67 s30 x) in
+  let s79 = s78.1 in
+  ∧ᵖ_intro s29 s50 s78.0 (∧ᵖ_intro s27 s30 s79.0 s79.1), λ x.
+  let s77 = ∧ᵖ_right s29 s50 x in
+  let s78 = s71.1 (∧ᵖ_left s29 s50 x, (∧ᵖ_left s27 s30 s77, ∧ᵖ_right s27 s30 s77)) in
+  let s79 = s78.0 in
+  ∧ᵖ_intro s67 s30 (∧ᵖ_intro s29 s27 s79.0 s79.1) s78.1) i)) s56)) (coe 1 0 (i. El (Iffᵖ s72 (s10 s56
+  s72 (λ x.
+  let s77 = ∧ᵖ_left s44 s50 x in
+  let s78 = s74.0 ((∧ᵖ_left s26 s29 s77, ∧ᵖ_right s26 s29 s77), ∧ᵖ_right s44 s50 x) in
+  let s79 = s78.1 in
+  ∧ᵖ_intro s26 s70 s78.0 (∧ᵖ_intro s29 s50 s79.0 s79.1), λ x.
+  let s77 = ∧ᵖ_right s26 s70 x in
+  let s78 = s74.1 (∧ᵖ_left s26 s70 x, (∧ᵖ_left s29 s50 s77, ∧ᵖ_right s29 s50 s77)) in
+  let s79 = s78.0 in
+  ∧ᵖ_intro s44 s50 (∧ᵖ_intro s26 s29 s79.0 s79.1) s78.1) i))) (↔ᵖ_intro s72 s72 s76.0 s76.1))))))))))))
+  c' t
+
+abbrev pub Constraint-combine-sat' : (s : Constraint) → (t : Constraint) → (x : List {0} ℤ) → (y : List {0}
+    ℤ) →
+    let s2 : Bool = Constraint-sat' s x y in
+    let s3 : Bool = Constraint-sat' t x y in
+    let s4 : Bool = Constraint-sat' (Constraint-combine s t) x y in
+    (ws : ◌≡◌ {0} {A = Bool} s2 true) → (wt : ◌≡◌ {0} {A = Bool} s3 true) → ◌≡◌ {0} {A = Bool}
+    s4 true
+Constraint-combine-sat' = λ s. λ t. λ x. λ y.
+  let s2 : Bool = Constraint-sat' s x y in
+  let s3 : Bool = Constraint-sat' t x y in
+  let s4 : Bool = Constraint-sat' (Constraint-combine s t) x y in
+  λ ws. λ wt.
+  let s5 : ℤ = Coeffs-dot x y in
+  ≡ᵖ_elim {0} Bool Bool-coded s4 true (coe 1 0 (i. El (Constraint-combine-sat s t s5 i)) (∧ᵖ_intro (Eqᵖ {0}
+  Bool (Constraint-sat s s5) true) (Eqᵖ {0} Bool (Constraint-sat t s5) true) (≡ᵖ_intro {0} Bool s2 true ws)
+  (≡ᵖ_intro {0} Bool s3 true wt)))
+
+abbrev pub tidy?-match_1-splitter {ℓu_1} : (motive : Option {0} (Prod {0, 0} Constraint (List {0} ℤ)) → Type ℓu_1)
+    (x : Option {0} (Prod {0, 0} Constraint (List {0} ℤ))) (h_1 : PUnit {0} → motive Option-none-con) (h_2 : (s' : Constraint) →
+    (x' : List {0} ℤ) → motive (Option-some-con (record { 0 = s'; 1 = x' }))) → motive x
+tidy?-match_1-splitter motive x h_1 h_2 = tidy?-match_1 {ℓu_1} motive x h_1 h_2
+
+abbrev pub Constraint-div-sat : (c : Constraint) → (t : ℤ) → (k : ℕ) →
+    let s1 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ k in
+    let s2 : ℤ = Int-ediv t s1 in
+    (n : ◌≡◌ {0} {A = ℕ} k 0 → ⊥) → (h : ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ s1 t) →
+    (w : ◌≡◌ {0} {A = Bool} (Constraint-sat c t) true) → ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-div
+    c k) s2) true
+Constraint-div-sat = λ c. λ t. λ k.
+  let s1 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ k in
+  let s2 : ℤ = Int-ediv t s1 in
+  λ n. λ h. λ w.
+  let s3 = ℤ.of_nat 0 in
+  let s4 = eq_self {0} {α = Bool} in
+  let s5 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s6 = λ (a : ℤ) (t1 : ℤ). Int-le_of_sub_nonneg a t1 in
+  let s7 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s8 = λ (a : Ω) (b : Ω). propext {a = a} {b = b} in
+  let s9 = λ (a : ℤ) (t1 : ℤ). Int-ediv_nonneg_iff_of_pos a t1 in
+  let s10 = λ (a : ℤ) (t1 : ℤ). Int-sub_nonneg_of_le a t1 in
+  let s11 : Option {0} ℤ = c.upper_bound in
+  let s12 : Bool = LowerBound-sat Option-none-con t in
+  let s13 : Ω = Eqᵖ {0} Bool s12 true in
+  let s14 : Bool = UpperBound-sat Option-none-con t in
+  let s15 : Ω = Eqᵖ {0} Bool s14 true in
+  let s16 : Constraint = Constraint-div (record { lower_bound = Option-none-con; upper_bound = Option-none-con })
+  k in
+  let s17 : Bool = LowerBound-sat s16.lower_bound s2 in
+  let s18 : Bool = UpperBound-sat s16.upper_bound s2 in
+  let s19 : Ω = Eqᵖ {0} Bool s17 true in
+  let s20 : Ω = Eqᵖ {0} Bool s18 true in
+  let s21 : Ω = Andᵖ s19 s20 in
+  let n1 : ◌>◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ s1 s3 = record { out = ((Int-of_nat-lt 0 k).1 (Nat-pos_of_ne-zero
+  k n)).out } in Option-cases_on {0, 0} {α = ℤ} {motive = λ x. ◌≡◌ {0} {A = Bool} (Constraint-sat (record {
+  lower_bound = x; upper_bound = s11 }) t) true → ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-div (record {
+  lower_bound = x; upper_bound = s11 }) k) s2) true} c.lower_bound (Option-cases_on {0, 0} {α = ℤ} {motive = λ x. ◌≡◌ {0}
+  {A = Bool} (Constraint-sat (record { lower_bound = Option-none-con; upper_bound = x }) t) true → ◌≡◌ {0}
+  {A = Bool} (Constraint-sat (Constraint-div (record { lower_bound = Option-none-con; upper_bound = x }) k) s2)
+  true} s11 (λ _. coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq
+  s17 true) (Bool-beq s18 true)) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp s21 Trueᵖ
+  (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s21 (and_self Trueᵖ i1)) (λ i1.
+  let s22 = s4 true i1 in
+  Andᵖ s22 s22)) (inst_decidable_and {p = s19} {q = s20} ⦃dp = inst_decidable_eq_bool s17 true⦄ ⦃dq = inst_decidable_eq_bool
+  s18 true⦄) inst_decidable_true)) i) true) (λ _. true)) (λ u w1.
+  let s22 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-some-con u } in
+  let s23 : Constraint = Constraint-div s22 k in
+  let s24 : Bool = LowerBound-sat s23.lower_bound s2 in
+  let s25 : Ω = Eqᵖ {0} Bool s24 true in
+  let s26 : Bool = UpperBound-sat s23.upper_bound s2 in
+  let s27 : Ω = Eqᵖ {0} Bool s26 true in
+  let s28 : Ω = Andᵖ s25 s27 in
+  let s29 : ℤ = Int-ediv u s1 in
+  let s30 : Ω = s5 s2 s29 in
+  let s31 : Decidable s30 = Int-dec_le s2 s29 in
+  let s32 : ℤ = Int-sub u t in
+  let s33 : ℤ = Int-ediv s32 s1 in
+  let s34 : ◌↔◌ {0, 0} (s7 s3 s33) (s7 s3 s32) = s9 s32 s1 (record { out = n1.out }) in
+  let s35 : Ω = s5 t u in
+  let s36 : Decidable s35 = Int-dec_le t u in
+  let s37 : Bool = UpperBound-sat (Option-some-con u) t in
+  let s38 : Ω = Eqᵖ {0} Bool s37 true in
+  let s39 : Ω = Andᵖ s13 s38 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Decidable-decide-congr_simp s28 s30 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  s28 (true_and s30 i1)) (λ i1. Andᵖ (s4 true i1) (decide-eq_true_eq s30 s31 i1))) (inst_decidable_and {p = s25}
+  {q = s27} ⦃dp = inst_decidable_eq_bool s24 true⦄ ⦃dq = inst_decidable_eq_bool s26 true⦄) s31 i) true)
+  (≡ᵖ_elim {0} Bool Bool-coded s31.decide true (coe 1 0 (i. El (decide-eq_true_eq s30 s31 i)) (coe 1 0 (i. El
+  (ge_iff_le-simp_1 {0} ℤ Int-inst_le_int s29 s2 i)) (s6 s29 s2 (coe 0 1 (i. s7 s3 (Int-sub-ediv_of_dvd u t s1
+  h i)) (record { out = coe 1 0 (i. El (s8 (s5 s3 s33) (s5 s3 s32) (λ x. (s34.0 (record { out = x })).out, λ x. (s34.1
+  (record { out = x })).out) i)) (s10 u t (record { out = coe 0 1 (i. El (decide-eq_true_eq s35 s36 i)) (coe 0 1 (i. El
+  (Eqᵖ {0} Bool (Decidable-decide-congr_simp s39 s35 (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} s39 (true_and s35 i1))
+  (λ i1. Andᵖ (s4 true i1) (decide-eq_true_eq s35 s36 i1))) (inst_decidable_and {p = s13} {q = s38} ⦃dp = inst_decidable_eq_bool
+  s12 true⦄ ⦃dq = inst_decidable_eq_bool s37 true⦄) s36 i) true)) (≡ᵖ_intro {0} Bool (Constraint-sat s22
+  t) true w1)) })).out }))).out))))) (λ u.
+  let s22 : Constraint = record { lower_bound = Option-some-con u; upper_bound = Option-none-con } in
+  let s23 : Constraint = Constraint-div s22 k in
+  let s24 : Bool = LowerBound-sat s23.lower_bound s2 in
+  let s25 : Ω = Eqᵖ {0} Bool s24 true in
+  let s26 : Bool = UpperBound-sat s23.upper_bound s2 in
+  let s27 : Ω = Eqᵖ {0} Bool s26 true in
+  let s28 : Ω = Andᵖ s25 s27 in
+  let s29 : ℤ = Int-ediv (Int-neg u) s1 in
+  let s30 : ℤ = Int-neg s29 in
+  let s31 : Ω = s5 s30 s2 in
+  let s32 : Decidable s31 = Int-dec_le s30 s2 in
+  let s33 : Bool = s32.decide in
+  let s34 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s33 true) s31 = decide-eq_true_eq s31 s32 in
+  let s35 = Int-add-ediv_of_dvd_left t (Int-neg u) s1 in
+  let s36 : ℤ = Int-add t (Int-neg u) in
+  let s37 : ℤ = Int-ediv s36 s1 in
+  let s38 : Ω = s5 s3 s37 in
+  let s39 : Ω = s5 s3 s36 in
+  let s40 : ◌↔◌ {0, 0} (s7 s3 s37) (s7 s3 s36) = s9 s36 s1 (record { out = n1.out }) in
+  let s41 = s40.0 in
+  let s42 = s40.1 in
+  let s43 : Ω = s5 u t in
+  let s44 : Decidable s43 = Int-dec_le u t in
+  let s45 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool s44.decide true) s43 = decide-eq_true_eq s43 s44 in
+  let s46 : Bool = LowerBound-sat (Option-some-con u) t in
+  let s47 : Ω = Eqᵖ {0} Bool s46 true in
+  let s48 : Ω = Andᵖ s47 s15 in
+  let s49 : Decidable s47 = inst_decidable_eq_bool s46 true in
+  Option-cases_on {0, 0} {α = ℤ} {motive = λ x.
+  let s50 : Constraint = record { lower_bound = Option-some-con u; upper_bound = x } in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat s50 t) true → ◌≡◌ {0} {A = Bool} (Constraint-sat (Constraint-div
+  s50 k) s2) true} s11 (λ w1. coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Decidable-decide-congr_simp s28 s31 (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s28 (and_true s31 i1)) (λ i1. Andᵖ (s34 i1) (s4 true i1))) (inst_decidable_and {p = s25} {q = s27}
+  ⦃dp = inst_decidable_eq_bool s24 true⦄ ⦃dq = inst_decidable_eq_bool s26 true⦄) s32 i) true) (≡ᵖ_elim {0}
+  Bool Bool-coded s33 true (coe 1 0 (i. El (s34 i)) (coe 1 0 (i. El (ge_iff_le-simp_1 {0} ℤ Int-inst_le_int s2
+  s30 i)) (s6 s2 s30 (coe 1 0 (i. s7 s3 (Int-sub-neg s2 s29 i)) (coe 0 1 (i. s7 s3 (s35 h i)) (record { out = coe 1 0 (i. El
+  (s8 s38 s39 (λ x. (s41 (record { out = x })).out, λ x. (s42 (record { out = x })).out) i)) (s10 t u (record {
+  out = coe 0 1 (i. El (s45 i)) (coe 0 1 (i. El (Eqᵖ {0} Bool (Decidable-decide-congr_simp s48 s43 (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s48 (and_true s43 i1)) (λ i1. Andᵖ (s45 i1) (s4 true i1))) (inst_decidable_and {p = s47} {q = s15}
+  ⦃dp = s49⦄ ⦃dq = inst_decidable_eq_bool s14 true⦄) s44 i) true)) (≡ᵖ_intro {0} Bool (Constraint-sat
+  s22 t) true w1)) })).out })))).out)))) (λ u1 w1.
+  let s50 : Constraint = record { lower_bound = Option-some-con u; upper_bound = Option-some-con u1 } in
+  let s51 : Constraint = Constraint-div s50 k in
+  let s52 : Bool = LowerBound-sat s51.lower_bound s2 in
+  let s53 : Ω = Eqᵖ {0} Bool s52 true in
+  let s54 : Bool = UpperBound-sat s51.upper_bound s2 in
+  let s55 : Ω = Eqᵖ {0} Bool s54 true in
+  let s56 : ℤ = Int-ediv u1 s1 in
+  let s57 : Ω = s5 s2 s56 in
+  let s58 : Ω = Andᵖ s31 s57 in
+  let s59 : Decidable s57 = Int-dec_le s2 s56 in
+  let s60 : Decidable s58 = inst_decidable_and {p = s31} {q = s57} ⦃dp = s32⦄ ⦃dq = s59⦄ in
+  let s61 : Ω = s5 t u1 in
+  let s62 : Ω = Andᵖ s43 s61 in
+  let s63 : Decidable s62 = inst_decidable_and {p = s43} {q = s61} ⦃dp = s44⦄ ⦃dq = Int-dec_le t u1⦄ in
+  let s64 : Bool = UpperBound-sat (Option-some-con u1) t in
+  let s65 : Ω = Eqᵖ {0} Bool s64 true in
+  let s66 : ℤ = Int-sub u1 t in
+  let s67 : ℤ = Int-ediv s66 s1 in
+  let s68 : ◌↔◌ {0, 0} (s7 s3 s67) (s7 s3 s66) = s9 s66 s1 (record { out = n1.out }) in
+  let s69 : El s62 = coe 0 1 (i. El (decide-eq_true_eq s62 s63 i)) (coe 0 1 (i. El (Eqᵖ {0} Bool (Decidable-decide-congr_simp
+  (Andᵖ s47 s65) s62 (λ i1. Andᵖ (s45 i1) (decide-eq_true_eq s61 (Int-dec_le t u1) i1)) (inst_decidable_and
+  {p = s47} {q = s65} ⦃dp = s49⦄ ⦃dq = inst_decidable_eq_bool s64 true⦄) s63 i) true)) (≡ᵖ_intro {0}
+  Bool (Constraint-sat s50 t) true w1)) in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Decidable-decide-congr_simp (Andᵖ s53 s55) s58 (λ i1. Andᵖ (s34 i1)
+  (decide-eq_true_eq s57 s59 i1)) (inst_decidable_and {p = s53} {q = s55} ⦃dp = inst_decidable_eq_bool s52 true⦄
+  ⦃dq = inst_decidable_eq_bool s54 true⦄) s60 i) true) (≡ᵖ_elim {0} Bool Bool-coded (Bool-and s33 s59.decide)
+  true (coe 1 0 (i. El (decide-eq_true_eq s58 s60 i)) (∧ᵖ_intro s31 s57 (s6 s2 s30 (coe 1 0 (i. s7 s3 (Int-sub-neg
+  s2 s29 i)) (coe 0 1 (i. s7 s3 (s35 h i)) (record { out = coe 1 0 (i. El (s8 s38 s39 (λ x. (s41 (record { out = x })).out,
+  λ x. (s42 (record { out = x })).out) i)) (s10 t u (record { out = ∧ᵖ_left s43 s61 s69 })).out })))).out (s6
+  s56 s2 (coe 0 1 (i. s7 s3 (Int-sub-ediv_of_dvd u1 t s1 h i)) (record { out = coe 1 0 (i. El (s8 (s5 s3 s67) (s5
+  s3 s66) (λ x. (s68.0 (record { out = x })).out, λ x. (s68.1 (record { out = x })).out) i)) (s10 u1 t (record {
+  out = ∧ᵖ_right s43 s61 s69 })).out }))).out))))) w
+
+abbrev pub Constraint-trivial_say : (t : ℤ) → ◌≡◌ {0} {A = Bool} (Constraint-sat Constraint-trivial t)
+    true
+Constraint-trivial_say = λ t.
+  let s1 : Bool = LowerBound-sat (Constraint-trivial).lower_bound t in
+  let s2 : Bool = UpperBound-sat (Constraint-trivial).upper_bound t in
+  let s3 : Ω = Eqᵖ {0} Bool s1 true in
+  let s4 : Ω = Eqᵖ {0} Bool s2 true in
+  let s5 : Ω = Andᵖ s3 s4 in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Bool-and (Bool-beq s1 true) (Bool-beq
+  s2 true)) (decide_true inst_decidable_true i1)) (Decidable-decide-congr_simp s5 Trueᵖ (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s5 (and_self Trueᵖ i1)) (λ i1.
+  let s6 = eq_self {0} {α = Bool} true i1 in
+  Andᵖ s6 s6)) (inst_decidable_and {p = s3} {q = s4} ⦃dp = inst_decidable_eq_bool s1 true⦄ ⦃dq = inst_decidable_eq_bool
+  s2 true⦄) inst_decidable_true)) i) true) (λ _. true)
+
+abbrev pub Constraint-div-sat' : (c : Constraint) → (x : List {0} ℤ) →
+    let s1 : ℕ = Coeffs-gcd x in
+    let s2 : Constraint = Constraint-div c s1 in
+    let s3 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ s1 in
+    (y : List {0} ℤ) → (h : ◌≡◌ {0} {A = ℕ} s1 0 → ⊥) → (w : ◌≡◌ {0} {A = Bool} (Constraint-sat
+    c (Coeffs-dot x y)) true) → ◌≡◌ {0} {A = Bool} (Constraint-sat' s2 (Coeffs-sdiv x s3) y) true
+Constraint-div-sat' = λ c. λ x.
+  let s1 : ℕ = Coeffs-gcd x in
+  let s2 : Constraint = Constraint-div c s1 in
+  let s3 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ s1 in
+  λ y. λ h. λ w. coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Constraint-sat s2 (Coeffs-dot-sdiv_left x y s3 (Int-dvd_refl
+  s3) i)) true) (Constraint-div-sat c (Coeffs-dot x y) s1 h (Coeffs-gcd-dvd-dot_left x y) w)
+
+abbrev pub normalize-sat :
+    let s2 = List {0} ℤ in
+    (s : Constraint) → (x : s2) → (v : s2) →
+    let s3 = ◌≡◌ {0} {A = Bool} (Constraint-sat' (normalize_constraint s x) (normalize_coeffs s x) v) true in
+    (w : ◌≡◌ {0} {A = Bool} (Constraint-sat' s x v) true) → s3
+normalize-sat =
+  let s2 = List {0} ℤ in
+  λ s. λ x. λ v.
+  let s3 = ◌≡◌ {0} {A = Bool} (Constraint-sat' (normalize_constraint s x) (normalize_coeffs s x) v) true in
+  λ w.
+  let s4 = Prod {0, 0} Constraint s2 in
+  let s5 = Option-get_d {0} {α = s4} in
+  let s6 = Option {0} s4 in
+  let s7 = ℤ.of_nat 0 in
+  let s8 : Coded {0} s6 = Option-coded {0} {α = s4} ⦃cα = Prod-coded {0, 0} Constraint ⦃cα = Constraint-coded⦄
+  s2 ⦃cβ = List-coded {0} {α = ℤ} ⦃cα = ℤ_coded⦄⦄⦄ in
+  let s9 : s2 → ℤ → Ω = (List-inst_membership {0} {α = ℤ}).mem in
+  let s10 : Bool = Constraint-sat s s7 in
+  let s11 : Ω = Eqᵖ {0} Bool s10 true in
+  let s12 : Decidable s11 = inst_decidable_eq_bool s10 true in
+  let s13 : ℕ = Coeffs-gcd x in
+  let s14 : Ω = Eqᵖ {0} ℕ s13 0 in
+  let s15 : Decidable s14 = inst_decidable_eq_nat s13 0 in
+  let s16 : s6 = Option-some-con (record { 0 = Constraint-impossible; 1 = x }) in
+  let s17 : s6 = ite {0} {α = s6} s11 ⦃h = s12⦄ (Option-some-con (record { 0 = Constraint-trivial; 1 = x }))
+  s16 in
+  let s18 : Ω = Eqᵖ {0} ℕ s13 1 in
+  let s19 : Decidable s18 = inst_decidable_eq_nat s13 1 in
+  let s20 : s6 = Option-some-con (record { 0 = Constraint-div s s13; 1 = Coeffs-sdiv x (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+  s13) }) in
+  let s21 : s6 = ite {0} {α = s6} s18 ⦃h = s19⦄ Option-none-con s20 in
+  let s22 : s4 = s5 s17 (record { 0 = s; 1 = x }) in
+  let s23 : s4 = s5 s16 (record { 0 = s; 1 = x }) in
+  let s24 : s4 = s5 s21 (record { 0 = s; 1 = x }) in
+  by_cases {0, 0} (◌≡◌ {0} {A = ℕ} s13 0) (path-prop {0} ℕ ℕ_coded s13 0) s3 (λ h.
+  let s25 : El s14 = ≡ᵖ_intro {0} ℕ s13 0 h in
+  coe 1 0 (i.
+  let s26 = s5 (ite-eq_left {0} s14 s15 s25 s6 s8 s17 s21 i) (record { 0 = s; 1 = x }) in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat' s26.0 s26.1 v) true) (by_cases {0, 0} (◌≡◌ {0} {A = Bool} s10
+  true) (path-prop {0} Bool Bool-coded s10 true) (◌≡◌ {0} {A = Bool} (Constraint-sat' s22.0 s22.1 v) true)
+  (λ h1. coe 1 0 (i.
+  let s26 = s5 (ite-eq_left {0} s11 s12 (≡ᵖ_intro {0} Bool s10 true h1) s6 s8 (Option-some-con (record { 0 = Constraint-trivial;
+  1 = x })) s16 i) (record { 0 = s; 1 = x }) in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat' s26.0 s26.1 v) true) (coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Constraint-trivial_say
+  (Coeffs-dot x v) i) true) (λ _. true))) (λ h1. coe 1 0 (i.
+  let s26 = s5 (ite-eq_right {0} s11 s12 (λ x1. h1 (≡ᵖ_elim {0} Bool Bool-coded s10 true x1)) s6 s8 (Option-some-con
+  (record { 0 = Constraint-trivial; 1 = x })) s16 i) (record { 0 = s; 1 = x }) in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat' s26.0 s26.1 v) true) (void {0} (◌≡◌ {0} {A = Bool} (Constraint-sat'
+  s23.0 s23.1 v) true) (⊥ᵖ_elim (coe 0 1 (i. El (not_true_eq_false i)) (∀ᵖ_intro {0} (El Trueᵖ) (λ _. Falseᵖ)
+  (λ x1. ⊥ᵖ_intro (h1 (coe 1 0 (i. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i1. ◌≡◌ {0} {A = Bool} (Constraint-sat
+  s (IntList-dot-eq-zero_of_left_eq-zero x v (λ x2 a. ≡ᵖ_elim {0} ℤ ℤ_coded x2 s7 (∀ᵖ_elim {0} (El
+  (s9 x x2)) (λ _. Eqᵖ {0} ℤ x2 s7) (∀ᵖ_elim {0} ℤ (λ x3. Allᵖ {0} (El (s9 x x3)) (λ _. Eqᵖ {0}
+  ℤ x3 s7)) (coe 0 1 (i2. El (normalize-sat-simp_1_1 x i2)) s25) x2) a.out)) i1)) true) w) i) true) (≡ᵖ_elim {0}
+  Bool Bool-coded true true (coe 1 0 (i. El (eq_self {0} {α = Bool} true i)) x1)))))))))))) (λ h. coe 1 0 (i.
+  let s25 = s5 (ite-eq_right {0} s14 s15 (λ x1. h (≡ᵖ_elim {0} ℕ ℕ_coded s13 0 x1)) s6 s8 s17 s21 i) (record {
+  0 = s; 1 = x }) in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat' s25.0 s25.1 v) true) (by_cases {0, 0} (◌≡◌ {0} {A = ℕ} s13 1)
+  (path-prop {0} ℕ ℕ_coded s13 1) (◌≡◌ {0} {A = Bool} (Constraint-sat' s24.0 s24.1 v) true) (λ h1. coe 1 0 (i.
+  let s25 = s5 (ite-eq_left {0} s18 s19 (≡ᵖ_intro {0} ℕ s13 1 h1) s6 s8 Option-none-con s20 i) (record { 0 = s;
+  1 = x }) in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat' s25.0 s25.1 v) true) w) (λ h1. coe 1 0 (i.
+  let s25 = s5 (ite-eq_right {0} s18 s19 (λ x1. h1 (≡ᵖ_elim {0} ℕ ℕ_coded s13 1 x1)) s6 s8 Option-none-con
+  s20 i) (record { 0 = s; 1 = x }) in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat' s25.0 s25.1 v) true) (Constraint-div-sat' s x v h w))))
+
+abbrev pub Constraint-add_equality_sat :
+    let s1 = ℤ.of_nat 0 in
+    (c : ℤ) → (x : List {0} ℤ) → (y : List {0} ℤ) →
+    let s2 : ℤ = Coeffs-dot x y in
+    let s3 : ℤ = Int-add c s2 in
+    let s4 = ◌≡◌ {0} {A = ℤ} s3 s1 in
+    (w : s4) → ◌≡◌ {0} {A = Bool} (Constraint-sat' (record { lower_bound = Option-some-con (Int-neg c);
+    upper_bound = Option-some-con (Int-neg c) }) x y) true
+Constraint-add_equality_sat =
+  let s1 = ℤ.of_nat 0 in
+  λ c. λ x. λ y.
+  let s2 : ℤ = Coeffs-dot x y in
+  let s3 : ℤ = Int-add c s2 in
+  let s4 = ◌≡◌ {0} {A = ℤ} s3 s1 in
+  λ w.
+  let s5 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s6 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s7 : Bool = LowerBound-sat (Option-some-con (Int-neg c)) s2 in
+  let s8 : Ω = Eqᵖ {0} Bool s7 true in
+  let s9 : Bool = UpperBound-sat (Option-some-con (Int-neg c)) s2 in
+  let s10 : Ω = Eqᵖ {0} Bool s9 true in
+  let s11 : Ω = s5 (Int-neg c) s2 in
+  let s12 : Ω = s5 s2 (Int-neg c) in
+  let s13 : Ω = Andᵖ s11 s12 in
+  let s14 : Decidable s11 = Int-dec_le (Int-neg c) s2 in
+  let s15 : Decidable s12 = Int-dec_le s2 (Int-neg c) in
+  let s16 : Decidable s13 = inst_decidable_and {p = s11} {q = s12} ⦃dp = s14⦄ ⦃dq = s15⦄ in
+  let s17 = El s12 in
+  let s18 = El s11 in
+  let s19 : ◌↔◌ {0, 0} (s17 × s18) (s18 × s17) = and_comm s12 s11 in
+  let s20 : Ω = s5 s3 s1 in
+  let s21 : Ω = s5 s1 s3 in
+  let s22 : Ω = Andᵖ s20 s21 in
+  let s23 : ◌↔◌ {0, 0} s4 ((s6 s3 s1) × s6 s1 s3) = Int-eq_iff_le_and_ge s3 s1 in
+  let s24 : El s22 = coe 0 1 (i. El (propext {a = Eqᵖ {0} ℤ s3 s1} {b = s22} (λ x1.
+  let s25 = s23.0 (≡ᵖ_elim {0} ℤ ℤ_coded s3 s1 x1) in
+  ∧ᵖ_intro s20 s21 s25.0.out s25.1.out, λ x1. ≡ᵖ_intro {0} ℤ s3 s1 (s23.1 (record { out = ∧ᵖ_left
+  s20 s21 x1 }, record { out = ∧ᵖ_right s20 s21 x1 }))) i)) (≡ᵖ_intro {0} ℤ s3 s1 w) in
+  coe 1 0 (i. ◌≡◌ {0} {A = Bool} (Decidable-decide-congr_simp (Andᵖ s8 s10) s13 (λ i1. Andᵖ (decide-eq_true_eq
+  s11 s14 i1) (decide-eq_true_eq s12 s15 i1)) (inst_decidable_and {p = s8} {q = s10} ⦃dp = inst_decidable_eq_bool
+  s7 true⦄ ⦃dq = inst_decidable_eq_bool s9 true⦄) s16 i) true) (≡ᵖ_elim {0} Bool Bool-coded (Bool-and
+  s14.decide s15.decide) true (coe 1 0 (i. El (decide-eq_true_eq s13 s16 i)) (coe 0 1 (i. El (propext {a = Andᵖ
+  s12 s11} {b = s13} (λ x1.
+  let s25 = s19.0 (∧ᵖ_left s12 s11 x1, ∧ᵖ_right s12 s11 x1) in
+  ∧ᵖ_intro s11 s12 s25.0 s25.1, λ x1.
+  let s25 = s19.1 (∧ᵖ_left s11 s12 x1, ∧ᵖ_right s11 s12 x1) in
+  ∧ᵖ_intro s12 s11 s25.0 s25.1) i)) (∧ᵖ_intro s12 s11 ((Int-add-le-zero_iff_le-neg' c s2).0 (record { out = ∧ᵖ_left
+  s20 s21 s24 })).out ((Int-add_nonneg_iff_neg-le' c s2).0 (record { out = ∧ᵖ_right s20 s21 s24 })).out))))
+
+abbrev pub tidy-sat :
+    let s2 = List {0} ℤ in
+    (s : Constraint) → (x : s2) → (v : s2) → (w : ◌≡◌ {0} {A = Bool} (Constraint-sat' s x v) true) →
+    ◌≡◌ {0} {A = Bool} (Constraint-sat' (tidy_constraint s x) (tidy_coeffs s x) v) true
+tidy-sat =
+  let s2 = List {0} ℤ in
+  λ s. λ x. λ v. λ w.
+  let s3 = Prod {0, 0} Constraint s2 in
+  let s4 = Option {0} s3 in
+  let s5 = Option-get_d {0} {α = s3} in
+  let s6 : s4 = positivize? (record { 0 = s; 1 = x }) in
+  let s7 : s4 = normalize? (record { 0 = s; 1 = x }) in
+  let s8 : s4 = tidy?-match_1 {0} (λ _. s4) s7 (λ _. Option-none-con) (λ s9 x1. Option-some-con (record { 0 = s9;
+  1 = x1 })) in
+  let s9 : PUnit {0} → s4 = λ _. s8 in
+  let s10 : s3 = s5 (tidy?-match_1 {0} (λ _. s4) s6 s9 (λ s11 x1. Option-some-con (normalize (record { 0 = s11;
+  1 = x1 })))) (record { 0 = s; 1 = x }) in
+  let s11 : s3 = s5 s8 (record { 0 = s; 1 = x }) in
+  let s12 : Constraint = normalize_constraint s x in
+  let s13 : Constraint = positivize_constraint s x in
+  let s14 : s2 = positivize_coeffs s x in
+  tidy?-match_1-splitter {0} (λ x1. ◌≡◌ {0} {A = s4} s6 x1 → ◌≡◌ {0} {A = Bool} (Constraint-sat'
+  s10.0 s10.1 v) true) s6 (λ _ h. coe 1 0 (i.
+  let s15 = s5 (tidy?-match_1 {0} (λ _. s4) (h i) s9 (λ s16 x1. Option-some-con (normalize (record { 0 = s16;
+  1 = x1 })))) (record { 0 = s; 1 = x }) in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat' s15.0 s15.1 v) true) (tidy?-match_1-splitter {0} (λ x1. ◌≡◌ {0}
+  {A = s4} s7 x1 → ◌≡◌ {0} {A = Bool} (Constraint-sat' s11.0 s11.1 v) true) s7 (λ _ h1. coe 1 0 (i.
+  let s15 = s5 (tidy?-match_1 {0} (λ _. s4) (h1 i) (λ _. Option-none-con) (λ s16 x1. Option-some-con (record {
+  0 = s16; 1 = x1 }))) (record { 0 = s; 1 = x }) in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat' s15.0 s15.1 v) true) (coe 1 0 (i. ◌≡◌ {0} {A = Bool} (w i) true)
+  (λ _. true))) (λ s' x' h1. (coe 1 0 (i.
+  let s15 = s5 (tidy?-match_1 {0} (λ _. s4) (h1 i) (λ _. Option-none-con) (λ s16 x1. Option-some-con (record {
+  0 = s16; 1 = x1 }))) (record { 0 = s; 1 = x }) in
+  ◌≡◌ {0} {A = s4} s7 (h1 i) → ◌≡◌ {0} {A = Bool} (Constraint-sat' s15.0 s15.1 v) true) (λ h2.
+  let s15 : (◌≡◌ {0} {A = Constraint} s12 s') × ◌≡◌ {0} {A = s2} (normalize_coeffs s x) x' = normalize?-eq-some
+  s x s' x' h2 in
+  (coe 0 1 (i.
+  let s16 : s4 = Option-some-con (record { 0 = s15.0 i; 1 = x' }) in
+  let s17 = s5 s16 (record { 0 = s; 1 = x }) in
+  ◌≡◌ {0} {A = s4} s7 s16 → ◌≡◌ {0} {A = Bool} (Constraint-sat' s17.0 s17.1 v) true) (λ _. coe 0 1 (i.
+  let s16 = s5 (Option-some-con (record { 0 = s12; 1 = s15.1 i })) (record { 0 = s; 1 = x }) in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat' s16.0 s16.1 v) true) (normalize-sat s x v w))) h2)) (λ _. s7)) (λ _. s7)))
+  (λ s' x' h. (coe 1 0 (i.
+  let s15 = s5 (tidy?-match_1 {0} (λ _. s4) (h i) s9 (λ s16 x1. Option-some-con (normalize (record { 0 = s16;
+  1 = x1 })))) (record { 0 = s; 1 = x }) in
+  ◌≡◌ {0} {A = s4} s6 (h i) → ◌≡◌ {0} {A = Bool} (Constraint-sat' s15.0 s15.1 v) true) (λ h1.
+  let s15 : (◌≡◌ {0} {A = Constraint} s13 s') × ◌≡◌ {0} {A = s2} s14 x' = positivize?-eq-some s x s'
+  x' h1 in
+  (coe 0 1 (i.
+  let s16 : s3 = record { 0 = s15.0 i; 1 = x' } in
+  let s17 = s5 (Option-some-con (normalize s16)) (record { 0 = s; 1 = x }) in
+  ◌≡◌ {0} {A = s4} s6 (Option-some-con s16) → ◌≡◌ {0} {A = Bool} (Constraint-sat' s17.0 s17.1 v) true)
+  (λ _. coe 0 1 (i.
+  let s16 = s5 (Option-some-con (normalize (record { 0 = s13; 1 = s15.1 i }))) (record { 0 = s; 1 = x }) in
+  ◌≡◌ {0} {A = Bool} (Constraint-sat' s16.0 s16.1 v) true) (normalize-sat s13 s14 v (positivize-sat s x v
+  w)))) h1)) (λ _. s6)) (λ _. s6)

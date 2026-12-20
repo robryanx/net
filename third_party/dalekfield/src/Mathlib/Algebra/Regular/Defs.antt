@@ -1,0 +1,15 @@
+from Dalek.Base.Notation use Add
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Data.Function use Injectiveᵖ
+
+abbrev pub IsAddLeftRegularᵖ {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Add {ℓu_1} R⦄ (c : R) → Ω
+IsAddLeftRegularᵖ {R} ⦃i1⦄ c = Injectiveᵖ {ℓu_1, ℓu_1} {α = R} {β = R} (i1.add c)
+
+pub record IsAddLeftRegular {ℓu_1} {R : Type ℓu_1} ⦃i1 : Add {ℓu_1} R⦄ (c : R) : Type 0 where
+  pub out : El (IsAddLeftRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ c)
+
+abbrev pub IsAddRightRegularᵖ {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Add {ℓu_1} R⦄ (c : R) → Ω
+IsAddRightRegularᵖ {R} ⦃i1⦄ c = Injectiveᵖ {ℓu_1, ℓu_1} {α = R} {β = R} (λ x. i1.add x c)
+
+pub record IsAddRightRegular {ℓu_1} {R : Type ℓu_1} ⦃i1 : Add {ℓu_1} R⦄ (c : R) : Type 0 where
+  pub out : El (IsAddRightRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ c)

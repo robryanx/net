@@ -1,0 +1,21 @@
+from Dalek.Base.Data use ℕ
+from Dalek.Base.Explicit use ∨ᵖ_intro, ≡ᵖ_intro
+from Dalek.Base.Notation use ◌≤◌
+from Dalek.Base.Prop use Ω
+from Dalek.Init.Core use Antisymm-mk, Total-mk
+from Dalek.Init.Data.Nat.Basic use Nat-le_total
+from Dalek.Init.Data.Order.Classes use IsLinearOrder
+from Dalek.Init.Data.Order.Factories use IsLinearOrder-of_le
+from Dalek.Init.Prelude use Nat-le_antisymm, Nat-le_trans, inst_le_nat
+from std.Path use ◌≡◌
+
+abbrev pub Nat-inst_is_linear_order : IsLinearOrder {0} ℕ ⦃i1 = inst_le_nat⦄
+Nat-inst_is_linear_order =
+  let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  IsLinearOrder-of_le {0} ℕ inst_le_nat (Antisymm-mk {0} {α = ℕ} {r = s1} (λ a b a1 a2. ≡ᵖ_intro {0} ℕ
+  a b ((let a3 : (a4 : ℕ) → (b1 : ℕ) → s2 a4 b1 → s2 b1 a4 → ◌≡◌ {0} {A = ℕ} a4 b1 = λ a4 b1. Nat-le_antisymm
+  a4 b1 in a3) a b (record { out = a1 }) (record { out = a2 })))) (record { trans = λ b b1 c a a1. ((let a2 : (a3 : ℕ) →
+  (b2 : ℕ) → (c1 : ℕ) → s2 a3 b2 → s2 b2 c1 → s2 a3 c1 = λ a3 b2 c1. Nat-le_trans a3 b2 c1 in a2) b
+  b1 c (record { out = a }) (record { out = a1 })).out }) (Total-mk {0} {α = ℕ} {r = s1} (λ a b. ∨ᵖ_intro {0, 0}
+  (s1 a b) (s1 b a) (s2 a b) (s2 b a) (λ a1. a1.out) (λ a1. a1.out) (Nat-le_total a b)))

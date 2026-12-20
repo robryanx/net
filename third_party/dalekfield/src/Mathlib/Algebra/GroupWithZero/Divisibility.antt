@@ -1,0 +1,55 @@
+from Dalek.Base.Explicit use Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Notation use ◌∣◌
+from Dalek.Base.Primitives use propext
+from Dalek.Base.Prop use El, Ω
+from Dalek.Base.Short use ∃ᵖ_of
+from Dalek.Mathlib.Algebra.Divisibility.Basic use Dvd-elim, semigroup_dvd
+from Dalek.Mathlib.Algebra.Group.Semigroup use Semigroup
+from Dalek.Mathlib.Algebra.GroupWithZero.Defs use SemigroupWithZero, SemigroupWithZero-to_mul_zero_class
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub eq-zero_of_zero-dvd {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : SemigroupWithZero {ℓu_1}
+    α) →
+    let s1 : Semigroup {ℓu_1} α = i1.to_semigroup in
+    let s2 : α = i1.to_zero.zero in
+    (a : α) → (h : ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = s1⦄⦄ s2 a) →
+    ◌≡◌ {ℓu_1} {A = α} a s2
+eq-zero_of_zero-dvd = λ α. λ cα. λ i1.
+  let s1 : Semigroup {ℓu_1} α = i1.to_semigroup in
+  let s2 : α = i1.to_zero.zero in
+  λ a. λ h. ≡ᵖ_elim {ℓu_1} α cα a s2 (Dvd-elim {ℓu_1} α cα s1 (Eqᵖ {ℓu_1} α a s2) s2 a h (λ c H'.
+  let s3 : α = s1.to_mul.mul s2 c in
+  coe 0 1 (i. El (Eqᵖ {ℓu_1} α a (≡ᵖ_elim {ℓu_1} α cα s3 s2 ((SemigroupWithZero-to_mul_zero_class {ℓu_1}
+  {S₀ = α} ⦃self = i1⦄).zero_mul c) i))) (≡ᵖ_intro {ℓu_1} α a s3 H')))
+
+abbrev pub zero-dvd_iff {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : SemigroupWithZero {ℓu_1}
+    α) →
+    let s1 = ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = i1.to_semigroup⦄⦄ in
+    let s2 : α = i1.to_zero.zero in
+    (a : α) → ◌↔◌ {0, ℓu_1} (s1 s2 a) (◌≡◌ {ℓu_1} {A = α} a s2)
+zero-dvd_iff = λ α. λ cα. λ i1.
+  let s1 = ◌∣◌ {ℓu_1} {α = α} ⦃i = semigroup_dvd {ℓu_1} {α = α} ⦃i1 = i1.to_semigroup⦄⦄ in
+  let s2 : α = i1.to_zero.zero in
+  λ a.
+  let s3 : α → α → α = i1.to_semigroup.to_mul.mul in
+  (eq-zero_of_zero-dvd {ℓu_1} α cα i1 a, λ h. coe 1 0 (i. s1 s2 (h i)) (record { out = ∃ᵖ_of {ℓu_1} α
+  (λ a1. Eqᵖ {ℓu_1} α s2 (s3 s2 a1)) s2 (coe 1 0 (i. El (Eqᵖ {ℓu_1} α s2 (≡ᵖ_elim {ℓu_1} α cα
+  (s3 s2 s2) s2 ((SemigroupWithZero-to_mul_zero_class {ℓu_1} {S₀ = α} ⦃self = i1⦄).mul_zero s2) i))) (≡ᵖ_intro {ℓu_1}
+  α s2 s2 (λ _. s2))) }))
+
+abbrev pub zero-dvd_iff-simp_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : SemigroupWithZero {ℓu_1}
+    α) →
+    let s1 : α = i1.to_zero.zero in
+    (a : α) →
+    let s2 : Ω = (semigroup_dvd {ℓu_1} {α = α} ⦃i1 = i1.to_semigroup⦄).dvd s1 a in
+    let s3 : Ω = Eqᵖ {ℓu_1} α a s1 in
+    ◌≡◌ {0} {A = Ω} s2 s3
+zero-dvd_iff-simp_1 = λ α. λ cα. λ i1.
+  let s1 : α = i1.to_zero.zero in
+  λ a.
+  let s2 : Ω = (semigroup_dvd {ℓu_1} {α = α} ⦃i1 = i1.to_semigroup⦄).dvd s1 a in
+  let s3 : Ω = Eqᵖ {ℓu_1} α a s1 in
+  propext {a = s2} {b = s3} (λ h. ≡ᵖ_intro {ℓu_1} α a s1 ((zero-dvd_iff {ℓu_1} α cα i1 a).0 (record {
+  out = h })), λ x. ((zero-dvd_iff {ℓu_1} α cα i1 a).1 (≡ᵖ_elim {ℓu_1} α cα a s1 x)).out)

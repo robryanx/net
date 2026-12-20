@@ -1,0 +1,20 @@
+from Dalek.Base.Explicit use Eqᵖ
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Logic use Allᵖ
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Data.Function use Injective, LeftInverse, LeftInverse-injective
+
+abbrev pub Involutiveᵖ {ℓu_1} : {α : Type ℓu_1} (f : α → α) → Ω
+Involutiveᵖ {α} f = Allᵖ {ℓu_1} α (λ x. Eqᵖ {ℓu_1} α (f (f x)) x)
+
+pub record Involutive {ℓu_1} {α : Type ℓu_1} (f : α → α) : Type 0 where
+  pub out : El (Involutiveᵖ {ℓu_1} {α = α} f)
+
+abbrev pub Involutive-LeftInverse {ℓu} : (α : Type ℓu) (f : α → α) (h : Involutive {ℓu} {α = α} f) →
+    LeftInverse {ℓu, ℓu} {α = α} {β = α} f f
+Involutive-LeftInverse α f h = record { out = h.out }
+
+abbrev pub Involutive-injective {ℓu} : (α : Type ℓu) (cα : Coded {ℓu} α) (f : α → α) (h : Involutive {ℓu}
+    {α = α} f) → Injective {ℓu, ℓu} {α = α} {β = α} f
+Involutive-injective α cα f h = LeftInverse-injective {ℓu, ℓu} α cα α cα f f (Involutive-LeftInverse {ℓu}
+  α f h)

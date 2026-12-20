@@ -1,0 +1,5 @@
+from Dalek.Base.Data use ℕ
+from Dalek.Base.Notation use NatCast
+
+abbrev pub Nat-cast {ℓu} : {R : Type ℓu} ⦃i1 : NatCast {ℓu} R⦄ (a : ℕ) → R
+Nat-cast {R} ⦃i1⦄ a = i1.nat_cast a

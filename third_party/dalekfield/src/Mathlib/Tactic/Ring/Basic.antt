@@ -1,0 +1,83 @@
+from Dalek.Base.Data use ℕ
+from Dalek.Base.Explicit use Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Mathlib.Algebra.Group.Monoid use AddMonoid, AddMonoid-to_add_zero_class, add-zero
+from Dalek.Mathlib.Algebra.Ring.Defs use CommSemiring, NonAssocSemiring-to_add_comm_monoid_with_one, Semiring, Semiring-to_non_assoc_semiring
+from Dalek.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne, Nat-cast-zero
+from Dalek.Mathlib.Tactic.NormNum.Result use IsNat, IsNat-enc, IsNat-mk, IsNatᵖ, Nat-raw_cast
+from std.Path use ◌≡◌
+
+abbrev pub Ring-cast_pos-match_1_1 {ℓu_1} : (R : Type ℓu_1) (cR : Coded {ℓu_1} R) (i1 : CommSemiring {ℓu_1}
+    R) (a : R) (n : ℕ) (motive : El (IsNatᵖ {ℓu_1} {α = R} ⦃i1 = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1}
+    {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1} {α = R} ⦃self = i1.to_semiring⦄⦄).to_add_monoid_with_one⦄
+    a n) → Ω) (x : IsNat {ℓu_1} {α = R} ⦃i1 = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R}
+    ⦃self = Semiring-to_non_assoc_semiring {ℓu_1} {α = R} ⦃self = i1.to_semiring⦄⦄).to_add_monoid_with_one⦄
+    a n) (h_1 : (e : ◌≡◌ {ℓu_1} {A = R} a (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_semiring.to_nat_cast⦄
+    n)) → El (motive (IsNat-enc {ℓu_1} {α = R} ⦃i1 = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1}
+    {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1} {α = R} ⦃self = i1.to_semiring⦄⦄).to_add_monoid_with_one⦄
+    a n (IsNat-mk {ℓu_1} {α = R} ⦃i1 = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+    {α = R} ⦃self = i1.to_semiring⦄⦄).to_add_monoid_with_one⦄ {a = a} {n = n} (≡ᵖ_intro {ℓu_1} R
+    a (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_semiring.to_nat_cast⦄ n) e))))) → El (motive (IsNat-enc {ℓu_1}
+    {α = R} ⦃i1 = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+    {α = R} ⦃self = i1.to_semiring⦄⦄).to_add_monoid_with_one⦄ a n x))
+Ring-cast_pos-match_1_1 R cR i1 a n motive x h_1 = h_1 (≡ᵖ_elim {ℓu_1} R cR a (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_semiring.to_nat_cast⦄
+  n) x.out)
+
+abbrev pub Ring-cast_pos {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+    let s2 : AddMonoidWithOne {ℓu_1} R = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+    {α = R} ⦃self = s1⦄⦄).to_add_monoid_with_one in
+    let s3 : AddMonoid {ℓu_1} R = s1.to_add_comm_monoid.to_add_monoid in
+    (a : R) → (n : ℕ) →
+    let s4 : R = s3.to_add.add (Nat-raw_cast {ℓu_1} {α = R} ⦃i1 = s2⦄ n) s3.to_zero.zero in
+    (a' : IsNat {ℓu_1} {α = R} ⦃i1 = s2⦄ a n) → ◌≡◌ {ℓu_1} {A = R} a s4
+Ring-cast_pos = λ R. λ cR. λ i1.
+  let s1 : Semiring {ℓu_1} R = i1.to_semiring in
+  let s2 : AddMonoidWithOne {ℓu_1} R = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+  {α = R} ⦃self = s1⦄⦄).to_add_monoid_with_one in
+  let s3 : AddMonoid {ℓu_1} R = s1.to_add_comm_monoid.to_add_monoid in
+  λ a. λ n.
+  let s4 : R = s3.to_add.add (Nat-raw_cast {ℓu_1} {α = R} ⦃i1 = s2⦄ n) s3.to_zero.zero in
+  λ a'.
+  let s5 : R = Nat-cast {ℓu_1} {R = R} ⦃i1 = s1.to_nat_cast⦄ n in
+  ≡ᵖ_elim {ℓu_1} R cR a s4 (Ring-cast_pos-match_1_1 {ℓu_1} R cR i1 a n (λ _. Eqᵖ {ℓu_1} R a s4) a'
+  (λ e. coe 1 0 (i. El (Eqᵖ {ℓu_1} R (e i) (add-zero {ℓu_1} R cR (AddMonoid-to_add_zero_class {ℓu_1} {M = R}
+  ⦃self = s3⦄) s5 i))) (≡ᵖ_intro {ℓu_1} R s5 s5 (λ _. s5))))
+
+abbrev pub Ring-cast-zero-match_1_1 {ℓu_1} : (R : Type ℓu_1) (cR : Coded {ℓu_1} R) (i1 : CommSemiring {ℓu_1}
+    R) (a : R) (motive : El (IsNatᵖ {ℓu_1} {α = R} ⦃i1 = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1}
+    {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1} {α = R} ⦃self = i1.to_semiring⦄⦄).to_add_monoid_with_one⦄
+    a 0) → Ω) (x : IsNat {ℓu_1} {α = R} ⦃i1 = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R}
+    ⦃self = Semiring-to_non_assoc_semiring {ℓu_1} {α = R} ⦃self = i1.to_semiring⦄⦄).to_add_monoid_with_one⦄
+    a 0) (h_1 : (e : ◌≡◌ {ℓu_1} {A = R} a (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_semiring.to_nat_cast⦄
+    0)) → El (motive (IsNat-enc {ℓu_1} {α = R} ⦃i1 = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1}
+    {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1} {α = R} ⦃self = i1.to_semiring⦄⦄).to_add_monoid_with_one⦄
+    a 0 (IsNat-mk {ℓu_1} {α = R} ⦃i1 = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+    {α = R} ⦃self = i1.to_semiring⦄⦄).to_add_monoid_with_one⦄ {a = a} {n = 0} (≡ᵖ_intro {ℓu_1} R
+    a (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_semiring.to_nat_cast⦄ 0) e))))) → El (motive (IsNat-enc {ℓu_1}
+    {α = R} ⦃i1 = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+    {α = R} ⦃self = i1.to_semiring⦄⦄).to_add_monoid_with_one⦄ a 0 x))
+Ring-cast-zero-match_1_1 R cR i1 a motive x h_1 = h_1 (≡ᵖ_elim {ℓu_1} R cR a (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_semiring.to_nat_cast⦄
+  0) x.out)
+
+abbrev pub Ring-cast-zero {ℓu_1} : (R : Type ℓu_1) → (cR : Coded {ℓu_1} R) → (i1 : CommSemiring {ℓu_1}
+    R) →
+    let s1 : AddMonoidWithOne {ℓu_1} R = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+    {α = R} ⦃self = i1.to_semiring⦄⦄).to_add_monoid_with_one in
+    let s2 : R = i1.to_semiring.to_add_comm_monoid.to_add_monoid.to_zero.zero in
+    (a : R) → (a' : IsNat {ℓu_1} {α = R} ⦃i1 = s1⦄ a 0) → ◌≡◌ {ℓu_1} {A = R} a s2
+Ring-cast-zero = λ R. λ cR. λ i1.
+  let s1 : AddMonoidWithOne {ℓu_1} R = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = R} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+  {α = R} ⦃self = i1.to_semiring⦄⦄).to_add_monoid_with_one in
+  let s2 : R = i1.to_semiring.to_add_comm_monoid.to_add_monoid.to_zero.zero in
+  λ a. λ a'. ≡ᵖ_elim {ℓu_1} R cR a s2 (Ring-cast-zero-match_1_1 {ℓu_1} R cR i1 a (λ _. Eqᵖ {ℓu_1}
+  R a s2) a' (λ e. coe 1 0 (i. El (Eqᵖ {ℓu_1} R ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = R} a (Nat-cast-zero {ℓu_1}
+  R cR s1 i2)) e) i) s2)) (≡ᵖ_intro {ℓu_1} R s2 s2 (λ _. s2))))
+
+abbrev pub Ring-of_eq {ℓu_2} : (α : Type ℓu_2) (a b c : α) (x : ◌≡◌ {ℓu_2} {A = α} a c) (x' : ◌≡◌ {ℓu_2}
+    {A = α} b c) → ◌≡◌ {ℓu_2} {A = α} a b
+Ring-of_eq α a b c x x' = coe 1 0 (i. ◌≡◌ {ℓu_2} {A = α} (x i) b) (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = α}
+  c (x' i)) (λ _. c))

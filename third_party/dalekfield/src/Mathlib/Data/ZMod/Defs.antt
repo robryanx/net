@@ -1,0 +1,547 @@
+from Dalek.Base.Codes use U
+from Dalek.Base.Data use Nat-rec, suc, zero, ℕ, ℕ_coded
+from Dalek.Base.Explicit use Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from Dalek.Base.Int use ℤ, ℤ_coded
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Nat use Nat-add, Nat-mul
+from Dalek.Base.Notation use ◌<◌
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Data.Cast use Nat-cast
+from Dalek.Init.Data.Fin.Basic use Fin-add, Fin-inst_add, Fin-inst_mul, Fin-mul, Fin-neg, Fin-of_nat, Fin-sub
+from Dalek.Init.Data.Fin.Lemmas use Fin-int_cast, Fin-mul-one, Fin-mul-zero, Fin-mul_comm, Fin-npow, Fin-one-mul, Fin-pow-succ, Fin-pow-zero, Fin-zero-mul
+from Dalek.Init.Data.Int.Basic use Int-add, Int-cast, Int-inst_add, Int-inst_mul, Int-mul, Int-neg, Int-sub, inst_nat_cast_int
+from Dalek.Init.Data.Nat.Basic use Nat-inst_ne_zero_succ
+from Dalek.Init.Data.NeZero use NeZero
+from Dalek.Init.Data.Zero use One-to_of_nat1, Zero-to_of_nat0
+from Dalek.Init.Prelude use Fin, Fin-coded, Fin-eq_of_val_eq, Nat-cases_on, Nat-mod, inst_add_nat, inst_h_add, inst_h_mul, inst_h_sub, inst_lt_nat, inst_mul_nat
+from Dalek.Mathlib.Algebra.Group.Defs use neg-add_cancel
+from Dalek.Mathlib.Algebra.Group.DivInvMonoid use SubNegMonoid, ZSMul-to_s_mul, sub-eq-add-neg
+from Dalek.Mathlib.Algebra.Group.Fin.Basic use Fin-AddCommGroup, Fin-AddCommMonoid, Fin-AddCommSemigroup, Fin-inst_add_monoid_with_one
+from Dalek.Mathlib.Algebra.Group.Int.Defs use Int-inst_add_comm_group, Int-inst_add_comm_semigroup, Int-inst_add_group, Int-inst_add_monoid, Int-inst_add_semigroup, Int-inst_semigroup
+from Dalek.Mathlib.Algebra.Group.Monoid use AddMonoid-to_add_semigroup, AddMonoid-to_add_zero_class, CommMonoid, NPow-to_pow, NSMul-to_s_mul, add-zero, mul-one, one-mul, zero-add
+from Dalek.Mathlib.Algebra.Group.Nat.Defs use Nat-inst_add_monoid, Nat-inst_semigroup
+from Dalek.Mathlib.Algebra.Group.Semigroup use AddCommSemigroup-to_add_comm_magma, CommSemigroup, CommSemigroup-to_comm_magma, add_assoc, add_comm, mul_assoc, mul_comm
+from Dalek.Mathlib.Algebra.Ring.Defs use CommRing, CommRing-to_non_unital_comm_ring, Distrib, Distrib-LeftDistribClass, Distrib-RightDistribClass, NonUnitalCommRing, NonUnitalCommRing-to_non_unital_comm_semiring, NonUnitalCommRing-to_non_unital_non_assoc_comm_ring, NonUnitalNonAssocCommRing-to_non_unital_non_assoc_comm_semiring, NonUnitalNonAssocCommSemiring-to_comm_magma, NonUnitalSemiring-to_semigroup_with_zero, Ring-to_add_group_with_one, inst_mul_zero_class_of_semiring, inst_mul_zero_one_class_of_semiring, left_distrib, mul-add, right_distrib
+from Dalek.Mathlib.Algebra.Ring.Int.Defs use Int-inst_comm_ring, Int-inst_distrib, Int-inst_ring, Int-inst_semiring
+from Dalek.Mathlib.Algebra.Ring.Nat use Nat-inst_distrib
+from Dalek.Mathlib.Data.Int.Cast.Basic use Int-cast-nat_cast, Int-cast-neg_succ
+from Dalek.Mathlib.Data.Int.Cast.Defs use AddGroupWithOne-to_add_group
+from Dalek.Mathlib.Data.Nat.Cast.Defs use Nat-cast-succ, Nat-cast-zero
+from Dalek.Mathlib.Data.Nat.ModEq use Nat-ModEq, Nat-ModEq-add, Nat-ModEq-inst_is_equiv, Nat-ModEq-mul_left, Nat-ModEq-mul_right, Nat-ModEq-refl, Nat-ModEq-symm, Nat-ModEqᵖ, Nat-mod-ModEq
+from Dalek.Mathlib.Order.Defs.Unbundled use IsTrans, inst_trans_of_is_trans
+from std.Path use ◌≡◌
+
+abbrev pub ZMod : (a : ℕ) → Type 0
+ZMod a = (Nat-rec {1} {motive = λ _. U {0}} (record { carrier = ℤ; coded = ℤ_coded }) (λ a1 _. record { carrier = Fin
+  (Nat-add a1 1); coded = Fin-coded {n = Nat-add a1 1} }) a).carrier
+
+abbrev pub ZMod-coded : {a : ℕ} → Coded {0} (ZMod a)
+ZMod-coded {a} = (Nat-rec {1} {motive = λ _. U {0}} (record { carrier = ℤ; coded = ℤ_coded }) (λ a1 _. record {
+  carrier = Fin (Nat-add a1 1); coded = Fin-coded {n = Nat-add a1 1} }) a).coded
+
+abbrev pub Fin-inst_comm_semigroup-match_1 : (n : ℕ) (motive : Fin n → Ω) (x : Fin n) (h_1 : (c : ℕ) →
+    (isLt : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ c n) → El (motive (record { val = c; is_lt = isLt }))) →
+    El (motive x)
+Fin-inst_comm_semigroup-match_1 n motive x h_1 = h_1 x.val x.is_lt
+
+abbrev pub Fin-inst_comm_semigroup-proof_3 : (n : ℕ) → (a : ℕ) → (b : ℕ) → (c : ℕ) →
+    let s1 : ℕ = Nat-mul a (Nat-mul b c) in
+    Nat-ModEq n (Nat-mul (Nat-mul a b) c) s1
+Fin-inst_comm_semigroup-proof_3 = λ n. λ a. λ b. λ c.
+  let s1 : ℕ = Nat-mul a (Nat-mul b c) in
+  coe 1 0 (i. Nat-ModEq n (mul_assoc {0} ℕ ℕ_coded Nat-inst_semigroup a b c i) s1) (Nat-ModEq-refl n s1)
+
+abbrev pub Fin-inst_comm_semigroup : (n : ℕ) → CommSemigroup {0} (Fin n)
+Fin-inst_comm_semigroup n =
+  let s1 = Fin-mul {n = n} in
+  let s2 : ℕ → ℕ → Ω = Nat-ModEqᵖ n in
+  let s3 : IsTrans {0} ℕ s2 = (Nat-ModEq-inst_is_equiv n).to_is_preorder.to_is_trans in
+  record { to_semigroup = record { to_mul = Fin-inst_mul {n = n}; mul_assoc = λ x x1 x2. Fin-inst_comm_semigroup-match_1
+  n (λ x3. Eqᵖ {0} (Fin n) (s1 (s1 x3 x1) x2) (s1 x3 (s1 x1 x2))) x (λ a isLt. Fin-inst_comm_semigroup-match_1
+  n (λ x3. Eqᵖ {0} (Fin n) (s1 (s1 (record { val = a; is_lt = isLt }) x3) x2) (s1 (record { val = a; is_lt = isLt })
+  (s1 x3 x2))) x1 (λ b isLt1.
+  let s4 : ℕ = Nat-mul a b in
+  let s5 : ℕ = Nat-mod s4 n in
+  let s6 : Fin n = s1 (record { val = a; is_lt = isLt }) (record { val = b; is_lt = isLt1 }) in
+  Fin-inst_comm_semigroup-match_1 n (λ x3. Eqᵖ {0} (Fin n) (s1 s6 x3) (s1 (record { val = a; is_lt = isLt })
+  (s1 (record { val = b; is_lt = isLt1 }) x3))) x2 (λ c isLt2.
+  let s7 : ℕ = Nat-mul s5 c in
+  let s8 : ℕ = Nat-mul b c in
+  let s9 : ℕ = Nat-mod s8 n in
+  let s10 : ℕ = Nat-mul a s9 in
+  let s11 : ℕ = Nat-mul a s8 in
+  let s12 : Fin n = s1 s6 (record { val = c; is_lt = isLt2 }) in
+  let s13 : Fin n = s1 (record { val = a; is_lt = isLt }) (s1 (record { val = b; is_lt = isLt1 }) (record { val = c;
+  is_lt = isLt2 })) in
+  ≡ᵖ_intro {0} (Fin n) s12 s13 (Fin-eq_of_val_eq n s12 s13 (≡ᵖ_elim {0} ℕ ℕ_coded (Nat-mod s7 n) (Nat-mod
+  s10 n) ((inst_trans_of_is_trans {0} {α = ℕ} {r = s2} ⦃i1 = s3⦄).trans s7 s11 s10 ((inst_trans_of_is_trans {0}
+  {α = ℕ} {r = s2} ⦃i1 = s3⦄).trans s7 (Nat-mul s4 c) s11 (Nat-ModEq-mul_right n s5 s4 c (Nat-mod-ModEq s4
+  n)).out (Fin-inst_comm_semigroup-proof_3 n a b c).out) (Nat-ModEq-mul_left n s8 s9 a (Nat-ModEq-symm n s9 s8 (Nat-mod-ModEq
+  s8 n))).out)))))) }; mul_comm = λ a b. ≡ᵖ_intro {0} (Fin n) (s1 a b) (s1 b a) (Fin-mul_comm n a b) }
+
+abbrev pub Fin-inst_non_unital_comm_ring-proof_3 : (n : ℕ) → (x : Fin n) → (x1 : Fin n) → (x2 : Fin n) →
+    El (Eqᵖ {0} (Fin n) (Fin-mul {n = n} (Fin-mul {n = n} x x1) x2) (Fin-mul {n = n} x (Fin-mul {n = n} x1 x2)))
+Fin-inst_non_unital_comm_ring-proof_3 n = (Fin-inst_comm_semigroup n).to_semigroup.mul_assoc
+
+abbrev pub Fin-inst_comm_monoid : (n : ℕ) ⦃i1 : NeZero {0} {R = ℕ} ⦃i1 = (Nat-inst_add_monoid).to_zero⦄
+    n⦄ → CommMonoid {0} (Fin n)
+Fin-inst_comm_monoid n ⦃i1⦄ =
+  let s1 : Fin n = Fin-of_nat n ⦃i1 = i1⦄ 1 in
+  record { to_monoid = record { to_one = (Fin-inst_add_monoid_with_one n ⦃i1 = i1⦄).to_one; to_mul = Fin-inst_mul
+  {n = n}; mul_assoc = Fin-inst_non_unital_comm_ring-proof_3 n; one_mul = λ a. ≡ᵖ_intro {0} (Fin n) (Fin-mul
+  {n = n} s1 a) a (Fin-one-mul n i1 a); mul_one = λ a. ≡ᵖ_intro {0} (Fin n) (Fin-mul {n = n} a s1) a (Fin-mul-one
+  n i1 a); to_n_pow = record { npow = λ n1 a. Fin-npow {n = n} a n1 }; npow_zero = λ a. ≡ᵖ_intro {0} (Fin
+  n) (Fin-npow {n = n} a 0) s1 (Fin-pow-zero n i1 a); npow_succ = λ n1 a. ≡ᵖ_intro {0} (Fin n) (Fin-npow {n = n}
+  a (Nat-add n1 1)) (Fin-mul {n = n} (Fin-npow {n = n} a n1) a) (Fin-pow-succ n a n1) }; mul_comm = (Fin-inst_comm_semigroup
+  n).mul_comm }
+
+abbrev pub Fin-left_distrib_aux : (n : ℕ) →
+    let s1 = Fin-mul {n = n} in
+    let s2 = Fin-add {n = n} in
+    (a : Fin n) → (b : Fin n) → (c : Fin n) →
+    let s3 : Fin n = s2 b c in
+    let s4 : Fin n = s1 a s3 in
+    let s5 : Fin n = s2 (s1 a b) (s1 a c) in
+    ◌≡◌ {0} {A = Fin n} s4 s5
+Fin-left_distrib_aux = λ n.
+  let s1 = Fin-mul {n = n} in
+  let s2 = Fin-add {n = n} in
+  λ a. λ b. λ c.
+  let s3 : Fin n = s2 b c in
+  let s4 : Fin n = s1 a s3 in
+  let s5 : Fin n = s2 (s1 a b) (s1 a c) in
+  let s6 : (a1 : ℕ) → (b1 : ℕ) → (c1 : ℕ) → El (Nat-ModEqᵖ n a1 b1) → El (Nat-ModEqᵖ n b1 c1) →
+  El (Nat-ModEqᵖ n a1 c1) = (inst_trans_of_is_trans {0} {α = ℕ} {r = Nat-ModEqᵖ n} ⦃i1 = (Nat-ModEq-inst_is_equiv
+  n).to_is_preorder.to_is_trans⦄).trans in
+  ≡ᵖ_elim {0} (Fin n) (Fin-coded {n = n}) s4 s5 (Fin-inst_comm_semigroup-match_1 n (λ x. Eqᵖ {0} (Fin n)
+  (s1 x s3) (s2 (s1 x b) (s1 x c))) a (λ a1 isLt. Fin-inst_comm_semigroup-match_1 n (λ x. Eqᵖ {0} (Fin n) (s1
+  (record { val = a1; is_lt = isLt }) (s2 x c)) (s2 (s1 (record { val = a1; is_lt = isLt }) x) (s1 (record { val = a1;
+  is_lt = isLt }) c))) b (λ b1 isLt1.
+  let s7 : ℕ = Nat-mul a1 b1 in
+  let s8 : ℕ = Nat-mod s7 n in
+  let s9 : Fin n = s1 (record { val = a1; is_lt = isLt }) (record { val = b1; is_lt = isLt1 }) in
+  Fin-inst_comm_semigroup-match_1 n (λ x. Eqᵖ {0} (Fin n) (s1 (record { val = a1; is_lt = isLt }) (s2 (record {
+  val = b1; is_lt = isLt1 }) x)) (s2 s9 (s1 (record { val = a1; is_lt = isLt }) x))) c (λ c1 isLt2.
+  let s10 : ℕ = Nat-add b1 c1 in
+  let s11 : ℕ = Nat-mod s10 n in
+  let s12 : ℕ = Nat-mul a1 s11 in
+  let s13 : ℕ = Nat-mul a1 c1 in
+  let s14 : ℕ = Nat-mod s13 n in
+  let s15 : ℕ = Nat-add s8 s14 in
+  let s16 : ℕ = Nat-add s7 s13 in
+  let s17 : Fin n = s1 (record { val = a1; is_lt = isLt }) (s2 (record { val = b1; is_lt = isLt1 }) (record { val = c1;
+  is_lt = isLt2 })) in
+  let s18 : Fin n = s2 s9 (s1 (record { val = a1; is_lt = isLt }) (record { val = c1; is_lt = isLt2 })) in
+  ≡ᵖ_intro {0} (Fin n) s17 s18 (Fin-eq_of_val_eq n s17 s18 (≡ᵖ_elim {0} ℕ ℕ_coded (Nat-mod s12 n) (Nat-mod
+  s15 n) (s6 s12 s16 s15 (s6 s12 (Nat-mul a1 s10) s16 (Nat-ModEq-mul_left n s11 s10 a1 (Nat-mod-ModEq s10 n)).out
+  (coe 1 0 (i. El (Nat-ModEqᵖ n (mul-add {0} ℕ ℕ_coded inst_mul_nat inst_add_nat (Distrib-LeftDistribClass {0}
+  ℕ Nat-inst_distrib) a1 b1 c1 i) s16)) (Nat-ModEq-refl n s16).out)) (Nat-ModEq-add n s7 s8 s13 s14 (Nat-ModEq-symm
+  n s8 s7 (Nat-mod-ModEq s7 n)) (Nat-ModEq-symm n s14 s13 (Nat-mod-ModEq s13 n))).out)))))))
+
+abbrev pub Fin-inst_distrib-private_1 : (n : ℕ) (a b c : Fin n) → ◌≡◌ {0} {A = Fin n} (Fin-mul {n = n}
+    a (Fin-add {n = n} b c)) (Fin-add {n = n} (Fin-mul {n = n} a b) (Fin-mul {n = n} a c))
+Fin-inst_distrib-private_1 n a b c = Fin-left_distrib_aux n a b c
+
+abbrev pub Fin-inst_distrib : (n : ℕ) → Distrib {0} (Fin n)
+Fin-inst_distrib n =
+  let s1 = mul_comm {0} (Fin n) (Fin-coded {n = n}) (CommSemigroup-to_comm_magma {0} {G = Fin n} ⦃self = Fin-inst_comm_semigroup
+  n⦄) in
+  record { to_mul = Fin-inst_mul {n = n}; to_add = Fin-inst_add {n = n}; left_distrib = λ a b c. ≡ᵖ_intro {0}
+  (Fin n) (Fin-mul {n = n} a (Fin-add {n = n} b c)) (Fin-add {n = n} (Fin-mul {n = n} a b) (Fin-mul {n = n} a c))
+  (Fin-inst_distrib-private_1 n a b c); right_distrib = λ a b c.
+  let s2 : Fin n = Fin-mul {n = n} b c in
+  let s3 : Fin n = Fin-add {n = n} (Fin-mul {n = n} a c) s2 in
+  let s4 : Fin n = Fin-mul {n = n} c a in
+  coe 1 0 (i. El (Eqᵖ {0} (Fin n) (s1 (Fin-add {n = n} a b) c i) s3)) (coe 1 0 (i. El (Eqᵖ {0} (Fin n) (Fin-left_distrib_aux
+  n c a b i) s3)) (coe 1 0 (i. El (Eqᵖ {0} (Fin n) (Fin-add {n = n} s4 (s1 c b i)) s3)) (≡ᵖ_intro {0} (Fin
+  n) (Fin-add {n = n} s4 s2) s3 (λ i. Fin-add {n = n} (s1 c a i) s2)))) }
+
+abbrev pub Fin-inst_non_unital_comm_ring : (n : ℕ) ⦃i1 : NeZero {0} {R = ℕ} ⦃i1 = (Nat-inst_add_monoid).to_zero⦄
+    n⦄ → NonUnitalCommRing {0} (Fin n)
+Fin-inst_non_unital_comm_ring n ⦃i1⦄ =
+  let s1 : Fin n = Fin-of_nat n ⦃i1 = i1⦄ 0 in
+  record { to_non_unital_ring = record { to_non_unital_non_assoc_ring = record { to_add_comm_group = Fin-AddCommGroup
+  n ⦃i1 = i1⦄; to_mul = Fin-inst_mul {n = n}; left_distrib = (Fin-inst_distrib n).left_distrib; right_distrib = (Fin-inst_distrib
+  n).right_distrib; zero_mul = λ a. ≡ᵖ_intro {0} (Fin n) (Fin-mul {n = n} s1 a) s1 (Fin-zero-mul n i1 a); mul_zero = λ a. ≡ᵖ_intro {0}
+  (Fin n) (Fin-mul {n = n} a s1) s1 (Fin-mul-zero n i1 a) }; mul_assoc = Fin-inst_non_unital_comm_ring-proof_3 n };
+  mul_comm = (CommSemigroup-to_comm_magma {0} {G = Fin n} ⦃self = Fin-inst_comm_semigroup n⦄).mul_comm }
+
+abbrev pub Fin-inst_comm_ring : (n : ℕ) ⦃i1 : NeZero {0} {R = ℕ} ⦃i1 = (Nat-inst_add_monoid).to_zero⦄
+    n⦄ → CommRing {0} (Fin n)
+Fin-inst_comm_ring n ⦃i1⦄ =
+  let s1 = Fin-AddCommGroup n ⦃i1 = i1⦄ in
+  let s2 = Fin-inst_comm_monoid n ⦃i1 = i1⦄ in
+  let s3 = (NonUnitalCommRing-to_non_unital_comm_semiring {0} {α = Fin n} ⦃s = Fin-inst_non_unital_comm_ring
+  n ⦃i1 = i1⦄⦄).to_non_unital_semiring.to_non_unital_non_assoc_semiring in
+  let s4 = Fin-inst_add_monoid_with_one n ⦃i1 = i1⦄ in
+  let s5 = s4.to_nat_cast in
+  let s6 = s1.to_add_group in
+  let s7 : SubNegMonoid {0} (Fin n) = s6.to_sub_neg_monoid in
+  let s8 = Fin-int_cast {n = n} ⦃i1 = i1⦄ in
+  let s9 = Nat-cast {0} {R = Fin n} ⦃i1 = s5⦄ in
+  record { to_ring = record { to_semiring = record { to_add_comm_monoid = record { to_add_monoid = (Fin-AddCommMonoid
+  n ⦃i1 = i1⦄).to_add_monoid; add_comm = s1.add_comm }; to_monoid = s2.to_monoid; zero_mul = s3.zero_mul; mul_zero = s3.mul_zero;
+  left_distrib = s3.left_distrib; right_distrib = s3.right_distrib; to_nat_cast = s5; nat_cast_zero = s4.nat_cast_zero;
+  nat_cast_succ = s4.nat_cast_succ }; to_neg = Fin-neg n; to_sub = s7.to_sub; to_zs_mul = s7.to_zs_mul; sub_eq_add_neg = s7.sub_eq_add_neg;
+  zsmul_zero' = s7.zsmul_zero'; zsmul_succ' = s7.zsmul_succ'; zsmul_neg' = s7.zsmul_neg'; neg_add_cancel = s6.neg_add_cancel;
+  to_int_cast = record { int_cast = s8 }; int_cast_of_nat = λ n1.
+  let s10 : Fin n = s8 (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n1) in
+  ≡ᵖ_intro {0} (Fin n) s10 (s9 n1) (λ _. s10); int_cast_neg_succ = λ n1.
+  let s10 : Fin n = s8 (ℤ.neg_succ n1) in
+  ≡ᵖ_intro {0} (Fin n) s10 ((Fin-neg n).neg (s9 (Nat-add n1 1))) (λ _. s10) }; mul_comm = s2.mul_comm }
+
+abbrev pub ZMod-CommRing : (n : ℕ) → CommRing {0} (ZMod n)
+ZMod-CommRing n =
+  let s1 = ℤ.of_nat 0 in
+  let s2 : ZMod n → ZMod n → ZMod n = (inst_h_add {0} {α = ZMod n} ⦃i1 = record { add = Nat-cases_on {0}
+  {motive = λ n1. ZMod n1 → ZMod n1 → ZMod n1} n Int-add (λ n1. Fin-add {n = suc n1}) }⦄).h_add in
+  let s3 = (n1 : ℕ) → ZMod (suc n1) in
+  let s4 : s3 = λ n1. Fin-of_nat (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄ 0 in
+  let s5 = Nat-cases_on {0} {motive = ZMod} in
+  let s6 : ZMod n = (Zero-to_of_nat0 {0} {α = ZMod n} ⦃i1 = record { zero = s5 n s1 s4 }⦄).of_nat in
+  let s7 = AddMonoid-to_add_zero_class {0} {M = ℤ} ⦃self = Int-inst_add_monoid⦄ in
+  let s8 = (Int-inst_add_comm_group).to_add_group.to_sub_neg_monoid.to_add_monoid in
+  let s9 : ℕ → ZMod zero → ZMod zero = s8.to_ns_mul.nsmul in
+  let s10 : (n1 : ℕ) → ℕ → ZMod (suc n1) → ZMod (suc n1) = λ n1. (Fin-AddCommMonoid (suc n1) ⦃i1 = Nat-inst_ne_zero_succ
+  n1⦄).to_add_monoid.to_ns_mul.nsmul in
+  let s11 : ZMod n = (Zero-to_of_nat0 {0} {α = ZMod n} ⦃i1 = record { zero = s5 n s1 s4 }⦄).of_nat in
+  let s12 = ZMod-coded {a = zero} in
+  let s13 = (Zero-to_of_nat0 {0} {α = ZMod zero} ⦃i1 = record { zero = s5 zero s1 s4 }⦄).of_nat in
+  let s14 : (n1 : ℕ) → ℕ → ZMod (suc n1) → ZMod (suc n1) = λ n1. (Fin-AddCommMonoid (suc n1) ⦃i1 = Nat-inst_ne_zero_succ
+  n1⦄).to_add_monoid.to_ns_mul.nsmul in
+  let s15 : ℕ → ZMod n → ZMod n = (NSMul-to_s_mul {0} {M = ZMod n} ⦃i1 = record { nsmul = Nat-cases_on {0}
+  {motive = λ n1. ℕ → ZMod n1 → ZMod n1} n s9 s14 }⦄).smul in
+  let s16 : ℕ → ZMod zero → ZMod zero = (NSMul-to_s_mul {0} {M = ZMod zero} ⦃i1 = record { nsmul = Nat-cases_on {0}
+  {motive = λ n1. ℕ → ZMod n1 → ZMod n1} zero s9 s14 }⦄).smul in
+  let s17 : ZMod n → ZMod n → ZMod n = (inst_h_add {0} {α = ZMod n} ⦃i1 = record { add = Nat-cases_on {0}
+  {motive = λ n1. ZMod n1 → ZMod n1 → ZMod n1} n Int-add (λ n1. Fin-add {n = suc n1}) }⦄).h_add in
+  let s18 = ℤ.of_nat 1 in
+  let s19 : ZMod n → ZMod n → ZMod n = (inst_h_mul {0} {α = ZMod n} ⦃i1 = record { mul = Nat-cases_on {0}
+  {motive = λ n1. ZMod n1 → ZMod n1 → ZMod n1} n Int-mul (λ n1. Fin-mul {n = suc n1}) }⦄).h_mul in
+  let s20 : s3 = λ n1. Fin-of_nat (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄ 1 in
+  let s21 : ZMod n = (One-to_of_nat1 {0} {α = ZMod n} ⦃i1 = record { one = s5 n s18 s20 }⦄).of_nat in
+  let s22 = (inst_mul_zero_one_class_of_semiring {0} {α = ℤ} ⦃i1 = Int-inst_semiring⦄).to_mul_one_class in
+  let s23 = (Int-inst_comm_ring).to_ring in
+  let s24 = s23.to_semiring.to_monoid in
+  let s25 : ℕ → ZMod zero → ZMod zero = s24.to_n_pow.npow in
+  let s26 : (n1 : ℕ) → ℕ → ZMod (suc n1) → ZMod (suc n1) = λ n1. (Fin-inst_comm_monoid (suc n1) ⦃i1 = Nat-inst_ne_zero_succ
+  n1⦄).to_monoid.to_n_pow.npow in
+  let s27 : (n1 : ℕ) → ℕ → ZMod (suc n1) → ZMod (suc n1) = λ n1. (Fin-inst_comm_monoid (suc n1) ⦃i1 = Nat-inst_ne_zero_succ
+  n1⦄).to_monoid.to_n_pow.npow in
+  let s28 : ZMod n → ℕ → ZMod n = (NPow-to_pow {0} {M = ZMod n} ⦃i1 = record { npow = Nat-cases_on {0} {motive = λ n1. ℕ →
+  ZMod n1 → ZMod n1} n s25 s27 }⦄).pow in
+  let s29 : ZMod zero → ℕ → ZMod zero = (NPow-to_pow {0} {M = ZMod zero} ⦃i1 = record { npow = Nat-cases_on {0}
+  {motive = λ n1. ℕ → ZMod n1 → ZMod n1} zero s25 s27 }⦄).pow in
+  let s30 = inst_mul_zero_class_of_semiring {0} {α = ℤ} ⦃i1 = Int-inst_semiring⦄ in
+  let s31 = ZMod n → ZMod n → ZMod n in
+  let s32 : s31 = (inst_h_mul {0} {α = ZMod n} ⦃i1 = record { mul = Nat-cases_on {0} {motive = λ n1. ZMod n1 →
+  ZMod n1 → ZMod n1} n Int-mul (λ n1. Fin-mul {n = suc n1}) }⦄).h_mul in
+  let s33 : s31 = (inst_h_add {0} {α = ZMod n} ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n1. ZMod n1 →
+  ZMod n1 → ZMod n1} n Int-add (λ n1. Fin-add {n = suc n1}) }⦄).h_add in
+  let s34 = ZMod n → ZMod n → ZMod n in
+  let s35 : s34 = (inst_h_mul {0} {α = ZMod n} ⦃i1 = record { mul = Nat-cases_on {0} {motive = λ n1. ZMod n1 →
+  ZMod n1 → ZMod n1} n Int-mul (λ n1. Fin-mul {n = suc n1}) }⦄).h_mul in
+  let s36 : s34 = (inst_h_add {0} {α = ZMod n} ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n1. ZMod n1 →
+  ZMod n1 → ZMod n1} n Int-add (λ n1. Fin-add {n = suc n1}) }⦄).h_add in
+  let s37 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s38 = Ring-to_add_group_with_one {0} {R = ℤ} ⦃self = Int-inst_ring⦄ in
+  let s39 = s38.to_add_monoid_with_one in
+  let s40 : (n1 : ℕ) → ℤ → ZMod (suc n1) → ZMod (suc n1) = λ n1. (Fin-inst_comm_ring (suc n1) ⦃i1 = Nat-inst_ne_zero_succ
+  n1⦄).to_ring.to_zs_mul.zsmul in
+  let s41 : (n1 : ℕ) → ℤ → ZMod (suc n1) → ZMod (suc n1) = λ n1. (Fin-inst_comm_ring (suc n1) ⦃i1 = Nat-inst_ne_zero_succ
+  n1⦄).to_ring.to_zs_mul.zsmul in
+  let s42 : ℤ → ZMod n → ZMod n = (ZSMul-to_s_mul {0} {M = ZMod n} ⦃i1 = record { zsmul = Nat-cases_on {0}
+  {motive = λ n1. ℤ → ZMod n1 → ZMod n1} n Int-mul s41 }⦄).smul in
+  let s43 : ℤ → ZMod zero → ZMod zero = (ZSMul-to_s_mul {0} {M = ZMod zero} ⦃i1 = record { zsmul = Nat-cases_on {0}
+  {motive = λ n1. ℤ → ZMod n1 → ZMod n1} zero Int-mul s41 }⦄).smul in
+  let s44 : ℤ → ZMod n → ZMod n = (ZSMul-to_s_mul {0} {M = ZMod n} ⦃i1 = record { zsmul = Nat-cases_on {0}
+  {motive = λ n1. ℤ → ZMod n1 → ZMod n1} n Int-mul s41 }⦄).smul in
+  let s45 : ℤ → ZMod zero → ZMod zero = (ZSMul-to_s_mul {0} {M = ZMod zero} ⦃i1 = record { zsmul = Nat-cases_on {0}
+  {motive = λ n1. ℤ → ZMod n1 → ZMod n1} zero Int-mul s41 }⦄).smul in
+  let s46 : (n1 : ℕ) → ℤ → ZMod (suc n1) = λ n1. Int-cast {0} {R = Fin (suc n1)} ⦃i1 = (Fin-inst_comm_ring
+  (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄).to_ring.to_int_cast⦄ in
+  let s47 : ZMod n → ZMod n → ZMod n = (inst_h_mul {0} {α = ZMod n} ⦃i1 = record { mul = Nat-cases_on {0}
+  {motive = λ n1. ZMod n1 → ZMod n1 → ZMod n1} n Int-mul (λ n1. Fin-mul {n = suc n1}) }⦄).h_mul in
+  record { to_ring = record { to_semiring = record { to_add_comm_monoid = record { to_add_monoid = record { to_zero = record {
+  zero = Nat-cases_on {0} {motive = λ n1. ZMod n1} n s1 (λ n1. Fin-of_nat (suc n1) ⦃i1 = Nat-inst_ne_zero_succ
+  n1⦄ 0) }; to_add = record { add = Nat-cases_on {0} {motive = λ n1. ZMod n1 → ZMod n1 → ZMod n1} n Int-add
+  (λ n1. Fin-add {n = suc n1}) }; add_assoc = λ a b c. ≡ᵖ_intro {0} (ZMod n) (s2 (s2 a b) c) (s2 a (s2 b c))
+  (Nat-cases_on {0} {motive = λ n1.
+  let s48 : ZMod n1 → ZMod n1 → ZMod n1 = (inst_h_add {0} {α = ZMod n1} ⦃i1 = record { add = Nat-cases_on {0}
+  {motive = λ n2. ZMod n2 → ZMod n2 → ZMod n2} n1 Int-add (λ n2. Fin-add {n = suc n2}) }⦄).h_add in
+  (a1 : ZMod n1) → (b1 : ZMod n1) → (c1 : ZMod n1) → ◌≡◌ {0} {A = ZMod n1} (s48 (s48 a1 b1) c1) (s48
+  a1 (s48 b1 c1))} n (add_assoc {0} ℤ ℤ_coded Int-inst_add_semigroup) (λ n1. add_assoc {0} (Fin (suc n1)) (Fin-coded
+  {n = suc n1}) (AddMonoid-to_add_semigroup {0} {M = Fin (suc n1)} ⦃self = (Fin-AddCommMonoid (suc n1) ⦃i1 = Nat-inst_ne_zero_succ
+  n1⦄).to_add_monoid⦄)) a b c); zero_add = λ a. ≡ᵖ_intro {0} (ZMod n) ((inst_h_add {0} {α = ZMod n} ⦃i1 = record {
+  add = Nat-cases_on {0} {motive = λ n1. ZMod n1 → ZMod n1 → ZMod n1} n Int-add (λ n1. Fin-add {n = suc n1}) }⦄).h_add
+  s6 a) a (Nat-cases_on {0} {motive = λ n1. (a1 : ZMod n1) → ◌≡◌ {0} {A = ZMod n1} ((inst_h_add {0} {α = ZMod
+  n1} ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n2. ZMod n2 → ZMod n2 → ZMod n2} n1 Int-add (λ n2. Fin-add
+  {n = suc n2}) }⦄).h_add (Zero-to_of_nat0 {0} {α = ZMod n1} ⦃i1 = record { zero = s5 n1 s1 s4 }⦄).of_nat
+  a1) a1} n (zero-add {0} ℤ ℤ_coded s7) (λ n1. zero-add {0} (Fin (suc n1)) (Fin-coded {n = suc n1}) (AddMonoid-to_add_zero_class {0}
+  {M = Fin (suc n1)} ⦃self = (Fin-AddCommMonoid (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄).to_add_monoid⦄))
+  a); add_zero = λ a. ≡ᵖ_intro {0} (ZMod n) ((inst_h_add {0} {α = ZMod n} ⦃i1 = record { add = Nat-cases_on {0}
+  {motive = λ n1. ZMod n1 → ZMod n1 → ZMod n1} n Int-add (λ n1. Fin-add {n = suc n1}) }⦄).h_add a s6) a
+  (Nat-cases_on {0} {motive = λ n1. (a1 : ZMod n1) → ◌≡◌ {0} {A = ZMod n1} ((inst_h_add {0} {α = ZMod
+  n1} ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n2. ZMod n2 → ZMod n2 → ZMod n2} n1 Int-add (λ n2. Fin-add
+  {n = suc n2}) }⦄).h_add a1 (Zero-to_of_nat0 {0} {α = ZMod n1} ⦃i1 = record { zero = s5 n1 s1 s4 }⦄).of_nat)
+  a1} n (add-zero {0} ℤ ℤ_coded s7) (λ n1. add-zero {0} (Fin (suc n1)) (Fin-coded {n = suc n1}) (AddMonoid-to_add_zero_class {0}
+  {M = Fin (suc n1)} ⦃self = (Fin-AddCommMonoid (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄).to_add_monoid⦄))
+  a); to_ns_mul = record { nsmul = Nat-cases_on {0} {motive = λ n1. ℕ → ZMod n1 → ZMod n1} n s8.to_ns_mul.nsmul
+  (λ n1. (Fin-AddCommMonoid (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄).to_add_monoid.to_ns_mul.nsmul) }; nsmul_zero = λ x. ≡ᵖ_intro {0}
+  (ZMod n) ((NSMul-to_s_mul {0} {M = ZMod n} ⦃i1 = record { nsmul = Nat-cases_on {0} {motive = λ n1. ℕ →
+  ZMod n1 → ZMod n1} n s9 s10 }⦄).smul 0 x) s11 (Nat-cases_on {0} {motive = λ n1. (x1 : ZMod n1) → ◌≡◌ {0}
+  {A = ZMod n1} ((NSMul-to_s_mul {0} {M = ZMod n1} ⦃i1 = record { nsmul = Nat-cases_on {0} {motive = λ n2. ℕ →
+  ZMod n2 → ZMod n2} n1 s9 s10 }⦄).smul 0 x1) (Zero-to_of_nat0 {0} {α = ZMod n1} ⦃i1 = record { zero = s5
+  n1 s1 s4 }⦄).of_nat} n (λ x1. ≡ᵖ_elim {0} (ZMod zero) s12 ((NSMul-to_s_mul {0} {M = ZMod zero} ⦃i1 = record {
+  nsmul = Nat-cases_on {0} {motive = λ n1. ℕ → ZMod n1 → ZMod n1} zero s9 s10 }⦄).smul 0 x1) s13 (s8.nsmul_zero
+  x1)) (λ n1 x1. ≡ᵖ_elim {0} (ZMod (suc n1)) (ZMod-coded {a = suc n1}) ((NSMul-to_s_mul {0} {M = ZMod (suc
+  n1)} ⦃i1 = record { nsmul = Nat-cases_on {0} {motive = λ n2. ℕ → ZMod n2 → ZMod n2} (suc n1) s9 s10 }⦄).smul
+  0 x1) (Zero-to_of_nat0 {0} {α = ZMod (suc n1)} ⦃i1 = record { zero = s5 (suc n1) s1 s4 }⦄).of_nat ((Fin-AddCommMonoid
+  (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄).to_add_monoid.nsmul_zero x1)) x); nsmul_succ = λ n1 x. ≡ᵖ_intro {0}
+  (ZMod n) (s15 (Nat-add n1 1) x) ((inst_h_add {0} {α = ZMod n} ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n2. ZMod
+  n2 → ZMod n2 → ZMod n2} n Int-add (λ n2. Fin-add {n = suc n2}) }⦄).h_add (s15 n1 x) x) (Nat-cases_on {0}
+  {motive = λ n2.
+  let s48 : ℕ → ZMod n2 → ZMod n2 = (NSMul-to_s_mul {0} {M = ZMod n2} ⦃i1 = record { nsmul = Nat-cases_on {0}
+  {motive = λ n3. ℕ → ZMod n3 → ZMod n3} n2 s9 s14 }⦄).smul in
+  (n3 : ℕ) → (x1 : ZMod n2) → ◌≡◌ {0} {A = ZMod n2} (s48 (Nat-add n3 1) x1) ((inst_h_add {0} {α = ZMod
+  n2} ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n4. ZMod n4 → ZMod n4 → ZMod n4} n2 Int-add (λ n4. Fin-add
+  {n = suc n4}) }⦄).h_add (s48 n3 x1) x1)} n (λ n2 x1. ≡ᵖ_elim {0} (ZMod zero) s12 (s16 (Nat-add n2 1) x1)
+  ((inst_h_add {0} {α = ZMod zero} ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n3. ZMod n3 → ZMod n3 →
+  ZMod n3} zero Int-add (λ n3. Fin-add {n = suc n3}) }⦄).h_add (s16 n2 x1) x1) (s8.nsmul_succ n2 x1)) (λ n2 n3 x1.
+  let s48 = ZMod (suc n2) in
+  let s49 : ℕ → s48 → s48 = (NSMul-to_s_mul {0} {M = s48} ⦃i1 = record { nsmul = Nat-cases_on {0} {motive = λ n4. ℕ →
+  ZMod n4 → ZMod n4} (suc n2) s9 s14 }⦄).smul in
+  ≡ᵖ_elim {0} s48 (ZMod-coded {a = suc n2}) (s49 (Nat-add n3 1) x1) ((inst_h_add {0} {α = s48} ⦃i1 = record {
+  add = Nat-cases_on {0} {motive = λ n4. ZMod n4 → ZMod n4 → ZMod n4} (suc n2) Int-add (λ n4. Fin-add {n = suc
+  n4}) }⦄).h_add (s49 n3 x1) x1) ((Fin-AddCommMonoid (suc n2) ⦃i1 = Nat-inst_ne_zero_succ n2⦄).to_add_monoid.nsmul_succ
+  n3 x1)) n1 x) }; add_comm = λ a b. ≡ᵖ_intro {0} (ZMod n) (s17 a b) (s17 b a) (Nat-cases_on {0} {motive = λ n1.
+  let s48 : ZMod n1 → ZMod n1 → ZMod n1 = (inst_h_add {0} {α = ZMod n1} ⦃i1 = record { add = Nat-cases_on {0}
+  {motive = λ n2. ZMod n2 → ZMod n2 → ZMod n2} n1 Int-add (λ n2. Fin-add {n = suc n2}) }⦄).h_add in
+  (a1 : ZMod n1) → (b1 : ZMod n1) → ◌≡◌ {0} {A = ZMod n1} (s48 a1 b1) (s48 b1 a1)} n (add_comm {0} ℤ
+  ℤ_coded (AddCommSemigroup-to_add_comm_magma {0} {G = ℤ} ⦃self = Int-inst_add_comm_semigroup⦄)) (λ n1. add_comm {0}
+  (Fin (suc n1)) (Fin-coded {n = suc n1}) (AddCommSemigroup-to_add_comm_magma {0} {G = Fin (suc n1)} ⦃self = Fin-AddCommSemigroup
+  (suc n1)⦄)) a b) }; to_monoid = record { to_one = record { one = Nat-cases_on {0} {motive = λ n1. ZMod n1}
+  n s18 (λ n1. Fin-of_nat (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄ 1) }; to_mul = record { mul = Nat-cases_on {0}
+  {motive = λ n1. ZMod n1 → ZMod n1 → ZMod n1} n Int-mul (λ n1. Fin-mul {n = suc n1}) }; mul_assoc = λ a b c. ≡ᵖ_intro {0}
+  (ZMod n) (s19 (s19 a b) c) (s19 a (s19 b c)) (Nat-cases_on {0} {motive = λ n1.
+  let s48 : ZMod n1 → ZMod n1 → ZMod n1 = (inst_h_mul {0} {α = ZMod n1} ⦃i1 = record { mul = Nat-cases_on {0}
+  {motive = λ n2. ZMod n2 → ZMod n2 → ZMod n2} n1 Int-mul (λ n2. Fin-mul {n = suc n2}) }⦄).h_mul in
+  (a1 : ZMod n1) → (b1 : ZMod n1) → (c1 : ZMod n1) → ◌≡◌ {0} {A = ZMod n1} (s48 (s48 a1 b1) c1) (s48
+  a1 (s48 b1 c1))} n (mul_assoc {0} ℤ ℤ_coded Int-inst_semigroup) (λ n1. mul_assoc {0} (Fin (suc n1)) (Fin-coded
+  {n = suc n1}) (NonUnitalSemiring-to_semigroup_with_zero {0} {α = Fin (suc n1)} ⦃self = (NonUnitalCommRing-to_non_unital_comm_semiring {0}
+  {α = Fin (suc n1)} ⦃s = Fin-inst_non_unital_comm_ring (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄⦄).to_non_unital_semiring⦄).to_semigroup)
+  a b c); one_mul = λ a. ≡ᵖ_intro {0} (ZMod n) ((inst_h_mul {0} {α = ZMod n} ⦃i1 = record { mul = Nat-cases_on {0}
+  {motive = λ n1. ZMod n1 → ZMod n1 → ZMod n1} n Int-mul (λ n1. Fin-mul {n = suc n1}) }⦄).h_mul s21 a) a
+  (Nat-cases_on {0} {motive = λ n1. (a1 : ZMod n1) → ◌≡◌ {0} {A = ZMod n1} ((inst_h_mul {0} {α = ZMod
+  n1} ⦃i1 = record { mul = Nat-cases_on {0} {motive = λ n2. ZMod n2 → ZMod n2 → ZMod n2} n1 Int-mul (λ n2. Fin-mul
+  {n = suc n2}) }⦄).h_mul (One-to_of_nat1 {0} {α = ZMod n1} ⦃i1 = record { one = s5 n1 s18 s20 }⦄).of_nat
+  a1) a1} n (one-mul {0} ℤ ℤ_coded s22) (λ n1. one-mul {0} (Fin (suc n1)) (Fin-coded {n = suc n1}) (inst_mul_zero_one_class_of_semiring {0}
+  {α = Fin (suc n1)} ⦃i1 = (Fin-inst_comm_ring (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄).to_ring.to_semiring⦄).to_mul_one_class)
+  a); mul_one = λ a. ≡ᵖ_intro {0} (ZMod n) ((inst_h_mul {0} {α = ZMod n} ⦃i1 = record { mul = Nat-cases_on {0}
+  {motive = λ n1. ZMod n1 → ZMod n1 → ZMod n1} n Int-mul (λ n1. Fin-mul {n = suc n1}) }⦄).h_mul a s21) a
+  (Nat-cases_on {0} {motive = λ n1. (a1 : ZMod n1) → ◌≡◌ {0} {A = ZMod n1} ((inst_h_mul {0} {α = ZMod
+  n1} ⦃i1 = record { mul = Nat-cases_on {0} {motive = λ n2. ZMod n2 → ZMod n2 → ZMod n2} n1 Int-mul (λ n2. Fin-mul
+  {n = suc n2}) }⦄).h_mul a1 (One-to_of_nat1 {0} {α = ZMod n1} ⦃i1 = record { one = s5 n1 s18 s20 }⦄).of_nat)
+  a1} n (mul-one {0} ℤ ℤ_coded s22) (λ n1. mul-one {0} (Fin (suc n1)) (Fin-coded {n = suc n1}) (inst_mul_zero_one_class_of_semiring {0}
+  {α = Fin (suc n1)} ⦃i1 = (Fin-inst_comm_ring (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄).to_ring.to_semiring⦄).to_mul_one_class)
+  a); to_n_pow = record { npow = Nat-cases_on {0} {motive = λ n1. ℕ → ZMod n1 → ZMod n1} n s24.to_n_pow.npow
+  (λ n1. (Fin-inst_comm_monoid (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄).to_monoid.to_n_pow.npow) }; npow_zero = λ x. ≡ᵖ_intro {0}
+  (ZMod n) ((NPow-to_pow {0} {M = ZMod n} ⦃i1 = record { npow = Nat-cases_on {0} {motive = λ n1. ℕ → ZMod
+  n1 → ZMod n1} n s25 s26 }⦄).pow x 0) (One-to_of_nat1 {0} {α = ZMod n} ⦃i1 = record { one = s5 n s18 s20 }⦄).of_nat
+  (Nat-cases_on {0} {motive = λ n1. (x1 : ZMod n1) → ◌≡◌ {0} {A = ZMod n1} ((NPow-to_pow {0} {M = ZMod
+  n1} ⦃i1 = record { npow = Nat-cases_on {0} {motive = λ n2. ℕ → ZMod n2 → ZMod n2} n1 s25 s26 }⦄).pow
+  x1 0) (One-to_of_nat1 {0} {α = ZMod n1} ⦃i1 = record { one = s5 n1 s18 s20 }⦄).of_nat} n (λ x1. ≡ᵖ_elim {0}
+  (ZMod zero) s12 ((NPow-to_pow {0} {M = ZMod zero} ⦃i1 = record { npow = Nat-cases_on {0} {motive = λ n1. ℕ →
+  ZMod n1 → ZMod n1} zero s25 s26 }⦄).pow x1 0) (One-to_of_nat1 {0} {α = ZMod zero} ⦃i1 = record { one = s5
+  zero s18 s20 }⦄).of_nat (s24.npow_zero x1)) (λ n1 x1. ≡ᵖ_elim {0} (ZMod (suc n1)) (ZMod-coded {a = suc
+  n1}) ((NPow-to_pow {0} {M = ZMod (suc n1)} ⦃i1 = record { npow = Nat-cases_on {0} {motive = λ n2. ℕ → ZMod
+  n2 → ZMod n2} (suc n1) s25 s26 }⦄).pow x1 0) (One-to_of_nat1 {0} {α = ZMod (suc n1)} ⦃i1 = record { one = s5
+  (suc n1) s18 s20 }⦄).of_nat ((Fin-inst_comm_monoid (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄).to_monoid.npow_zero
+  x1)) x); npow_succ = λ n1 x. ≡ᵖ_intro {0} (ZMod n) (s28 x (Nat-add n1 1)) ((inst_h_mul {0} {α = ZMod n}
+  ⦃i1 = record { mul = Nat-cases_on {0} {motive = λ n2. ZMod n2 → ZMod n2 → ZMod n2} n Int-mul (λ n2. Fin-mul
+  {n = suc n2}) }⦄).h_mul (s28 x n1) x) (Nat-cases_on {0} {motive = λ n2.
+  let s48 : ZMod n2 → ℕ → ZMod n2 = (NPow-to_pow {0} {M = ZMod n2} ⦃i1 = record { npow = Nat-cases_on {0}
+  {motive = λ n3. ℕ → ZMod n3 → ZMod n3} n2 s25 s27 }⦄).pow in
+  (n3 : ℕ) → (x1 : ZMod n2) → ◌≡◌ {0} {A = ZMod n2} (s48 x1 (Nat-add n3 1)) ((inst_h_mul {0} {α = ZMod
+  n2} ⦃i1 = record { mul = Nat-cases_on {0} {motive = λ n4. ZMod n4 → ZMod n4 → ZMod n4} n2 Int-mul (λ n4. Fin-mul
+  {n = suc n4}) }⦄).h_mul (s48 x1 n3) x1)} n (λ n2 x1. ≡ᵖ_elim {0} (ZMod zero) s12 (s29 x1 (Nat-add n2 1))
+  ((inst_h_mul {0} {α = ZMod zero} ⦃i1 = record { mul = Nat-cases_on {0} {motive = λ n3. ZMod n3 → ZMod n3 →
+  ZMod n3} zero Int-mul (λ n3. Fin-mul {n = suc n3}) }⦄).h_mul (s29 x1 n2) x1) (s24.npow_succ n2 x1)) (λ n2 n3 x1.
+  let s48 = ZMod (suc n2) in
+  let s49 : s48 → ℕ → s48 = (NPow-to_pow {0} {M = s48} ⦃i1 = record { npow = Nat-cases_on {0} {motive = λ n4. ℕ →
+  ZMod n4 → ZMod n4} (suc n2) s25 s27 }⦄).pow in
+  ≡ᵖ_elim {0} s48 (ZMod-coded {a = suc n2}) (s49 x1 (Nat-add n3 1)) ((inst_h_mul {0} {α = s48} ⦃i1 = record {
+  mul = Nat-cases_on {0} {motive = λ n4. ZMod n4 → ZMod n4 → ZMod n4} (suc n2) Int-mul (λ n4. Fin-mul {n = suc
+  n4}) }⦄).h_mul (s49 x1 n3) x1) ((Fin-inst_comm_monoid (suc n2) ⦃i1 = Nat-inst_ne_zero_succ n2⦄).to_monoid.npow_succ
+  n3 x1)) n1 x) }; zero_mul = λ a. ≡ᵖ_intro {0} (ZMod n) ((inst_h_mul {0} {α = ZMod n} ⦃i1 = record { mul = Nat-cases_on {0}
+  {motive = λ n1. ZMod n1 → ZMod n1 → ZMod n1} n Int-mul (λ n1. Fin-mul {n = suc n1}) }⦄).h_mul s11 a) s11
+  (Nat-cases_on {0} {motive = λ n1.
+  let s48 : ZMod n1 = (Zero-to_of_nat0 {0} {α = ZMod n1} ⦃i1 = record { zero = s5 n1 s1 s4 }⦄).of_nat in
+  (a1 : ZMod n1) → ◌≡◌ {0} {A = ZMod n1} ((inst_h_mul {0} {α = ZMod n1} ⦃i1 = record { mul = Nat-cases_on {0}
+  {motive = λ n2. ZMod n2 → ZMod n2 → ZMod n2} n1 Int-mul (λ n2. Fin-mul {n = suc n2}) }⦄).h_mul s48 a1)
+  s48} n (λ a1. ≡ᵖ_elim {0} (ZMod zero) s12 ((inst_h_mul {0} {α = ZMod zero} ⦃i1 = record { mul = Nat-cases_on {0}
+  {motive = λ n1. ZMod n1 → ZMod n1 → ZMod n1} zero Int-mul (λ n1. Fin-mul {n = suc n1}) }⦄).h_mul s13 a1)
+  s13 (s30.zero_mul a1)) (λ n1 a1.
+  let s48 = ZMod (suc n1) in
+  let s49 : s48 = (Zero-to_of_nat0 {0} {α = s48} ⦃i1 = record { zero = s5 (suc n1) s1 s4 }⦄).of_nat in
+  ≡ᵖ_elim {0} s48 (ZMod-coded {a = suc n1}) ((inst_h_mul {0} {α = s48} ⦃i1 = record { mul = Nat-cases_on {0}
+  {motive = λ n2. ZMod n2 → ZMod n2 → ZMod n2} (suc n1) Int-mul (λ n2. Fin-mul {n = suc n2}) }⦄).h_mul s49
+  a1) s49 ((inst_mul_zero_class_of_semiring {0} {α = Fin (suc n1)} ⦃i1 = (Fin-inst_comm_ring (suc n1) ⦃i1 = Nat-inst_ne_zero_succ
+  n1⦄).to_ring.to_semiring⦄).zero_mul a1)) a); mul_zero = λ a. ≡ᵖ_intro {0} (ZMod n) ((inst_h_mul {0} {α = ZMod
+  n} ⦃i1 = record { mul = Nat-cases_on {0} {motive = λ n1. ZMod n1 → ZMod n1 → ZMod n1} n Int-mul (λ n1. Fin-mul
+  {n = suc n1}) }⦄).h_mul a s11) s11 (Nat-cases_on {0} {motive = λ n1.
+  let s48 : ZMod n1 = (Zero-to_of_nat0 {0} {α = ZMod n1} ⦃i1 = record { zero = s5 n1 s1 s4 }⦄).of_nat in
+  (a1 : ZMod n1) → ◌≡◌ {0} {A = ZMod n1} ((inst_h_mul {0} {α = ZMod n1} ⦃i1 = record { mul = Nat-cases_on {0}
+  {motive = λ n2. ZMod n2 → ZMod n2 → ZMod n2} n1 Int-mul (λ n2. Fin-mul {n = suc n2}) }⦄).h_mul a1 s48)
+  s48} n (λ a1. ≡ᵖ_elim {0} (ZMod zero) s12 ((inst_h_mul {0} {α = ZMod zero} ⦃i1 = record { mul = Nat-cases_on {0}
+  {motive = λ n1. ZMod n1 → ZMod n1 → ZMod n1} zero Int-mul (λ n1. Fin-mul {n = suc n1}) }⦄).h_mul a1 s13)
+  s13 (s30.mul_zero a1)) (λ n1 a1.
+  let s48 = ZMod (suc n1) in
+  let s49 : s48 = (Zero-to_of_nat0 {0} {α = s48} ⦃i1 = record { zero = s5 (suc n1) s1 s4 }⦄).of_nat in
+  ≡ᵖ_elim {0} s48 (ZMod-coded {a = suc n1}) ((inst_h_mul {0} {α = s48} ⦃i1 = record { mul = Nat-cases_on {0}
+  {motive = λ n2. ZMod n2 → ZMod n2 → ZMod n2} (suc n1) Int-mul (λ n2. Fin-mul {n = suc n2}) }⦄).h_mul a1
+  s49) s49 ((inst_mul_zero_class_of_semiring {0} {α = Fin (suc n1)} ⦃i1 = (Fin-inst_comm_ring (suc n1) ⦃i1 = Nat-inst_ne_zero_succ
+  n1⦄).to_ring.to_semiring⦄).mul_zero a1)) a); left_distrib = λ a b c. ≡ᵖ_intro {0} (ZMod n) (s32 a (s33
+  b c)) (s33 (s32 a b) (s32 a c)) (Nat-cases_on {0} {motive = λ n1.
+  let s48 = ZMod n1 → ZMod n1 → ZMod n1 in
+  let s49 : s48 = (inst_h_mul {0} {α = ZMod n1} ⦃i1 = record { mul = Nat-cases_on {0} {motive = λ n2. ZMod n2 →
+  ZMod n2 → ZMod n2} n1 Int-mul (λ n2. Fin-mul {n = suc n2}) }⦄).h_mul in
+  let s50 : s48 = (inst_h_add {0} {α = ZMod n1} ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n2. ZMod n2 →
+  ZMod n2 → ZMod n2} n1 Int-add (λ n2. Fin-add {n = suc n2}) }⦄).h_add in
+  (a1 : ZMod n1) → (b1 : ZMod n1) → (c1 : ZMod n1) → ◌≡◌ {0} {A = ZMod n1} (s49 a1 (s50 b1 c1)) (s50
+  (s49 a1 b1) (s49 a1 c1))} n (left_distrib {0} ℤ ℤ_coded Int-inst_mul Int-inst_add (Distrib-LeftDistribClass {0}
+  ℤ Int-inst_distrib)) (λ n1. left_distrib {0} (Fin (suc n1)) (Fin-coded {n = suc n1}) (Fin-inst_mul {n = suc
+  n1}) (Fin-inst_add {n = suc n1}) (Distrib-LeftDistribClass {0} (Fin (suc n1)) (Fin-inst_distrib (suc n1)))) a
+  b c); right_distrib = λ a b c. ≡ᵖ_intro {0} (ZMod n) (s35 (s36 a b) c) (s36 (s35 a c) (s35 b c)) (Nat-cases_on {0}
+  {motive = λ n1.
+  let s48 = ZMod n1 → ZMod n1 → ZMod n1 in
+  let s49 : s48 = (inst_h_mul {0} {α = ZMod n1} ⦃i1 = record { mul = Nat-cases_on {0} {motive = λ n2. ZMod n2 →
+  ZMod n2 → ZMod n2} n1 Int-mul (λ n2. Fin-mul {n = suc n2}) }⦄).h_mul in
+  let s50 : s48 = (inst_h_add {0} {α = ZMod n1} ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n2. ZMod n2 →
+  ZMod n2 → ZMod n2} n1 Int-add (λ n2. Fin-add {n = suc n2}) }⦄).h_add in
+  (a1 : ZMod n1) → (b1 : ZMod n1) → (c1 : ZMod n1) → ◌≡◌ {0} {A = ZMod n1} (s49 (s50 a1 b1) c1) (s50
+  (s49 a1 c1) (s49 b1 c1))} n (right_distrib {0} ℤ ℤ_coded Int-inst_mul Int-inst_add (Distrib-RightDistribClass {0}
+  ℤ Int-inst_distrib)) (λ n1. right_distrib {0} (Fin (suc n1)) (Fin-coded {n = suc n1}) (Fin-inst_mul {n = suc
+  n1}) (Fin-inst_add {n = suc n1}) (Distrib-RightDistribClass {0} (Fin (suc n1)) (Fin-inst_distrib (suc n1)))) a
+  b c); to_nat_cast = record { nat_cast = Nat-cases_on {0} {motive = λ n1. ℕ → ZMod n1} n s37 (λ n1. Nat-cast {0}
+  {R = Fin (suc n1)} ⦃i1 = (Fin-inst_add_monoid_with_one (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄).to_nat_cast⦄) };
+  nat_cast_zero = ≡ᵖ_intro {0} (ZMod n) (Nat-cases_on {0} {motive = λ n1. ℕ → ZMod n1} n s37 (λ n1. Nat-cast {0}
+  {R = Fin (suc n1)} ⦃i1 = (Fin-inst_add_monoid_with_one (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄).to_nat_cast⦄)
+  0) s6 (Nat-cases_on {0} {motive = λ n1. ◌≡◌ {0} {A = ZMod n1} (Nat-cases_on {0} {motive = λ n2. ℕ →
+  ZMod n2} n1 s37 (λ n2. Nat-cast {0} {R = Fin (suc n2)} ⦃i1 = (Fin-inst_add_monoid_with_one (suc n2) ⦃i1 = Nat-inst_ne_zero_succ
+  n2⦄).to_nat_cast⦄) 0) (Zero-to_of_nat0 {0} {α = ZMod n1} ⦃i1 = record { zero = s5 n1 s1 s4 }⦄).of_nat}
+  n (Nat-cast-zero {0} ℤ ℤ_coded s39) (λ n1. Nat-cast-zero {0} (Fin (suc n1)) (Fin-coded {n = suc n1}) (Ring-to_add_group_with_one {0}
+  {R = Fin (suc n1)} ⦃self = (Fin-inst_comm_ring (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄).to_ring⦄).to_add_monoid_with_one));
+  nat_cast_succ = λ n1. ≡ᵖ_intro {0} (ZMod n) (Nat-cases_on {0} {motive = λ n2. ℕ → ZMod n2} n s37 (λ n2. Nat-cast {0}
+  {R = Fin (suc n2)} ⦃i1 = (Fin-inst_add_monoid_with_one (suc n2) ⦃i1 = Nat-inst_ne_zero_succ n2⦄).to_nat_cast⦄)
+  (Nat-add n1 1)) ((inst_h_add {0} {α = ZMod n} ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n2. ZMod n2 →
+  ZMod n2 → ZMod n2} n Int-add (λ n2. Fin-add {n = suc n2}) }⦄).h_add (Nat-cases_on {0} {motive = λ n2. ℕ →
+  ZMod n2} n s37 (λ n2. Nat-cast {0} {R = Fin (suc n2)} ⦃i1 = (Fin-inst_add_monoid_with_one (suc n2) ⦃i1 = Nat-inst_ne_zero_succ
+  n2⦄).to_nat_cast⦄) n1) s21) (Nat-cases_on {0} {motive = λ n2. (n3 : ℕ) → ◌≡◌ {0} {A = ZMod n2}
+  (Nat-cases_on {0} {motive = λ n4. ℕ → ZMod n4} n2 s37 (λ n4. Nat-cast {0} {R = Fin (suc n4)} ⦃i1 = (Fin-inst_add_monoid_with_one
+  (suc n4) ⦃i1 = Nat-inst_ne_zero_succ n4⦄).to_nat_cast⦄) (Nat-add n3 1)) ((inst_h_add {0} {α = ZMod n2}
+  ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n4. ZMod n4 → ZMod n4 → ZMod n4} n2 Int-add (λ n4. Fin-add
+  {n = suc n4}) }⦄).h_add (Nat-cases_on {0} {motive = λ n4. ℕ → ZMod n4} n2 s37 (λ n4. Nat-cast {0} {R = Fin
+  (suc n4)} ⦃i1 = (Fin-inst_add_monoid_with_one (suc n4) ⦃i1 = Nat-inst_ne_zero_succ n4⦄).to_nat_cast⦄)
+  n3) (One-to_of_nat1 {0} {α = ZMod n2} ⦃i1 = record { one = s5 n2 s18 s20 }⦄).of_nat)} n (Nat-cast-succ {0}
+  ℤ ℤ_coded s39) (λ n2. Nat-cast-succ {0} (Fin (suc n2)) (Fin-coded {n = suc n2}) (Ring-to_add_group_with_one {0}
+  {R = Fin (suc n2)} ⦃self = (Fin-inst_comm_ring (suc n2) ⦃i1 = Nat-inst_ne_zero_succ n2⦄).to_ring⦄).to_add_monoid_with_one)
+  n1) }; to_neg = record { neg = Nat-cases_on {0} {motive = λ n1. ZMod n1 → ZMod n1} n Int-neg (λ n1. (Fin-neg
+  (suc n1)).neg) }; to_sub = record { sub = Nat-cases_on {0} {motive = λ n1. ZMod n1 → ZMod n1 → ZMod n1} n
+  Int-sub (λ n1. Fin-sub {n = suc n1}) }; to_zs_mul = record { zsmul = Nat-cases_on {0} {motive = λ n1. ℤ →
+  ZMod n1 → ZMod n1} n Int-mul (λ n1. (Fin-inst_comm_ring (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄).to_ring.to_zs_mul.zsmul) };
+  sub_eq_add_neg = λ a b. ≡ᵖ_intro {0} (ZMod n) ((inst_h_sub {0} {α = ZMod n} ⦃i1 = record { sub = Nat-cases_on {0}
+  {motive = λ n1. ZMod n1 → ZMod n1 → ZMod n1} n Int-sub (λ n1. Fin-sub {n = suc n1}) }⦄).h_sub a b) ((inst_h_add {0}
+  {α = ZMod n} ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n1. ZMod n1 → ZMod n1 → ZMod n1} n Int-add
+  (λ n1. Fin-add {n = suc n1}) }⦄).h_add a (Nat-cases_on {0} {motive = λ n1. ZMod n1 → ZMod n1} n Int-neg
+  (λ n1. (Fin-neg (suc n1)).neg) b)) (Nat-cases_on {0} {motive = λ n1. (a1 : ZMod n1) → (b1 : ZMod n1) → ◌≡◌ {0}
+  {A = ZMod n1} ((inst_h_sub {0} {α = ZMod n1} ⦃i1 = record { sub = Nat-cases_on {0} {motive = λ n2. ZMod n2 →
+  ZMod n2 → ZMod n2} n1 Int-sub (λ n2. Fin-sub {n = suc n2}) }⦄).h_sub a1 b1) ((inst_h_add {0} {α = ZMod n1}
+  ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n2. ZMod n2 → ZMod n2 → ZMod n2} n1 Int-add (λ n2. Fin-add
+  {n = suc n2}) }⦄).h_add a1 (Nat-cases_on {0} {motive = λ n2. ZMod n2 → ZMod n2} n1 Int-neg (λ n2. (Fin-neg
+  (suc n2)).neg) b1))} n (sub-eq-add-neg {0} ℤ ℤ_coded (Int-inst_add_group).to_sub_neg_monoid) (λ n1. sub-eq-add-neg {0}
+  (Fin (suc n1)) (Fin-coded {n = suc n1}) (AddGroupWithOne-to_add_group {0} {R = Fin (suc n1)} ⦃self = Ring-to_add_group_with_one {0}
+  {R = Fin (suc n1)} ⦃self = (Fin-inst_comm_ring (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄).to_ring⦄⦄).to_sub_neg_monoid)
+  a b); zsmul_zero' = λ a. ≡ᵖ_intro {0} (ZMod n) ((ZSMul-to_s_mul {0} {M = ZMod n} ⦃i1 = record { zsmul = Nat-cases_on {0}
+  {motive = λ n1. ℤ → ZMod n1 → ZMod n1} n Int-mul s40 }⦄).smul s1 a) s11 (Nat-cases_on {0} {motive = λ n1. (a1 : ZMod
+  n1) → ◌≡◌ {0} {A = ZMod n1} ((ZSMul-to_s_mul {0} {M = ZMod n1} ⦃i1 = record { zsmul = Nat-cases_on {0}
+  {motive = λ n2. ℤ → ZMod n2 → ZMod n2} n1 Int-mul s40 }⦄).smul s1 a1) (Zero-to_of_nat0 {0} {α = ZMod
+  n1} ⦃i1 = record { zero = s5 n1 s1 s4 }⦄).of_nat} n (λ a1. ≡ᵖ_elim {0} (ZMod zero) s12 ((ZSMul-to_s_mul {0}
+  {M = ZMod zero} ⦃i1 = record { zsmul = Nat-cases_on {0} {motive = λ n1. ℤ → ZMod n1 → ZMod n1} zero Int-mul
+  s40 }⦄).smul s1 a1) s13 (s23.zsmul_zero' a1)) (λ n1 a1. ≡ᵖ_elim {0} (ZMod (suc n1)) (ZMod-coded {a = suc
+  n1}) ((ZSMul-to_s_mul {0} {M = ZMod (suc n1)} ⦃i1 = record { zsmul = Nat-cases_on {0} {motive = λ n2. ℤ →
+  ZMod n2 → ZMod n2} (suc n1) Int-mul s40 }⦄).smul s1 a1) (Zero-to_of_nat0 {0} {α = ZMod (suc n1)} ⦃i1 = record {
+  zero = s5 (suc n1) s1 s4 }⦄).of_nat ((Fin-inst_comm_ring (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄).to_ring.zsmul_zero'
+  a1)) a); zsmul_succ' = λ n1 a. ≡ᵖ_intro {0} (ZMod n) (s42 (s37 (suc n1)) a) ((inst_h_add {0} {α = ZMod n}
+  ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n2. ZMod n2 → ZMod n2 → ZMod n2} n Int-add (λ n2. Fin-add
+  {n = suc n2}) }⦄).h_add (s42 (s37 n1) a) a) (Nat-cases_on {0} {motive = λ n2.
+  let s48 : ℤ → ZMod n2 → ZMod n2 = (ZSMul-to_s_mul {0} {M = ZMod n2} ⦃i1 = record { zsmul = Nat-cases_on {0}
+  {motive = λ n3. ℤ → ZMod n3 → ZMod n3} n2 Int-mul s41 }⦄).smul in
+  (n3 : ℕ) → (a1 : ZMod n2) → ◌≡◌ {0} {A = ZMod n2} (s48 (s37 (suc n3)) a1) ((inst_h_add {0} {α = ZMod
+  n2} ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n4. ZMod n4 → ZMod n4 → ZMod n4} n2 Int-add (λ n4. Fin-add
+  {n = suc n4}) }⦄).h_add (s48 (s37 n3) a1) a1)} n (λ n2 a1. ≡ᵖ_elim {0} (ZMod zero) s12 (s43 (s37 (suc n2))
+  a1) ((inst_h_add {0} {α = ZMod zero} ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n3. ZMod n3 → ZMod
+  n3 → ZMod n3} zero Int-add (λ n3. Fin-add {n = suc n3}) }⦄).h_add (s43 (s37 n2) a1) a1) (s23.zsmul_succ'
+  n2 a1)) (λ n2 n3 a1.
+  let s48 = ZMod (suc n2) in
+  let s49 : ℤ → s48 → s48 = (ZSMul-to_s_mul {0} {M = s48} ⦃i1 = record { zsmul = Nat-cases_on {0} {motive = λ n4. ℤ →
+  ZMod n4 → ZMod n4} (suc n2) Int-mul s41 }⦄).smul in
+  ≡ᵖ_elim {0} s48 (ZMod-coded {a = suc n2}) (s49 (s37 (suc n3)) a1) ((inst_h_add {0} {α = s48} ⦃i1 = record {
+  add = Nat-cases_on {0} {motive = λ n4. ZMod n4 → ZMod n4 → ZMod n4} (suc n2) Int-add (λ n4. Fin-add {n = suc
+  n4}) }⦄).h_add (s49 (s37 n3) a1) a1) ((Fin-inst_comm_ring (suc n2) ⦃i1 = Nat-inst_ne_zero_succ n2⦄).to_ring.zsmul_succ'
+  n3 a1)) n1 a); zsmul_neg' = λ n1 a. ≡ᵖ_intro {0} (ZMod n) (s44 (ℤ.neg_succ n1) a) (Nat-cases_on {0} {motive = λ n2. ZMod
+  n2 → ZMod n2} n Int-neg (λ n2. (Fin-neg (suc n2)).neg) (s44 (s37 (suc n1)) a)) (Nat-cases_on {0} {motive = λ n2.
+  let s48 : ℤ → ZMod n2 → ZMod n2 = (ZSMul-to_s_mul {0} {M = ZMod n2} ⦃i1 = record { zsmul = Nat-cases_on {0}
+  {motive = λ n3. ℤ → ZMod n3 → ZMod n3} n2 Int-mul s41 }⦄).smul in
+  (n3 : ℕ) → (a1 : ZMod n2) → ◌≡◌ {0} {A = ZMod n2} (s48 (ℤ.neg_succ n3) a1) (Nat-cases_on {0} {motive = λ n4. ZMod
+  n4 → ZMod n4} n2 Int-neg (λ n4. (Fin-neg (suc n4)).neg) (s48 (s37 (suc n3)) a1))} n (λ n2 a1. ≡ᵖ_elim {0}
+  (ZMod zero) s12 (s45 (ℤ.neg_succ n2) a1) (Nat-cases_on {0} {motive = λ n3. ZMod n3 → ZMod n3} zero Int-neg
+  (λ n3. (Fin-neg (suc n3)).neg) (s45 (s37 (suc n2)) a1)) (s23.zsmul_neg' n2 a1)) (λ n2 n3 a1.
+  let s48 = ZMod (suc n2) in
+  let s49 : ℤ → s48 → s48 = (ZSMul-to_s_mul {0} {M = s48} ⦃i1 = record { zsmul = Nat-cases_on {0} {motive = λ n4. ℤ →
+  ZMod n4 → ZMod n4} (suc n2) Int-mul s41 }⦄).smul in
+  ≡ᵖ_elim {0} s48 (ZMod-coded {a = suc n2}) (s49 (ℤ.neg_succ n3) a1) (Nat-cases_on {0} {motive = λ n4. ZMod
+  n4 → ZMod n4} (suc n2) Int-neg (λ n4. (Fin-neg (suc n4)).neg) (s49 (s37 (suc n3)) a1)) ((Fin-inst_comm_ring
+  (suc n2) ⦃i1 = Nat-inst_ne_zero_succ n2⦄).to_ring.zsmul_neg' n3 a1)) n1 a); neg_add_cancel = λ a. ≡ᵖ_intro {0}
+  (ZMod n) ((inst_h_add {0} {α = ZMod n} ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n1. ZMod n1 → ZMod
+  n1 → ZMod n1} n Int-add (λ n1. Fin-add {n = suc n1}) }⦄).h_add (Nat-cases_on {0} {motive = λ n1. ZMod n1 →
+  ZMod n1} n Int-neg (λ n1. (Fin-neg (suc n1)).neg) a) a) s6 (Nat-cases_on {0} {motive = λ n1. (a1 : ZMod n1) →
+  ◌≡◌ {0} {A = ZMod n1} ((inst_h_add {0} {α = ZMod n1} ⦃i1 = record { add = Nat-cases_on {0} {motive = λ n2. ZMod
+  n2 → ZMod n2 → ZMod n2} n1 Int-add (λ n2. Fin-add {n = suc n2}) }⦄).h_add (Nat-cases_on {0} {motive = λ n2. ZMod
+  n2 → ZMod n2} n1 Int-neg (λ n2. (Fin-neg (suc n2)).neg) a1) a1) (Zero-to_of_nat0 {0} {α = ZMod n1} ⦃i1 = record {
+  zero = s5 n1 s1 s4 }⦄).of_nat} n (neg-add_cancel {0} ℤ ℤ_coded Int-inst_add_group) (λ n1. neg-add_cancel {0}
+  (Fin (suc n1)) (Fin-coded {n = suc n1}) (AddGroupWithOne-to_add_group {0} {R = Fin (suc n1)} ⦃self = Ring-to_add_group_with_one {0}
+  {R = Fin (suc n1)} ⦃self = (Fin-inst_comm_ring (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄).to_ring⦄⦄))
+  a); to_int_cast = record { int_cast = Nat-cases_on {0} {motive = λ n1. ℤ → ZMod n1} n (λ x. x) (λ n1. Int-cast {0}
+  {R = Fin (suc n1)} ⦃i1 = (Fin-inst_comm_ring (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄).to_ring.to_int_cast⦄) };
+  int_cast_of_nat = λ n1. ≡ᵖ_intro {0} (ZMod n) (Nat-cases_on {0} {motive = λ n2. ℤ → ZMod n2} n (λ x. x)
+  s46 (s37 n1)) (Nat-cast {0} {R = ZMod n} ⦃i1 = record { nat_cast = Nat-cases_on {0} {motive = λ n2. ℕ →
+  ZMod n2} n s37 (λ n2. Nat-cast {0} {R = Fin (suc n2)} ⦃i1 = (Fin-inst_add_monoid_with_one (suc n2) ⦃i1 = Nat-inst_ne_zero_succ
+  n2⦄).to_nat_cast⦄) }⦄ n1) (Nat-cases_on {0} {motive = λ n2. (n3 : ℕ) → ◌≡◌ {0} {A = ZMod n2}
+  (Nat-cases_on {0} {motive = λ n4. ℤ → ZMod n4} n2 (λ x. x) s46 (s37 n3)) (Nat-cast {0} {R = ZMod n2} ⦃i1 = record {
+  nat_cast = Nat-cases_on {0} {motive = λ n4. ℕ → ZMod n4} n2 s37 (λ n4. Nat-cast {0} {R = Fin (suc n4)} ⦃i1 = (Fin-inst_add_monoid_with_one
+  (suc n4) ⦃i1 = Nat-inst_ne_zero_succ n4⦄).to_nat_cast⦄) }⦄ n3)} n (Int-cast-nat_cast {0} ℤ ℤ_coded
+  s38) (λ n2. Int-cast-nat_cast {0} (Fin (suc n2)) (Fin-coded {n = suc n2}) (Ring-to_add_group_with_one {0} {R = Fin
+  (suc n2)} ⦃self = (Fin-inst_comm_ring (suc n2) ⦃i1 = Nat-inst_ne_zero_succ n2⦄).to_ring⦄)) n1); int_cast_neg_succ = λ n1. ≡ᵖ_intro {0}
+  (ZMod n) (Nat-cases_on {0} {motive = λ n2. ℤ → ZMod n2} n (λ x. x) s46 (ℤ.neg_succ n1)) (Nat-cases_on {0}
+  {motive = λ n2. ZMod n2 → ZMod n2} n Int-neg (λ n2. (Fin-neg (suc n2)).neg) (Nat-cast {0} {R = ZMod n} ⦃i1 = record {
+  nat_cast = Nat-cases_on {0} {motive = λ n2. ℕ → ZMod n2} n s37 (λ n2. Nat-cast {0} {R = Fin (suc n2)} ⦃i1 = (Fin-inst_add_monoid_with_one
+  (suc n2) ⦃i1 = Nat-inst_ne_zero_succ n2⦄).to_nat_cast⦄) }⦄ (Nat-add n1 1))) (Nat-cases_on {0} {motive = λ n2. (n3 : ℕ) →
+  ◌≡◌ {0} {A = ZMod n2} (Nat-cases_on {0} {motive = λ n4. ℤ → ZMod n4} n2 (λ x. x) s46 (ℤ.neg_succ
+  n3)) (Nat-cases_on {0} {motive = λ n4. ZMod n4 → ZMod n4} n2 Int-neg (λ n4. (Fin-neg (suc n4)).neg) (Nat-cast {0}
+  {R = ZMod n2} ⦃i1 = record { nat_cast = Nat-cases_on {0} {motive = λ n4. ℕ → ZMod n4} n2 s37 (λ n4. Nat-cast {0}
+  {R = Fin (suc n4)} ⦃i1 = (Fin-inst_add_monoid_with_one (suc n4) ⦃i1 = Nat-inst_ne_zero_succ n4⦄).to_nat_cast⦄) }⦄
+  (Nat-add n3 1)))} n (Int-cast-neg_succ {0} ℤ ℤ_coded s38) (λ n2. Int-cast-neg_succ {0} (Fin (suc n2)) (Fin-coded
+  {n = suc n2}) (Ring-to_add_group_with_one {0} {R = Fin (suc n2)} ⦃self = (Fin-inst_comm_ring (suc n2) ⦃i1 = Nat-inst_ne_zero_succ
+  n2⦄).to_ring⦄)) n1) }; mul_comm = λ a b. ≡ᵖ_intro {0} (ZMod n) (s47 a b) (s47 b a) (Nat-cases_on {0}
+  {motive = λ n1.
+  let s48 : ZMod n1 → ZMod n1 → ZMod n1 = (inst_h_mul {0} {α = ZMod n1} ⦃i1 = record { mul = Nat-cases_on {0}
+  {motive = λ n2. ZMod n2 → ZMod n2 → ZMod n2} n1 Int-mul (λ n2. Fin-mul {n = suc n2}) }⦄).h_mul in
+  (a1 : ZMod n1) → (b1 : ZMod n1) → ◌≡◌ {0} {A = ZMod n1} (s48 a1 b1) (s48 b1 a1)} n (mul_comm {0} ℤ
+  ℤ_coded (NonUnitalNonAssocCommSemiring-to_comm_magma {0} {α = ℤ} ⦃self = NonUnitalNonAssocCommRing-to_non_unital_non_assoc_comm_semiring {0}
+  {α = ℤ} ⦃self = NonUnitalCommRing-to_non_unital_non_assoc_comm_ring {0} {α = ℤ} ⦃self = CommRing-to_non_unital_comm_ring {0}
+  {α = ℤ} ⦃s = Int-inst_comm_ring⦄⦄⦄⦄)) (λ n1.
+  let s48 = Fin (suc n1) in
+  mul_comm {0} s48 (Fin-coded {n = suc n1}) (NonUnitalNonAssocCommSemiring-to_comm_magma {0} {α = s48} ⦃self = NonUnitalNonAssocCommRing-to_non_unital_non_assoc_comm_semiring {0}
+  {α = s48} ⦃self = NonUnitalCommRing-to_non_unital_non_assoc_comm_ring {0} {α = s48} ⦃self = Fin-inst_non_unital_comm_ring
+  (suc n1) ⦃i1 = Nat-inst_ne_zero_succ n1⦄⦄⦄⦄)) a b) }

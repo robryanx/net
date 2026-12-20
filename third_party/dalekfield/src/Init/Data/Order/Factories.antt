@@ -1,0 +1,32 @@
+from Dalek.Base.Notation use LE
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Core use Antisymm, Refl-mk, Std-Refl, Total
+from Dalek.Init.Data.Order.Classes use IsLinearOrder, IsLinearOrder-mk, IsLinearPreorder, IsLinearPreorder-mk, IsPartialOrder-mk, Std-IsPreorder, Std-IsPreorder-mk
+from Dalek.Init.Prelude use Trans-ˢˢ⁰ˢˢˢ
+from Dalek.Init.SimpLemmas use or_self
+
+abbrev pub IsPreorder-of_le {ℓu} : (α : Type ℓu) → (i1 : LE {ℓu} α) → (le_refl' : Std-Refl {ℓu} {α = α}
+    i1.le) → (le_trans : Trans-ˢˢ⁰ˢˢˢ {0, 0, ℓu, ℓu, ℓu} {α = α} {β = α} {γ = α} (λ a a1. El
+    (i1.le a a1)) (λ a a1. El (i1.le a a1)) i1.le) → Std-IsPreorder {ℓu} α ⦃i1 = i1⦄
+IsPreorder-of_le = λ α. λ i1. λ le_refl'. λ le_trans. Std-IsPreorder-mk {ℓu} {α = α} ⦃i1 = i1⦄ (λ a. record {
+  out = le_refl'.refl a }) (λ a b c a1 a2. record { out = le_trans.trans a b c a1.out a2.out })
+
+abbrev pub inst_refl_of_total {ℓu_1} : (α : Type ℓu_1) (r : α → α → Ω) (i1 : Total {ℓu_1} {α = α}
+    r) → Std-Refl {ℓu_1} {α = α} r
+inst_refl_of_total α r i1 = Refl-mk {ℓu_1} {α = α} {r = r} (λ a. coe 0 1 (i. El (or_self (r a a) i)) (i1.total
+  a a))
+
+abbrev pub IsLinearPreorder-of_le {ℓu} : (α : Type ℓu) → (i1 : LE {ℓu} α) → (le_trans : Trans-ˢˢ⁰ˢˢˢ {0, 0, ℓu, ℓu, ℓu}
+    {α = α} {β = α} {γ = α} (λ a a1. El (i1.le a a1)) (λ a a1. El (i1.le a a1)) i1.le) → (le_total' : Total {ℓu}
+    {α = α} i1.le) → IsLinearPreorder {ℓu} α ⦃i1 = i1⦄
+IsLinearPreorder-of_le = λ α. λ i1. λ le_trans. λ le_total'. IsLinearPreorder-mk {ℓu} {α = α} ⦃i1 = i1⦄
+  ⦃toIsPreorder = IsPreorder-of_le {ℓu} α i1 (inst_refl_of_total {ℓu} α i1.le le_total') le_trans⦄ le_total'.total
+
+abbrev pub IsLinearOrder-of_le {ℓu} : (α : Type ℓu) → (i1 : LE {ℓu} α) → (le_antisymm : Antisymm {ℓu}
+    {α = α} i1.le) → (le_trans : Trans-ˢˢ⁰ˢˢˢ {0, 0, ℓu, ℓu, ℓu} {α = α} {β = α} {γ = α}
+    (λ a a1. El (i1.le a a1)) (λ a a1. El (i1.le a a1)) i1.le) → (le_total' : Total {ℓu} {α = α} i1.le) →
+    IsLinearOrder {ℓu} α ⦃i1 = i1⦄
+IsLinearOrder-of_le = λ α. λ i1. λ le_antisymm. λ le_trans. λ le_total'.
+  let h : IsLinearPreorder {ℓu} α ⦃i1 = i1⦄ = IsLinearPreorder-of_le {ℓu} α i1 le_trans le_total' in IsLinearOrder-mk {ℓu}
+  {α = α} ⦃i1 = i1⦄ ⦃toIsPartialOrder = IsPartialOrder-mk {ℓu} {α = α} ⦃i1 = i1⦄ ⦃toIsPreorder = h.to_is_preorder⦄
+  (λ a b a1 a2. le_antisymm.antisymm a b a1.out a2.out)⦄ h.le_total

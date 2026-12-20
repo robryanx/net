@@ -1,0 +1,321 @@
+from Dalek.Base.Explicit use Eqᵖ, Iffᵖ, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from Dalek.Base.Iter use Coded
+from Dalek.Base.Lemmas use Eq-symm, Iff-rfl
+from Dalek.Base.Logic use Allᵖ
+from Dalek.Base.Primitives use propext
+from Dalek.Base.Prop use El, Ω
+from Dalek.Init.Data.Function use Injective, Injective-eq_iff, Injective-eq_iff'
+from Dalek.Mathlib.Algebra.Group.Defs use AddGroup, AddGroup-to_subtraction_monoid, add-neg_cancel_left, add-neg_cancel_right, add-sub_cancel_right, neg-add_cancel_left, neg-add_cancel_right, sub_self
+from Dalek.Mathlib.Algebra.Group.DivInvMonoid use InvolutiveNeg, SubNegMonoid, SubNegZeroMonoid, SubNegZeroMonoid-to_neg_zero_class, SubtractionCommMonoid, SubtractionCommMonoid-to_add_comm_monoid, SubtractionMonoid, SubtractionMonoid-to_involutive_neg, neg-add_rev, neg-eq_of_add-eq-zero_right, neg-neg, neg-zero, sub-eq-add-neg, zero-sub
+from Dalek.Mathlib.Algebra.Group.Monoid use AddCommMonoid-to_add_comm_semigroup, AddMonoid, AddMonoid-to_add_semigroup
+from Dalek.Mathlib.Algebra.Group.Semigroup use AddCommSemigroup, AddCommSemigroup-to_add_comm_magma, AddSemigroup, CommSemigroup, CommSemigroup-to_comm_magma, Semigroup, add_assoc, add_comm, mul_assoc, mul_comm
+from Dalek.Mathlib.Logic.Function.Basic use Involutive, Involutive-injective
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub neg_involutive {ℓu_3} : (G : Type ℓu_3) → (cG : Coded {ℓu_3} G) → (i1 : InvolutiveNeg {ℓu_3}
+    G) →
+    let s1 : G → G = i1.to_neg.neg in
+    Involutive {ℓu_3} {α = G} s1
+neg_involutive = λ G. λ cG. λ i1.
+  let s1 : G → G = i1.to_neg.neg in
+  record { out = ∀ᵖ_intro {ℓu_3} G (λ a. Eqᵖ {ℓu_3} G (s1 (s1 a)) a) (λ a. ≡ᵖ_intro {ℓu_3} G (s1
+  (s1 a)) a (neg-neg {ℓu_3} G cG i1 a)) }
+
+abbrev pub neg_injective {ℓu_3} : (G : Type ℓu_3) (cG : Coded {ℓu_3} G) (i1 : InvolutiveNeg {ℓu_3} G) →
+    Injective {ℓu_3, ℓu_3} {α = G} {β = G} i1.to_neg.neg
+neg_injective G cG i1 = Involutive-injective {ℓu_3} G cG i1.to_neg.neg (neg_involutive {ℓu_3} G cG i1)
+
+abbrev pub neg_inj {ℓu_3} : (G : Type ℓu_3) → (cG : Coded {ℓu_3} G) → (i1 : InvolutiveNeg {ℓu_3} G) →
+    let s1 : G → G = i1.to_neg.neg in
+    (a : G) → (b : G) → ◌↔◌ {ℓu_3, ℓu_3} (◌≡◌ {ℓu_3} {A = G} (s1 a) (s1 b)) (◌≡◌ {ℓu_3}
+    {A = G} a b)
+neg_inj = λ G. λ cG. λ i1.
+  let s1 : G → G = i1.to_neg.neg in
+  λ a. λ b. Injective-eq_iff {ℓu_3, ℓu_3} G cG G s1 (neg_injective {ℓu_3} G cG i1) a b
+
+abbrev pub neg-sub {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : SubtractionMonoid {ℓu_1}
+    α) →
+    let s1 : SubNegMonoid {ℓu_1} α = i1.to_sub_neg_monoid in
+    let s2 : α → α = s1.to_neg.neg in
+    let s3 : α → α → α = s1.to_sub.sub in
+    (a : α) → (b : α) →
+    let s4 : α = s2 (s3 a b) in
+    ◌≡◌ {ℓu_1} {A = α} s4 (s3 b a)
+neg-sub = λ α. λ cα. λ i1.
+  let s1 : SubNegMonoid {ℓu_1} α = i1.to_sub_neg_monoid in
+  let s2 : α → α = s1.to_neg.neg in
+  let s3 : α → α → α = s1.to_sub.sub in
+  λ a. λ b.
+  let s4 : α = s2 (s3 a b) in
+  let s5 : α → α → α = s1.to_add_monoid.to_add.add in
+  let s6 : α = s2 a in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} s4 (s5 (neg-neg {ℓu_1} α
+  cα (SubtractionMonoid-to_involutive_neg {ℓu_1} {G = α} ⦃self = i1⦄) b i2) s6)) (coe 0 1 (i2. ◌≡◌ {ℓu_1}
+  {A = α} s4 (neg-add_rev {ℓu_1} α cα i1 a (s2 b) i2)) (λ i2. s2 (sub-eq-add-neg {ℓu_1} α cα s1 a b i2))))
+  i) (sub-eq-add-neg {ℓu_1} α cα s1 b a i)) (λ _. s5 b s6)
+
+abbrev pub SubtractionMonoid-to_sub_neg_zero_monoid-proof_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1}
+    α) → (i1 : SubtractionMonoid {ℓu_1} α) →
+    let s1 : SubNegMonoid {ℓu_1} α = i1.to_sub_neg_monoid in
+    let s2 : α → α = s1.to_neg.neg in
+    let s3 : α = s1.to_add_monoid.to_zero.zero in
+    ◌≡◌ {ℓu_1} {A = α} (s2 s3) s3
+SubtractionMonoid-to_sub_neg_zero_monoid-proof_1 = λ α. λ cα. λ i1.
+  let s1 : SubNegMonoid {ℓu_1} α = i1.to_sub_neg_monoid in
+  let s2 : α → α = s1.to_neg.neg in
+  let s3 : α = s1.to_add_monoid.to_zero.zero in
+  let s4 = zero-sub {ℓu_1} α cα s1 in
+  let s5 : α = s1.to_sub.sub s3 s3 in
+  let s6 : α = s2 s5 in
+  coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} (s4 s3 i) ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} s6 (neg-neg {ℓu_1}
+  α cα (SubtractionMonoid-to_involutive_neg {ℓu_1} {G = α} ⦃self = i1⦄) s3 i2)) (λ i2. s2 (s4 s3 i2)))
+  i)) (Eq-symm {ℓu_1} {α = α} {a = s6} {b = s5} (neg-sub {ℓu_1} α cα i1 s3 s3))
+
+abbrev pub SubtractionMonoid-to_sub_neg_zero_monoid {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄
+    ⦃i1 : SubtractionMonoid {ℓu_1} α⦄ → SubNegZeroMonoid {ℓu_1} α
+SubtractionMonoid-to_sub_neg_zero_monoid {α} ⦃cα⦄ ⦃i1⦄ =
+  let s1 : SubNegMonoid {ℓu_1} α = i1.to_sub_neg_monoid in
+  let s2 : α = s1.to_add_monoid.to_zero.zero in
+  record { to_sub_neg_monoid = s1; neg_zero = ≡ᵖ_intro {ℓu_1} α (s1.to_neg.neg s2) s2 (SubtractionMonoid-to_sub_neg_zero_monoid-proof_1 {ℓu_1}
+  α cα i1) }
+
+abbrev pub neg-eq-zero {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : SubtractionMonoid {ℓu_1}
+    α) →
+    let s1 : α → α = i1.to_sub_neg_monoid.to_neg.neg in
+    let s2 : α = i1.to_sub_neg_monoid.to_add_monoid.to_zero.zero in
+    (a : α) → ◌↔◌ {ℓu_1, ℓu_1} (◌≡◌ {ℓu_1} {A = α} (s1 a) s2) (◌≡◌ {ℓu_1} {A = α}
+    a s2)
+neg-eq-zero = λ α. λ cα. λ i1.
+  let s1 : α → α = i1.to_sub_neg_monoid.to_neg.neg in
+  let s2 : α = i1.to_sub_neg_monoid.to_add_monoid.to_zero.zero in
+  λ a. Injective-eq_iff' {ℓu_1, ℓu_1} α cα α s1 (neg_injective {ℓu_1} α cα (SubtractionMonoid-to_involutive_neg {ℓu_1}
+  {G = α} ⦃self = i1⦄)) a s2 s2 (neg-zero {ℓu_1} α cα (SubNegZeroMonoid-to_neg_zero_class {ℓu_1} {G = α}
+  ⦃self = SubtractionMonoid-to_sub_neg_zero_monoid {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄⦄))
+
+abbrev pub eq_of_sub-eq-zero {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : SubtractionMonoid {ℓu_1}
+    α) →
+    let s1 : SubNegMonoid {ℓu_1} α = i1.to_sub_neg_monoid in
+    let s2 : α = s1.to_add_monoid.to_zero.zero in
+    (a : α) → (b : α) → (h : ◌≡◌ {ℓu_1} {A = α} (s1.to_sub.sub a b) s2) → ◌≡◌ {ℓu_1} {A = α}
+    a b
+eq_of_sub-eq-zero = λ α. λ cα. λ i1.
+  let s1 : SubNegMonoid {ℓu_1} α = i1.to_sub_neg_monoid in
+  let s2 : α = s1.to_add_monoid.to_zero.zero in
+  λ a. λ b. λ h.
+  let s3 : α → α = s1.to_neg.neg in
+  let s4 : α = s3 a in
+  let s5 : α = s3 b in
+  ≡ᵖ_elim {ℓu_1} α cα a b (∀ᵖ_elim {0} (El (Eqᵖ {ℓu_1} α s4 s5)) (λ _. Eqᵖ {ℓu_1} α a b)
+  (∀ᵖ_elim {ℓu_1} α (λ b1. Allᵖ {0} (El (Eqᵖ {ℓu_1} α s4 (s3 b1))) (λ _. Eqᵖ {ℓu_1} α a b1))
+  (∀ᵖ_elim {ℓu_1} α (λ a1. Allᵖ {ℓu_1} α (λ b1. Allᵖ {0} (El (Eqᵖ {ℓu_1} α (s3 a1) (s3 b1)))
+  (λ _. Eqᵖ {ℓu_1} α a1 b1))) (neg_injective {ℓu_1} α cα (SubtractionMonoid-to_involutive_neg {ℓu_1}
+  {G = α} ⦃self = i1⦄)).out a) b) (≡ᵖ_intro {ℓu_1} α s4 s5 (neg-eq_of_add-eq-zero_right {ℓu_1} α
+  cα i1 a s5 (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} (sub-eq-add-neg {ℓu_1} α cα s1 a b i) s2) h))))
+
+abbrev pub eq-neg-add_iff_add-eq {ℓu_3} : (G : Type ℓu_3) → (cG : Coded {ℓu_3} G) → (i1 : AddGroup {ℓu_3}
+    G) →
+    let s1 : G → G → G = i1.to_sub_neg_monoid.to_add_monoid.to_add.add in
+    (a : G) → (b : G) →
+    let s2 : G = i1.to_sub_neg_monoid.to_neg.neg b in
+    (c : G) → ◌↔◌ {ℓu_3, ℓu_3} (◌≡◌ {ℓu_3} {A = G} a (s1 s2 c)) (◌≡◌ {ℓu_3} {A = G}
+    (s1 b a) c)
+eq-neg-add_iff_add-eq = λ G. λ cG. λ i1.
+  let s1 : G → G → G = i1.to_sub_neg_monoid.to_add_monoid.to_add.add in
+  λ a. λ b.
+  let s2 : G = i1.to_sub_neg_monoid.to_neg.neg b in
+  λ c. (λ h. coe 1 0 (i. ◌≡◌ {ℓu_3} {A = G} (s1 b (h i)) c) (add-neg_cancel_left {ℓu_3} G cG i1 b c),
+  λ h. coe 0 1 (i. ◌≡◌ {ℓu_3} {A = G} a (s1 s2 (h i))) (coe 1 0 (i. ◌≡◌ {ℓu_3} {A = G} a (neg-add_cancel_left {ℓu_3}
+  G cG i1 b a i)) (λ _. a)))
+
+abbrev pub neg_inj-simp_1 {ℓu_3} : (G : Type ℓu_3) → (cG : Coded {ℓu_3} G) → (i1 : InvolutiveNeg {ℓu_3}
+    G) → (a : G) →
+    let s1 : G = i1.to_neg.neg a in
+    (b : G) →
+    let s2 : G = i1.to_neg.neg b in
+    let s3 : Ω = Eqᵖ {ℓu_3} G s1 s2 in
+    let s4 : Ω = Eqᵖ {ℓu_3} G a b in
+    ◌≡◌ {0} {A = Ω} s3 s4
+neg_inj-simp_1 = λ G. λ cG. λ i1. λ a.
+  let s1 : G = i1.to_neg.neg a in
+  λ b.
+  let s2 : G = i1.to_neg.neg b in
+  let s3 : Ω = Eqᵖ {ℓu_3} G s1 s2 in
+  let s4 : Ω = Eqᵖ {ℓu_3} G a b in
+  let s5 : ◌↔◌ {ℓu_3, ℓu_3} (◌≡◌ {ℓu_3} {A = G} s1 s2) (◌≡◌ {ℓu_3} {A = G} a b) = neg_inj {ℓu_3}
+  G cG i1 a b in
+  propext {a = s3} {b = s4} (λ x. ≡ᵖ_intro {ℓu_3} G a b (s5.0 (≡ᵖ_elim {ℓu_3} G cG s1 s2 x)), λ x. ≡ᵖ_intro {ℓu_3}
+  G s1 s2 (s5.1 (≡ᵖ_elim {ℓu_3} G cG a b x)))
+
+abbrev pub add-neg-eq_iff_eq-add {ℓu_3} : (G : Type ℓu_3) → (cG : Coded {ℓu_3} G) → (i1 : AddGroup {ℓu_3}
+    G) →
+    let s1 : G → G → G = i1.to_sub_neg_monoid.to_add_monoid.to_add.add in
+    (a : G) → (b : G) →
+    let s2 : G = i1.to_sub_neg_monoid.to_neg.neg b in
+    (c : G) → ◌↔◌ {ℓu_3, ℓu_3} (◌≡◌ {ℓu_3} {A = G} (s1 a s2) c) (◌≡◌ {ℓu_3} {A = G}
+    a (s1 c b))
+add-neg-eq_iff_eq-add = λ G. λ cG. λ i1.
+  let s1 : G → G → G = i1.to_sub_neg_monoid.to_add_monoid.to_add.add in
+  λ a. λ b.
+  let s2 : G = i1.to_sub_neg_monoid.to_neg.neg b in
+  λ c. (λ h. coe 0 1 (i. ◌≡◌ {ℓu_3} {A = G} a (s1 (h i) b)) (coe 1 0 (i. ◌≡◌ {ℓu_3} {A = G} a
+  (neg-add_cancel_right {ℓu_3} G cG i1 a b i)) (λ _. a)), λ h. coe 1 0 (i. ◌≡◌ {ℓu_3} {A = G} (s1 (h
+  i) s2) c) (add-neg_cancel_right {ℓu_3} G cG i1 c b))
+
+abbrev pub sub-eq_iff_eq-add {ℓu_3} : (G : Type ℓu_3) → (cG : Coded {ℓu_3} G) → (i1 : AddGroup {ℓu_3}
+    G) →
+    let s1 : SubNegMonoid {ℓu_3} G = i1.to_sub_neg_monoid in
+    let s2 : G → G → G = s1.to_add_monoid.to_add.add in
+    (a : G) → (b : G) → (c : G) →
+    let s3 : G = s2 c b in
+    let s4 = ◌≡◌ {ℓu_3} {A = G} a s3 in
+    ◌↔◌ {ℓu_3, ℓu_3} (◌≡◌ {ℓu_3} {A = G} (s1.to_sub.sub a b) c) s4
+sub-eq_iff_eq-add = λ G. λ cG. λ i1.
+  let s1 : SubNegMonoid {ℓu_3} G = i1.to_sub_neg_monoid in
+  let s2 : G → G → G = s1.to_add_monoid.to_add.add in
+  λ a. λ b. λ c.
+  let s3 : G = s2 c b in
+  let s4 = ◌≡◌ {ℓu_3} {A = G} a s3 in
+  let s5 : G = s2 a (s1.to_neg.neg b) in
+  let s6 : Ω = Eqᵖ {ℓu_3} G s5 c in
+  let s7 : Ω = Eqᵖ {ℓu_3} G a s3 in
+  let s8 : ◌↔◌ {ℓu_3, ℓu_3} (◌≡◌ {ℓu_3} {A = G} s5 c) s4 = add-neg-eq_iff_eq-add {ℓu_3} G cG
+  i1 a b c in
+  let s9 = coe 1 0 (i. El (Iffᵖ (propext {a = s6} {b = s7} (λ x. ≡ᵖ_intro {ℓu_3} G a s3 (s8.0 (≡ᵖ_elim {ℓu_3}
+  G cG s5 c x)), λ x. ≡ᵖ_intro {ℓu_3} G s5 c (s8.1 (≡ᵖ_elim {ℓu_3} G cG a s3 x))) i) s7)) (↔ᵖ_intro
+  s7 s7 (Iff-rfl {a = s7}).0 (Iff-rfl {a = s7}).1) in
+  coe 1 0 (i. ◌↔◌ {ℓu_3, ℓu_3} (◌≡◌ {ℓu_3} {A = G} (sub-eq-add-neg {ℓu_3} G cG s1 a b i) c)
+  s4) (λ x. ≡ᵖ_elim {ℓu_3} G cG a s3 (↔ᵖ_mp s6 s7 s9 (≡ᵖ_intro {ℓu_3} G s5 c x)), λ x. ≡ᵖ_elim {ℓu_3}
+  G cG s5 c (↔ᵖ_mpr s6 s7 s9 (≡ᵖ_intro {ℓu_3} G a s3 x)))
+
+abbrev pub add_left_comm {ℓu_3} : (G : Type ℓu_3) → (cG : Coded {ℓu_3} G) → (i1 : AddCommSemigroup {ℓu_3}
+    G) →
+    let s1 : AddSemigroup {ℓu_3} G = i1.to_add_semigroup in
+    let s2 : G → G → G = s1.to_add.add in
+    (a : G) → (b : G) → (c : G) →
+    let s3 : G = s2 b (s2 a c) in
+    ◌≡◌ {ℓu_3} {A = G} (s2 a (s2 b c)) s3
+add_left_comm = λ G. λ cG. λ i1.
+  let s1 : AddSemigroup {ℓu_3} G = i1.to_add_semigroup in
+  let s2 : G → G → G = s1.to_add.add in
+  λ a. λ b. λ c.
+  let s3 : G = s2 b (s2 a c) in
+  coe 0 1 (i. ◌≡◌ {ℓu_3} {A = G} (add_assoc {ℓu_3} G cG s1 a b c i) s3) (coe 1 0 (i. ◌≡◌ {ℓu_3}
+  {A = G} (s2 (add_comm {ℓu_3} G cG (AddCommSemigroup-to_add_comm_magma {ℓu_3} {G = G} ⦃self = i1⦄) a b
+  i) c) s3) (add_assoc {ℓu_3} G cG s1 b a c))
+
+abbrev pub eq-sub_of_add-eq {ℓu_3} : (G : Type ℓu_3) → (cG : Coded {ℓu_3} G) → (i1 : AddGroup {ℓu_3}
+    G) →
+    let s1 : G → G → G = i1.to_sub_neg_monoid.to_sub.sub in
+    (a : G) → (b : G) → (c : G) →
+    let s2 : G = i1.to_sub_neg_monoid.to_add_monoid.to_add.add a c in
+    let s3 : G = s1 b c in
+    (h : ◌≡◌ {ℓu_3} {A = G} s2 b) → ◌≡◌ {ℓu_3} {A = G} a s3
+eq-sub_of_add-eq = λ G. λ cG. λ i1.
+  let s1 : G → G → G = i1.to_sub_neg_monoid.to_sub.sub in
+  λ a. λ b. λ c.
+  let s2 : G = i1.to_sub_neg_monoid.to_add_monoid.to_add.add a c in
+  let s3 : G = s1 b c in
+  λ h. coe 1 0 (i. ◌≡◌ {ℓu_3} {A = G} a ((coe 0 1 (i2. ◌≡◌ {ℓu_3} {A = G} s3 (add-sub_cancel_right {ℓu_3}
+  G cG i1 a c i2)) (λ i2. s1 (Eq-symm {ℓu_3} {α = G} {a = s2} {b = b} h i2) c)) i)) (λ _. a)
+
+abbrev pub add-sub-add_comm {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : SubtractionCommMonoid {ℓu_1}
+    α) →
+    let s1 : SubtractionMonoid {ℓu_1} α = i1.to_subtraction_monoid in
+    let s2 : SubNegMonoid {ℓu_1} α = s1.to_sub_neg_monoid in
+    let s3 : α → α → α = s2.to_sub.sub in
+    let s4 : AddMonoid {ℓu_1} α = s2.to_add_monoid in
+    let s5 : α → α → α = s4.to_add.add in
+    (a : α) → (b : α) →
+    let s6 : α = s5 a b in
+    (c : α) → (d : α) →
+    let s7 : α = s5 c d in
+    let s8 : α = s5 (s3 a c) (s3 b d) in
+    ◌≡◌ {ℓu_1} {A = α} (s3 s6 s7) s8
+add-sub-add_comm = λ α. λ cα. λ i1.
+  let s1 : SubtractionMonoid {ℓu_1} α = i1.to_subtraction_monoid in
+  let s2 : SubNegMonoid {ℓu_1} α = s1.to_sub_neg_monoid in
+  let s3 : α → α → α = s2.to_sub.sub in
+  let s4 : AddMonoid {ℓu_1} α = s2.to_add_monoid in
+  let s5 : α → α → α = s4.to_add.add in
+  λ a. λ b.
+  let s6 : α = s5 a b in
+  λ c. λ d.
+  let s7 : α = s5 c d in
+  let s8 : α = s5 (s3 a c) (s3 b d) in
+  let s9 : α → α = s2.to_neg.neg in
+  let s10 : AddSemigroup {ℓu_1} α = AddMonoid-to_add_semigroup {ℓu_1} {M = α} ⦃self = s4⦄ in
+  let s11 : AddCommSemigroup {ℓu_1} α = AddCommMonoid-to_add_comm_semigroup {ℓu_1} {M = α} ⦃self = SubtractionCommMonoid-to_add_comm_monoid {ℓu_1}
+  {G = α} ⦃self = i1⦄⦄ in
+  let s12 : α = s9 c in
+  let s13 : α = s5 a s12 in
+  let s14 : α = s9 d in
+  let s15 : α = s5 s12 s14 in
+  let s16 : α = s5 a (s5 b s15) in
+  let s17 : α = s9 s7 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 1 0 (i2. ◌≡◌ {ℓu_1} {A = α} (sub-eq-add-neg {ℓu_1} α
+  cα s2 s6 s7 i2) s16) (coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} (s5 s6 s17) (add_assoc {ℓu_1} α cα s10 a b
+  s15 i2)) (λ i2. s5 s6 ((coe 0 1 (i3. ◌≡◌ {ℓu_1} {A = α} s17 (add_comm {ℓu_1} α cα (AddCommSemigroup-to_add_comm_magma {ℓu_1}
+  {G = α} ⦃self = s11⦄) s14 s12 i3)) (neg-add_rev {ℓu_1} α cα s1 c d)) i2)))) i) ((coe 1 0 (i2. ◌≡◌ {ℓu_1}
+  {A = α} ((coe 0 1 (i3. ◌≡◌ {ℓu_1} {A = α} s8 (add_left_comm {ℓu_1} α cα s11 s13 b s14 i3)) (λ i3. s5
+  (sub-eq-add-neg {ℓu_1} α cα s2 a c i3) (sub-eq-add-neg {ℓu_1} α cα s2 b d i3))) i2) s16) (coe 0 1 (i2. ◌≡◌ {ℓu_1}
+  {A = α} (s5 b (s5 s13 s14)) (add_left_comm {ℓu_1} α cα s11 b a s15 i2)) (λ i2. s5 b (add_assoc {ℓu_1}
+  α cα s10 a s12 s14 i2)))) i)) (λ _. s16)
+
+abbrev pub sub-eq-zero {ℓu_3} : (G : Type ℓu_3) → (cG : Coded {ℓu_3} G) → (i1 : AddGroup {ℓu_3} G) →
+    let s1 : G → G → G = i1.to_sub_neg_monoid.to_sub.sub in
+    let s2 : G = i1.to_sub_neg_monoid.to_add_monoid.to_zero.zero in
+    (a : G) → (b : G) → ◌↔◌ {ℓu_3, ℓu_3} (◌≡◌ {ℓu_3} {A = G} (s1 a b) s2) (◌≡◌ {ℓu_3}
+    {A = G} a b)
+sub-eq-zero = λ G. λ cG. λ i1.
+  let s1 : G → G → G = i1.to_sub_neg_monoid.to_sub.sub in
+  let s2 : G = i1.to_sub_neg_monoid.to_add_monoid.to_zero.zero in
+  λ a. λ b. (eq_of_sub-eq-zero {ℓu_3} G cG (AddGroup-to_subtraction_monoid {ℓu_3} {G = G} ⦃cG = cG⦄ ⦃i1 = i1⦄)
+  a b, λ h. coe 1 0 (i. ◌≡◌ {ℓu_3} {A = G} (s1 (h i) b) s2) (sub_self {ℓu_3} G cG i1 b))
+
+abbrev pub add-add-add_comm {ℓu_3} : (G : Type ℓu_3) → (cG : Coded {ℓu_3} G) → (i1 : AddCommSemigroup {ℓu_3}
+    G) →
+    let s1 : AddSemigroup {ℓu_3} G = i1.to_add_semigroup in
+    let s2 : G → G → G = s1.to_add.add in
+    (a : G) → (b : G) →
+    let s3 : G = s2 a b in
+    (c : G) →
+    let s4 : G = s2 a c in
+    (d : G) →
+    let s5 : G = s2 c d in
+    let s6 : G = s2 b d in
+    ◌≡◌ {ℓu_3} {A = G} (s2 s3 s5) (s2 s4 s6)
+add-add-add_comm = λ G. λ cG. λ i1.
+  let s1 : AddSemigroup {ℓu_3} G = i1.to_add_semigroup in
+  let s2 : G → G → G = s1.to_add.add in
+  λ a. λ b.
+  let s3 : G = s2 a b in
+  λ c.
+  let s4 : G = s2 a c in
+  λ d.
+  let s5 : G = s2 c d in
+  let s6 : G = s2 b d in
+  let s7 : G = s2 a (s2 b s5) in
+  let s8 : G = s2 c (s2 s3 d) in
+  coe 1 0 (i. ◌≡◌ {ℓu_3} {A = G} ((coe 1 0 (i2. ◌≡◌ {ℓu_3} {A = G} (add_left_comm {ℓu_3} G cG
+  i1 s3 c d i2) s7) (coe 0 1 (i2. ◌≡◌ {ℓu_3} {A = G} s8 (s2 a (add_left_comm {ℓu_3} G cG i1 c b d i2)))
+  (coe 0 1 (i2. ◌≡◌ {ℓu_3} {A = G} s8 (add_left_comm {ℓu_3} G cG i1 c a s6 i2)) (λ i2. s2 c (add_assoc {ℓu_3}
+  G cG s1 a b d i2))))) i) ((coe 1 0 (i2. ◌≡◌ {ℓu_3} {A = G} (add_left_comm {ℓu_3} G cG i1 s4 b d i2)
+  s7) (coe 0 1 (i2. ◌≡◌ {ℓu_3} {A = G} (s2 b (s2 s4 d)) (add_left_comm {ℓu_3} G cG i1 b a s5 i2)) (λ i2. s2
+  b (add_assoc {ℓu_3} G cG s1 a c d i2)))) i)) (λ _. s7)
+
+abbrev pub mul_left_comm {ℓu_3} : (G : Type ℓu_3) → (cG : Coded {ℓu_3} G) → (i1 : CommSemigroup {ℓu_3}
+    G) →
+    let s1 : Semigroup {ℓu_3} G = i1.to_semigroup in
+    let s2 : G → G → G = s1.to_mul.mul in
+    (a : G) → (b : G) → (c : G) →
+    let s3 : G = s2 b (s2 a c) in
+    ◌≡◌ {ℓu_3} {A = G} (s2 a (s2 b c)) s3
+mul_left_comm = λ G. λ cG. λ i1.
+  let s1 : Semigroup {ℓu_3} G = i1.to_semigroup in
+  let s2 : G → G → G = s1.to_mul.mul in
+  λ a. λ b. λ c.
+  let s3 : G = s2 b (s2 a c) in
+  coe 0 1 (i. ◌≡◌ {ℓu_3} {A = G} (mul_assoc {ℓu_3} G cG s1 a b c i) s3) (coe 1 0 (i. ◌≡◌ {ℓu_3}
+  {A = G} (s2 (mul_comm {ℓu_3} G cG (CommSemigroup-to_comm_magma {ℓu_3} {G = G} ⦃self = i1⦄) a b i) c) s3)
+  (mul_assoc {ℓu_3} G cG s1 b a c))
