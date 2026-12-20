@@ -2,6 +2,7 @@
 !.bazelrc
 !.bazelversion
 !MODULE.bazel
+!BUILD.bazel
 !cli/
 !cli/**
 !crates/
