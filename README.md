@@ -61,7 +61,7 @@ Two levels:
 | 3 | Chunked body decoding, as an incremental (sans-IO) decoder that never reads past the terminator | RFC 9112 §7.1 | proved: exact steps, any buffering, never past the terminator; used by `http` |
 | 4 | Message body length: Content-Length versus Transfer-Encoding | RFC 9112 §6.3, RFC 9110 §§5.3, 5.6.1, 8.6 | proved: exact rules, Transfer-Encoding overrides Content-Length; used by `http` |
 | 5 | Status line and header-field parsing | RFC 9112 §§2.2, 4, 5, RFC 9110 §5.1 | proved: exact parsing and case-insensitive names; used by `http` |
-| 6 | `remove_dot_segments` and relative URL resolution | RFC 3986 §5.2, Appendix B | proved: dot segments step for step as the RFC's loop; resolution as §5.2.2–5.3; used by `url` |
+| 6 | `remove_dot_segments` and relative URL resolution | RFC 3986 §5.2, Appendix B | proved: dot segments step for step as the RFC's loop; resolution as §5.2.2–5.3; host and port (§3.2); used by `url` |
 | 7 | IO claim: what `net` writes out is exactly the decoded body | Rattle's `io` clauses | stretch |
 
 ### Chunk-size proof
@@ -211,9 +211,24 @@ It is also tested against all of the RFC's §5.4 examples that apply to
 HTTP. Being strict, `http:g` is a reference with a scheme and no host, so
 it is an error rather than the path `g`.
 
-Not covered: `Url::parse` itself (scheme, host, port, IPv6 literals and
-the refusal of `user@host`), which decides where net connects. It is the
-next thing to prove.
+### Authority proof
+
+[`wire::authority::parse`](crates/wire/src/authority.rt) decides where net
+connects: the host and port of a URL's authority. [Its spec](crates/wire/specs/Authority.antt)
+is RFC 3986 §3.2 as net narrows it:
+
+- any `@` is an error (**no_userinfo**), so `http://good.com@evil.com/`
+  can't look like one host and connect to another;
+- a name is 1 to 253 letters, digits, `-`, `.` and `_`, ending at the
+  first `:`; no percent-encoding;
+- an IPv6 literal is `[`, hex digits, `:` and `.`, then `]`, with nothing
+  after it but an optional port. Zone IDs (`%eth0`) are refused;
+- a port is empty (the scheme's default) or digits with a value from 1 to
+  65535.
+
+`Url::parse` still splits off the scheme and the path in the Rust dialect,
+and lowercases the host. The scheme must be `http` or `https`, and the
+authority ends at the first `/` or `?`, as RFC 3986 Appendix B says.
 
 ## Building
 
