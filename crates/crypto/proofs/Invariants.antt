@@ -3,10 +3,11 @@ mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Rattle.crypto.crate.given use
     sha256-words-given, sha256-schedule-given, sha256-rounds-given, sha256-pad-given,
-    sha256-put-given, hmac-xor_into-given, hmac-block_key-given
+    sha256-put-given, hmac-xor_into-given, hmac-block_key-given, chacha20-xor_bytes-given
 from Rattle.crypto.specs.Sha256 use words, schedule, rounds, k, zeros
 from RattleOwnership.References use RefValue
 from Rattle.crypto.specs.Hmac use xored
+from Rattle.crypto.specs.Chacha20 use xor_bytes
 from Rattle.core.specs.Numbers.Bits use big_endian
 from RattleGenerated.Prelude use List, length, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌++◌, ◌∷◌, ◌≡◌, ◌≤◌
 
@@ -59,3 +60,12 @@ hmac-block_key = record {
 
 abbrev pub hkdf-blocks-size : ℕ → ℕ → RefValue (List ℕ) → RefValue (List ℕ) → RefValue (List ℕ) → ℕ
 hkdf-blocks-size n i prev prk info = n
+
+abbrev pub chacha20-xor_bytes {𝓁} : chacha20-xor_bytes-given {𝓁, _}
+chacha20-xor_bytes = record {
+  bytes = λ now. xor_bytes now.text.now now.stream.now ≡ now.out ++ xor_bytes now.d.now now.k.now;
+  bytes-measure = λ now. length now.d;
+}
+
+abbrev pub chacha20-stream-size : ℕ → RefValue (List ℕ) → ℕ → RefValue (List ℕ) → ℕ
+chacha20-stream-size n key counter nonce = n

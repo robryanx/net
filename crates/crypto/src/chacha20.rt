@@ -1,0 +1,228 @@
+//! ChaCha20 (RFC 8439 §2.1–2.4). Written for net. The shape of its spec
+//! (the quarter round over numbers below 2^32, with xor and a rotate)
+//! follows safdafang/rattle-crypto's `chacha20` crate, which we read as a
+//! guide; no code was copied.
+//!
+//! Every operation is an add, xor or rotate of 32-bit words, with no
+//! branch or lookup that depends on the key or the data, so it runs in the
+//! same time for every key. That is by construction and review, not proof.
+
+use crate::sha256::put;
+
+ghost { use Rattle.crypto.specs.Chacha20 as spec };
+
+/// A row of the state.
+pub type Row = (u32, u32, u32, u32);
+
+/// The 16 words of a ChaCha state, as four rows of four (§2.3's matrix).
+pub type State = (Row, Row, Row, Row);
+
+#[total]
+fn add(a: u32, b: u32) -> u32
+    ensures { result ≡ spec.add a b }
+{
+    ((a as u64 + b as u64) % 4294967296) as u32
+}
+
+#[total]
+fn rotl(x: u32, n: u32) -> u32
+    ensures { result ≡ spec.rotl x n }
+{
+    x.rotate_left(n)
+}
+
+/// §2.1: the quarter round.
+#[total]
+fn qr(a: u32, b: u32, c: u32, d: u32) -> (u32, u32, u32, u32)
+    ensures { result ≡ spec.qr a b c d }
+{
+    let a = add(a, b);
+    let d = rotl(d ^ a, 16);
+    let c = add(c, d);
+    let b = rotl(b ^ c, 12);
+    let a = add(a, b);
+    let d = rotl(d ^ a, 8);
+    let c = add(c, d);
+    let b = rotl(b ^ c, 7);
+    (a, b, c, d)
+}
+
+// §2.3: the column rounds q0 to q3, then the diagonal rounds q4 to q7.
+
+#[total]
+fn q0(s: State) -> State
+    ensures { result ≡ spec.q0 s }
+{
+    let q = qr(s.0.0, s.1.0, s.2.0, s.3.0);
+    ((q.0, s.0.1, s.0.2, s.0.3), (q.1, s.1.1, s.1.2, s.1.3), (q.2, s.2.1, s.2.2, s.2.3), (q.3, s.3.1, s.3.2, s.3.3))
+}
+
+#[total]
+fn q1(s: State) -> State
+    ensures { result ≡ spec.q1 s }
+{
+    let q = qr(s.0.1, s.1.1, s.2.1, s.3.1);
+    ((s.0.0, q.0, s.0.2, s.0.3), (s.1.0, q.1, s.1.2, s.1.3), (s.2.0, q.2, s.2.2, s.2.3), (s.3.0, q.3, s.3.2, s.3.3))
+}
+
+#[total]
+fn q2(s: State) -> State
+    ensures { result ≡ spec.q2 s }
+{
+    let q = qr(s.0.2, s.1.2, s.2.2, s.3.2);
+    ((s.0.0, s.0.1, q.0, s.0.3), (s.1.0, s.1.1, q.1, s.1.3), (s.2.0, s.2.1, q.2, s.2.3), (s.3.0, s.3.1, q.3, s.3.3))
+}
+
+#[total]
+fn q3(s: State) -> State
+    ensures { result ≡ spec.q3 s }
+{
+    let q = qr(s.0.3, s.1.3, s.2.3, s.3.3);
+    ((s.0.0, s.0.1, s.0.2, q.0), (s.1.0, s.1.1, s.1.2, q.1), (s.2.0, s.2.1, s.2.2, q.2), (s.3.0, s.3.1, s.3.2, q.3))
+}
+
+#[total]
+fn q4(s: State) -> State
+    ensures { result ≡ spec.q4 s }
+{
+    let q = qr(s.0.0, s.1.1, s.2.2, s.3.3);
+    ((q.0, s.0.1, s.0.2, s.0.3), (s.1.0, q.1, s.1.2, s.1.3), (s.2.0, s.2.1, q.2, s.2.3), (s.3.0, s.3.1, s.3.2, q.3))
+}
+
+#[total]
+fn q5(s: State) -> State
+    ensures { result ≡ spec.q5 s }
+{
+    let q = qr(s.0.1, s.1.2, s.2.3, s.3.0);
+    ((s.0.0, q.0, s.0.2, s.0.3), (s.1.0, s.1.1, q.1, s.1.3), (s.2.0, s.2.1, s.2.2, q.2), (q.3, s.3.1, s.3.2, s.3.3))
+}
+
+#[total]
+fn q6(s: State) -> State
+    ensures { result ≡ spec.q6 s }
+{
+    let q = qr(s.0.2, s.1.3, s.2.0, s.3.1);
+    ((s.0.0, s.0.1, q.0, s.0.3), (s.1.0, s.1.1, s.1.2, q.1), (q.2, s.2.1, s.2.2, s.2.3), (s.3.0, q.3, s.3.2, s.3.3))
+}
+
+#[total]
+fn q7(s: State) -> State
+    ensures { result ≡ spec.q7 s }
+{
+    let q = qr(s.0.3, s.1.0, s.2.1, s.3.2);
+    ((s.0.0, s.0.1, s.0.2, q.0), (q.1, s.1.1, s.1.2, s.1.3), (s.2.0, q.2, s.2.2, s.2.3), (s.3.0, s.3.1, q.3, s.3.3))
+}
+
+/// §2.3: one column round and one diagonal round.
+#[total]
+fn double(s: State) -> State
+    ensures { result ≡ spec.double s }
+{
+    q7(q6(q5(q4(q3(q2(q1(q0(s))))))))
+}
+
+/// Word `i` of `b`, little-endian (§2.1's "the words are little-endian").
+#[total]
+fn word(b: &[u8], i: usize) -> u32
+    requires { 4 * i + 4 ≤ length b.now }
+    ensures { result ≡ spec.word b.now i }
+{
+    b[4 * i] as u32 + 256 * b[4 * i + 1] as u32 + 65536 * b[4 * i + 2] as u32 + 16777216 * b[4 * i + 3] as u32
+}
+
+/// §2.3: the constants, the 256-bit key, the block counter and the 96-bit
+/// nonce.
+#[total]
+fn state(key: &[u8], counter: u32, nonce: &[u8]) -> State
+    requires { (length key.now ≡ 32) × (length nonce.now ≡ 12) }
+    ensures { result ≡ spec.state key.now counter nonce.now }
+{
+    ((0x61707865, 0x3320646e, 0x79622d32, 0x6b206574), (word(key, 0), word(key, 1), word(key, 2), word(key, 3)), (word(key, 4), word(key, 5), word(key, 6), word(key, 7)), (counter, word(nonce, 0), word(nonce, 1), word(nonce, 2)))
+}
+
+#[total]
+fn sum(s: State, w: State) -> State
+    ensures { result ≡ spec.sum s w }
+{
+    ((add(s.0.0, w.0.0), add(s.0.1, w.0.1), add(s.0.2, w.0.2), add(s.0.3, w.0.3)), (add(s.1.0, w.1.0), add(s.1.1, w.1.1), add(s.1.2, w.1.2), add(s.1.3, w.1.3)), (add(s.2.0, w.2.0), add(s.2.1, w.2.1), add(s.2.2, w.2.2), add(s.2.3, w.2.3)), (add(s.3.0, w.3.0), add(s.3.1, w.3.1), add(s.3.2, w.3.2), add(s.3.3, w.3.3)))
+}
+
+#[total]
+fn serialize(x: State) -> Vec<u8>
+    ensures { result ≡ spec.serialize x }
+{
+    let mut out = Vec::new();
+    put(&mut out, &x.0.0.to_le_bytes());
+    put(&mut out, &x.0.1.to_le_bytes());
+    put(&mut out, &x.0.2.to_le_bytes());
+    put(&mut out, &x.0.3.to_le_bytes());
+    put(&mut out, &x.1.0.to_le_bytes());
+    put(&mut out, &x.1.1.to_le_bytes());
+    put(&mut out, &x.1.2.to_le_bytes());
+    put(&mut out, &x.1.3.to_le_bytes());
+    put(&mut out, &x.2.0.to_le_bytes());
+    put(&mut out, &x.2.1.to_le_bytes());
+    put(&mut out, &x.2.2.to_le_bytes());
+    put(&mut out, &x.2.3.to_le_bytes());
+    put(&mut out, &x.3.0.to_le_bytes());
+    put(&mut out, &x.3.1.to_le_bytes());
+    put(&mut out, &x.3.2.to_le_bytes());
+    put(&mut out, &x.3.3.to_le_bytes());
+    out
+}
+
+/// §2.3: the block function, 20 rounds then the state added in.
+#[total]
+pub fn block(key: &[u8], counter: u32, nonce: &[u8]) -> Vec<u8>
+    requires { (length key.now ≡ 32) × (length nonce.now ≡ 12) }
+    ensures { result ≡ spec.block key.now counter nonce.now }
+{
+    let s = state(key, counter, nonce);
+    serialize(sum(s, double(double(double(double(double(double(double(double(double(double(s))))))))))))
+}
+
+/// `n` blocks of key stream from `counter`.
+#[total]
+fn stream(n: usize, key: &[u8], counter: u64, nonce: &[u8]) -> Vec<u8>
+    requires { (counter + n ≤ 4294967296) × (length key.now ≡ 32) × (length nonce.now ≡ 12) }
+    ensures { result ≡ spec.stream n key.now counter nonce.now }
+{
+    if n == 0 {
+        return Vec::new();
+    }
+    let mut out = block(key, counter as u32, nonce);
+    let rest = stream(n - 1, key, counter + 1, nonce);
+    put(&mut out, &rest);
+    out
+}
+
+/// Each byte of `text` xor the byte at the same place in `stream`.
+#[total]
+fn xor_bytes(text: &[u8], stream: &[u8]) -> Vec<u8>
+    ensures { result ≡ spec.xor_bytes text.now stream.now }
+{
+    let mut out = Vec::new();
+    let mut d = text;
+    let mut k = stream;
+    'bytes: loop {
+        let Some((&a, dr)) = d.split_first() else { break 'bytes; };
+        let Some((&b, kr)) = k.split_first() else { break 'bytes; };
+        out.push(a ^ b);
+        d = dr;
+        k = kr;
+    }
+    out
+}
+
+/// §2.4: encryption and decryption alike, from block `counter`.
+#[total]
+pub fn chacha20(key: &[u8], counter: u32, nonce: &[u8], text: &[u8]) -> Vec<u8>
+    requires {
+        (length key.now ≡ 32) × (length nonce.now ≡ 12)
+        × (counter + (length text.now + 63) / 64 ≤ 4294967296)
+    }
+    ensures { result ≡ spec.chacha20 key.now counter nonce.now text.now }
+{
+    let ks = stream((text.len() + 63) / 64, key, counter as u64, nonce);
+    xor_bytes(text, &ks)
+}

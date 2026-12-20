@@ -6,6 +6,6 @@ pub mod Hkdf
 
 from std.List use append_assoc, append-nil
 from Rattle.core.specs.Lemmas.Auto use auto
-from Hkdf use blocks-unfold
+from Hkdf use blocks-unfold, stream-unfold
 
-pub ruleset default_tactic = (auto, append_assoc, append-nil, blocks-unfold)
+pub ruleset default_tactic = (auto, append_assoc, append-nil, blocks-unfold, stream-unfold)

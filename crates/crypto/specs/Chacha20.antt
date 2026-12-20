@@ -1,0 +1,98 @@
+from Prim.Native.Nat use bit_xor, suc, zero
+from Rattle.core.specs.Numbers.Bits use little_endian, rotate_left
+from native.List use get_elem?
+from RattleGenerated.Prelude use
+    List, None, Some, [], length, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌++◌, ◌∷◌, ◌≡◌
+
+-- RFC 8439. Words are numbers below 2^32.
+
+abbrev pub Row : Type 0
+Row = ℕ × ℕ × ℕ × ℕ
+
+abbrev pub State : Type 0
+State = Row × Row × Row × Row
+
+abbrev pub add : ℕ → ℕ → ℕ
+add a b = (a + b) % 4294967296
+
+abbrev pub rotl : ℕ → ℕ → ℕ
+rotl x n = rotate_left 32 x n
+
+-- §2.1.
+abbrev pub qr : ℕ → ℕ → ℕ → ℕ → ℕ × ℕ × ℕ × ℕ
+qr a b c d =
+    let a1 = add a b in
+    let d1 = rotl (bit_xor d a1) 16 in
+    let c1 = add c d1 in
+    let b1 = rotl (bit_xor b c1) 12 in
+    let a2 = add a1 b1 in
+    let d2 = rotl (bit_xor d1 a2) 8 in
+    let c2 = add c1 d2 in
+    let b2 = rotl (bit_xor b1 c2) 7 in
+    (a2, b2, c2, d2)
+
+-- §2.3: QUARTERROUND(0, 4, 8, 12), (1, 5, 9, 13), (2, 6, 10, 14),
+-- (3, 7, 11, 15), then (0, 5, 10, 15), (1, 6, 11, 12), (2, 7, 8, 13),
+-- (3, 4, 9, 14).
+abbrev pub q0 : State → State
+q0 s = let q = qr s.0.0 s.1.0 s.2.0 s.3.0 in ((q.0, s.0.1, s.0.2, s.0.3), (q.1, s.1.1, s.1.2, s.1.3), (q.2, s.2.1, s.2.2, s.2.3), (q.3, s.3.1, s.3.2, s.3.3))
+
+abbrev pub q1 : State → State
+q1 s = let q = qr s.0.1 s.1.1 s.2.1 s.3.1 in ((s.0.0, q.0, s.0.2, s.0.3), (s.1.0, q.1, s.1.2, s.1.3), (s.2.0, q.2, s.2.2, s.2.3), (s.3.0, q.3, s.3.2, s.3.3))
+
+abbrev pub q2 : State → State
+q2 s = let q = qr s.0.2 s.1.2 s.2.2 s.3.2 in ((s.0.0, s.0.1, q.0, s.0.3), (s.1.0, s.1.1, q.1, s.1.3), (s.2.0, s.2.1, q.2, s.2.3), (s.3.0, s.3.1, q.3, s.3.3))
+
+abbrev pub q3 : State → State
+q3 s = let q = qr s.0.3 s.1.3 s.2.3 s.3.3 in ((s.0.0, s.0.1, s.0.2, q.0), (s.1.0, s.1.1, s.1.2, q.1), (s.2.0, s.2.1, s.2.2, q.2), (s.3.0, s.3.1, s.3.2, q.3))
+
+abbrev pub q4 : State → State
+q4 s = let q = qr s.0.0 s.1.1 s.2.2 s.3.3 in ((q.0, s.0.1, s.0.2, s.0.3), (s.1.0, q.1, s.1.2, s.1.3), (s.2.0, s.2.1, q.2, s.2.3), (s.3.0, s.3.1, s.3.2, q.3))
+
+abbrev pub q5 : State → State
+q5 s = let q = qr s.0.1 s.1.2 s.2.3 s.3.0 in ((s.0.0, q.0, s.0.2, s.0.3), (s.1.0, s.1.1, q.1, s.1.3), (s.2.0, s.2.1, s.2.2, q.2), (q.3, s.3.1, s.3.2, s.3.3))
+
+abbrev pub q6 : State → State
+q6 s = let q = qr s.0.2 s.1.3 s.2.0 s.3.1 in ((s.0.0, s.0.1, q.0, s.0.3), (s.1.0, s.1.1, s.1.2, q.1), (q.2, s.2.1, s.2.2, s.2.3), (s.3.0, q.3, s.3.2, s.3.3))
+
+abbrev pub q7 : State → State
+q7 s = let q = qr s.0.3 s.1.0 s.2.1 s.3.2 in ((s.0.0, s.0.1, s.0.2, q.0), (q.1, s.1.1, s.1.2, s.1.3), (s.2.0, q.2, s.2.2, s.2.3), (s.3.0, s.3.1, q.3, s.3.3))
+
+abbrev pub double : State → State
+double s = q7 (q6 (q5 (q4 (q3 (q2 (q1 (q0 s)))))))
+
+-- Element i of a list, or 0 past its end.
+abbrev pub at : List ℕ → ℕ → ℕ
+at xs i = elim (get_elem? xs i) [ None ↦ 0 | Some v ↦ v ]
+
+-- §2.1: words are read little-endian.
+abbrev pub word : List ℕ → ℕ → ℕ
+word b i = at b (4 * i) + 256 * at b (4 * i + 1) + 65536 * at b (4 * i + 2) + 16777216 * at b (4 * i + 3)
+
+-- §2.3: "expa" "nd 3" "2-by" "te k", the key, the counter, the nonce.
+abbrev pub state : List ℕ → ℕ → List ℕ → State
+state key counter nonce = ((1634760805, 857760878, 2036477234, 1797285236), (word key 0, word key 1, word key 2, word key 3), (word key 4, word key 5, word key 6, word key 7), (counter, word nonce 0, word nonce 1, word nonce 2))
+
+abbrev pub sum : State → State → State
+sum s w = ((add s.0.0 w.0.0, add s.0.1 w.0.1, add s.0.2 w.0.2, add s.0.3 w.0.3), (add s.1.0 w.1.0, add s.1.1 w.1.1, add s.1.2 w.1.2, add s.1.3 w.1.3), (add s.2.0 w.2.0, add s.2.1 w.2.1, add s.2.2 w.2.2, add s.2.3 w.2.3), (add s.3.0 w.3.0, add s.3.1 w.3.1, add s.3.2 w.3.2, add s.3.3 w.3.3))
+
+abbrev pub serialize : State → List ℕ
+serialize x = little_endian 4 x.0.0 ++ little_endian 4 x.0.1 ++ little_endian 4 x.0.2 ++ little_endian 4 x.0.3 ++ little_endian 4 x.1.0 ++ little_endian 4 x.1.1 ++ little_endian 4 x.1.2 ++ little_endian 4 x.1.3 ++ little_endian 4 x.2.0 ++ little_endian 4 x.2.1 ++ little_endian 4 x.2.2 ++ little_endian 4 x.2.3 ++ little_endian 4 x.3.0 ++ little_endian 4 x.3.1 ++ little_endian 4 x.3.2 ++ little_endian 4 x.3.3
+
+-- §2.3: 20 rounds, 10 times a column and a diagonal round; then the
+-- original state is added in, word by word.
+abbrev pub block : List ℕ → ℕ → List ℕ → List ℕ
+block key counter nonce = serialize (sum (state key counter nonce) (let s = state key counter nonce in double (double (double (double (double (double (double (double (double (double (s))))))))))))
+
+-- §2.4: the key stream is the blocks from the counter on. The counter is
+-- 32 bits, and callers keep it from wrapping (as the code's `requires` says).
+abbrev pub stream : ℕ → List ℕ → ℕ → List ℕ → List ℕ
+stream zero key counter nonce = []
+stream (suc n) key counter nonce = block key counter nonce ++ stream n key (counter + 1) nonce
+
+abbrev pub xor_bytes : List ℕ → List ℕ → List ℕ
+xor_bytes (a ∷ more) (b ∷ bs) = bit_xor a b ∷ xor_bytes more bs
+xor_bytes d k = []
+
+abbrev pub chacha20 : List ℕ → ℕ → List ℕ → List ℕ → List ℕ
+chacha20 key counter nonce text = xor_bytes text (stream ((length text + 63) / 64) key counter nonce)

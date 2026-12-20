@@ -1,3 +1,4 @@
 pub mod Sha256
 pub mod Hmac
 pub mod Hkdf
+pub mod Chacha20

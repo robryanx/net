@@ -3,9 +3,10 @@
 
 from RattleGenerated.Prelude use ThisTarget
 mod Hkdf ⦃this_target : ThisTarget⦄ where
-from Prim.Native.Nat use suc, ℕ, ◌+◌, ◌-◌
+from Prim.Native.Nat use suc, ℕ, ◌%◌, ◌+◌, ◌-◌
 from Rattle.crypto.specs.Hkdf use blocks
 from Rattle.crypto.specs.Hmac use hmac
+from Rattle.crypto.specs.Chacha20 use block, stream
 from RattleGenerated.Prelude use List, [], ◌++◌, ◌∷◌
 from std.Path use ap, sym, ◌≡◌
 
@@ -15,3 +16,10 @@ pub blocks-unfold : (n i : ℕ) (prev prk info : List ℕ) → ¬ (n ≡ 0)
 blocks-unfold n i prev prk info nonzero =
     let more : suc (n - 1) ≡ n = omega nonzero in
     ap (λ (j : ℕ). blocks j i prev prk info) (sym more)
+
+-- The same for ChaCha20's key stream.
+pub stream-unfold : (n : ℕ) (key : List ℕ) (counter : ℕ) (nonce : List ℕ) → ¬ (n ≡ 0)
+    → stream n key counter nonce ≡ block key counter nonce ++ stream (n - 1) key (counter + 1) nonce
+stream-unfold n key counter nonce nonzero =
+    let more : suc (n - 1) ≡ n = omega nonzero in
+    ap (λ (j : ℕ). stream j key counter nonce) (sym more)

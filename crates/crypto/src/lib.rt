@@ -11,6 +11,7 @@
 pub mod sha256;
 pub mod hmac;
 pub mod hkdf;
+pub mod chacha20;
 
 #[cfg(test)]
 mod tests;
