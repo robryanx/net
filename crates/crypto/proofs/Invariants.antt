@@ -1,0 +1,45 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.crypto.crate.given use
+    sha256-words-given, sha256-schedule-given, sha256-rounds-given, sha256-pad-given,
+    sha256-put-given
+from Rattle.crypto.specs.Sha256 use words, schedule, rounds, k, zeros
+from RattleOwnership.References use RefValue
+from Rattle.core.specs.Numbers.Bits use big_endian
+from RattleGenerated.Prelude use List, length, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌++◌, ◌∷◌, ◌≡◌, ◌≤◌
+
+abbrev pub sha256-words {𝓁} : sha256-words-given {𝓁, _}
+sha256-words = record {
+  words = λ now. (words 16 now.block.now ≡ now.out ++ words (16 - now.i) now.r.now)
+      × (length now.out ≡ now.i) × (length now.r.now + 4 * now.i ≡ 64) × (now.i ≤ 16);
+  words-measure = λ now. 16 - now.i;
+}
+
+abbrev pub sha256-schedule {𝓁} : sha256-schedule-given {𝓁, _}
+sha256-schedule = record {
+  extend = λ now. (length now.w ≡ now.t) × (16 ≤ now.t) × (now.t ≤ 64)
+      × (schedule 48 now.args.first ≡ schedule (64 - now.t) now.w);
+  extend-measure = λ now. 64 - now.t;
+}
+
+abbrev pub sha256-rounds {𝓁} : sha256-rounds-given {𝓁, _}
+sha256-rounds = record {
+  rounds = λ now. rounds now.args.start k now.args.w.now ≡ rounds now.s now.ks.now now.ws.now;
+  rounds-measure = λ now. length now.ks;
+}
+
+abbrev pub sha256-pad {𝓁} : sha256-pad-given {𝓁, _}
+sha256-pad = record {
+  zeros = λ now. now.out ++ zeros now.zeros
+      ≡ now.message.now ++ (128 ∷ zeros ((119 - length now.message.now % 64) % 64));
+  zeros-measure = λ now. now.zeros;
+}
+
+abbrev pub sha256-put {𝓁} : sha256-put-given {𝓁, _}
+sha256-put = record {
+  loop-b = λ now. now.out.old ++ now.b-iterator ≡ now.args.out.old ++ now.bytes.now;
+}
+
+abbrev pub sha256-blocks-size : ℕ → (ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) → RefValue (List ℕ) → ℕ
+sha256-blocks-size n h r = n

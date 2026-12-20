@@ -1,0 +1,115 @@
+from Prim.Native.Nat use bit_and, bit_xor, suc, zero
+from Rattle.core.specs.Numbers.Bits use big_endian, rotate_right
+from native.List use get_elem?
+from RattleGenerated.Prelude use
+    List, None, Some, [], drop, length, take, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌++◌, ◌∷◌, ◌≡◌
+
+-- FIPS 180-4. Words are numbers below 2^32.
+
+abbrev pub Words : Type 0
+Words = ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ
+
+-- §3.2: addition modulo 2^32, and ROTR^n.
+abbrev pub add : ℕ → ℕ → ℕ
+add a b = (a + b) % 4294967296
+
+abbrev pub rotr : ℕ → ℕ → ℕ
+rotr x n = rotate_right 32 x n
+
+-- §4.1.2, with ¬x as x xor (2^32 − 1) and SHR^n x as x / 2^n.
+abbrev pub ch : ℕ → ℕ → ℕ → ℕ
+ch x y z = bit_xor (bit_and x y) (bit_and (bit_xor x 4294967295) z)
+
+abbrev pub maj : ℕ → ℕ → ℕ → ℕ
+maj x y z = bit_xor (bit_xor (bit_and x y) (bit_and x z)) (bit_and y z)
+
+abbrev pub big0 : ℕ → ℕ
+big0 x = bit_xor (bit_xor (rotr x 2) (rotr x 13)) (rotr x 22)
+
+abbrev pub big1 : ℕ → ℕ
+big1 x = bit_xor (bit_xor (rotr x 6) (rotr x 11)) (rotr x 25)
+
+abbrev pub small0 : ℕ → ℕ
+small0 x = bit_xor (bit_xor (rotr x 7) (rotr x 18)) (x / 8)
+
+abbrev pub small1 : ℕ → ℕ
+small1 x = bit_xor (bit_xor (rotr x 17) (rotr x 19)) (x / 1024)
+
+-- §4.2.2.
+abbrev pub k : List ℕ
+k = [
+    1116352408, 1899447441, 3049323471, 3921009573, 961987163, 1508970993, 2453635748, 2870763221,
+    3624381080, 310598401, 607225278, 1426881987, 1925078388, 2162078206, 2614888103, 3248222580,
+    3835390401, 4022224774, 264347078, 604807628, 770255983, 1249150122, 1555081692, 1996064986,
+    2554220882, 2821834349, 2952996808, 3210313671, 3336571891, 3584528711, 113926993, 338241895,
+    666307205, 773529912, 1294757372, 1396182291, 1695183700, 1986661051, 2177026350, 2456956037,
+    2730485921, 2820302411, 3259730800, 3345764771, 3516065817, 3600352804, 4094571909, 275423344,
+    430227734, 506948616, 659060556, 883997877, 958139571, 1322822218, 1537002063, 1747873779,
+    1955562222, 2024104815, 2227730452, 2361852424, 2428436474, 2756734187, 3204031479, 3329325298 ]
+
+-- §5.3.3.
+abbrev pub h0 : Words
+h0 = (1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225)
+
+-- §5.1.1: append a 1 bit, then zeros up to 448 bits modulo 512, then the
+-- message's length in bits as a 64-bit big-endian number. (FIPS 180-4
+-- takes messages under 2^64 bits; the length is taken modulo that.)
+abbrev pub zeros : ℕ → List ℕ
+zeros zero = []
+zeros (suc n) = 0 ∷ zeros n
+
+abbrev pub pad : List ℕ → List ℕ
+pad m = m ++ (128 ∷ zeros ((119 - length m % 64) % 64)) ++ big_endian 8 (length m % 2305843009213693952 * 8)
+
+-- Element i of a list, or 0 past its end.
+abbrev pub at : List ℕ → ℕ → ℕ
+at xs i = elim (get_elem? xs i) [ None ↦ 0 | Some v ↦ v ]
+
+-- §5.2.1: n big-endian words from a block's bytes.
+abbrev pub word : List ℕ → ℕ
+word q = ((at q 0 * 256 + at q 1) * 256 + at q 2) * 256 + at q 3
+
+abbrev pub words : ℕ → List ℕ → List ℕ
+words zero r = []
+words (suc n) r = word (take 4 r) ∷ words n (drop 4 r)
+
+-- §6.2.2 step 1: W_t for 16 ≤ t ≤ 63, each from those before it.
+abbrev pub next : List ℕ → ℕ
+next w = add (add (add (small1 (at w (length w - 2))) (at w (length w - 7)))
+    (small0 (at w (length w - 15)))) (at w (length w - 16))
+
+abbrev pub schedule : ℕ → List ℕ → List ℕ
+schedule zero w = w
+schedule (suc n) w = schedule n (w ++ [ next w ])
+
+-- §6.2.2 steps 2 and 3: a to h start as the hash value, then each round.
+abbrev pub round : Words → ℕ → ℕ → Words
+round s kt wt =
+    (add (add (add (add (add s.7 (big1 s.4)) (ch s.4 s.5 s.6)) kt) wt) (add (big0 s.0) (maj s.0 s.1 s.2)),
+     s.0, s.1, s.2,
+     add s.3 (add (add (add (add s.7 (big1 s.4)) (ch s.4 s.5 s.6)) kt) wt),
+     s.4, s.5, s.6)
+
+abbrev pub rounds : Words → List ℕ → List ℕ → Words
+rounds s (kt ∷ ks) (wt ∷ ws) = rounds (round s kt wt) ks ws
+rounds s ks ws = s
+
+-- §6.2.2 step 4.
+abbrev pub sum : Words → Words → Words
+sum h s = (add h.0 s.0, add h.1 s.1, add h.2 s.2, add h.3 s.3, add h.4 s.4, add h.5 s.5, add h.6 s.6, add h.7 s.7)
+
+abbrev pub compress : Words → List ℕ → Words
+compress h block = sum h (rounds h k (schedule 48 (words 16 block)))
+
+-- §6.2.2, block after block.
+abbrev pub blocks : ℕ → Words → List ℕ → Words
+blocks zero h r = h
+blocks (suc n) h r = blocks n (compress h (take 64 r)) (drop 64 r)
+
+-- §6.2.2's end: H_0 to H_7, each as four big-endian bytes.
+abbrev pub digest : Words → List ℕ
+digest h = big_endian 4 h.0 ++ big_endian 4 h.1 ++ big_endian 4 h.2 ++ big_endian 4 h.3
+    ++ big_endian 4 h.4 ++ big_endian 4 h.5 ++ big_endian 4 h.6 ++ big_endian 4 h.7
+
+abbrev pub sha256 : List ℕ → List ℕ
+sha256 m = digest (blocks (length (pad m) / 64) h0 (pad m))

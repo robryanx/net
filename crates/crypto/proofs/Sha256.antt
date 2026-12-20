@@ -1,0 +1,31 @@
+-- compress: the code passes the schedule to `rounds` as a slice of the
+-- Vec, so its result is the spec's through four equalities in a row.
+
+from RattleGenerated.Prelude use ThisTarget
+mod Sha256 {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattle.crypto.crate.needs {𝓁} as needs
+from Rattle.crypto.specs.Sha256 use Words, blocks, compress, k, rounds, schedule, sum
+from Prim.Native.Nat use suc, ◌-◌
+from RattleGenerated.Prelude use List, ℕ
+from std.Path use ap, ap₂, ◌∙◌, ◌≡◌
+
+pub sha256-compress-returns : needs.sha256-compress-returns-goal
+sha256-compress-returns known =
+    known.sum.ensures.value
+    ∙ ap (λ (s : Words). sum known.args.h s)
+        (known.rounds.ensures.value
+        ∙ ap (λ (w : List ℕ). rounds known.args.h k w)
+            (known.deref.ensures.value ∙ known.schedule-w.ensures.value
+            ∙ ap (λ (f : List ℕ). schedule 48 f) known.words.ensures.value.0))
+
+-- blocks, past `n == 0`: the call's result is the spec's for n − 1 blocks
+-- after this one, which is the spec's for suc (n − 1) = n.
+pub sha256-blocks-returns : needs.sha256-blocks-returns-goal
+sha256-blocks-returns known =
+    let more : suc (known.args.n - 1) ≡ known.args.n = omega known.if-n-eq0.is in
+    known.blocks.ensures.value
+    ∙ ap₂ (λ (h : Words) (r : List ℕ). blocks (known.args.n - 1) h r)
+        (known.compress.ensures.value
+        ∙ ap (λ (b : List ℕ). compress known.args.h b) known.split_at-block.ensures.front)
+        known.split_at-block.ensures.rest
+    ∙ ap (λ (j : ℕ). blocks j known.args.h known.args.r.now) more

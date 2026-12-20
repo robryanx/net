@@ -1,0 +1,14 @@
+//! Cryptography for net's own TLS, each function proved equal to a spec
+//! that transcribes its standard. See docs/PHASE3.md, step 3c.
+//!
+//! Proofs say what is computed, not how long it takes: code that handles
+//! secrets is written without secret-dependent branches or lookups, but
+//! that is only reviewed and tested.
+
+#![targets("x86_64-linux")]
+#![total]
+
+pub mod sha256;
+
+#[cfg(test)]
+mod tests;
