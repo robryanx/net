@@ -104,6 +104,8 @@ impl Url {
         let (host, port) = split_host_port(authority)?;
         let port = port.unwrap_or(scheme.default_port());
         let (path, query) = split_path_query(tail);
+        // RFC 3986 §5.2.2 removes dot segments from every reference's path.
+        let path = remove_dot_segments(&path);
 
         Ok(Url { scheme, host, port, path, query })
     }
@@ -336,6 +338,8 @@ mod tests {
             ("g;x=1/./y", "http://a/b/c/g;x=1/y"), ("g;x=1/../y", "http://a/b/c/y"),
             ("g?y/./x", "http://a/b/c/g?y/./x"), ("g?y/../x", "http://a/b/c/g?y/../x"),
             ("g#s/./x", "http://a/b/c/g"),
+            // Absolute and network-path references lose their dot segments too.
+            ("http://x/p/../q/./r", "http://x/q/r"), ("//x/../q", "http://x/q"),
         ];
         for (reference, expected) in cases {
             assert_eq!(base.join(reference).unwrap().to_string(), expected, "{reference}");
