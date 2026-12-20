@@ -1,0 +1,58 @@
+//! A sans-IO reader for a whole response body, in any of RFC 9112 §6.3's
+//! framings: a length, chunked, or everything until the connection closes.
+//! The caller keeps the input and advances by exactly the consumed count.
+
+use super::chunked::{self, Decoder};
+ghost { use Rattle.wire.specs.Body as bodies };
+
+#[derive(Drop)]
+pub enum Reader {
+    /// This many body bytes are left.
+    Fixed(u64),
+    /// Chunked, by the proved decoder.
+    InChunks(Decoder),
+    /// Everything up to the end of input.
+    ToEof,
+}
+
+#[total]
+fn advance(state: Reader, input: &[u8], max_line: usize) -> (Reader, usize, usize)
+    ensures { result ≡ bodies.step max_line state input.now }
+{
+    match state {
+        Reader::Fixed(n) => {
+            let count = if (input.len() as u64) < n { input.len() } else { n as usize };
+            (Reader::Fixed(n - count as u64), count, count)
+        }
+        Reader::InChunks(d) => {
+            let (d, consumed, payload) = chunked::step(d, input, max_line);
+            (Reader::InChunks(d), consumed, payload)
+        }
+        Reader::ToEof => (Reader::ToEof, input.len(), input.len()),
+    }
+}
+
+/// Returns (next state, bytes consumed, payload bytes at the front of input).
+/// Offer at most as much input as the output buffer can hold.
+#[total]
+pub fn step(state: Reader, input: &[u8], max_line: usize) -> (Reader, usize, usize)
+    ensures exact { result ≡ bodies.step max_line state input.now }
+    ensures resumes { bodies.Resumes max_line state input.now result }
+    ensures bounds { result.2 ≤ result.1 × result.1 ≤ length input.now }
+{
+    advance(state, input, max_line)
+}
+
+/// Whether the body is over: a length used up, a chunked body's last
+/// chunk and trailers read, or, at the end of input, an until-close body.
+#[total]
+pub fn complete(state: &Reader, at_eof: bool) -> bool
+    ensures { result ≡ bodies.complete state.now at_eof }
+{
+    match state {
+        Reader::Fixed(n) => *n == 0,
+        Reader::InChunks(Decoder::Done) => true,
+        Reader::InChunks(_) => false,
+        Reader::ToEof => at_eof,
+    }
+}

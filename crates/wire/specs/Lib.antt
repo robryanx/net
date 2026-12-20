@@ -4,6 +4,7 @@ pub mod Response
 pub mod Dots
 pub mod Reference
 pub mod Authority
+pub mod Body
 from RattleOwnership.References use RefValue
 from Rattle.wire.types use
     Ext, Start, Gap, BeforeName, Name, AfterName, BeforeValue, Token, Quoted, Escape, Invalid

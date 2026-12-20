@@ -1,0 +1,40 @@
+from Prim.Native.Nat use suc, zero
+from Rattle.wire.types use body-Reader as Reader, Fixed, InChunks, ToEof, chunked-Decoder as Decoder, Done
+from Rattle.wire.specs.Chunked use run as chunk_run, step as chunk_step
+from RattleGenerated.Prelude use
+    Bool, List, [], cond, eqb, false, length, min, take, true, ℕ, ◌++◌, ◌-◌, ◌∷◌, ◌≡◌
+
+abbrev pub step : ℕ → Reader → List ℕ → Reader × ℕ × ℕ
+step cap (Fixed n) xs = (Fixed (n - min (length xs) n), min (length xs) n, min (length xs) n)
+step cap (InChunks d) xs =
+    (InChunks (chunk_step cap d xs).0, (chunk_step cap d xs).1, (chunk_step cap d xs).2)
+step cap ToEof xs = (ToEof, length xs, length xs)
+
+-- A reference reader that takes the whole input at once. Its result is the
+-- final state, the body, and the unread rest of the input. A length takes
+-- exactly that many bytes; chunked is the chunked reference decoder; an
+-- until-close body takes everything.
+abbrev pub Read : Type 0
+Read = Reader × List ℕ × List ℕ
+
+abbrev pub give : List ℕ → Read → Read
+give prefix r = (r.0, prefix ++ r.1, r.2)
+
+abbrev pub run : ℕ → Reader → List ℕ → Read
+run cap (Fixed zero) xs = (Fixed zero, [], xs)
+run cap (Fixed (suc n)) [] = (Fixed (suc n), [], [])
+run cap (Fixed (suc n)) (b ∷ xs) = give [ b ] (run cap (Fixed n) xs)
+run cap (InChunks d) xs = (InChunks (chunk_run cap d xs).0, (chunk_run cap d xs).1, (chunk_run cap d xs).2)
+run cap ToEof xs = (ToEof, xs, [])
+
+-- Whatever a step consumes and emits agrees with the reference reader,
+-- however the input is split into reads.
+abbrev pub Resumes : ℕ → Reader → List ℕ → (Reader × ℕ × ℕ) → Type 0
+Resumes cap s input r = (tail : List ℕ) →
+    run cap s (take r.1 input ++ tail) ≡ give (take r.2 input) (run cap r.0 tail)
+
+abbrev pub complete : Reader → Bool → Bool
+complete (Fixed n) eof = eqb n 0
+complete (InChunks Done) eof = true
+complete (InChunks d) eof = false
+complete ToEof eof = eof

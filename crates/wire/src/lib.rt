@@ -13,6 +13,7 @@ pub mod response;
 pub mod dots;
 pub mod reference;
 pub mod authority;
+pub mod body;
 
 /// `HEXDIG` (RFC 5234), in either case.
 #[total]

@@ -1,0 +1,32 @@
+from Prim.Native.Nat use suc, zero
+from Rattle.wire.types use body-Reader as Reader, Fixed, InChunks, ToEof
+from Rattle.wire.specs.Body use Resumes, give, run, step
+from Rattle.wire.specs.Chunked use emit, run as chunk_run, step as chunk_step
+from Rattle.wire.crate.proofs.Chunked use resume as chunk_resume
+from RattleGenerated.Prelude use List, [], length, min, refl, take, ℕ, ◌++◌, ◌-◌, ◌∷◌, ◌≡◌, ◌≤◌
+from native.List use length-take_of_le, take-length
+from native.Nat use sub-zero
+from std.List use append_assoc
+from std.Path use ap, sym, ◌∙◌
+
+give_join : (xs ys : List ℕ) (r : Reader × List ℕ × List ℕ) → give xs (give ys r) ≡ give (xs ++ ys) r
+give_join xs ys r = ap (λ bs. (r.0, bs, r.2)) (sym (append_assoc xs ys r.1))
+
+-- A bulk copy of a length-framed body is the same as one byte at a time.
+fixed : (cap n : ℕ) (xs rest : List ℕ) → length xs ≤ n →
+    run cap (Fixed n) (xs ++ rest) ≡ give xs (run cap (Fixed (n - length xs)) rest)
+fixed cap n [] rest h = rw (sub-zero n) refl
+fixed cap zero (x ∷ xs) rest h = absurd omega
+fixed cap (suc n) (x ∷ xs) rest h =
+    let sub : suc n - length (x ∷ xs) ≡ n - length xs = omega in
+    rw sub (ap (give [ x ]) (fixed cap n xs rest omega) ∙ give_join [ x ] xs _)
+
+pub resume : (cap : ℕ) (s : Reader) (input : List ℕ) → Resumes cap s input (step cap s input)
+resume cap (Fixed n) input tail =
+    let k = min (length input) n in
+    let len = length-take_of_le k input omega in
+    fixed cap n (take k input) tail omega
+    ∙ ap (λ m. give (take k input) (run cap (Fixed (n - m)) tail)) len
+resume cap (InChunks d) input tail =
+    ap (λ r. (InChunks r.0, r.1, r.2)) (chunk_resume cap d input tail)
+resume cap ToEof input tail = rw (take-length input) refl

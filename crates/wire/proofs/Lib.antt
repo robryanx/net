@@ -7,12 +7,14 @@ pub mod Chunked
 pub mod Framing
 pub mod Response
 pub mod Dots
+pub mod Body
 from Rattle.wire.crate.proofs.Chunked use resume, step_unread
 from Rattle.wire.crate.proofs.Framing use te_overrides
 from Rattle.wire.crate.proofs.Dots use shrink, one_pass
+from Rattle.wire.crate.proofs.Body use resume as body_resume
 from Rattle.wire.crate.proofs.Head use token_safe, value_safe, target_safe, framed
 from std.List use append_assoc, append-nil
 from Rattle.core.specs.Lemmas.Auto use auto
 from Rattle.wire.crate.proofs.Grammar use sound, complete
 
-pub ruleset default_tactic = (auto, append_assoc, append-nil, sound, complete, token_safe, value_safe, target_safe, framed, resume, step_unread, te_overrides, shrink, one_pass)
+pub ruleset default_tactic = (auto, append_assoc, append-nil, sound, complete, token_safe, value_safe, target_safe, framed, resume, step_unread, te_overrides, shrink, one_pass, body_resume)
