@@ -224,11 +224,38 @@ Each step leaves `net` working, and each can stop there. 3a alone gives
 HTTPS. 3a plus 3b gives HTTPS whose trust decision is proved, which is a
 reasonable place to stop if 3c and 3d turn out to be more than we want.
 
+## Prior work as a guide
+
+Where another project has already solved a piece, we read it for its
+approach (how it splits the work, how it states the spec, which lemmas
+the proof needed, which test vectors it uses) and then write our own code,
+spec and proofs. The module that drew on it says so in its header comment,
+for example:
+
+```rattle
+//! ChaCha20 (RFC 8439 §2.3–2.4). Written for net. The spec's shape (the
+//! quarter round over ℕ with `bit_xor` and a rotate) follows
+//! safdafang/rattle-crypto's `chacha20` crate, which we read as a guide;
+//! no code was copied.
+```
+
+| Piece | Guide |
+|---|---|
+| SHA-256, HMAC, HKDF | jiayaoqijia/openssl-rattle (how it states FIPS 180-4 and RFC 5869) |
+| ChaCha20, Poly1305, AEAD, X25519 | safdafang/rattle-crypto (limb layout and the lemmas for arithmetic mod p) |
+| Bignum and the curves | rattle-crypto, then RFC 7748 and FIPS 186-5's own pseudocode |
+| Path validation, name checks | webpki (rustls's verifier) for which RFC 5280 rules to narrow, and how |
+| Handshake state machine | rustls's client state machine; RFC 8446 for the spec itself |
+| Proof structure | Rattle's `examples/zlib` (whole-buffer contracts, reference specs) |
+
+Test vectors (RFC appendices, NIST CAVP, Wycheproof) are facts, not code,
+and are used directly, each citing where it comes from.
+
 ## Open questions
 
 - **Licences.** openssl-rattle is GPL-3.0, and rattle-crypto states no
-  licence. The plan uses neither; it reads them for ideas, as the earlier
-  decision said.
+  licence, so neither can be copied into `net`. They stay guides; see
+  "Prior work as a guide" below.
 - **Clock.** Validity checks need the current time from std. That is
   trusted, like `getrandom`.
 - **Revocation.** Out of scope, as it is for curl by default.
