@@ -2,7 +2,7 @@
 
 A small subset of curl, written in [Rattle](https://github.com/anthropics/rattle), for fun.
 
-Status: early. Plain `http://` first, then HTTPS once a TLS backend exists.
+Status: plain `http://` works, with `--compressed`. HTTPS is next: see [the phase 3 plan](docs/PHASE3.md).
 
 ## Layout
 
