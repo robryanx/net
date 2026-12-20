@@ -95,13 +95,31 @@ mod tests {
             b"POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n".to_vec());
     }
 
+    fn assert_rejected(r: &Request) {
+        let mut out = Vec::new();
+        assert_eq!(r.write_to(&mut out).unwrap_err().kind(), io::ErrorKind::InvalidInput);
+        assert!(out.is_empty());
+    }
+
     #[test]
     fn refuses_injection() {
+        assert_rejected(&Request::new("GET\r\n", "/"));
+        assert_rejected(&Request::new("GET", "/a b"));
+        assert_rejected(&Request::new("GET", "/a\nb"));
+        let mut r = Request::new("POST", "/");
+        r.body = b"abc".to_vec();
+        r.headers.append("X", "ok");
+        r.headers.append("Y", "a\r\nEvil: 1");
+        assert_rejected(&r);
+    }
+
+    #[test]
+    fn rejects_invalid_field_bytes_before_writing() {
         let mut r = Request::new("GET", "/");
-        r.headers.append("X", "a\r\nEvil: 1");
-        let mut out = Vec::new();
-        assert!(r.write_to(&mut out).is_err());
-        assert!(out.is_empty());
-        assert!(Request::new("GET", "/a b").head_bytes().is_err());
+        r.headers.append("X", "a\x7fb");
+        assert_rejected(&r);
+        r.headers = Headers::new();
+        r.headers.append("X:Y", "value");
+        assert_rejected(&r);
     }
 }

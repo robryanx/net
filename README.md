@@ -116,6 +116,13 @@ It runs `bazel test //...` to build the CLI, verify the proofs and run the
 HTTP, URL and wire tests. Only the verified executable goes into the final
 image. CI runs on pushes and pull requests and can also be started manually.
 
+BuildKit caches the checked Rattle libraries and Linux model before copying
+`cli/` and `crates/` into the build. Editing project sources reuses those
+dependencies and reruns the project checks. If all build inputs match,
+Docker can reuse the verified executable too. CI always runs the image's
+`--version` smoke test. Only pushes to `main` populate the shared cache.
+To recheck everything locally, use `docker build --no-cache -t net:ci .`.
+
 ### Local builds
 
 With a bootstrapped compiler at `../src/rattle/rattle/build/rattle`, run
