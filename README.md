@@ -21,6 +21,7 @@ swapped out without touching the others.
 | `crates/transport` | Resolving, dialing TCP, and the TLS seam. | `Resolver`, `Dialer`, `TlsBackend`, `Connector` |
 | `crates/tls` | Helpers for TLS backends: a sans-IO `TlsSession` trait and the stream that pumps it. | `TlsSession`, `SessionFactory` |
 | `crates/rustls` | The TLS backend for now: rustls (with ring), through `extern "Rust"` imports and a small Rust shim. Trusted, not proved, except that it asks `x509` whether to trust the server. | a `SessionFactory` |
+| `crates/crypto` | Proved cryptography for the TLS client to come: SHA-256, HMAC, HKDF with TLS 1.3's Expand-Label and Derive-Secret, ChaCha20. Not used by `net` yet. | functions |
 | `crates/x509` | Proved certificate checking: DER, X.509 v3 certificates, host names (RFC 9525), and the path to a trust anchor. | `chain::check` |
 | `crates/gzip` | Gzip (RFC 1952) and zlib (RFC 1950) over the verified DEFLATE decoder of Rattle's `examples/zlib`, with a CRC-32 and an Adler-32. Plain Rattle, proved. | |
 | `crates/encoding` | `Content-Encoding` decoders for `--compressed`: `gzip` and `deflate`. | `ContentDecoder` |

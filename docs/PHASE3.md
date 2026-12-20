@@ -238,6 +238,17 @@ then ChaCha20, Poly1305, X25519, RSA verify and ECDSA P-256 verify. Each
 one is tested against its RFC's or NIST's test vectors, and differentially
 against rustls's results through the 3a shim.
 
+*Progress:* `crates/crypto` has SHA-256 (FIPS 180-4), HMAC (RFC 2104),
+HKDF (RFC 5869), HKDF-Expand-Label and Derive-Secret (RFC 8446 §7.1) and
+ChaCha20 (RFC 8439 §2.1–2.4), each Exact, tested against its standard's
+vectors, and checked by a deliberate break. What they cost: the spec and
+code mirror each other function by function, and the prover needed help
+in only three places (two hand proofs of a few lines, and an unfolding
+lemma for recursion on a count). Tuples longer than 12 are a different
+type in Rattle's logic, so ChaCha's state is four rows of four.
+Everything left (Poly1305, X25519, RSA, ECDSA) needs the bignum
+library.
+
 **3d. Proved TLS 1.3 client (L).** The record layer, then the handshake
 state machine on the 3c crypto, as a second `TlsSession` implementation.
 Run against the same servers as rustls and compare. When it agrees, make it
