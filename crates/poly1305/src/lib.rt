@@ -1,0 +1,254 @@
+//! Poly1305 (RFC 8439 §2.5), with the accumulator in five 32-bit words.
+//!
+//! The arithmetic follows verified-garbage's radix-2^32 Poly1305 (pyca/verified-garbage,
+//! lean/VerifiedGarbage/Proof/Poly1305/Limbs32.lean), step for step: each of `add_block`,
+//! `mul_key`, `reduce` and `add_s` is the chain of multiply-accumulates of one of its lemmas,
+//! and the proofs apply those lemmas, translated from Lean to AnTT in third_party/vgpoly.
+//! No branch depends on the key or the message's bytes.
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { use Rattle.poly1305.specs.Poly1305 as spec };
+
+/// An accumulator: four 32-bit words and a small top word.
+#[cfg(test)]
+mod tests;
+
+pub type H = (u32, u32, u32, u32, u32);
+
+/// A sum's low word and its carry.
+fn split(t: u64) -> (u32, u64)
+    ensures { result.0 ≡ t % 4294967296 }
+    ensures { result.1 ≡ t / 4294967296 }
+{
+    ((t % 4294967296) as u32, t / 4294967296)
+}
+
+/// `h + m + 2^128 pad`, with h's bits from 130 up folded back times 5: congruent modulo p,
+/// with a top word of at most 6 (`add_arith`).
+fn add_block(h: H, m0: u32, m1: u32, m2: u32, m3: u32, pad: u32) -> H
+    requires { h.4 < 3221225472 }
+    requires { pad ≤ 1 }
+    ensures {
+        specs.val5 result.0 result.1 result.2 result.3 result.4 % specs.p
+            ≡ (specs.val5 h.0 h.1 h.2 h.3 h.4 + specs.word4 m0 m1 m2 m3 + 2 ^ 128 * pad) % specs.p
+    }
+    ensures { result.4 ≤ 6 }
+{
+    let (h0, h1, h2, h3, h4) = h;
+    let (a0, c1) = split(h0 as u64 + 5 * (h4 / 4) as u64 + m0 as u64);
+    let (a1, c2) = split(h1 as u64 + c1 + m1 as u64);
+    let (a2, c3) = split(h2 as u64 + c2 + m2 as u64);
+    let (a3, c4) = split(h3 as u64 + c3 + m3 as u64);
+    (a0, a1, a2, a3, h4 % 4 + c4 as u32 + pad)
+}
+
+/// A product of two words, the second below 2^31.
+fn prod(x: u32, y: u32) -> u64
+    requires { y < 2147483648 }
+    ensures { result ≡ x * y }
+    ensures { result ≤ 4294967295 * y }
+{
+    x as u64 * y as u64
+}
+
+/// `a` times the clamped key `r0 + 2^32 4 q1 + 2^64 4 q2 + 2^96 4 q3`, in four chains of
+/// multiply-accumulates: congruent modulo p, with a top word below 3·2^30 (`mul_arith`).
+fn mul_key(a: H, r0: u32, q1: u32, q2: u32, q3: u32) -> H
+    requires { a.4 ≤ 6 }
+    requires { r0 < 268435456 }
+    requires { q1 < 67108864 }
+    requires { q2 < 67108864 }
+    requires { q3 < 67108864 }
+    ensures {
+        specs.val5 result.0 result.1 result.2 result.3 result.4 % specs.p
+            ≡ specs.val5 a.0 a.1 a.2 a.3 a.4 * specs.word4 r0 (4 * q1) (4 * q2) (4 * q3) % specs.p
+    }
+    ensures { result.4 < 3221225472 }
+{
+    let (a0, a1, a2, a3, a4) = a;
+    let (x0, xc1) = split(prod(a0, r0));
+    let (x1, xc2) = split(prod(a1, r0) + prod(a4, 5 * q1) + xc1);
+    let (x2, xc3) = split(prod(a2, r0) + prod(a4, 5 * q2) + xc2);
+    let (x3, xc4) = split(prod(a3, r0) + prod(a4, 5 * q3) + xc3);
+    let x4 = ((prod(a4, r0) + xc4) % 4294967296) as u32;
+    let (y0, yc1) = split(prod(a3, 5 * q1) + x0 as u64);
+    let (y1, yc2) = split(prod(a0, 4 * q1) + yc1 + x1 as u64);
+    let (y2, yc3) = split(prod(a1, 4 * q1) + yc2 + x2 as u64);
+    let (y3, yc4) = split(prod(a2, 4 * q1) + yc3 + x3 as u64);
+    let y4 = ((x4 as u64 + yc4) % 4294967296) as u32;
+    let (z0, zc1) = split(prod(a2, 5 * q2) + y0 as u64);
+    let (z1, zc2) = split(prod(a3, 5 * q2) + zc1 + y1 as u64);
+    let (z2, zc3) = split(prod(a0, 4 * q2) + zc2 + y2 as u64);
+    let (z3, zc4) = split(prod(a1, 4 * q2) + zc3 + y3 as u64);
+    let z4 = ((y4 as u64 + zc4) % 4294967296) as u32;
+    let (w0, wc1) = split(prod(a1, 5 * q3) + z0 as u64);
+    let (w1, wc2) = split(prod(a2, 5 * q3) + wc1 + z1 as u64);
+    let (w2, wc3) = split(prod(a3, 5 * q3) + wc2 + z2 as u64);
+    let (w3, wc4) = split(prod(a0, 4 * q3) + wc3 + z3 as u64);
+    let w4 = ((z4 as u64 + wc4) % 4294967296) as u32;
+    (w0, w1, w2, w3, w4)
+}
+
+/// `h mod p` exactly: h's bits from 130 up folded back times 5, then 5 added to see whether
+/// the result reaches p, and if so p taken off by folding that carry, all without a branch
+/// (`reduce_arith`).
+fn reduce(h: H) -> H
+    requires { h.4 < 3221225472 }
+    ensures { specs.val5 result.0 result.1 result.2 result.3 result.4 ≡ specs.val5 h.0 h.1 h.2 h.3 h.4 % specs.p }
+{
+    let (h0, h1, h2, h3, h4) = h;
+    let (x0, c1) = split(5 * (h4 / 4) as u64 + h0 as u64);
+    let (x1, c2) = split(c1 + h1 as u64);
+    let (x2, c3) = split(c2 + h2 as u64);
+    let (x3, c4) = split(c3 + h3 as u64);
+    let (_y0, e1) = split(5 + x0 as u64);
+    let (_y1, e2) = split(e1 + x1 as u64);
+    let (_y2, e3) = split(e2 + x2 as u64);
+    let (_y3, e4) = split(e3 + x3 as u64);
+    let (w0, k1) = split(5 * ((e4 + ((h4 % 4) as u64 + c4)) / 4) + x0 as u64);
+    let (w1, k2) = split(k1 + x1 as u64);
+    let (w2, k3) = split(k2 + x2 as u64);
+    let (w3, k4) = split(k3 + x3 as u64);
+    (w0, w1, w2, w3, (((h4 % 4) as u64 + c4 + k4) % 4) as u32)
+}
+
+/// The low 128 bits of `w + s` (`sum_arith`).
+fn add_s(w: H, s0: u32, s1: u32, s2: u32, s3: u32) -> (u32, u32, u32, u32)
+    ensures {
+        specs.word4 result.0 result.1 result.2 result.3
+            ≡ (specs.val5 w.0 w.1 w.2 w.3 w.4 + specs.word4 s0 s1 s2 s3) % 2 ^ 128
+    }
+{
+    let (w0, w1, w2, w3, _w4) = w;
+    let (t0, c1) = split(s0 as u64 + w0 as u64);
+    let (t1, c2) = split(s1 as u64 + c1 + w1 as u64);
+    let (t2, c3) = split(s2 as u64 + c2 + w2 as u64);
+    let (t3, _c4) = split(s3 as u64 + c3 + w3 as u64);
+    (t0, t1, t2, t3)
+}
+
+/// `le_bytes_to_num` of at most 16 bytes.
+fn le_num(b: &[u8]) -> u128
+    requires { length b.now ≤ 16 }
+    ensures { result ≡ specs.le_num b.now }
+    ensures bound { result < 256 ^ length b.now }
+{
+    let Some((&x, rest)) = b.split_first() else {
+        return 0;
+    };
+    let v = le_num(rest);
+    x as u128 + 256 * v
+}
+
+/// The `n` low bytes of `x`, low first.
+fn le_bytes(n: usize, x: u128) -> Vec<u8>
+    ensures { result ≡ specs.le_bytes n x }
+{
+    if n == 0 {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    out.push((x % 256) as u8);
+    put(&mut out, &le_bytes(n - 1, x / 256));
+    out
+}
+
+fn put(out: &mut Vec<u8>, bytes: &[u8])
+    ensures { out.new ≡ out.old ++ bytes.now }
+{
+    for &b in bytes {
+        out.push(b);
+    }
+}
+
+/// A number below 2^128 as four 32-bit words.
+fn words(v: u128) -> (u32, u32, u32, u32)
+    ensures { specs.word4 result.0 result.1 result.2 result.3 ≡ v }
+{
+    (
+        (v % 4294967296) as u32,
+        (v / 4294967296 % 4294967296) as u32,
+        (v / 18446744073709551616 % 4294967296) as u32,
+        (v / 79228162514264337593543950336) as u32,
+    )
+}
+
+/// `le_bytes_to_num(b | [0x01])` for a block `b` of at most 16 bytes, as its low 128 bits
+/// and the bit above them.
+fn block_num(b: &[u8]) -> (u128, u32)
+    requires { length b.now ≤ 16 }
+    ensures { result.0 + 2 ^ 128 * result.1 ≡ specs.le_num (b.now ++ [ 1 ]) }
+    ensures { result.1 ≤ 1 }
+{
+    if b.len() == 16 {
+        return (le_num(b), 1);
+    }
+    let mut padded = Vec::new();
+    put(&mut padded, b);
+    padded.push(1);
+    (le_num(&padded), 0)
+}
+
+/// One block: `a = (r (a + n)) mod p` with n = le_bytes_to_num(block | [0x01]), the accumulator
+/// kept only congruent.
+fn block(h: H, b: &[u8], r0: u32, q1: u32, q2: u32, q3: u32) -> H
+    requires { h.4 < 3221225472 }
+    requires { length b.now ≤ 16 }
+    requires { r0 < 268435456 }
+    requires { q1 < 67108864 }
+    requires { q2 < 67108864 }
+    requires { q3 < 67108864 }
+    ensures {
+        specs.val5 result.0 result.1 result.2 result.3 result.4 % specs.p
+            ≡ specs.word4 r0 (4 * q1) (4 * q2) (4 * q3)
+              * (specs.val5 h.0 h.1 h.2 h.3 h.4 % specs.p + specs.le_num (b.now ++ [ 1 ])) % specs.p
+    }
+    ensures { result.4 < 3221225472 }
+{
+    let (m, pad) = block_num(b);
+    let (m0, m1, m2, m3) = words(m);
+    mul_key(add_block(h, m0, m1, m2, m3, pad), r0, q1, q2, q3)
+}
+
+/// The loop of §2.5.1 over `n` blocks.
+fn blocks(n: usize, h: H, msg: &[u8], r0: u32, q1: u32, q2: u32, q3: u32) -> H
+    requires { h.4 < 3221225472 }
+    requires { length msg.now ≤ 16 * n }
+    requires { 16 * n < length msg.now + 16 }
+    requires { r0 < 268435456 }
+    requires { q1 < 67108864 }
+    requires { q2 < 67108864 }
+    requires { q3 < 67108864 }
+    ensures {
+        specs.val5 result.0 result.1 result.2 result.3 result.4 % specs.p
+            ≡ specs.blocks n (specs.word4 r0 (4 * q1) (4 * q2) (4 * q3)) (specs.val5 h.0 h.1 h.2 h.3 h.4 % specs.p) msg.now
+    }
+    ensures { result.4 < 3221225472 }
+{
+    if n == 0 {
+        return h;
+    }
+    if msg.len() < 16 {
+        return block(h, msg, r0, q1, q2, q3);
+    }
+    let (b, rest) = msg.split_at(16);
+    blocks(n - 1, block(h, b, r0, q1, q2, q3), rest, r0, q1, q2, q3)
+}
+
+/// §2.5.1, poly1305_mac: the 16-byte tag of `msg` under the one-time `key`.
+pub fn poly1305(key: &[u8], msg: &[u8]) -> Vec<u8>
+    requires { length key.now ≡ 32 }
+    ensures { result ≡ specs.mac key.now msg.now }
+{
+    let (kr, ks) = key.split_at(16);
+    let r = le_num(kr);
+    let r0 = (r % 268435456) as u32;
+    let q1 = (r / 4294967296 % 268435456 / 4) as u32;
+    let q2 = (r / 18446744073709551616 % 268435456 / 4) as u32;
+    let q3 = (r / 79228162514264337593543950336 % 268435456 / 4) as u32;
+    let (s0, s1, s2, s3) = words(le_num(ks));
+    let h = blocks((msg.len() + 15) / 16, (0, 0, 0, 0, 0), msg, r0, q1, q2, q3);
+    let (t0, t1, t2, t3) = add_s(reduce(h), s0, s1, s2, s3);
+    le_bytes(16, t0 as u128 + 4294967296 * t1 as u128 + 18446744073709551616 * t2 as u128 + 79228162514264337593543950336 * t3 as u128)
+}

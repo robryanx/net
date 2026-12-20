@@ -1,0 +1,47 @@
+-- The spec's recursions past zero, as one step: the automatic tactic doesn't turn n into
+-- suc (n - 1) by itself.
+from RattleGenerated.Prelude use ThisTarget
+mod Lemmas ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use suc, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌, ◌<◌, ◌≤◌
+from Rattle.poly1305.specs.Poly1305 use blocks, le_bytes, le_num, p
+from RattleGenerated.Prelude use List, [], drop, length, take, ◌++◌, ◌∷◌
+from native.Nat use mod-add-mod, mod-mul-mod, mul-mod-mod, mul_comm, pow-le-pow_right, pow-suc
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pub le_bytes-unfold : (n x : ℕ) → ¬ (n ≡ 0) → le_bytes n x ≡ (x % 256) ∷ le_bytes (n - 1) (x / 256)
+le_bytes-unfold n x nonzero =
+    let more : suc (n - 1) ≡ n = omega nonzero in
+    ap (λ (j : ℕ). le_bytes j x) (sym more)
+
+pub blocks-unfold : (n r a : ℕ) (msg : List ℕ) → ¬ (n ≡ 0)
+    → blocks n r a msg ≡ blocks (n - 1) r ((r * (a + le_num (take 16 msg ++ [ 1 ]))) % p) (drop 16 msg)
+blocks-unfold n r a msg nonzero =
+    let more : suc (n - 1) ≡ n = omega nonzero in
+    ap (λ (j : ℕ). blocks j r a msg) (sym more)
+
+-- A number of n ≤ 15 bytes is below 2^120.
+pub pow256-bound : (n v : ℕ) → n ≤ 15 → v < 256 ^ n → v < 1329227995784915872903807060280344576
+pow256-bound n v short below =
+    let mono : 256 ^ n ≤ 256 ^ 15 = pow-le-pow_right omega short in
+    omega
+
+-- Appending the byte 1 adds 256 to the power of the length.
+pub le_num-append1 : (xs : List ℕ) → le_num (xs ++ [ 1 ]) ≡ le_num xs + 256 ^ length xs
+le_num-append1 [] = refl
+le_num-append1 (x ∷ xs) =
+    let ih = le_num-append1 xs in
+    let more = pow-suc 256 (length xs) in
+    omega
+
+-- One block's step, modulo p: from w ≡ a k and a ≡ h + n, w ≡ k ((h mod p) + n).
+pub step : (vw va vh n k : ℕ) → vw % p ≡ va * k % p → va % p ≡ (vh + n) % p
+    → vw % p ≡ k * (vh % p + n) % p
+step vw va vh n k mulled added =
+    mulled
+    ∙ sym (mod-mul-mod va k p)
+    ∙ ap (λ t. t * k % p) added
+    ∙ mod-mul-mod (vh + n) k p
+    ∙ ap (λ t. t % p) (mul_comm (vh + n) k)
+    ∙ sym (mul-mod-mod k (vh + n) p)
+    ∙ ap (λ t. k * t % p) (sym (mod-add-mod vh p n))
+    ∙ mul-mod-mod k (vh % p + n) p

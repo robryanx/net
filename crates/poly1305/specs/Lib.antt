@@ -1,0 +1,2 @@
+pub mod Poly1305
+pub from Rattle.poly1305.specs.Poly1305 use blocks, clamp, le_bytes, le_num, mac, p, val5, word4

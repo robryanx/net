@@ -1,0 +1,78 @@
+-- The arithmetic's results, from verified-garbage's lemmas (third_party/vgpoly/src/NetNative.antt).
+from RattleGenerated.Prelude use ThisTarget
+mod Arith {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattle.poly1305.crate.needs {𝓁} as needs
+use Vg.NetNative as vg
+from Rattle.poly1305.crate.proofs.Lemmas use pow256-bound, step
+from Rattle.poly1305.specs.Poly1305 use le_num, val5, word4
+from RattleGenerated.Prelude use [], length, ◌*◌, ◌++◌, ◌∷◌, ◌<◌
+from Rattle.core.specs.Sequences.Slice use Gets
+from std.Path use ap, subst, ◌≡◌
+
+-- The product is congruent to a times the key (mul_arith, first conjunct).
+pub mul_key-returns : needs.mul_key-returns-goal
+mul_key-returns known =
+  vg.mul_arith_0
+    known.args.a.0 known.args.a.1 known.args.a.2 known.args.a.3 known.args.a.4 known.args.r0
+    known.args.q1 known.args.q2 known.args.q3 omega omega omega
+    omega omega omega omega omega omega
+    known.split-x0.result.0 known.split-x1.result.0 known.split-x2.result.0 known.split-x3.result.0 known.x4.result known.split-x0.result.1
+    known.split-x1.result.1 known.split-x2.result.1 known.split-x3.result.1 omega omega omega
+    omega omega known.split-y0.result.0 known.split-y1.result.0 known.split-y2.result.0 known.split-y3.result.0
+    known.y4.result known.split-y0.result.1 known.split-y1.result.1 known.split-y2.result.1 known.split-y3.result.1 omega
+    omega omega omega omega known.split-z0.result.0 known.split-z1.result.0
+    known.split-z2.result.0 known.split-z3.result.0 known.z4.result known.split-z0.result.1 known.split-z1.result.1 known.split-z2.result.1
+    known.split-z3.result.1 omega omega omega omega omega
+    known.split-w0.result.0 known.split-w1.result.0 known.split-w2.result.0 known.split-w3.result.0 known.w4.result known.split-w0.result.1
+    known.split-w1.result.1 known.split-w2.result.1 known.split-w3.result.1 omega omega omega
+    omega omega
+
+-- Its top word stays below 3·2^30 (mul_arith, second conjunct).
+pub mul_key-returns-clause-unnamed-2 : needs.mul_key-returns-clause-unnamed-2-goal
+mul_key-returns-clause-unnamed-2 known =
+  let top = vg.mul_arith_1
+    known.args.a.0 known.args.a.1 known.args.a.2 known.args.a.3 known.args.a.4 known.args.r0
+    known.args.q1 known.args.q2 known.args.q3 omega omega omega
+    omega omega omega omega omega omega
+    known.split-x0.result.0 known.split-x1.result.0 known.split-x2.result.0 known.split-x3.result.0 known.x4.result known.split-x0.result.1
+    known.split-x1.result.1 known.split-x2.result.1 known.split-x3.result.1 omega omega omega
+    omega omega known.split-y0.result.0 known.split-y1.result.0 known.split-y2.result.0 known.split-y3.result.0
+    known.y4.result known.split-y0.result.1 known.split-y1.result.1 known.split-y2.result.1 known.split-y3.result.1 omega
+    omega omega omega omega known.split-z0.result.0 known.split-z1.result.0
+    known.split-z2.result.0 known.split-z3.result.0 known.z4.result known.split-z0.result.1 known.split-z1.result.1 known.split-z2.result.1
+    known.split-z3.result.1 omega omega omega omega omega
+    known.split-w0.result.0 known.split-w1.result.0 known.split-w2.result.0 known.split-w3.result.0 known.w4.result known.split-w0.result.1
+    known.split-w1.result.1 known.split-w2.result.1 known.split-w3.result.1 omega omega omega
+    omega omega in
+  omega
+
+-- A number of at most 15 bytes stays below 2^120, so 256 times it plus a byte fits 128 bits.
+pub le_num-overflow_mul-result : needs.le_num-overflow_mul-result-goal
+le_num-overflow_mul-result known =
+  let parts = subst (λ o. Gets (0 < length known.args.b.now) (λ it. known.args.b.now ≡ it.0.now ∷ it.1.now) o)
+    known.in-Some.is known.split_first-x.ensures.value in
+  let shorter = ap length parts.1 in
+  let small = pow256-bound (length known.in-Some.field-0.1.now) known.le_num-v.result omega
+    known.le_num-v.ensures.bound in
+  omega
+
+pub le_num-overflow_add-result : needs.le_num-overflow_add-result-goal
+le_num-overflow_add-result known =
+  let parts = subst (λ o. Gets (0 < length known.args.b.now) (λ it. known.args.b.now ≡ it.0.now ∷ it.1.now) o)
+    known.in-Some.is known.split_first-x.ensures.value in
+  let shorter = ap length parts.1 in
+  let small = pow256-bound (length known.in-Some.field-0.1.now) known.le_num-v.result omega
+    known.le_num-v.ensures.bound in
+  omega
+
+-- One block, modulo p: add_block and mul_key, put together by `step`.
+pub block-returns : needs.block-returns-goal
+block-returns known =
+  step
+    (val5 known.mul_key.result.0 known.mul_key.result.1 known.mul_key.result.2 known.mul_key.result.3 known.mul_key.result.4)
+    (val5 known.add_block.result.0 known.add_block.result.1 known.add_block.result.2 known.add_block.result.3 known.add_block.result.4)
+    (val5 known.args.h.0 known.args.h.1 known.args.h.2 known.args.h.3 known.args.h.4)
+    (le_num (known.args.b.now ++ [ 1 ]))
+    (word4 known.args.r0 (4 * known.args.q1) (4 * known.args.q2) (4 * known.args.q3))
+    known.mul_key.ensures.value
+    omega

@@ -1,0 +1,27 @@
+load("@rattle//bazel:proofs.bzl", "rattle_logic")
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+AXIOMS = ["Prim.Axiom.lem", "Prim.Axiom.ac", "Vg.Base.Choice.eps"]
+
+# Our logic plus verified-garbage's Poly1305 arithmetic, translated from Lean.
+rattle_logic(
+    name = "logic",
+    axioms = AXIOMS,
+    libraries = {"//third_party/vgpoly": "Vg"},
+    visibility = ["//visibility:public"],
+)
+
+rattle_library(
+    name = "poly1305",
+    axioms = AXIOMS,
+    logic = ":logic",
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "poly1305_test",
+    size = "small",
+    axioms = AXIOMS,
+    crate = ":poly1305",
+    logic = ":logic",
+)

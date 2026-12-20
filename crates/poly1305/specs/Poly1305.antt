@@ -1,0 +1,48 @@
+-- Poly1305, from RFC 8439 §2.5 (the pseudocode of §2.5.1). Every number is little-endian.
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use List, [], drop, length, take, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌, ◌++◌, ◌∷◌
+
+-- `le_bytes_to_num`.
+abbrev pub le_num : List ℕ → ℕ
+le_num [] = 0
+le_num (b ∷ bs) = b + 256 * le_num bs
+
+-- `num_to_16_le_bytes` for n bytes: the n low bytes of x, low first.
+abbrev pub le_bytes : ℕ → ℕ → List ℕ
+le_bytes zero x = []
+le_bytes (suc n) x = (x % 256) ∷ le_bytes n (x / 256)
+
+-- `clamp(r)`: r &= 0x0ffffffc0ffffffc0ffffffc0fffffff, for r below 2^128. Written by its
+-- four 32-bit words: the mask keeps the low 28 bits of each, and of the upper three clears
+-- the low 2 as well.
+abbrev pub clamp : ℕ → ℕ
+clamp r =
+  r % 2 ^ 28
+  + 2 ^ 32 * (4 * ((r / 2 ^ 32 % 2 ^ 28) / 4))
+  + 2 ^ 64 * (4 * ((r / 2 ^ 64 % 2 ^ 28) / 4))
+  + 2 ^ 96 * (4 * ((r / 2 ^ 96 % 2 ^ 28) / 4))
+
+-- The prime 2^130 - 5.
+abbrev pub p : ℕ
+p = 2 ^ 130 - 5
+
+-- The loop of §2.5.1 over n blocks of msg, from the accumulator a:
+--   n = le_bytes_to_num(msg[((i-1)*16)..(i*16)] | [0x01]); a += n; a = (r * a) % p
+-- (`|` appends the byte 0x01; the last block may be shorter than 16).
+abbrev pub blocks : ℕ → ℕ → ℕ → List ℕ → ℕ
+blocks zero r a msg = a
+blocks (suc n) r a msg = blocks n r ((r * (a + le_num (take 16 msg ++ [ 1 ]))) % p) (drop 16 msg)
+
+-- poly1305_mac(msg, key): r = clamp(le_bytes_to_num(key[0..15])), s =
+-- le_bytes_to_num(key[16..31]), a over ceil(len/16) blocks from 0, a += s, and
+-- num_to_16_le_bytes(a), which keeps a's 16 low bytes.
+abbrev pub mac : List ℕ → List ℕ → List ℕ
+mac key msg =
+  le_bytes 16 ((blocks ((length msg + 15) / 16) (clamp (le_num (take 16 key))) 0 msg + le_num (drop 16 key)) % 2 ^ 128)
+
+-- Helpers for the code's contracts: numbers of four and five 32-bit words.
+abbrev pub word4 : (x0 x1 x2 x3 : ℕ) → ℕ
+word4 x0 x1 x2 x3 = x0 + 2 ^ 32 * x1 + 2 ^ 64 * x2 + 2 ^ 96 * x3
+
+abbrev pub val5 : (x0 x1 x2 x3 x4 : ℕ) → ℕ
+val5 x0 x1 x2 x3 x4 = x0 + 2 ^ 32 * x1 + 2 ^ 64 * x2 + 2 ^ 96 * x3 + 2 ^ 128 * x4

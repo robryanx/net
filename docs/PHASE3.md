@@ -262,6 +262,15 @@ translator as `TRUST.md` describes. This works for any pure-ℕ lemma; dalek's
 lemmas about its Rust code (via Aeneas) don't carry over, since they're
 about a different model of the code.
 
+`crates/poly1305` is the second, and complete: Poly1305 proved equal to
+RFC 8439 §2.5.1 and tested against all of its vectors. Its arithmetic
+follows pyca/verified-garbage's radix-2^32 code step for step. Of the four
+lemmas that cover it, only the multiplication (`mul_arith`) is nonlinear;
+it is translated from Lean (`third_party/vgpoly`, with a generated bridge
+to native arithmetic), and Rattle's `omega` proves the other three steps
+by itself. The rest (reading and writing bytes, the loop over blocks, the
+clamp) took three short lemmas of our own.
+
 **3d. Proved TLS 1.3 client (L).** The record layer, then the handshake
 state machine on the 3c crypto, as a second `TlsSession` implementation.
 Run against the same servers as rustls and compare. When it agrees, make it

@@ -1,0 +1,20 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.poly1305.crate.given use put-given
+from RattleOwnership.References use RefValue
+from RattleGenerated.Prelude use List, length, ℕ, ◌++◌, ◌≡◌
+
+abbrev pub put {𝓁} : put-given {𝓁, _}
+put = record {
+  loop-b = λ now. now.out.old ++ now.b-iterator ≡ now.args.out.old ++ now.bytes.now;
+}
+
+abbrev pub le_num-size : RefValue (List ℕ) → ℕ
+le_num-size b = length b.now
+
+abbrev pub le_bytes-size : ℕ → ℕ → ℕ
+le_bytes-size n x = n
+
+abbrev pub blocks-size : ℕ → (ℕ × ℕ × ℕ × ℕ × ℕ) → RefValue (List ℕ) → ℕ → ℕ → ℕ → ℕ → ℕ
+blocks-size n h msg r0 q1 q2 q3 = n

@@ -1,0 +1,11 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub mod Lemmas
+pub mod Arith
+
+from std.List use append_assoc, append-nil
+from Rattle.core.specs.Lemmas.Auto use auto
+from Lemmas use blocks-unfold, le_bytes-unfold, le_num-append1, pow256-bound
+
+pub ruleset default_tactic = (auto, append_assoc, append-nil, blocks-unfold, le_bytes-unfold, le_num-append1, pow256-bound)
