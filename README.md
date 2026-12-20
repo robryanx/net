@@ -16,7 +16,8 @@ swapped out without touching the others.
 | `crates/http` | HTTP/1.1 over any `Read`/`Write`: request serialization, response heads, body framing (Content-Length, chunked, until close). Pure. | |
 | `crates/transport` | Resolving, dialing TCP, and the TLS seam. | `Resolver`, `Dialer`, `TlsBackend`, `Connector` |
 | `crates/tls` | Helpers for TLS backends: a sans-IO `TlsSession` trait and the stream that pumps it. No backend yet. | `TlsSession`, `SessionFactory` |
-| `crates/encoding` | `Content-Encoding` decoders. Identity only, so far. | `ContentDecoder` |
+| `crates/gzip` | Gzip (RFC 1952) over the verified DEFLATE decoder of Rattle's `examples/zlib`, with a CRC-32. Plain Rattle, proved. | |
+| `crates/encoding` | `Content-Encoding` decoders for `--compressed`: `gzip` and `deflate`. | `ContentDecoder` |
 | `crates/client` | Ties it together: sends a request, follows redirects, maps errors to curl's exit codes. | takes a `Box<dyn Connector>` |
 | `cli` | The `net` binary: curl-style flags and output. | |
 
@@ -25,7 +26,7 @@ cli ─► client ─► http ─► wire
           ├─► url
           │
           ├─► transport ◄── tls ◄── (future backends: bearssl, rustls, pure Rattle)
-          └─► encoding  ◄── (future: gzip from Rattle's verified zlib)
+          └─► encoding ─► gzip ─► examples/zlib (verified inflate)
 ```
 
 ### Why sans-IO TLS
@@ -259,6 +260,29 @@ unproved code:
 Run against a server that sends a chunked body one byte per packet, with a
 conflicting `Content-Length` and a second response straight after it, `net`
 prints exactly the chunked body.
+
+### Gzip proof
+
+[`gzip::gunzip`](crates/gzip/src/lib.rt) decodes one gzip member into a
+buffer the caller gives. [Its spec](crates/gzip/specs/Lib.antt) is RFC 1952:
+the header with its optional parts (FEXTRA, FNAME, FCOMMENT, FHCRC, and
+reserved flag bits refused), then a DEFLATE stream as decoded by the
+reference `inflate` of Rattle's `examples/zlib`, then the CRC-32 and the
+length modulo 2^32. The contract is the same shape as that example's
+`decompress`: `Ok n` means the first `n` bytes are exactly what the spec
+decodes the stream to, `Invalid` that the spec decodes it to nothing, and
+`TooSmall` that whatever it decodes to wouldn't fit.
+
+The CRC-32 is specified one bit at a time, as RFC 1952 §8 describes it
+(reflected, polynomial 0xEDB88320), and computed that way too, eight steps
+a byte. `deflate` responses (the zlib format) use the example's proved
+`zip::decompress` directly.
+
+Both decode whole buffers, so `--compressed` reads the whole body first,
+then decodes into a buffer that doubles while it is too small, up to 1032
+times the input (DEFLATE's largest ratio) or 1 GiB. A body that doesn't
+decode exits with curl's 61. Not supported: more than one gzip member, and
+bytes after the member.
 
 ## Building
 
