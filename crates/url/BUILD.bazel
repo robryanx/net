@@ -2,7 +2,7 @@ load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
 
 rattle_library(
     name = "url",
-    deps = ["@rattle//library/std"],
+    deps = ["@rattle//library/std", "//crates/wire"],
 )
 
 rattle_test(

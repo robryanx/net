@@ -262,35 +262,13 @@ fn split_path_query(tail: &str) -> (String, Option<String>) {
     (path, query.map(|q| q.to_string()))
 }
 
-/// Removes `.` and `..` segments from an absolute path.
+/// Removes `.` and `..` segments, by `wire::dots`, which is proved to
+/// follow RFC 3986 §5.2.4 step for step. Segments split at `/`, so UTF-8
+/// stays intact.
 fn remove_dot_segments(path: &str) -> String {
-    let mut kept: Vec<&str> = Vec::new();
-    let segments: Vec<&str> = path.split('/').collect();
-    let last = segments.len().saturating_sub(1);
-    let mut ends_in_dir = false;
-    for (i, segment) in segments.iter().enumerate() {
-        match *segment {
-            "" if i == 0 => {}
-            "." => ends_in_dir = i == last,
-            ".." => {
-                kept.pop();
-                ends_in_dir = i == last;
-            }
-            s => {
-                kept.push(s);
-                ends_in_dir = false;
-            }
-        }
-    }
-    let mut out = String::new();
-    for segment in &kept {
-        out.push('/');
-        out.push_str(segment);
-    }
-    if out.is_empty() || ends_in_dir {
-        out.push('/');
-    }
-    out
+    let out = wire::dots::remove_dot_segments(path.as_bytes());
+    let out = String::from_utf8(out).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned());
+    if out.is_empty() { "/".to_string() } else { out }
 }
 
 #[cfg(test)]
@@ -336,5 +314,31 @@ mod tests {
         assert_eq!(base.join("//o:81/p").unwrap().to_string(), "http://o:81/p");
         assert_eq!(base.join("https://s/").unwrap().to_string(), "https://s/");
         assert_eq!(base.join("./").unwrap().to_string(), "http://h/a/b/");
+    }
+
+    /// RFC 3986 §5.4, without its fragments (net drops them) and the
+    /// non-HTTP `g:h`.
+    #[test]
+    fn rfc3986_examples() {
+        let base = Url::parse("http://a/b/c/d;p?q").unwrap();
+        let cases = [
+            ("g", "http://a/b/c/g"), ("./g", "http://a/b/c/g"), ("g/", "http://a/b/c/g/"),
+            ("/g", "http://a/g"), ("?y", "http://a/b/c/d;p?y"), ("g?y", "http://a/b/c/g?y"),
+            ("#s", "http://a/b/c/d;p?q"), ("g#s", "http://a/b/c/g"), (";x", "http://a/b/c/;x"),
+            ("g;x", "http://a/b/c/g;x"), ("", "http://a/b/c/d;p?q"), (".", "http://a/b/c/"),
+            ("./", "http://a/b/c/"), ("..", "http://a/b/"), ("../", "http://a/b/"),
+            ("../g", "http://a/b/g"), ("../..", "http://a/"), ("../../", "http://a/"),
+            ("../../g", "http://a/g"),
+            ("../../../g", "http://a/g"), ("../../../../g", "http://a/g"), ("/./g", "http://a/g"),
+            ("/../g", "http://a/g"), ("g.", "http://a/b/c/g."), (".g", "http://a/b/c/.g"),
+            ("g..", "http://a/b/c/g.."), ("..g", "http://a/b/c/..g"), ("./../g", "http://a/b/g"),
+            ("./g/.", "http://a/b/c/g/"), ("g/./h", "http://a/b/c/g/h"), ("g/../h", "http://a/b/c/h"),
+            ("g;x=1/./y", "http://a/b/c/g;x=1/y"), ("g;x=1/../y", "http://a/b/c/y"),
+            ("g?y/./x", "http://a/b/c/g?y/./x"), ("g?y/../x", "http://a/b/c/g?y/../x"),
+            ("g#s/./x", "http://a/b/c/g"),
+        ];
+        for (reference, expected) in cases {
+            assert_eq!(base.join(reference).unwrap().to_string(), expected, "{reference}");
+        }
     }
 }
