@@ -1,87 +1,79 @@
-//! Unsigned numbers of any size, as little-endian slices of 64-bit limbs, and the
-//! modular arithmetic of RSA's public operation, proved against specs/. Numbers
-//! here are public, so nothing is constant-time.
+//! Unsigned numbers of any size, as big-endian slices of 64-bit limbs (the top limb
+//! first), and the modular arithmetic of RSA's public operation, proved against
+//! specs/. Each operation recurses from the low limb with `split_last` and pushes
+//! its limb onto what the rest gives, so it takes time in proportion to the limbs.
+//! Numbers here are public, so nothing is constant-time.
 #![targets("x86_64-linux")]
 #![total]
 
 #[cfg(test)]
 mod tests;
 
-/// `rest` with `x` put in front.
-pub fn cons(x: u64, rest: &[u64]) -> Vec<u64>
-    ensures { result ≡ x ∷ rest.now }
-{
-    let mut out = Vec::new();
-    out.push(x);
-    for &r in rest {
-        out.push(r);
-    }
-    out
-}
-
 /// `a + b + c`, in as many limbs as `a`, when it fits.
 pub fn add(a: &[u64], b: &[u64], c: u64) -> Vec<u64>
     requires { length a.now ≡ length b.now }
     requires { c ≤ 1 }
-    requires { specs.lv a.now + specs.lv b.now + c < specs.cap (length a.now) }
-    ensures { specs.lv result ≡ specs.lv a.now + specs.lv b.now + c }
+    requires { specs.num a.now + specs.num b.now + c < specs.cap (length a.now) }
+    ensures { specs.num result ≡ specs.num a.now + specs.num b.now + c }
     ensures { length result ≡ length a.now }
 {
-    let Some((&x, xs)) = a.split_first() else {
+    let Some((&x, xs)) = a.split_last() else {
         return Vec::new();
     };
-    let Some((&y, ys)) = b.split_first() else {
+    let Some((&y, ys)) = b.split_last() else {
         return Vec::new();
     };
     let s = x as u128 + y as u128 + c as u128;
-    let rest = add(xs, ys, (s >> 64) as u64);
-    cons((s % 18446744073709551616) as u64, &rest)
+    let mut out = add(xs, ys, (s >> 64) as u64);
+    out.push((s % 18446744073709551616) as u64);
+    out
 }
 
 /// `a − b − c`, when it is not negative.
 pub fn sub(a: &[u64], b: &[u64], c: u64) -> Vec<u64>
     requires { length a.now ≡ length b.now }
     requires { c ≤ 1 }
-    requires { specs.lv b.now + c ≤ specs.lv a.now }
-    ensures { specs.lv result ≡ specs.lv a.now - specs.lv b.now - c }
+    requires { specs.num b.now + c ≤ specs.num a.now }
+    ensures { specs.num result ≡ specs.num a.now - specs.num b.now - c }
     ensures { length result ≡ length a.now }
 {
-    let Some((&x, xs)) = a.split_first() else {
+    let Some((&x, xs)) = a.split_last() else {
         return Vec::new();
     };
-    let Some((&y, ys)) = b.split_first() else {
+    let Some((&y, ys)) = b.split_last() else {
         return Vec::new();
     };
     if x as u128 >= y as u128 + c as u128 {
-        let rest = sub(xs, ys, 0);
-        cons(x - y - c, &rest)
-    } else {
-        let rest = sub(xs, ys, 1);
-        cons((x as u128 + (1u128 << 64) - y as u128 - c as u128) as u64, &rest)
+        let mut out = sub(xs, ys, 0);
+        out.push(x - y - c);
+        return out;
     }
+    let mut out = sub(xs, ys, 1);
+    out.push((x as u128 + (1u128 << 64) - y as u128 - c as u128) as u64);
+    out
 }
 
 /// Whether `b ≤ a`.
 pub fn ge(a: &[u64], b: &[u64]) -> bool
     requires { length a.now ≡ length b.now }
-    ensures yes { result ≡ true → specs.lv b.now ≤ specs.lv a.now }
-    ensures no { result ≡ false → specs.lv a.now < specs.lv b.now }
+    ensures yes { result ≡ true → specs.num b.now ≤ specs.num a.now }
+    ensures no { result ≡ false → specs.num a.now < specs.num b.now }
 {
     cmp(a, b) != 0
 }
 
-/// 0 if `a < b`, 1 if they are equal and 2 if `a > b`, from the top limbs down.
+/// 0 if `a < b`, 1 if they are equal and 2 if `a > b`.
 pub fn cmp(a: &[u64], b: &[u64]) -> u8
     requires { length a.now ≡ length b.now }
-    ensures less { result ≡ 0 → specs.lv a.now < specs.lv b.now }
-    ensures same { result ≡ 1 → specs.lv a.now ≡ specs.lv b.now }
-    ensures more { result ≡ 2 → specs.lv b.now < specs.lv a.now }
+    ensures less { result ≡ 0 → specs.num a.now < specs.num b.now }
+    ensures same { result ≡ 1 → specs.num a.now ≡ specs.num b.now }
+    ensures more { result ≡ 2 → specs.num b.now < specs.num a.now }
     ensures { result ≤ 2 }
 {
-    let Some((&x, xs)) = a.split_first() else {
+    let Some((&x, xs)) = a.split_last() else {
         return 1;
     };
-    let Some((&y, ys)) = b.split_first() else {
+    let Some((&y, ys)) = b.split_last() else {
         return 1;
     };
     let t = cmp(xs, ys);
@@ -99,48 +91,48 @@ pub fn cmp(a: &[u64], b: &[u64]) -> u8
 
 /// `n` limbs of 0.
 pub fn zeros(n: usize) -> Vec<u64>
-    ensures { specs.lv result ≡ 0 }
+    ensures { specs.num result ≡ 0 }
     ensures { length result ≡ n }
 {
     if n == 0 {
         return Vec::new();
     }
-    let rest = zeros(n - 1);
-    cons(0, &rest)
+    let mut out = zeros(n - 1);
+    out.push(0);
+    out
 }
 
-/// The number 1 in `n` limbs.
-fn one(n: usize) -> Vec<u64>
+/// The number `v` in `n` limbs.
+pub fn small(n: usize, v: u64) -> Vec<u64>
     requires { 1 ≤ n }
-    ensures { specs.lv result ≡ 1 }
+    ensures { specs.num result ≡ v }
     ensures { length result ≡ n }
 {
-    let rest = zeros(n - 1);
-    cons(1, &rest)
+    let mut out = zeros(n - 1);
+    out.push(v);
+    out
 }
 
 /// `b / 2`, in as many limbs.
 fn halve(b: &[u64]) -> Vec<u64>
-    ensures { specs.lv result ≡ specs.lv b.now / 2 }
+    ensures { specs.num result ≡ specs.num b.now / 2 }
     ensures { length result ≡ length b.now }
 {
-    let Some((&x, xs)) = b.split_first() else {
+    let Some((&x, xs)) = b.split_last() else {
         return Vec::new();
     };
-    let carry = match xs.first() {
-        None => 0,
-        Some(&y) => y % 2,
-    };
-    let rest = halve(xs);
-    cons(x / 2 + carry * 9223372036854775808, &rest)
+    let carry: u64 = if odd(xs) { 1 } else { 0 };
+    let mut out = halve(xs);
+    out.push(x / 2 + carry * 9223372036854775808);
+    out
 }
 
 /// Whether `b` is 0.
 fn is_zero(b: &[u64]) -> bool
-    ensures yes { result ≡ true → specs.lv b.now ≡ 0 }
-    ensures no { result ≡ false → 0 < specs.lv b.now }
+    ensures yes { result ≡ true → specs.num b.now ≡ 0 }
+    ensures no { result ≡ false → 0 < specs.num b.now }
 {
-    let Some((&x, xs)) = b.split_first() else {
+    let Some((&x, xs)) = b.split_last() else {
         return true;
     };
     x == 0 && is_zero(xs)
@@ -148,23 +140,23 @@ fn is_zero(b: &[u64]) -> bool
 
 /// Whether `b` is odd.
 fn odd(b: &[u64]) -> bool
-    ensures yes { result ≡ true → specs.lv b.now % 2 ≡ 1 }
-    ensures no { result ≡ false → specs.lv b.now % 2 ≡ 0 }
+    ensures yes { result ≡ true → specs.num b.now % 2 ≡ 1 }
+    ensures no { result ≡ false → specs.num b.now % 2 ≡ 0 }
 {
-    match b.first() {
-        None => false,
-        Some(&x) => x % 2 == 1,
-    }
+    let Some((&x, _)) = b.split_last() else {
+        return false;
+    };
+    x % 2 == 1
 }
 
 /// `(a + b) mod n`, for `a` and `b` below `n`, with a limb to spare above `n`.
 pub fn modadd(a: &[u64], b: &[u64], n: &[u64]) -> Vec<u64>
     requires { length a.now ≡ length n.now }
     requires { length b.now ≡ length n.now }
-    requires { specs.lv a.now < specs.lv n.now }
-    requires { specs.lv b.now < specs.lv n.now }
-    requires { 2 * specs.lv n.now ≤ specs.cap (length n.now) }
-    ensures { specs.lv result ≡ (specs.lv a.now + specs.lv b.now) % specs.lv n.now }
+    requires { specs.num a.now < specs.num n.now }
+    requires { specs.num b.now < specs.num n.now }
+    requires { 2 * specs.num n.now ≤ specs.cap (length n.now) }
+    ensures { specs.num result ≡ (specs.num a.now + specs.num b.now) % specs.num n.now }
     ensures { length result ≡ length n.now }
 {
     let t = add(a, b, 0);
@@ -179,10 +171,10 @@ pub fn modadd(a: &[u64], b: &[u64], n: &[u64]) -> Vec<u64>
 fn mul_loop(r: &[u64], p: &[u64], b: &[u64], n: &[u64]) -> Vec<u64>
     requires { length r.now ≡ length n.now }
     requires { length p.now ≡ length n.now }
-    requires below { specs.lv r.now < specs.lv n.now }
-    requires { specs.lv p.now < specs.lv n.now }
-    requires { 2 * specs.lv n.now ≤ specs.cap (length n.now) }
-    ensures { specs.lv result ≡ (specs.lv r.now + specs.lv p.now * specs.lv b.now) % specs.lv n.now }
+    requires below { specs.num r.now < specs.num n.now }
+    requires { specs.num p.now < specs.num n.now }
+    requires { 2 * specs.num n.now ≤ specs.cap (length n.now) }
+    ensures { specs.num result ≡ (specs.num r.now + specs.num p.now * specs.num b.now) % specs.num n.now }
     ensures { length result ≡ length n.now }
 {
     if is_zero(b) {
@@ -200,10 +192,10 @@ fn mul_loop(r: &[u64], p: &[u64], b: &[u64], n: &[u64]) -> Vec<u64>
 /// `a b mod n`, for `a` below `n`.
 pub fn mulmod(a: &[u64], b: &[u64], n: &[u64]) -> Vec<u64>
     requires { length a.now ≡ length n.now }
-    requires { 0 < specs.lv n.now }
-    requires { specs.lv a.now < specs.lv n.now }
-    requires { 2 * specs.lv n.now ≤ specs.cap (length n.now) }
-    ensures { specs.lv result ≡ specs.lv a.now * specs.lv b.now % specs.lv n.now }
+    requires { 0 < specs.num n.now }
+    requires { specs.num a.now < specs.num n.now }
+    requires { 2 * specs.num n.now ≤ specs.cap (length n.now) }
+    ensures { specs.num result ≡ specs.num a.now * specs.num b.now % specs.num n.now }
     ensures { length result ≡ length n.now }
 {
     let z = zeros(n.len());
@@ -214,10 +206,10 @@ pub fn mulmod(a: &[u64], b: &[u64], n: &[u64]) -> Vec<u64>
 fn exp_loop(r: &[u64], s: &[u64], e: u64, n: &[u64]) -> Vec<u64>
     requires { length r.now ≡ length n.now }
     requires { length s.now ≡ length n.now }
-    requires below { specs.lv r.now < specs.lv n.now }
-    requires { specs.lv s.now < specs.lv n.now }
-    requires { 2 * specs.lv n.now ≤ specs.cap (length n.now) }
-    ensures { specs.lv result ≡ specs.lv r.now * specs.lv s.now ^ e % specs.lv n.now }
+    requires below { specs.num r.now < specs.num n.now }
+    requires { specs.num s.now < specs.num n.now }
+    requires { 2 * specs.num n.now ≤ specs.cap (length n.now) }
+    ensures { specs.num result ≡ specs.num r.now * specs.num s.now ^ e % specs.num n.now }
     ensures { length result ≡ length n.now }
 {
     if e == 0 {
@@ -234,38 +226,39 @@ fn exp_loop(r: &[u64], s: &[u64], e: u64, n: &[u64]) -> Vec<u64>
 /// `s^e mod n`, for `s` below `n` and `n` above 1.
 pub fn modexp(s: &[u64], e: u64, n: &[u64]) -> Vec<u64>
     requires { length s.now ≡ length n.now }
-    requires { 1 < specs.lv n.now }
-    requires { specs.lv s.now < specs.lv n.now }
-    requires { 2 * specs.lv n.now ≤ specs.cap (length n.now) }
-    ensures { specs.lv result ≡ specs.lv s.now ^ e % specs.lv n.now }
+    requires { 1 < specs.num n.now }
+    requires { specs.num s.now < specs.num n.now }
+    requires { 2 * specs.num n.now ≤ specs.cap (length n.now) }
+    ensures { specs.num result ≡ specs.num s.now ^ e % specs.num n.now }
     ensures { length result ≡ length n.now }
 {
-    let r = one(n.len());
+    let r = small(n.len(), 1);
     exp_loop(&r, s, e, n)
 }
 
 /// `256 a + c` in as many limbs as `a`, or `None` if it doesn't fit.
 fn shift8(a: &[u64], c: u64) -> Option<Vec<u64>>
     requires { c < 256 }
-    ensures { elim result [ None ↦ ⊤ | Some r ↦ (specs.lv r ≡ 256 * specs.lv a.now + c) × (length r ≡ length a.now) ] }
+    ensures { elim result [ None ↦ ⊤ | Some r ↦ (specs.num r ≡ 256 * specs.num a.now + c) × (length r ≡ length a.now) ] }
 {
-    let Some((&x, xs)) = a.split_first() else {
+    let Some((&x, xs)) = a.split_last() else {
         if c == 0 {
             return Some(Vec::new());
         }
         return None;
     };
     let s = x as u128 * 256 + c as u128;
-    let Some(rest) = shift8(xs, (s >> 64) as u64) else {
+    let Some(mut out) = shift8(xs, (s >> 64) as u64) else {
         return None;
     };
-    Some(cons((s % 18446744073709551616) as u64, &rest))
+    out.push((s % 18446744073709551616) as u64);
+    Some(out)
 }
 
 /// The big-endian bytes `bs` after the number `acc` (`256^len(bs) acc + bs`), in as
 /// many limbs as `acc`, or `None` if it doesn't fit.
 fn from_be_after(acc: &[u64], bs: &[u8]) -> Option<Vec<u64>>
-    ensures { elim result [ None ↦ ⊤ | Some r ↦ (specs.lv r ≡ specs.be_go (specs.lv acc.now) bs.now) × (length r ≡ length acc.now) ] }
+    ensures { elim result [ None ↦ ⊤ | Some r ↦ (specs.num r ≡ specs.be_go (specs.num acc.now) bs.now) × (length r ≡ length acc.now) ] }
 {
     let Some((&b, rest)) = bs.split_first() else {
         return Some(acc.to_vec());
@@ -279,7 +272,7 @@ fn from_be_after(acc: &[u64], bs: &[u8]) -> Option<Vec<u64>>
 /// The number of the big-endian bytes `bs` (RFC 8017's OS2IP) in `m` limbs, or
 /// `None` if it doesn't fit.
 pub fn from_be(bs: &[u8], m: usize) -> Option<Vec<u64>>
-    ensures { elim result [ None ↦ ⊤ | Some r ↦ (specs.lv r ≡ specs.be_go 0 bs.now) × (length r ≡ m) ] }
+    ensures { elim result [ None ↦ ⊤ | Some r ↦ (specs.num r ≡ specs.be_go 0 bs.now) × (length r ≡ m) ] }
 {
     let z = zeros(m);
     from_be_after(&z, bs)
@@ -287,9 +280,9 @@ pub fn from_be(bs: &[u8], m: usize) -> Option<Vec<u64>>
 
 /// Whether the top limb of `a` is 0, which leaves room for `2 a`.
 pub fn has_headroom(a: &[u64]) -> bool
-    ensures { result ≡ true → 2 * specs.lv a.now ≤ specs.cap (length a.now) }
+    ensures { result ≡ true → 2 * specs.num a.now ≤ specs.cap (length a.now) }
 {
-    let Some((&top, init)) = a.split_last() else {
+    let Some((&top, rest)) = a.split_first() else {
         return false;
     };
     if top != 0 {

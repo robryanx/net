@@ -3,7 +3,7 @@
 #![targets("x86_64-linux")]
 #![total]
 
-use bignum::{cmp, cons, from_be, ge, has_headroom, modexp, zeros};
+use bignum::{cmp, from_be, ge, has_headroom, modexp, small};
 
 #[cfg(test)]
 mod tests;
@@ -73,8 +73,7 @@ pub fn verify(n: &[u8], e: u64, s: &[u8], t: &[u8]) -> bool
     if !has_headroom(&nn) {
         return false;
     }
-    let z = zeros(m - 1);
-    let two = cons(2, &z);
+    let two = small(m, 2);
     if !ge(&nn, &two) || ge(&ss, &nn) {
         return false;
     }

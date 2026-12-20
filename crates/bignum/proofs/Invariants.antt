@@ -1,14 +1,8 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 from RattleOwnership.References use RefValue
-from RattleGenerated.Prelude use List, length, ℕ, ◌∷◌, ◌++◌, ◌≡◌
-from Rattle.bignum.crate.given use cons-given
-from Rattle.bignum.specs.Num use lv
-
-abbrev pub cons {𝓁} : cons-given {𝓁, _}
-cons = record {
-  loop-r = λ now. now.out ++ now.r-iterator ≡ now.args.x ∷ now.args.rest.now;
-}
+from RattleGenerated.Prelude use List, length, ℕ
+from Rattle.bignum.specs.Num use num
 
 abbrev pub add-size : RefValue (List ℕ) → RefValue (List ℕ) → ℕ → ℕ
 add-size a b c = length a.now
@@ -29,7 +23,7 @@ abbrev pub is_zero-size : RefValue (List ℕ) → ℕ
 is_zero-size b = length b.now
 
 abbrev pub mul_loop-size : RefValue (List ℕ) → RefValue (List ℕ) → RefValue (List ℕ) → RefValue (List ℕ) → ℕ
-mul_loop-size r p b n = lv b.now
+mul_loop-size r p b n = num b.now
 
 abbrev pub exp_loop-size : RefValue (List ℕ) → RefValue (List ℕ) → ℕ → RefValue (List ℕ) → ℕ
 exp_loop-size r s e n = e

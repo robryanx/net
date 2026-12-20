@@ -1,2 +1,2 @@
 pub mod Num
-pub from Rattle.bignum.specs.Num use be_go, cap, lv
+pub from Rattle.bignum.specs.Num use be_go, cap, limbs_go, num

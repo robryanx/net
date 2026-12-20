@@ -1,13 +1,16 @@
--- Numbers as little-endian lists of 64-bit limbs.
+-- Numbers as big-endian lists of 64-bit limbs, the top limb first.
 from RattleGenerated.Prelude use ThisTarget
 mod Num ⦃this_target : ThisTarget⦄ where
 from RattleGenerated.Prelude use List, [], ℕ, ◌*◌, ◌+◌, ◌∷◌
 from Prim.Native.Nat use suc, zero
 
--- The number of the limbs.
-abbrev pub lv : List ℕ → ℕ
-lv [] = 0
-lv (x ∷ xs) = x + 18446744073709551616 * lv xs
+-- The limbs xs after the number acc, by Horner's rule; num is the number of the limbs.
+abbrev pub limbs_go : ℕ → List ℕ → ℕ
+limbs_go acc [] = acc
+limbs_go acc (x ∷ xs) = limbs_go (18446744073709551616 * acc + x) xs
+
+abbrev pub num : List ℕ → ℕ
+num xs = limbs_go 0 xs
 
 -- 2^(64 k) for k limbs: the first number they cannot hold.
 abbrev pub cap : ℕ → ℕ

@@ -3,63 +3,63 @@ from RattleGenerated.Prelude use ThisTarget
 mod Loops {𝓁} ⦃this_target : ThisTarget⦄ where
 use Rattle.bignum.crate.needs {𝓁} as needs
 from Rattle.bignum.crate.proofs.Mod use exp-step, mul-step, own-residue, pow-one, exp-none
-from Rattle.bignum.specs.Num use lv
+from Rattle.bignum.specs.Num use num
 from RattleGenerated.Prelude use ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌^◌
 from std.Path use ap, sym, ◌∙◌, ◌≡◌
 
 pub mul_loop-returns-then-odd : needs.mul_loop-returns-then-odd-goal
 mul_loop-returns-then-odd known =
-  let N = lv known.args.n.now in
-  let R = lv known.args.r.now in
-  let P = lv known.args.p.now in
-  let B = lv known.args.b.now in
-  let H = lv known.deref-then-odd-2.result.now in
-  let hH : H ≡ B / 2 = ap lv known.deref-then-odd-2.ensures.value ∙ known.halve-h.ensures.value in
+  let N = num known.args.n.now in
+  let R = num known.args.r.now in
+  let P = num known.args.p.now in
+  let B = num known.args.b.now in
+  let H = num known.deref-then-odd-2.result.now in
+  let hH : H ≡ B / 2 = ap num known.deref-then-odd-2.ensures.value ∙ known.halve-h.ensures.value in
   let odd : B % 2 ≡ 1 = known.odd.ensures.yes known.if-odd.is in
   let hb : B ≡ 2 * H + 1 = omega in
-  let hr : lv known.deref.result.now ≡ (R + P * 1) % N =
-    ap lv known.deref.ensures.value ∙ known.modadd-r2.ensures.value
+  let hr : num known.deref.result.now ≡ (R + P * 1) % N =
+    ap num known.deref.ensures.value ∙ known.modadd-r2.ensures.value
       ∙ ap (λ t. (R + t) % N) (let one : P ≡ P * 1 = omega in one) in
-  let hp = ap lv known.deref-then-odd.ensures.value ∙ known.modadd-p2.ensures.value in
-  mul-step N R P 1 H B (lv known.deref.result.now) (lv known.deref-then-odd.result.now)
-    (lv known.mul_loop.result) hb hr hp known.mul_loop.ensures.value
+  let hp = ap num known.deref-then-odd.ensures.value ∙ known.modadd-p2.ensures.value in
+  mul-step N R P 1 H B (num known.deref.result.now) (num known.deref-then-odd.result.now)
+    (num known.mul_loop.result) hb hr hp known.mul_loop.ensures.value
 
 pub mul_loop-returns : needs.mul_loop-returns-goal
 mul_loop-returns known =
-  let N = lv known.args.n.now in
-  let R = lv known.args.r.now in
-  let P = lv known.args.p.now in
-  let B = lv known.args.b.now in
-  let H = lv known.deref-3.result.now in
-  let hH : H ≡ B / 2 = ap lv known.deref-3.ensures.value ∙ known.halve-h.ensures.value in
+  let N = num known.args.n.now in
+  let R = num known.args.r.now in
+  let P = num known.args.p.now in
+  let B = num known.args.b.now in
+  let H = num known.deref-3.result.now in
+  let hH : H ≡ B / 2 = ap num known.deref-3.ensures.value ∙ known.halve-h.ensures.value in
   let even : B % 2 ≡ 0 = known.odd.ensures.no known.if-odd.is in
   let hb : B ≡ 2 * H + 0 = omega in
-  let hp = ap lv known.deref-2.ensures.value ∙ known.modadd-p2.ensures.value in
-  mul-step N R P 0 H B R (lv known.deref-2.result.now) (lv known.mul_loop-2.result) hb
+  let hp = ap num known.deref-2.ensures.value ∙ known.modadd-p2.ensures.value in
+  mul-step N R P 0 H B R (num known.deref-2.result.now) (num known.mul_loop-2.result) hb
     (own-residue R N P known.requires.below) hp known.mul_loop-2.ensures.value
 
 pub exp_loop-returns-then-e-eq1 : needs.exp_loop-returns-then-e-eq1-goal
 exp_loop-returns-then-e-eq1 known =
-  let N = lv known.args.n.now in
-  let R = lv known.args.r.now in
-  let S = lv known.args.s.now in
+  let N = num known.args.n.now in
+  let R = num known.args.r.now in
+  let S = num known.args.s.now in
   let e = known.args.e in
   let odd : e % 2 ≡ 1 = known.if-e-eq1.is in
   let he : e ≡ 2 * (e / 2) + 1 = omega in
-  let hr : lv known.deref.result.now ≡ R * S ^ 1 % N =
-    ap lv known.deref.ensures.value ∙ known.mulmod-r2.ensures.value
+  let hr : num known.deref.result.now ≡ R * S ^ 1 % N =
+    ap num known.deref.ensures.value ∙ known.mulmod-r2.ensures.value
       ∙ ap (λ t. R * t % N) (sym (pow-one S)) in
-  let hs = ap lv known.deref-then-e-eq1.ensures.value ∙ known.mulmod-s2.ensures.value in
-  exp-step N R S 1 (e / 2) e (lv known.deref.result.now) (lv known.deref-then-e-eq1.result.now)
-    (lv known.exp_loop.result) he hr hs known.exp_loop.ensures.value
+  let hs = ap num known.deref-then-e-eq1.ensures.value ∙ known.mulmod-s2.ensures.value in
+  exp-step N R S 1 (e / 2) e (num known.deref.result.now) (num known.deref-then-e-eq1.result.now)
+    (num known.exp_loop.result) he hr hs known.exp_loop.ensures.value
 
 pub exp_loop-returns : needs.exp_loop-returns-goal
 exp_loop-returns known =
-  let N = lv known.args.n.now in
-  let R = lv known.args.r.now in
-  let S = lv known.args.s.now in
+  let N = num known.args.n.now in
+  let R = num known.args.r.now in
+  let S = num known.args.s.now in
   let e = known.args.e in
   let he : e ≡ 2 * (e / 2) + 0 = omega in
-  let hs = ap lv known.deref-2.ensures.value ∙ known.mulmod-s2.ensures.value in
-  exp-step N R S 0 (e / 2) e R (lv known.deref-2.result.now) (lv known.exp_loop-2.result) he
+  let hs = ap num known.deref-2.ensures.value ∙ known.mulmod-s2.ensures.value in
+  exp-step N R S 0 (e / 2) e R (num known.deref-2.result.now) (num known.exp_loop-2.result) he
     (exp-none R S N known.requires.below) hs known.exp_loop-2.ensures.value

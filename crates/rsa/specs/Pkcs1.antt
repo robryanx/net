@@ -7,7 +7,7 @@ from RattleGenerated.Prelude use ThisTarget
 mod Pkcs1 ⦃this_target : ThisTarget⦄ where
 from RattleGenerated.Prelude use List, [], length, ℕ, ◌%◌, ◌+◌, ◌-◌, ◌^◌, ◌++◌, ◌∷◌, ◌≡◌, ◌<◌, ◌≤◌
 from Prim.Native.Nat use suc, zero
-pub from Rattle.bignum.specs.Num use be_go, lv
+pub from Rattle.bignum.specs.Num use be_go, num
 
 abbrev pub ffs : ℕ → List ℕ
 ffs zero = []

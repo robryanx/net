@@ -1,0 +1,46 @@
+-- Horner's rule over the limbs: an appended limb, a leading number, and the bound
+-- the limbs put on their number.
+from RattleGenerated.Prelude use ThisTarget
+mod Limbs ⦃this_target : ThisTarget⦄ where
+from Rattle.bignum.specs.Num use cap, limbs_go, num
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌^◌, ◌<◌, ◌≤◌
+from RattleGenerated.Prelude use List, [], length, ◌++◌, ◌∷◌
+from native.List use get_elem?
+from native.Nat use mul-le-mul_right
+from std.Option use some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- One limb more at the low end.
+pub limbs-snoc : (a : ℕ) (xs : List ℕ) (x : ℕ) → limbs_go a (xs ++ [ x ]) ≡ 18446744073709551616 * limbs_go a xs + x
+limbs-snoc a [] x = refl
+limbs-snoc a (y ∷ ys) x = limbs-snoc (18446744073709551616 * a + y) ys x
+
+pub length-snoc : (xs : List ℕ) (x : ℕ) → length (xs ++ [ x ]) ≡ suc (length xs)
+length-snoc [] x = refl
+length-snoc (y ∷ ys) x = ap suc (length-snoc ys x)
+
+-- A leading number a counts a · 2^(64 len).
+lead : (a : ℕ) (xs : List ℕ) → limbs_go a xs ≡ a * cap (length xs) + num xs
+lead a [] = omega
+lead a (x ∷ xs) =
+    let big : limbs_go a (x ∷ xs) ≡ (18446744073709551616 * a + x) * cap (length xs) + num xs =
+      lead (18446744073709551616 * a + x) xs in
+    let z : 18446744073709551616 * 0 + x ≡ x = omega in
+    let small : num (x ∷ xs) ≡ x * cap (length xs) + num xs = ap (λ t. limbs_go t xs) z ∙ lead x xs in
+    let c : cap (length (x ∷ xs)) ≡ 18446744073709551616 * cap (length xs) = refl in
+    omega
+
+abbrev pub Limbs : List ℕ → Type 0
+Limbs xs = (i x : ℕ) → get_elem? xs i ≡ some x → x < 2 ^ 64
+
+-- Limbs hold less than their capacity.
+pub num-below : (xs : List ℕ) → Limbs xs → num xs < cap (length xs)
+num-below [] _ = omega
+num-below (x ∷ xs) items =
+    let head : x < 2 ^ 64 = items zero x refl in
+    let rest = num-below xs (λ i y g. items (suc i) y g) in
+    let z : 18446744073709551616 * 0 + x ≡ x = omega in
+    let split : num (x ∷ xs) ≡ x * cap (length xs) + num xs = ap (λ t. limbs_go t xs) z ∙ lead x xs in
+    let c : cap (length (x ∷ xs)) ≡ 18446744073709551616 * cap (length xs) = refl in
+    let le : x * cap (length xs) ≤ 18446744073709551615 * cap (length xs) = mul-le-mul_right (cap (length xs)) omega in
+    omega
