@@ -26,11 +26,13 @@ RUN revision=3237c1496bb7566637d2bacf51c67d8c984d4e56 && \
     chmod +x rattle/build/rattle && rm /tmp/compiler.tar.zst
 
 WORKDIR /work/net
-COPY .bazelrc MODULE.bazel ./
+COPY .bazelrc MODULE.bazel BUILD.bazel ./
+# rustls and the crates under it, which crate_universe fetches by this lock.
+COPY crates/rustls/shim/BUILD.bazel crates/rustls/shim/Cargo.toml crates/rustls/shim/Cargo.lock crates/rustls/shim/
 # Store proof results in a normal layer. BuildKit's GitHub cache does
 # not export cache mounts. Source edits reuse this layer and Bazel checks
 # the action keys before using its outputs.
-RUN bazel --batch build --jobs=4 @rattle//library/std:std @rattle//bazel:checked_linux_logic
+RUN bazel --batch build --jobs=4 @rattle//library/std:std @rattle//bazel:checked_linux_logic @crates//:rustls
 
 FROM dependencies AS verify
 COPY cli/ cli/
@@ -39,7 +41,10 @@ COPY crates/ crates/
 RUN bazel --batch test --jobs=4 --test_output=all //... && \
     install -m 755 bazel-bin/cli/net /net
 
-FROM scratch
+# net links glibc dynamically (rustc links its image, for rustls), and
+# needs a CA bundle for https://.
+FROM debian:bookworm-slim
+COPY --from=dependencies /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=verify /net /net
 USER 65534:65534
 ENTRYPOINT ["/net"]

@@ -2,7 +2,9 @@
 
 A small subset of curl, written in [Rattle](https://github.com/anthropics/rattle), for fun.
 
-Status: plain `http://` works, with `--compressed`. HTTPS is next: see [the phase 3 plan](docs/PHASE3.md).
+Status: `http://` and `https://` work, with `--compressed`. HTTPS currently
+goes through rustls, over Rust FFI and trusted rather than proved. Replacing
+it with proved code is [the phase 3 plan](docs/PHASE3.md).
 
 ## Layout
 
@@ -15,8 +17,9 @@ swapped out without touching the others.
 | `crates/url` | Parses URLs and resolves redirect `Location`s. Pure. | |
 | `crates/http` | HTTP/1.1 over any `Read`/`Write`: request serialization, response heads, body framing (Content-Length, chunked, until close). Pure. | |
 | `crates/transport` | Resolving, dialing TCP, and the TLS seam. | `Resolver`, `Dialer`, `TlsBackend`, `Connector` |
-| `crates/tls` | Helpers for TLS backends: a sans-IO `TlsSession` trait and the stream that pumps it. No backend yet. | `TlsSession`, `SessionFactory` |
-| `crates/gzip` | Gzip (RFC 1952) over the verified DEFLATE decoder of Rattle's `examples/zlib`, with a CRC-32. Plain Rattle, proved. | |
+| `crates/tls` | Helpers for TLS backends: a sans-IO `TlsSession` trait and the stream that pumps it. | `TlsSession`, `SessionFactory` |
+| `crates/rustls` | The TLS backend for now: rustls (with ring), through `extern "Rust"` imports and a small Rust shim. Trusted, not proved. | a `SessionFactory` |
+| `crates/gzip` | Gzip (RFC 1952) and zlib (RFC 1950) over the verified DEFLATE decoder of Rattle's `examples/zlib`, with a CRC-32 and an Adler-32. Plain Rattle, proved. | |
 | `crates/encoding` | `Content-Encoding` decoders for `--compressed`: `gzip` and `deflate`. | `ContentDecoder` |
 | `crates/client` | Ties it together: sends a request, follows redirects, maps errors to curl's exit codes. | takes a `Box<dyn Connector>` |
 | `cli` | The `net` binary: curl-style flags and output. | |
@@ -25,7 +28,7 @@ swapped out without touching the others.
 cli ─► client ─► http ─► wire
           ├─► url
           │
-          ├─► transport ◄── tls ◄── (future backends: bearssl, rustls, pure Rattle)
+          ├─► transport ◄── tls ◄── rustls (Rust FFI; later our own, see docs/PHASE3.md)
           └─► encoding ─► gzip ─► examples/zlib (verified inflate)
 ```
 
@@ -275,8 +278,9 @@ decodes the stream to, `Invalid` that the spec decodes it to nothing, and
 
 The CRC-32 is specified one bit at a time, as RFC 1952 §8 describes it
 (reflected, polynomial 0xEDB88320), and computed that way too, eight steps
-a byte. `deflate` responses (the zlib format) use the example's proved
-`zip::decompress` directly.
+a byte. `deflate` responses (the zlib format) go through `gzip::unzlib`,
+proved the same way against RFC 1950 §2.2: CMF and FLG, the DEFLATE stream,
+then the Adler-32 of the data, as examples/zlib specifies it.
 
 Both decode whole buffers, so `--compressed` reads the whole body first,
 then decodes into a buffer that doubles while it is too small, up to 1032
@@ -300,8 +304,8 @@ The [Dockerfile](Dockerfile) pins Bazel and the Rattle source revision. It
 checks the [community compiler](https://github.com/CS21B043/rattle-bench/releases/tag/rattle-3237c1496)
 against the [independently reproduced SHA-256](https://github.com/anthropics/rattle/issues/13).
 It runs `bazel test //...` to build the CLI, verify the proofs and run the
-HTTP, URL and wire tests. Only the verified executable goes into the final
-image. CI runs on pushes and pull requests and can also be started manually.
+tests. Only the verified executable goes into the final image, which is
+Debian slim, for glibc and the CA bundle. CI runs on pushes and pull requests and can also be started manually.
 
 BuildKit caches the checked Rattle libraries and Linux model before copying
 `cli/` and `crates/` into the build. Editing project sources reuses those
@@ -312,16 +316,40 @@ To recheck everything locally, use `docker build --no-cache -t net:ci .`.
 
 ### Local builds
 
-With a bootstrapped compiler at `../src/rattle/rattle/build/rattle`, run
-`bazel test //...` for the same checks. For a development build that skips
-proofs, use the helper script.
+With a compiler at `../src/rattle/rattle/build/rattle`, run `bazel test //...`
+for the same checks, and `bazel build //cli:net` for the binary:
 
 ```sh
-RATTLE=~/src/rattle/rattle ./build.sh      # writes build/net
-./build/net -i http://example.com/
+bazel build //cli:net
+bazel-bin/cli/net -i https://example.com/
 ```
 
-## Flags (planned for phase 1)
+Bazel also fetches rustls and its crates (pinned by
+`crates/rustls/shim/Cargo.lock`) and the Rust nightly that Rattle's shims
+are built with, and compiles ring's C with the system compiler. The binary
+links glibc dynamically.
 
-`-X`, `-H`, `-d`, `-i`, `-I`, `-o`, `-L`, `--max-redirs`, `-s`, `-S`, `-v`,
-`-f`, `-A`, `-m`, `--connect-timeout`, `--resolve`.
+### What a verdict for `net` assumes
+
+`bazel build //cli:net` checks `net`'s verdict: that the whole program, with
+every crate's contracts, is proved. Since `net` calls rustls, the verdict is
+conditional. `bazel-bin/cli/net.verdict.axioms` lists each import in
+`crates/rustls/src/lib.rt` as an axiom: that it is memory-safe and keeps to
+its Rust type. Those imports have no functional contracts, so no proof
+depends on what rustls returns, only on rustls not corrupting memory.
+
+A proved program that links foreign code can't contain `asm fn`s. That is
+why `gzip` calls examples/zlib's `inflate` crate directly, rather than its
+`codec` and `zip`, which bring in the compressor and an AVX-512 Adler-32.
+
+## Flags
+
+`-X`, `-H`, `-d`, `--data-binary`, `-i`, `-I`, `-o`, `-L`, `--max-redirs`,
+`-s`, `-S`, `-v`, `-f`, `-A`, `-m`, `--connect-timeout`, `--resolve`,
+`--compressed`, `--cacert`, `-k`.
+
+For `https://`, `net` trusts the CA bundle that `--cacert` names, or else
+`$CURL_CA_BUNDLE` or `$SSL_CERT_FILE`, or else the system's (such as
+`/etc/ssl/certs/ca-certificates.crt`). TLS failures exit as curl's do: 35
+for a handshake failure, 60 for a certificate or name that isn't accepted,
+and 77 for a CA bundle that can't be read.

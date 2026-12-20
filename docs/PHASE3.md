@@ -197,10 +197,19 @@ best fit for the seam, and TLS 1.3.
 
 ## Recommended order
 
-**3a. rustls backend (S–M).** Get `net https://` working through
+**3a. rustls backend (S–M). Done.** Get `net https://` working through
 `TlsBackend` with a rustls shim. This tests the seam, gives `-v` its TLS
 lines and the TLS exit codes (35, 60), and gives later work a reference to
 compare against. The verdict will list the rustls axioms.
+
+*As built:* `crates/rustls` has the `extern "Rust"` imports in plain Rattle
+(`src/lib.rt`), a Rust-dialect adapter to `TlsSession` (`src/backend.rs`)
+and the Rust shim over rustls 0.23 and ring (`shim/lib.rs`). The CLI reads
+the CA bundle and passes its bytes in, so the shim does no IO. Exit codes
+35, 60 and 77 match curl's against badssl.com's test hosts. One cost came
+up: a proved program with foreign code can't contain `asm fn`s, so `gzip`
+moved off examples/zlib's `zip` and `codec` to its `inflate`, with a proved
+`unzlib` of our own.
 
 **3b. Proved certificate checking inside rustls (M–L).** rustls lets a
 client supply its own `ServerCertVerifier`. Have it call into a Rattle
