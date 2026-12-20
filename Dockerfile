@@ -37,6 +37,8 @@ RUN bazel --batch build --jobs=4 @rattle//library/std:std @rattle//bazel:checked
 FROM dependencies AS verify
 COPY cli/ cli/
 COPY crates/ crates/
+# Lemmas translated from Lean (dalekfield, vgpoly) that field and poly1305 use.
+COPY third_party/ third_party/
 # Bazel test builds all matching targets, including the verified CLI.
 RUN bazel --batch test --jobs=4 --test_output=all //... && \
     install -m 755 bazel-bin/cli/net /net
