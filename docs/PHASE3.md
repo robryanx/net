@@ -99,6 +99,17 @@ spec is short. Add AES-128-GCM second for the servers that insist on it,
 with the timing caveat written down. With both, the Property to prove is
 "open (seal m) = m", and that a failed tag gives back no plaintext.
 
+**Status: RSA PKCS#1 v1.5 verification is done** (`crates/bignum`,
+`crates/rsa`). `verify` is proved to accept only when s has n's length,
+s < n and s^e mod n is the number of EMSA-PKCS1-v1_5's encoding of the
+DigestInfo, following verified-garbage's Lean spec. The bignum needed no
+borrowed lemmas: mulmod doubles p over the bits of b, and modexp squares
+over the bits of e, so each loop step is one congruence, proved by hand
+from AnTT's mod lemmas. Everything else, including the whole of `rsa`,
+the tactic proved. Tested against pyca/cryptography keys (2048 and 4096
+bits; e = 3 and 65537; SHA-256 and SHA-384). Still to do: wiring it into
+`x509` in place of ring, SHA-384/512, and P-256 ECDSA.
+
 **Status: X25519 is done** (`crates/field`, `crates/x25519`). `x25519` is
 proved equal to RFC 7748 §5 as verified-garbage writes it in Lean: the
 255-step ladder, the final cswap, and x_2 · z_2^(p−2), encoded. Prior art

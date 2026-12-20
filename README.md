@@ -26,6 +26,8 @@ swapped out without touching the others.
 | `crates/x25519` | X25519 (RFC 7748 §5), proved equal to the RFC's ladder. No branch on the scalar. Not used by `net` yet. | functions |
 | `crates/poly1305` | Poly1305 (RFC 8439), proved equal to the RFC's algorithm. Its multiplication is proved with verified-garbage's Lean lemma (`third_party/vgpoly`); the rest by Rattle's own tactic. Not used by `net` yet. | functions |
 | `crates/aead` | ChaCha20-Poly1305 (RFC 8439 §2.8): `seal` and `open`, proved equal to the RFC. `open` checks the whole tag in constant time. Not used by `net` yet. | functions |
+| `crates/bignum` | Numbers of any size as 64-bit limbs: add, sub, compare, and mulmod and modexp modulo n, proved. For RSA's public operation, so not constant-time. | functions |
+| `crates/rsa` | RSASSA-PKCS1-v1_5 verification (RFC 8017 §8.2.2), proved to accept only signatures whose s^e mod n is the RFC's encoding of the hash. Not used by `net` yet; `x509` still checks signatures with ring. | functions |
 | `third_party/dalekfield` | curve25519-dalek's field lemmas, translated from Lean 4 to AnTT. Mostly generated; see its README. | lemmas |
 | `third_party/vgpoly` | verified-garbage's Poly1305 multiplication lemma, translated from Lean 4 to AnTT. Mostly generated; see its README. | lemmas |
 | `crates/x509` | Proved certificate checking: DER, X.509 v3 certificates, host names (RFC 9525), and the path to a trust anchor. | `chain::check` |
