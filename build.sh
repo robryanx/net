@@ -29,8 +29,9 @@ standard=(
 )
 
 ours=(
+  "wire=$here/crates/wire/src/lib.rt,std"
   "url=$here/crates/url/src/lib.rs,std"
-  "http=$here/crates/http/src/lib.rs,std"
+  "http=$here/crates/http/src/lib.rs,std,wire"
   "transport=$here/crates/transport/src/lib.rs,std"
   "tls=$here/crates/tls/src/lib.rs,std,transport"
   "encoding=$here/crates/encoding/src/lib.rs,std"

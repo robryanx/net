@@ -42,6 +42,34 @@ memory-safe with no contracts. The pure parsers (`url`, `http`'s chunked
 decoder) are the candidates to move into plain Rattle (`.rt`) with real
 `requires`/`ensures` proofs later.
 
+## Proofs
+
+Two levels:
+
+- **Safety, everywhere.** A Bazel build checks a proof that every crate is
+  free of undefined behaviour. The Rust-dialect crates get this with no
+  contracts written. (TLS through FFI will later make that verdict rest on
+  named axioms.)
+- **Correctness, for the parsers.** The `wire` crate is plain Rattle: pure
+  functions over byte slices, each with an `ensures` that ties it to a spec in
+  `crates/wire/specs/`. The specs transcribe the RFCs' grammar rules rather
+  than restate the algorithm, so you can check a spec against the RFC by
+  reading it, and the proof does the rest. The Rust-dialect crates call into
+  `wire` and keep only the IO plumbing.
+
+| # | Piece | Spec | Status |
+|---|---|---|---|
+| 1 | Chunk-size line (hex, extensions) | RFC 9112 §7.1, RFC 5234 `HEXDIG` | code and spec written, proof not yet checked |
+| 2 | Header field validation and request-head serialization: no header or request splitting | RFC 9110 §5 `token`, `field-value` | planned |
+| 3 | Chunked body decoding, as an incremental (sans-IO) decoder that never reads past the terminator | RFC 9112 §7.1 | planned |
+| 4 | Message body length: Content-Length versus Transfer-Encoding | RFC 9112 §6.3 | planned |
+| 5 | Status line and header-field parsing | RFC 9112 §4, §5 | planned |
+| 6 | `remove_dot_segments` and relative URL resolution | RFC 3986 §5.2 | planned |
+| 7 | IO claim: what `net` writes out is exactly the decoded body | Rattle's `io` clauses | stretch |
+
+Check the proofs with `bazel build //...`, and iterate on one crate with
+`bazel run //crates/wire:wire.dev`.
+
 ## Building
 
 Needs a bootstrapped Rattle compiler (see the Rattle README). Then:

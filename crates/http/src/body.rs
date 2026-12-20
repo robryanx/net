@@ -182,34 +182,12 @@ impl<R: BufRead> Read for BodyReader<R> {
     }
 }
 
-/// A chunk's size, in hex, before any `;extension`.
+/// A chunk's size. The parsing is proved against RFC 9112 in the `wire` crate.
 fn parse_chunk_size(line: &[u8]) -> io::Result<u64> {
-    let end = line.iter().position(|&b| b == b';').unwrap_or(line.len());
-    let digits = trim_ascii(&line[..end]);
-    if digits.is_empty() || digits.len() > 15 {
-        return Err(bad_data("bad chunk size".to_string()));
+    match wire::chunk_size(line) {
+        Some(size) => Ok(size),
+        None => Err(bad_data("bad chunk size".to_string())),
     }
-    let mut size: u64 = 0;
-    for &b in digits {
-        let digit = match b {
-            b'0'..=b'9' => b - b'0',
-            b'a'..=b'f' => b - b'a' + 10,
-            b'A'..=b'F' => b - b'A' + 10,
-            _ => return Err(bad_data("bad chunk size".to_string())),
-        };
-        size = size * 16 + digit as u64;
-    }
-    Ok(size)
-}
-
-fn trim_ascii(mut bytes: &[u8]) -> &[u8] {
-    while let [b' ' | b'\t', rest @ ..] = bytes {
-        bytes = rest;
-    }
-    while let [rest @ .., b' ' | b'\t'] = bytes {
-        bytes = rest;
-    }
-    bytes
 }
 
 fn truncated() -> io::Error {
