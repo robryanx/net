@@ -58,7 +58,7 @@ Two levels:
 |---|---|---|---|
 | 1 | Chunk-size line (hex, extensions) | RFC 9112 §7.1, RFC 9110 §5.6, RFC 5234 `HEXDIG` | soundness, completeness and round trip |
 | 2 | Header validation and request-head serialization | RFC 9110 §5, RFC 9112 §§2–5 | exact bytes and line framing proved |
-| 3 | Chunked body decoding, as an incremental (sans-IO) decoder that never reads past the terminator | RFC 9112 §7.1 | planned |
+| 3 | Chunked body decoding, as an incremental (sans-IO) decoder that never reads past the terminator | RFC 9112 §7.1 | written and wired into `http`; proof check pending |
 | 4 | Message body length: Content-Length versus Transfer-Encoding | RFC 9112 §6.3 | planned |
 | 5 | Status line and header-field parsing | RFC 9112 §4, §5 | planned |
 | 6 | `remove_dot_segments` and relative URL resolution | RFC 3986 §5.2 | planned |
@@ -96,6 +96,37 @@ can insert a CR or LF into a line. The HTTP layer selects the fields,
 including any automatic `Content-Length`, before calling the serializer.
 The proof covers line boundaries. Body length policy and URL syntax
 are separate roadmap items.
+
+### Chunked-body proof
+
+[`wire::chunked::step`](crates/wire/src/chunked.rt) is an incremental
+decoder: it takes whatever bytes are buffered and returns its next state,
+how many bytes it consumed, and how many of those are payload. It holds at
+most one line (a size line or a trailer) and never copies payload itself.
+`http`'s `BodyReader` drives it and keeps no chunked logic of its own.
+
+Its contract, with [the spec](crates/wire/specs/Chunked.antt) and
+[the proofs](crates/wire/proofs/Chunked.antt), says:
+
+- **exact**: each step is the spec's `step`.
+- **resumes**: splitting the input at any point gives the same states and
+  payload as a reference decoder, `run`, that reads one byte at a time.
+  Buffer boundaries can't change the result.
+- **unread / bounds**: what a step consumes, plus what the reference decoder
+  leaves unread, never exceeds the input. Payload is a prefix of the input.
+- **progress**: in any state but `Done`, `Malformed` and `TooLong`, nonempty
+  input makes progress, so the reader's loop ends.
+
+`decode_body` proves that every body in the `Body` grammar (chunks with
+validated size lines, trailers of `name: value` lines, each line within the
+limit) decodes to exactly the concatenated chunk data, consuming exactly the
+encoded bytes and leaving any continuation, such as the next response,
+untouched.
+
+Not covered yet: the converse, that every body the decoder accepts is in
+the grammar, and that `BodyReader` (Rust dialect, safe but unverified) passes
+bytes to the decoder faithfully. Its tests feed the decoder one byte at a
+time and through small buffers, and check that errors stick.
 
 ## Building
 
