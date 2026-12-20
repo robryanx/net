@@ -1,0 +1,59 @@
+-- What the `wire` crate's contracts mean, written to be checked against the RFCs.
+-- Bytes are natural numbers, and a slice is a list of them.
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌<◌, ◌<ℤ◌, ◌>◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+
+-- ---------------------------------------------------------------- RFC 5234, appendix B.1
+
+-- HEXDIG = DIGIT / "A" / "B" / "C" / "D" / "E" / "F", and HTTP takes lower case too.
+abbrev pub is_hexdig : ℕ → Bool
+is_hexdig b = (leb 48 b && leb b 57) || (leb 65 b && leb b 70) || (leb 97 b && leb b 102)
+
+-- What a hex digit is worth: '0' is 48, 'A' is 65 and 'a' is 97.
+abbrev pub hexdig_value : ℕ → ℕ
+hexdig_value b = cond (leb b 57) (b - 48) (cond (leb b 70) (b - 55) (b - 87))
+
+-- The number that a string of hex digits spells, most significant first,
+-- after the digits already read have given `acc`.
+abbrev pub hex_from : ℕ → List ℕ → ℕ
+hex_from acc [] = acc
+hex_from acc (d ∷ rest) = hex_from (acc * 16 + hexdig_value d) rest
+
+-- The hex digits at the front of a list.
+abbrev pub hex_prefix : List ℕ → List ℕ
+hex_prefix [] = []
+hex_prefix (b ∷ rest) = cond (is_hexdig b) (b ∷ hex_prefix rest) []
+
+-- What follows them.
+abbrev pub after_hex : List ℕ → List ℕ
+after_hex [] = []
+after_hex (b ∷ rest) = cond (is_hexdig b) (after_hex rest) (b ∷ rest)
+
+-- ---------------------------------------------------------------- RFC 9112, section 7.1
+
+-- chunk = chunk-size [ chunk-ext ] CRLF ...
+-- chunk-ext = *( BWS ";" BWS chunk-ext-name [ BWS "=" BWS chunk-ext-val ] )
+--
+-- What may follow the size on its line: nothing, or whitespace (BWS) and
+-- then a ';' that starts the extensions, which we ignore. We also allow
+-- whitespace with no extension after it, as most servers' parsers do.
+abbrev pub suffix_ok : List ℕ → Bool
+suffix_ok [] = true
+suffix_ok (b ∷ rest) = cond (eqb b 59) true (cond (eqb b 32 || eqb b 9) (suffix_ok rest) false)
+
+-- The most hex digits that we take in a size: 15 of them spell less than
+-- 2^60, so the size always fits a u64. The RFC sets no limit; this is ours.
+abbrev pub max_size_digits : ℕ
+max_size_digits = 15
+
+-- The size on a chunk's first line, which comes without its CRLF.
+-- chunk-size = 1*HEXDIG
+abbrev pub line_size : List ℕ → Option ℕ
+line_size line =
+  cond (eqb (length (hex_prefix line)) 0 || ltb max_size_digits (length (hex_prefix line)) || not (suffix_ok (after_hex line)))
+    None
+    (Some (hex_from 0 (hex_prefix line)))

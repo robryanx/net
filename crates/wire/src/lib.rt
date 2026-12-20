@@ -1,0 +1,69 @@
+#![targets("x86_64-linux")]
+
+//! Pure functions on the bytes of HTTP/1.1 messages, each proved against a
+//! spec in `specs/` that is written to be read beside the RFC it cites.
+//!
+//! This crate is plain Rattle, not the Rust dialect, so every `+` and `[i]`
+//! here is proved not to overflow or go out of bounds, and every function is
+//! proved to return without panicking.
+
+/// `HEXDIG` (RFC 5234), in either case.
+#[total]
+pub fn is_hex_digit(b: u8) -> bool
+    ensures { result ≡ specs.is_hexdig b }
+{
+    (b'0' <= b && b <= b'9') || (b'A' <= b && b <= b'F') || (b'a' <= b && b <= b'f')
+}
+
+#[total]
+pub fn hex_digit_value(b: u8) -> u8
+    requires { specs.is_hexdig b ≡ true }
+    ensures { result ≡ specs.hexdig_value b }
+    ensures small { result < 16 }
+{
+    if b <= b'9' {
+        b - b'0'
+    } else if b <= b'F' {
+        b - b'A' + 10
+    } else {
+        b - b'a' + 10
+    }
+}
+
+/// Whether what follows a chunk's size on its line is allowed there.
+#[total]
+fn size_suffix_ok(rest: &[u8]) -> bool
+    ensures { result ≡ specs.suffix_ok rest.now }
+{
+    for &b in rest {
+        if b == b';' {
+            return true;
+        }
+        if b != b' ' && b != b'\t' {
+            return false;
+        }
+    }
+    true
+}
+
+/// The size on a chunk's first line (RFC 9112, section 7.1), given the line
+/// without its CRLF. `None` if the line is malformed, or if the size has more
+/// than 15 hex digits, which keeps it below 2^60.
+#[total]
+pub fn chunk_size(line: &[u8]) -> Option<u64>
+    ensures { result ≡ specs.line_size line.now }
+{
+    let mut i: usize = 0;
+    let mut size: u64 = 0;
+    while i < line.len() && is_hex_digit(line[i]) {
+        if i == 15 {
+            return None;
+        }
+        size = size * 16 + hex_digit_value(line[i]) as u64;
+        i += 1;
+    }
+    if i == 0 || !size_suffix_ok(&line[i..]) {
+        return None;
+    }
+    Some(size)
+}

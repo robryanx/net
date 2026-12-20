@@ -1,0 +1,7 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# Plain Rattle with functional proofs. Its proofs are checked by every build.
+rattle_library(
+    name = "wire",
+    deps = ["@rattle//library/std"],
+)
