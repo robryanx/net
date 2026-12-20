@@ -22,6 +22,8 @@ usage: net [options] <url>
       --connect-timeout S  give up on connecting after S seconds
       --resolve H:P:ADDR   use ADDR for host H on port P
       --compressed         ask for a compressed body, and decode it
+      --cacert FILE        trust the CA certificates in FILE (PEM)
+  -k, --insecure           don't check the server's certificate
   -f, --fail               fail with exit code 22 on HTTP errors (400 and up)
   -s, --silent             don't print errors
   -S, --show-error         print errors even with -s
@@ -48,6 +50,8 @@ pub struct Settings {
     pub max_time: Option<Duration>,
     pub connect_timeout: Option<Duration>,
     pub resolve: Vec<(String, u16, SocketAddr)>,
+    pub cacert: Option<String>,
+    pub insecure: bool,
 }
 
 /// Flags that take no value, by their short letter.
@@ -62,6 +66,7 @@ fn short_flag(c: char) -> Option<&'static str> {
         'v' => "--verbose",
         'h' => "--help",
         'V' => "--version",
+        'k' => "--insecure",
         _ => return None,
     })
 }
@@ -79,9 +84,9 @@ fn short_option(c: char) -> Option<&'static str> {
     })
 }
 
-const LONG_OPTIONS: [&str; 10] = [
+const LONG_OPTIONS: [&str; 11] = [
     "--request", "--header", "--data", "--data-binary", "--output", "--user-agent",
-    "--max-time", "--connect-timeout", "--resolve", "--max-redirs",
+    "--max-time", "--connect-timeout", "--resolve", "--max-redirs", "--cacert",
 ];
 
 pub fn parse(arguments: &[String]) -> Result<Command, String> {
@@ -97,6 +102,8 @@ pub fn parse(arguments: &[String]) -> Result<Command, String> {
         max_time: None,
         connect_timeout: None,
         resolve: Vec::new(),
+        cacert: None,
+        insecure: false,
     };
     let mut urls: Vec<String> = Vec::new();
     let mut data: Vec<Vec<u8>> = Vec::new();
@@ -176,6 +183,8 @@ pub fn parse(arguments: &[String]) -> Result<Command, String> {
             "--show-error" => s.show_error = true,
             "--verbose" => s.verbose = true,
             "--compressed" => s.options.compressed = true,
+            "--insecure" => s.insecure = true,
+            "--cacert" => s.cacert = Some(v),
             "--request" => s.options.custom_method = Some(v),
             "--header" => s.options.headers.push(parse_header(&v)?),
             "--user-agent" => s.options.headers.push(("User-Agent".to_string(), v)),

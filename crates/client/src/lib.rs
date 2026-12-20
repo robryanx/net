@@ -61,6 +61,8 @@ pub enum ErrorKind {
     Timeout,
     BadArgument,
     Tls,
+    PeerCertificate,
+    CaCertificates,
     TooManyRedirects,
     Send,
     Recv,
@@ -83,6 +85,8 @@ impl ErrorKind {
             ErrorKind::BadContentEncoding => 61,
             ErrorKind::BadArgument => 43,
             ErrorKind::Tls => 35,
+            ErrorKind::PeerCertificate => 60,
+            ErrorKind::CaCertificates => 77,
             ErrorKind::TooManyRedirects => 47,
             ErrorKind::Send => 55,
             ErrorKind::Recv => 56,
@@ -117,7 +121,11 @@ impl Error {
             Phase::Resolve => ErrorKind::Resolve,
             Phase::Connect => ErrorKind::Connect,
             Phase::Tls if error.error.kind() == io::ErrorKind::Unsupported => ErrorKind::UnsupportedProtocol,
-            Phase::Tls => ErrorKind::Tls,
+            Phase::Tls => match error.error.kind() {
+                io::ErrorKind::InvalidData => ErrorKind::PeerCertificate,
+                io::ErrorKind::InvalidInput => ErrorKind::CaCertificates,
+                _ => ErrorKind::Tls,
+            },
         };
         Error::new(kind, error.error.to_string())
     }

@@ -1,0 +1,10 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "tls_rustls",
+    rust_deps = ["//crates/rustls/shim:rustls_shim"],
+    deps = [
+        "@rattle//library/std",
+        "//crates/tls",
+    ],
+)

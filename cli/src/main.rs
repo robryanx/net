@@ -7,6 +7,8 @@ use client::{Client, Error, ErrorKind};
 use encoding::Decoders;
 use std::fs::File;
 use std::io::{self, Read, Write};
+use tls::SansIo;
+use tls_rustls::Rustls;
 use transport::{Layered, Resolver, StaticResolver, SystemResolver, TcpDialer, TlsBackend, Tracer};
 use url::Url;
 
@@ -22,7 +24,7 @@ fn main() -> u8 {
         }
         Ok(Command::Version) => {
             println!("{VERSION}");
-            println!("TLS: {}", match tls_backend() { Some(b) => b.name().to_string(), None => "none".to_string() });
+            println!("TLS: rustls (ring), through Rust FFI; trusted, not proved");
             return 0;
         }
         Err(message) => {
@@ -44,8 +46,43 @@ fn main() -> u8 {
 }
 
 /// The TLS backend of this build. This is the one place to plug one in.
-fn tls_backend() -> Option<Box<dyn TlsBackend>> {
-    None
+fn tls_backend(settings: &Settings) -> Box<dyn TlsBackend> {
+    let rustls = if settings.insecure {
+        Rustls::new(&[], true)
+    } else {
+        match read_ca_bundle(settings.cacert.as_deref()) {
+            Ok(pem) => Rustls::new(&pem, false),
+            // Only an https:// connection fails for it, with curl's 77.
+            Err(message) => Rustls::unusable(message),
+        }
+    };
+    Box::new(SansIo { factory: rustls })
+}
+
+/// Where Linux systems keep their CA bundle, as curl looks for it.
+const CA_BUNDLES: [&str; 4] = [
+    "/etc/ssl/certs/ca-certificates.crt",
+    "/etc/pki/tls/certs/ca-bundle.crt",
+    "/etc/ssl/ca-bundle.pem",
+    "/etc/ssl/cert.pem",
+];
+
+/// The PEM of the CAs to trust: `--cacert`, else `$CURL_CA_BUNDLE` or
+/// `$SSL_CERT_FILE`, else the system's bundle.
+fn read_ca_bundle(cacert: Option<&str>) -> Result<Vec<u8>, String> {
+    let chosen = match cacert {
+        Some(path) => Some(path.to_string()),
+        None => std::env::var("CURL_CA_BUNDLE").or_else(|_| std::env::var("SSL_CERT_FILE")).ok(),
+    };
+    if let Some(path) = chosen {
+        return std::fs::read(&path).map_err(|e| format!("error reading CA certificates from {path}: {e}"));
+    }
+    for path in CA_BUNDLES {
+        if let Ok(pem) = std::fs::read(path) {
+            return Ok(pem);
+        }
+    }
+    Err("no CA certificates found; use --cacert FILE, or -k to skip checking".to_string())
 }
 
 fn run(settings: &Settings) -> Result<(), Error> {
@@ -63,7 +100,7 @@ fn run(settings: &Settings) -> Result<(), Error> {
     dialer.connect_timeout = settings.connect_timeout.or(settings.max_time);
     dialer.io_timeout = settings.max_time;
 
-    let connector = Layered { dialer: Box::new(dialer), tls: tls_backend() };
+    let connector = Layered { dialer: Box::new(dialer), tls: Some(tls_backend(settings)) };
     let decoders = Decoders::standard();
     if settings.options.compressed && decoders.is_empty() {
         return Err(Error::new(ErrorKind::BadArgument, "--compressed: this build has no content decoders yet".to_string()));

@@ -2,11 +2,16 @@ load("@rattle//bazel:rules.bzl", "rattle_binary")
 
 rattle_binary(
     name = "net",
+    # rustls, through crates/rustls. Its imports are the program's only
+    # axioms, and NAME.verdict.axioms lists them.
+    axioms = ["tls_rustls"],
+    rust_deps = [],
     deps = [
         "@rattle//library/std",
         "//crates/client",
         "//crates/encoding",
         "//crates/http",
+        "//crates/rustls:tls_rustls",
         "//crates/tls",
         "//crates/transport",
         "//crates/url",

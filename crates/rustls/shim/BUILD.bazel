@@ -1,0 +1,10 @@
+load("@rules_rust//rust:defs.bzl", "rust_library")
+
+# The Rust side of //crates/rustls. Its crates are fetched by Cargo.lock.
+rust_library(
+    name = "rustls_shim",
+    srcs = ["lib.rs"],
+    edition = "2024",
+    visibility = ["//crates/rustls:__pkg__"],
+    deps = ["@crates//:rustls"],
+)

@@ -1,0 +1,56 @@
+//! net's TLS backend while our own is written: rustls, through the Rust in
+//! `shim/lib.rs`. See docs/PHASE3.md, step 3a.
+//!
+//! The imports below are the whole boundary. Only byte slices, `&str`,
+//! numbers and two opaque types cross it, and the shim does no IO: Rattle
+//! reads and writes the socket, and the shim only turns ciphertext into
+//! plaintext and back. Nothing on the Rust side is proved. A verdict for
+//! `net` names this crate as an axiom, which says that these functions are
+//! memory-safe and keep to their types.
+
+mod backend;
+
+pub use backend::*;
+
+#[rust_path = "rustls_shim"]
+extern "Rust" {
+    type Config: Drop + Send + Sync;
+    type Session: Drop + Send + Sync;
+
+    #[rust_name = "config"]
+    fn new_config(roots_pem: &[u8], insecure: bool) -> Config;
+
+    fn config_error(config: &Config) -> &str;
+
+    fn config_roots(config: &Config) -> usize;
+
+    #[rust_name = "session"]
+    fn new_session(config: &Config, host: &str) -> Session;
+
+    /// 0 while well; 1 a TLS failure; 2 the certificate or name wasn't
+    /// accepted; 3 the settings are unusable.
+    fn failure(session: &Session) -> u8;
+
+    #[rust_name = "error"]
+    fn error_text(session: &Session) -> &str;
+
+    /// How much it used, or -1.
+    fn receive_tls(session: &mut Session, data: &[u8]) -> isize;
+
+    /// How much it wrote into `out`, or -1.
+    fn pending_tls(session: &mut Session, out: &mut [u8]) -> isize;
+
+    fn is_handshaking(session: &Session) -> bool;
+
+    /// How much; 0 at `close_notify`; -2 for more ciphertext first; or -1.
+    fn read_plain(session: &mut Session, out: &mut [u8]) -> isize;
+
+    /// How much it took, or -1.
+    fn write_plain(session: &mut Session, data: &[u8]) -> isize;
+
+    #[rust_name = "close"]
+    fn send_close(session: &mut Session);
+
+    #[rust_name = "describe"]
+    fn description(session: &Session) -> &str;
+}

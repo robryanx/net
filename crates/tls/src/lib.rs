@@ -1,4 +1,5 @@
-//! Helpers for writing a [`transport::TlsBackend`], and no backend yet.
+//! Helpers for writing a [`transport::TlsBackend`]. The backend `net` uses
+//! for now is rustls, in `crates/rustls`.
 //!
 //! A backend can plug in at either of two levels:
 //!
@@ -30,6 +31,13 @@ pub struct TlsOptions {
 }
 
 /// One TLS connection, as a state machine with no IO of its own.
+///
+/// An error's kind tells the client which of curl's exit codes to use:
+/// `InvalidData` when the server's certificate or name wasn't accepted (60),
+/// `InvalidInput` when the backend's settings are unusable, such as a CA file
+/// with no certificates (77), `Unsupported` for a protocol it can't speak
+/// (1), and any other kind for a TLS failure (35). `SessionFactory::start`
+/// follows the same rule.
 pub trait TlsSession {
     /// Takes ciphertext that came from the peer, and returns how much it used.
     fn receive_tls(&mut self, data: &[u8]) -> io::Result<usize>;
