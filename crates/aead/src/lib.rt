@@ -1,0 +1,97 @@
+//! AEAD_CHACHA20_POLY1305 (RFC 8439 §2.8): ChaCha20 from the crypto crate and
+//! Poly1305 from the poly1305 crate, composed as the RFC says, and proved to give
+//! exactly what specs/Aead.antt says.
+#![targets("x86_64-linux")]
+#![total]
+
+use crypto::chacha20::{block, chacha20};
+use poly1305::{le_bytes, poly1305, put};
+
+#[cfg(test)]
+mod tests;
+
+/// The most plaintext one key and nonce may encrypt: ChaCha20's 32-bit counter
+/// starts at 1, so 2^32 − 1 blocks of 64 bytes.
+pub const MAX_TEXT: usize = 274877906880;
+
+/// `n` zero bytes onto `out`.
+fn push_zeros(out: &mut Vec<u8>, n: usize)
+    ensures { out.new ≡ out.old ++ specs.zeros n }
+{
+    if n == 0 {
+        return;
+    }
+    out.push(0);
+    push_zeros(out, n - 1);
+}
+
+/// What Poly1305 authenticates: the AAD, the ciphertext, each padded to 16 bytes,
+/// and their lengths.
+fn mac_data(aad: &[u8], ct: &[u8]) -> Vec<u8>
+    ensures { result ≡ specs.mac_data aad.now ct.now }
+{
+    let mut data = Vec::new();
+    put(&mut data, aad);
+    push_zeros(&mut data, (16 - aad.len() % 16) % 16);
+    put(&mut data, ct);
+    push_zeros(&mut data, (16 - ct.len() % 16) % 16);
+    let a = le_bytes(8, aad.len() as u128);
+    put(&mut data, &a);
+    let c = le_bytes(8, ct.len() as u128);
+    put(&mut data, &c);
+    data
+}
+
+/// The tag over the AAD and the ciphertext.
+fn tag(key: &[u8], nonce: &[u8], aad: &[u8], ct: &[u8]) -> Vec<u8>
+    requires { (length key.now ≡ 32) × (length nonce.now ≡ 12) }
+    ensures { result ≡ specs.mac (specs.one_time_key key.now nonce.now) (specs.mac_data aad.now ct.now) }
+{
+    let b = block(key, 0, nonce);
+    let otk = b.split_at(32).0;
+    let data = mac_data(aad, ct);
+    poly1305(otk, &data)
+}
+
+/// Seals `plain`: its encryption, then the 16-byte tag.
+pub fn seal(key: &[u8], nonce: &[u8], aad: &[u8], plain: &[u8]) -> Vec<u8>
+    requires { (length key.now ≡ 32) × (length nonce.now ≡ 12) × (length plain.now ≤ 274877906880) }
+    ensures { result ≡ specs.seal key.now nonce.now aad.now plain.now }
+{
+    let mut out = chacha20(key, 1, nonce, plain);
+    let t = tag(key, nonce, aad, &out);
+    put(&mut out, &t);
+    out
+}
+
+/// 0 if `a` and `b` are the same bytes, and not 0 otherwise. It looks at every byte
+/// whatever it finds, so its time doesn't tell where a tag first differs.
+fn differ(a: &[u8], b: &[u8]) -> u8
+    requires { length a.now ≡ length b.now }
+    ensures { eqb result 0 ≡ specs.same a.now b.now }
+{
+    let Some((&x, ra)) = a.split_first() else {
+        return 0;
+    };
+    let Some((&y, rb)) = b.split_first() else {
+        return 0;
+    };
+    (x ^ y) | differ(ra, rb)
+}
+
+/// Opens a ciphertext followed by its tag: the plaintext if the tag is right, and
+/// `None` otherwise.
+pub fn open(key: &[u8], nonce: &[u8], aad: &[u8], sealed: &[u8]) -> Option<Vec<u8>>
+    requires {
+        (length key.now ≡ 32) × (length nonce.now ≡ 12) × (16 ≤ length sealed.now)
+        × (length sealed.now ≤ 274877906896)
+    }
+    ensures { result ≡ specs.unseal key.now nonce.now aad.now sealed.now }
+{
+    let (ct, received) = sealed.split_at(sealed.len() - 16);
+    let expected = tag(key, nonce, aad, ct);
+    if differ(&expected, received) != 0 {
+        return None;
+    }
+    Some(chacha20(key, 1, nonce, ct))
+}

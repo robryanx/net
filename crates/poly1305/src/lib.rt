@@ -142,7 +142,7 @@ fn le_num(b: &[u8]) -> u128
 }
 
 /// The `n` low bytes of `x`, low first.
-fn le_bytes(n: usize, x: u128) -> Vec<u8>
+pub fn le_bytes(n: usize, x: u128) -> Vec<u8>
     ensures { result ≡ specs.le_bytes n x }
 {
     if n == 0 {
@@ -154,7 +154,7 @@ fn le_bytes(n: usize, x: u128) -> Vec<u8>
     out
 }
 
-fn put(out: &mut Vec<u8>, bytes: &[u8])
+pub fn put(out: &mut Vec<u8>, bytes: &[u8])
     ensures { out.new ≡ out.old ++ bytes.now }
 {
     for &b in bytes {

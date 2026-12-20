@@ -1,0 +1,2 @@
+pub mod Aead
+pub from Rattle.aead.specs.Aead use mac, mac_data, one_time_key, unseal, pad16, same, seal, zeros

@@ -99,6 +99,14 @@ spec is short. Add AES-128-GCM second for the servers that insist on it,
 with the timing caveat written down. With both, the Property to prove is
 "open (seal m) = m", and that a failed tag gives back no plaintext.
 
+**Status: ChaCha20-Poly1305 is done** (`crates/aead`). `seal` and `open`
+are proved equal to RFC 8439 §2.8 written as a spec over the crypto and
+poly1305 crates' specs. `open` gives no plaintext unless the whole tag
+matches, and it compares the tags without a data-dependent branch or early
+exit. Its tests are §2.8.2 and A.5. Not yet proved: the round trip
+"unseal (seal m) = m" as a theorem about the spec. It holds because
+ChaCha20's xor is its own inverse, and the tests check it.
+
 ### 5. Bignum arithmetic (shared by 4, 6 and 7)
 
 Poly1305, X25519, P-256, ECDSA and RSA all need modular arithmetic on big

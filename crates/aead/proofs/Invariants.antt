@@ -1,0 +1,11 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from RattleOwnership.References use MutValue, RefValue
+from RattleGenerated.Prelude use List, length, ℕ
+
+abbrev pub push_zeros-size : MutValue (List ℕ) → ℕ → ℕ
+push_zeros-size out n = n
+
+abbrev pub differ-size : RefValue (List ℕ) → RefValue (List ℕ) → ℕ
+differ-size a b = length a.now

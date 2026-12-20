@@ -1,0 +1,21 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+AXIOMS = ["Prim.Axiom.lem", "Prim.Axiom.ac", "Vg.Base.Choice.eps"]
+
+# AEAD_CHACHA20_POLY1305 (RFC 8439 §2.8), proved against specs/ on top of the
+# crypto and poly1305 crates. It carries poly1305's axioms, from the Lean
+# translation of its multiplication lemma.
+rattle_library(
+    name = "aead",
+    axioms = AXIOMS,
+    logic = "//crates/poly1305:logic",
+    deps = ["@rattle//library/std", "//crates/crypto", "//crates/poly1305"],
+)
+
+rattle_test(
+    name = "aead_test",
+    size = "small",
+    axioms = AXIOMS,
+    crate = ":aead",
+    logic = "//crates/poly1305:logic",
+)

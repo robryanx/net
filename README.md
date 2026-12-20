@@ -24,6 +24,7 @@ swapped out without touching the others.
 | `crates/crypto` | Proved cryptography for the TLS client to come: SHA-256, HMAC, HKDF with TLS 1.3's Expand-Label and Derive-Secret, ChaCha20. Not used by `net` yet. | functions |
 | `crates/field` | Arithmetic modulo 2^255 − 19 for X25519, on five 51-bit limbs. Proved with lemmas translated from curve25519-dalek's Lean proofs (`third_party/dalekfield`). Started: the limb product. | functions |
 | `crates/poly1305` | Poly1305 (RFC 8439), proved equal to the RFC's algorithm. Its multiplication is proved with verified-garbage's Lean lemma (`third_party/vgpoly`); the rest by Rattle's own tactic. Not used by `net` yet. | functions |
+| `crates/aead` | ChaCha20-Poly1305 (RFC 8439 §2.8): `seal` and `open`, proved equal to the RFC. `open` checks the whole tag in constant time. Not used by `net` yet. | functions |
 | `third_party/dalekfield` | curve25519-dalek's field lemmas, translated from Lean 4 to AnTT. Mostly generated; see its README. | lemmas |
 | `third_party/vgpoly` | verified-garbage's Poly1305 multiplication lemma, translated from Lean 4 to AnTT. Mostly generated; see its README. | lemmas |
 | `crates/x509` | Proved certificate checking: DER, X.509 v3 certificates, host names (RFC 9525), and the path to a trust anchor. | `chain::check` |

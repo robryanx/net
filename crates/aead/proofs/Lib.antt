@@ -1,0 +1,10 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub mod Bits
+
+from std.List use append_assoc, append-nil
+from Rattle.core.specs.Lemmas.Auto use auto
+from Bits use differ-step
+
+pub ruleset default_tactic = (auto, append_assoc, append-nil, differ-step)

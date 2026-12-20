@@ -1,0 +1,46 @@
+-- AEAD_CHACHA20_POLY1305, RFC 8439 §2.8, from the RFC's own pieces: ChaCha20 (§2.4)
+-- from the crypto crate, Poly1305 (§2.5) from the poly1305 crate.
+from RattleGenerated.Prelude use ThisTarget
+mod Aead ⦃this_target : ThisTarget⦄ where
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, length, take, true, ℕ,
+    ◌%◌, ◌&&◌, ◌+◌, ◌-◌, ◌++◌, ◌∷◌, ◌≡◌
+from Rattle.crypto.specs.Chacha20 use block, chacha20
+pub from Rattle.poly1305.specs.Poly1305 use mac
+from Rattle.poly1305.specs.Poly1305 use le_bytes
+from Prim.Native.Nat use suc, zero
+
+abbrev pub zeros : ℕ → List ℕ
+zeros zero = []
+zeros (suc n) = 0 ∷ zeros n
+
+-- Up to 15 zero bytes, bringing a length to a multiple of 16.
+abbrev pub pad16 : List ℕ → List ℕ
+pad16 xs = zeros ((16 - length xs % 16) % 16)
+
+-- §2.6: the Poly1305 key is the first 32 bytes of the ChaCha20 block with counter 0.
+abbrev pub one_time_key : List ℕ → List ℕ → List ℕ
+one_time_key key nonce = take 32 (block key 0 nonce)
+
+-- What Poly1305 authenticates: the AAD and the ciphertext, each padded, then both
+-- lengths as 64-bit little-endian numbers.
+abbrev pub mac_data : List ℕ → List ℕ → List ℕ
+mac_data aad ct = aad ++ pad16 aad ++ ct ++ pad16 ct ++ le_bytes 8 (length aad) ++ le_bytes 8 (length ct)
+
+-- Sealing: the plaintext encrypted from counter 1, then the tag.
+abbrev pub seal : List ℕ → List ℕ → List ℕ → List ℕ → List ℕ
+seal key nonce aad plain =
+    chacha20 key 1 nonce plain ++ mac (one_time_key key nonce) (mac_data aad (chacha20 key 1 nonce plain))
+
+-- Opening a ciphertext with its tag (its last 16 bytes): the plaintext if the tag is
+-- the one sealing gives, and nothing otherwise.
+abbrev pub same : List ℕ → List ℕ → Bool
+same [] [] = true
+same (a ∷ ar) (b ∷ br) = eqb a b && same ar br
+same _ _ = false
+
+abbrev pub unseal : List ℕ → List ℕ → List ℕ → List ℕ → Option (List ℕ)
+unseal key nonce aad sealed =
+    let ct = take (length sealed - 16) sealed in
+    let tag = drop (length sealed - 16) sealed in
+    cond (same (mac (one_time_key key nonce) (mac_data aad ct)) tag) (Some (chacha20 key 1 nonce ct)) None
