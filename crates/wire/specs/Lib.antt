@@ -1,59 +1,88 @@
--- What the `wire` crate's contracts mean, written to be checked against the RFCs.
--- Bytes are natural numbers, and a slice is a list of them.
-
-from Prim.Native.Nat use suc, zero
+from Rattle.wire.types use
+    Ext, Start, Gap, BeforeName, Name, AfterName, BeforeValue, Token, Quoted, Escape, Invalid
 from RattleGenerated.Prelude use
-    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
-    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌*ℤ◌, ◌++◌,
-    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌<◌, ◌<ℤ◌, ◌>◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+    Bool, List, None, Option, Some, [], cond, eqb, false, leb, ltb, true, ℕ,
+    ◌&&◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌, ◌||◌, ◌∷◌, ◌≡◌
 
--- ---------------------------------------------------------------- RFC 5234, appendix B.1
-
--- HEXDIG = DIGIT / "A" / "B" / "C" / "D" / "E" / "F", and HTTP takes lower case too.
+-- RFC 5234, Appendix B.1. ABNF literals are case insensitive.
 abbrev pub is_hexdig : ℕ → Bool
 is_hexdig b = (leb 48 b && leb b 57) || (leb 65 b && leb b 70) || (leb 97 b && leb b 102)
 
--- What a hex digit is worth: '0' is 48, 'A' is 65 and 'a' is 97.
 abbrev pub hexdig_value : ℕ → ℕ
 hexdig_value b = cond (leb b 57) (b - 48) (cond (leb b 70) (b - 55) (b - 87))
 
--- The number that a string of hex digits spells, most significant first,
--- after the digits already read have given `acc`.
-abbrev pub hex_from : ℕ → List ℕ → ℕ
-hex_from acc [] = acc
-hex_from acc (d ∷ rest) = hex_from (acc * 16 + hexdig_value d) rest
+-- 1*HEXDIG and its positional value. Leading zeroes are unrestricted.
+pub data HexDigits : List ℕ → ℕ → Type 0 where
+  one : (d : ℕ) → is_hexdig d ≡ true → HexDigits [ d ] (hexdig_value d)
+  more : (ds : List ℕ) (n d : ℕ) → HexDigits ds n → is_hexdig d ≡ true
+      → HexDigits (ds ++ [ d ]) (n * 16 + hexdig_value d)
 
--- The hex digits at the front of a list.
-abbrev pub hex_prefix : List ℕ → List ℕ
-hex_prefix [] = []
-hex_prefix (b ∷ rest) = cond (is_hexdig b) (b ∷ hex_prefix rest) []
+-- RFC 9110 §§5.6.2–4. tchar includes ! # $ % & ' * + - . ^ _ ` | ~.
+abbrev pub tchar : ℕ → Bool
+tchar b =
+    (leb 48 b && leb b 57) || (leb 65 b && leb b 90) || (leb 97 b && leb b 122)
+    || eqb b 33 || (leb 35 b && leb b 39) || (leb 42 b && leb b 43)
+    || (leb 45 b && leb b 46) || (leb 94 b && leb b 96) || eqb b 124 || eqb b 126
 
--- What follows them.
-abbrev pub after_hex : List ℕ → List ℕ
-after_hex [] = []
-after_hex (b ∷ rest) = cond (is_hexdig b) (after_hex rest) (b ∷ rest)
+abbrev pub wsp : ℕ → Bool
+wsp b = eqb b 32 || eqb b 9
 
--- ---------------------------------------------------------------- RFC 9112, section 7.1
+abbrev pub pair_byte : ℕ → Bool
+pair_byte b = eqb b 9 || (leb 32 b && leb b 126) || (leb 128 b && leb b 255)
 
--- chunk = chunk-size [ chunk-ext ] CRLF ...
--- chunk-ext = *( BWS ";" BWS chunk-ext-name [ BWS "=" BWS chunk-ext-val ] )
---
--- What may follow the size on its line: nothing, or whitespace (BWS) and
--- then a ';' that starts the extensions, which we ignore. We also allow
--- whitespace with no extension after it, as most servers' parsers do.
-abbrev pub suffix_ok : List ℕ → Bool
-suffix_ok [] = true
-suffix_ok (b ∷ rest) = cond (eqb b 59) true (cond (eqb b 32 || eqb b 9) (suffix_ok rest) false)
+abbrev pub qdtext : ℕ → Bool
+qdtext b = wsp b || eqb b 33 || (leb 35 b && leb b 91) || (leb 93 b && leb b 126)
+    || (leb 128 b && leb b 255)
 
--- The most hex digits that we take in a size: 15 of them spell less than
--- 2^60, so the size always fits a u64. The RFC sets no limit; this is ours.
-abbrev pub max_size_digits : ℕ
-max_size_digits = 15
+-- RFC 9112 §7.1.1, as a right-linear grammar. Each alternative consumes
+-- one byte. Start also follows a closing quote. Whitespace commits to
+-- another delimiter, so neither Gap nor AfterName can end the line.
+-- chunk-ext = *( BWS ";" BWS token [ BWS "=" BWS (token / quoted-string) ] )
+abbrev pub nullable : Ext → Bool
+nullable Start = true
+nullable Name = true
+nullable Token = true
+nullable _ = false
 
--- The size on a chunk's first line, which comes without its CRLF.
--- chunk-size = 1*HEXDIG
+abbrev pub accepts : Ext → List ℕ → Bool
+accepts state [] = nullable state
+accepts Start (b ∷ xs) = (wsp b && accepts Gap xs) || (eqb b 59 && accepts BeforeName xs)
+accepts Gap (b ∷ xs) = (wsp b && accepts Gap xs) || (eqb b 59 && accepts BeforeName xs)
+accepts BeforeName (b ∷ xs) = (wsp b && accepts BeforeName xs) || (tchar b && accepts Name xs)
+accepts Name (b ∷ xs) =
+    (tchar b && accepts Name xs) || (wsp b && accepts AfterName xs)
+    || (eqb b 61 && accepts BeforeValue xs) || (eqb b 59 && accepts BeforeName xs)
+accepts AfterName (b ∷ xs) =
+    (wsp b && accepts AfterName xs) || (eqb b 61 && accepts BeforeValue xs)
+    || (eqb b 59 && accepts BeforeName xs)
+accepts BeforeValue (b ∷ xs) =
+    (wsp b && accepts BeforeValue xs) || (tchar b && accepts Token xs) || (eqb b 34 && accepts Quoted xs)
+accepts Token (b ∷ xs) =
+    (tchar b && accepts Token xs) || (wsp b && accepts Gap xs) || (eqb b 59 && accepts BeforeName xs)
+accepts Quoted (b ∷ xs) =
+    (qdtext b && accepts Quoted xs) || (eqb b 92 && accepts Escape xs) || (eqb b 34 && accepts Start xs)
+accepts Escape (b ∷ xs) = pair_byte b && accepts Quoted xs
+accepts Invalid (b ∷ xs) = false
+
+abbrev pub ChunkExt : List ℕ → Type 0
+ChunkExt xs = accepts Start xs ≡ true
+
+-- The grammar and the local implementation limit are separate.
+pub data SizeLine : List ℕ → ℕ → Type 0 where
+  size_line : (ds ext : List ℕ) (n : ℕ) → HexDigits ds n → ChunkExt ext → SizeLine (ds ++ ext) n
+
+abbrev pub limit : ℕ
+limit = 2 ^ 60
+
+-- Executable model. Once we have a digit we can finish at any valid
+-- extension suffix. Check for overflow before multiplying by sixteen.
+abbrev pub scan : ℕ → List ℕ → Option ℕ
+scan n [] = Some n
+scan n (b ∷ xs) =
+    cond (is_hexdig b)
+      (cond (ltb n (limit / 16)) (scan (n * 16 + hexdig_value b) xs) None)
+      (cond (accepts Start (b ∷ xs)) (Some n) None)
+
 abbrev pub line_size : List ℕ → Option ℕ
-line_size line =
-  cond (eqb (length (hex_prefix line)) 0 || ltb max_size_digits (length (hex_prefix line)) || not (suffix_ok (after_hex line)))
-    None
-    (Some (hex_from 0 (hex_prefix line)))
+line_size [] = None
+line_size (b ∷ xs) = cond (is_hexdig b) (scan (hexdig_value b) xs) None

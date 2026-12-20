@@ -1,17 +1,8 @@
 from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
+pub mod Grammar
 from Rattle.core.specs.Lemmas.Auto use auto
-from Rattle.core.specs.Lemmas.Unsafe.Elements use at_back, at_front, at_take, drop_next, take_next
-from Rattle.wire.specs use hex_from, hexdig_value
-from native.List use elements, lengths
-from std.List use append-nil, append_assoc
-from Prim.Native.Nat use suc, zero
-from RattleGenerated.Prelude use List, [], refl, ℕ, ◌*◌, ◌++◌, ◌+◌, ◌∷◌, ◌≡◌
+from Rattle.wire.crate.proofs.Grammar use sound, complete
 
--- Reading one more digit: the step that the loop in `chunk_size` takes.
-pub hex_from-snoc : (acc : ℕ) (xs : List ℕ) (d : ℕ) → hex_from acc (xs ++ [ d ]) ≡ hex_from acc xs * 16 + hexdig_value d
-hex_from-snoc acc [] d = refl
-hex_from-snoc acc (x ∷ xs) d = hex_from-snoc (acc * 16 + hexdig_value x) xs d
-
-pub ruleset default_tactic = (auto, append-nil, append_assoc, take_next, drop_next, at_front, at_back, at_take, elements, lengths, hex_from-snoc)
+pub ruleset default_tactic = (auto, sound, complete)

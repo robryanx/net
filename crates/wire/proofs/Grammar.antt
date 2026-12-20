@@ -1,0 +1,102 @@
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    List, None, Some, [], cond, false, inl, inr, ltb, refl, true, ℕ, ◌%◌, ◌*◌, ◌++◌, ◌+◌, ◌/◌, ◌<◌,
+    ◌^◌, ◌∷◌, ◌≡◌, ◌⊎◌
+from Rattle.wire.specs use
+    ChunkExt, HexDigits, SizeLine, hexdig_value, is_hexdig, limit, line_size, more, one,
+    scan, size_line
+from std.List use append-nil, append_assoc
+from std.Path use ap, subst, sym, ◌∙◌
+from native.Nat use div-add-mod', mod-lt
+
+-- Proofs of the correspondence between the scan and the grammar.
+digit_bound : (b : ℕ) → is_hexdig b ≡ true → hexdig_value b < 16
+digit_bound b h = grind_qf
+
+scan_sound : (xs ds : List ℕ) (acc n : ℕ) → HexDigits ds acc → acc < limit
+    → scan acc xs ≡ Some n → SizeLine (ds ++ xs) n × (n < limit)
+scan_sound [] ds acc n digits small result =
+    let eq : acc ≡ n = cc in (subst (SizeLine (ds ++ [])) eq (size_line ds [] acc digits refl), omega)
+scan_sound (b ∷ xs) ds acc n digits small result =
+    let split : (is_hexdig b ≡ true) ⊎ (is_hexdig b ≡ false) = grind_qf in
+    elim split [
+      inl hex ↦
+        let fits : acc < limit / 16 = grind_qf in
+        let next = acc * 16 + hexdig_value b in
+        let rec = scan_sound xs (ds ++ [ b ]) next n (more ds acc b digits hex)
+                    (omega (digit_bound b hex)) grind_qf in
+        (subst (λ ys. SizeLine ys n) (append_assoc ds [ b ] xs) rec.0, rec.1)
+    | inr other ↦
+        let eq : acc ≡ n = grind_qf in
+        (subst (SizeLine (ds ++ (b ∷ xs))) eq (size_line ds (b ∷ xs) acc digits grind_qf), omega)
+    ]
+
+pub sound : (line : List ℕ) (n : ℕ) → line_size line ≡ Some n → SizeLine line n × (n < limit)
+sound [] n result = absurd cc
+sound (b ∷ xs) n result =
+    let hex : is_hexdig b ≡ true = grind_qf in
+    scan_sound xs [ b ] (hexdig_value b) n (one b hex) (omega (digit_bound b hex)) grind_qf
+
+-- Any spelling of an in-range number leaves exactly the suffix to parse.
+read_digits : (ds : List ℕ) (n : ℕ) → HexDigits ds n → n < limit
+    → (xs : List ℕ) → line_size (ds ++ xs) ≡ scan n xs
+read_digits _ _ (one d h) small xs = rw h refl
+read_digits _ _ (more ds n d digits h) small xs =
+    let fits : ltb n (limit / 16) ≡ true = grind_qf in
+    ap line_size (append_assoc ds [ d ] xs)
+    ∙ read_digits ds n digits omega (d ∷ xs)
+    ∙ rw (h, fits) refl
+
+finish : (xs : List ℕ) (n : ℕ) → ChunkExt xs → scan n xs ≡ Some n
+finish [] n valid = refl
+finish (b ∷ xs) n valid =
+    let stop : is_hexdig b ≡ false = grind_qf in
+    rw (stop, valid) refl
+
+pub complete : (line : List ℕ) (n : ℕ) → SizeLine line n → n < limit → line_size line ≡ Some n
+complete _ _ (size_line ds ext n digits valid) small =
+    read_digits ds n digits small ext ∙ finish ext n valid
+
+-- Independent encoder, using exactly 15 uppercase digits. The low nibble
+-- becomes the last byte, and the quotient supplies the higher places.
+abbrev encode_digit : ℕ → ℕ
+encode_digit d = cond (ltb d 10) (48 + d) (55 + d)
+
+abbrev encode : ℕ → ℕ → List ℕ
+encode zero n = [ encode_digit n ]
+encode (suc k) n = encode k (n / 16) ++ [ encode_digit (n % 16) ]
+
+encoded_digit : (d : ℕ) → d < 16
+    → (is_hexdig (encode_digit d) ≡ true) × (hexdig_value (encode_digit d) ≡ d)
+encoded_digit d small = grind_qf
+
+encoded : (k n : ℕ) → n < 16 ^ suc k → HexDigits (encode k n) n
+encoded zero n small =
+    let digit = encoded_digit n small in
+    subst (HexDigits [ encode_digit n ]) digit.1 (one (encode_digit n) digit.0)
+encoded (suc k) n small =
+    let digit = encoded_digit (n % 16) (mod-lt n omega) in
+    let top : n / 16 < 16 ^ suc k = grind (div-add-mod' n 16) in
+    let eq : n / 16 * 16 + hexdig_value (encode_digit (n % 16)) ≡ n =
+            rw digit.1 (div-add-mod' n 16) in
+    subst (HexDigits (encode (suc k) n)) eq
+        (more (encode k (n / 16)) (n / 16) (encode_digit (n % 16)) (encoded k (n / 16) top) digit.0)
+
+abbrev pub to_hex : ℕ → List ℕ
+to_hex n = encode 14 n
+
+pub round_trip : (n : ℕ) → n < limit → line_size (to_hex n) ≡ Some n
+round_trip n small =
+    ap line_size (sym (append-nil (to_hex n)))
+    ∙ complete _ n (size_line (to_hex n) [] n (encoded 14 n small) refl) small
+
+-- Concrete reductions also exercise the lowercase branch and extension
+-- syntax, which the uppercase encoder never emits.
+lowercase_with_extension : line_size [ 49, 97, 59, 120, 61, 34, 34 ] ≡ Some 26  -- 1a;x=""
+lowercase_with_extension = refl
+
+missing_name : line_size [ 53, 59 ] ≡ None  -- 5;
+missing_name = refl
+
+trailing_space : line_size [ 53, 32 ] ≡ None  -- 5 SP
+trailing_space = refl

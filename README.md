@@ -11,6 +11,7 @@ swapped out without touching the others.
 
 | Crate | What it does | Swap point |
 |---|---|---|
+| `crates/wire` | Pure HTTP byte parsers with checked contracts. | |
 | `crates/url` | Parses URLs and resolves redirect `Location`s. Pure. | |
 | `crates/http` | HTTP/1.1 over any `Read`/`Write`: request serialization, response heads, body framing (Content-Length, chunked, until close). Pure. | |
 | `crates/transport` | Resolving, dialing TCP, and the TLS seam. | `Resolver`, `Dialer`, `TlsBackend`, `Connector` |
@@ -20,7 +21,8 @@ swapped out without touching the others.
 | `cli` | The `net` binary: curl-style flags and output. | |
 
 ```text
-cli ─► client ─► http ─► url
+cli ─► client ─► http ─► wire
+          ├─► url
           │
           ├─► transport ◄── tls ◄── (future backends: bearssl, rustls, pure Rattle)
           └─► encoding  ◄── (future: gzip from Rattle's verified zlib)
@@ -37,10 +39,8 @@ implement `transport::TlsBackend` directly.
 
 ## Dialect
 
-Everything starts in Rattle's Rust dialect (`.rs` files), which is proved
-memory-safe with no contracts. The pure parsers (`url`, `http`'s chunked
-decoder) are the candidates to move into plain Rattle (`.rt`) with real
-`requires`/`ensures` proofs later.
+Most crates use Rattle's Rust dialect (`.rs` files). The `wire` crate uses
+plain Rattle (`.rt`) with `requires` and `ensures` clauses.
 
 ## Proofs
 
@@ -50,16 +50,13 @@ Two levels:
   free of undefined behaviour. The Rust-dialect crates get this with no
   contracts written. (TLS through FFI will later make that verdict rest on
   named axioms.)
-- **Correctness, for the parsers.** The `wire` crate is plain Rattle: pure
-  functions over byte slices, each with an `ensures` that ties it to a spec in
-  `crates/wire/specs/`. The specs transcribe the RFCs' grammar rules rather
-  than restate the algorithm, so you can check a spec against the RFC by
-  reading it, and the proof does the rest. The Rust-dialect crates call into
-  `wire` and keep only the IO plumbing.
+- **Correctness, for the parsers.** The `wire` contracts tie the parser to
+  [a grammar in AnTT](crates/wire/specs/Lib.antt). Comparing that grammar
+  with the RFC remains a human review step.
 
 | # | Piece | Spec | Status |
 |---|---|---|---|
-| 1 | Chunk-size line (hex, extensions) | RFC 9112 §7.1, RFC 5234 `HEXDIG` | code and spec written, proof not yet checked |
+| 1 | Chunk-size line (hex, extensions) | RFC 9112 §7.1, RFC 9110 §5.6, RFC 5234 `HEXDIG` | soundness, completeness and round trip |
 | 2 | Header field validation and request-head serialization: no header or request splitting | RFC 9110 §5 `token`, `field-value` | planned |
 | 3 | Chunked body decoding, as an incremental (sans-IO) decoder that never reads past the terminator | RFC 9112 §7.1 | planned |
 | 4 | Message body length: Content-Length versus Transfer-Encoding | RFC 9112 §6.3 | planned |
@@ -67,8 +64,23 @@ Two levels:
 | 6 | `remove_dot_segments` and relative URL resolution | RFC 3986 §5.2 | planned |
 | 7 | IO claim: what `net` writes out is exactly the decoded body | Rattle's `io` clauses | stretch |
 
-Check the proofs with `bazel build //...`, and iterate on one crate with
-`bazel run //crates/wire:wire.dev`.
+### Chunk-size proof
+
+For a line with its CRLF removed, [`chunk_size`](crates/wire/src/lib.rt)
+returns `Some(n)` exactly when the line matches `SizeLine` with value `n`
+and `n < 2^60`. This limit is local to `net`. Leading zeroes are allowed.
+Extension names and values are validated before being discarded. Trailing
+whitespace alone, an empty extension name or an unfinished quoted value
+causes rejection.
+
+[The grammar proofs](crates/wire/proofs/Grammar.antt) also show that every
+in-range value round-trips through a 15-digit uppercase hex encoder. The
+proof starts with a byte slice. Reading a line from the socket, decoding
+chunk data and processing trailers remain outside its scope.
+
+Run `bazel build //crates/wire:wire` for the proof and
+`bazel test //crates/wire:wire_test` for the parser examples.
+`bazel run //crates/wire:wire.dev` gives incremental proof feedback.
 
 ## Building
 

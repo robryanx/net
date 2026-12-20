@@ -1,29 +1,18 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.wire.crate.given use chunk_size-given, size_suffix_ok-given
-from Rattle.wire.specs use after_hex, hex_from, hex_prefix, suffix_ok
-from Prim.Native.Nat use suc, zero
-from RattleGenerated.Prelude use
-    Bool, List, None, Option, Some, [], cond, drop, eqb, false, leb, length, ltb, not, refl, take, true, ℕ,
-    ◌&&◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌<◌, ◌^◌, ◌||◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌
+from Rattle.wire.crate.given use parse_size-given, size_suffix_ok-given
+from Rattle.wire.specs use accepts, line_size, scan
+from Rattle.wire.types use Start
+from RattleGenerated.Prelude use length, ◌≡◌
 
--- The loop has read `i` hex digits. What it read is the front of the line's
--- hex prefix, and `size` is what those digits spell, which stays below 16^i.
-abbrev pub chunk_size {𝓁} : chunk_size-given {𝓁, _}
-chunk_size = record {
-  loop-i = λ now.
-    (now.i ≤ 15)
-    × (now.i ≤ length now.line.now)
-    × (hex_prefix now.line.now ≡ take now.i now.line.now ++ hex_prefix (drop now.i now.line.now))
-    × (after_hex now.line.now ≡ after_hex (drop now.i now.line.now))
-    × (now.size ≡ hex_from 0 (take now.i now.line.now))
-    × (now.size < 16 ^ now.i);
-  loop-i-measure = λ now. length now.line - now.i;
+abbrev pub parse_size {𝓁} : parse_size-given {𝓁, _}
+parse_size = record {
+  digits = λ now. line_size now.line.now ≡ scan now.size now.rest.now;
+  digits-measure = λ now. length now.rest;
 }
 
--- The answer for what is left is the answer for the whole.
 abbrev pub size_suffix_ok {𝓁} : size_suffix_ok-given {𝓁, _}
 size_suffix_ok = record {
-  loop-b = λ now. suffix_ok now.rest.now ≡ suffix_ok now.b-iterator;
+  loop-b = λ now. accepts Start now.rest.now ≡ accepts now.state now.b-iterator;
 }

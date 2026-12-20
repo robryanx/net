@@ -30,40 +30,126 @@ pub fn hex_digit_value(b: u8) -> u8
     }
 }
 
-/// Whether what follows a chunk's size on its line is allowed there.
+#[derive(Drop)]
+enum Ext {
+    Start, Gap, BeforeName, Name, AfterName, BeforeValue, Token, Quoted, Escape, Invalid,
+}
+
+#[total]
+fn is_token_byte(b: u8) -> bool
+    ensures { result ≡ specs.tchar b }
+{
+    (b'0' <= b && b <= b'9') || (b'A' <= b && b <= b'Z') || (b'a' <= b && b <= b'z')
+        || b == b'!' || (b'#' <= b && b <= b'\'') || (b'*' <= b && b <= b'+')
+        || (b'-' <= b && b <= b'.') || (b'^' <= b && b <= b'`') || b == b'|' || b == b'~'
+}
+
+#[total]
+fn is_pair_byte(b: u8) -> bool
+    ensures { result ≡ specs.pair_byte b }
+{
+    b == b'\t' || (b >= b' ' && b != 127)
+}
+
+// Consume one byte while preserving the language of the remaining suffix.
+#[total]
+fn advance(state: Ext, b: u8) -> Ext
+    ensures { (xs : List ℕ) → specs.accepts state (b ∷ xs) ≡ specs.accepts result xs }
+{
+    let space = b == b' ' || b == b'\t';
+    match state {
+        Ext::Start | Ext::Gap => {
+            if space { return Ext::Gap; }
+            if b == b';' { return Ext::BeforeName; }
+        }
+        Ext::BeforeName => {
+            if space { return Ext::BeforeName; }
+            if is_token_byte(b) { return Ext::Name; }
+        }
+        Ext::Name | Ext::AfterName => {
+            if space { return Ext::AfterName; }
+            if b == b'=' { return Ext::BeforeValue; }
+            if b == b';' { return Ext::BeforeName; }
+            if let Ext::Name = state {
+                if is_token_byte(b) { return Ext::Name; }
+            }
+        }
+        Ext::BeforeValue => {
+            if space { return Ext::BeforeValue; }
+            if b == b'"' { return Ext::Quoted; }
+            if is_token_byte(b) { return Ext::Token; }
+        }
+        Ext::Token => {
+            if space { return Ext::Gap; }
+            if b == b';' { return Ext::BeforeName; }
+            if is_token_byte(b) { return Ext::Token; }
+        }
+        Ext::Quoted => {
+            if b == b'"' { return Ext::Start; }
+            if b == b'\\' { return Ext::Escape; }
+            if is_pair_byte(b) { return Ext::Quoted; }
+        }
+        Ext::Escape => {
+            if is_pair_byte(b) { return Ext::Quoted; }
+        }
+        Ext::Invalid => {}
+    }
+    Ext::Invalid
+}
+
 #[total]
 fn size_suffix_ok(rest: &[u8]) -> bool
-    ensures { result ≡ specs.suffix_ok rest.now }
+    ensures { result ≡ specs.accepts types.Start rest.now }
 {
+    let mut state = Ext::Start;
     for &b in rest {
-        if b == b';' {
-            return true;
-        }
-        if b != b' ' && b != b'\t' {
+        state = advance(state, b);
+        if let Ext::Invalid = state {
             return false;
         }
     }
-    true
+    match state {
+        Ext::Start | Ext::Name | Ext::Token => true,
+        _ => false,
+    }
 }
 
-/// The size on a chunk's first line (RFC 9112, section 7.1), given the line
-/// without its CRLF. `None` if the line is malformed, or if the size has more
-/// than 15 hex digits, which keeps it below 2^60.
 #[total]
-pub fn chunk_size(line: &[u8]) -> Option<u64>
+fn parse_size(line: &[u8]) -> Option<u64>
     ensures { result ≡ specs.line_size line.now }
 {
-    let mut i: usize = 0;
-    let mut size: u64 = 0;
-    while i < line.len() && is_hex_digit(line[i]) {
-        if i == 15 {
+    let Some((&first, mut rest)) = line.split_first() else { return None; };
+    if !is_hex_digit(first) {
+        return None;
+    }
+    let mut size = hex_digit_value(first) as u64;
+    'digits: while let Some((&b, tail)) = rest.split_first() {
+        if !is_hex_digit(b) {
+            if size_suffix_ok(rest) {
+                return Some(size);
+            }
             return None;
         }
-        size = size * 16 + hex_digit_value(line[i]) as u64;
-        i += 1;
-    }
-    if i == 0 || !size_suffix_ok(&line[i..]) {
-        return None;
+        // A further hex digit fits the 60-bit limit if size is below 2^56.
+        if size >= 1u64 << 56 {
+            return None;
+        }
+        size = size * 16 + hex_digit_value(b) as u64;
+        rest = tail;
     }
     Some(size)
 }
+
+/// RFC 9112 §7.1 size line without CRLF. Extensions are validated and
+/// ignored. Values must be below 2^60, including when padded with zeroes.
+#[total]
+pub fn chunk_size(line: &[u8]) -> Option<u64>
+    ensures { result ≡ specs.line_size line.now }
+    ensures sound { (n : ℕ) → result ≡ Some n → specs.SizeLine line.now n × (n < specs.limit) }
+    ensures complete { (n : ℕ) → specs.SizeLine line.now n → n < specs.limit → result ≡ Some n }
+{
+    parse_size(line)
+}
+
+#[cfg(test)]
+mod tests;
