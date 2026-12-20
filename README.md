@@ -59,7 +59,7 @@ Two levels:
 | 1 | Chunk-size line (hex, extensions) | RFC 9112 §7.1, RFC 9110 §5.6, RFC 5234 `HEXDIG` | soundness, completeness and round trip |
 | 2 | Header validation and request-head serialization | RFC 9110 §5, RFC 9112 §§2–5 | exact bytes and line framing proved |
 | 3 | Chunked body decoding, as an incremental (sans-IO) decoder that never reads past the terminator | RFC 9112 §7.1 | proved: exact steps, any buffering, never past the terminator; used by `http` |
-| 4 | Message body length: Content-Length versus Transfer-Encoding | RFC 9112 §6.3 | planned |
+| 4 | Message body length: Content-Length versus Transfer-Encoding | RFC 9112 §6.3, RFC 9110 §§5.3, 5.6.1, 8.6 | proved: exact rules, Transfer-Encoding overrides Content-Length; used by `http` |
 | 5 | Status line and header-field parsing | RFC 9112 §4, §5 | planned |
 | 6 | `remove_dot_segments` and relative URL resolution | RFC 3986 §5.2 | planned |
 | 7 | IO claim: what `net` writes out is exactly the decoded body | Rattle's `io` clauses | stretch |
@@ -127,6 +127,36 @@ Not covered yet: the converse, that every body the decoder accepts is in
 the grammar, and that `BodyReader` (Rust dialect, safe but unverified) passes
 bytes to the decoder faithfully. Its tests feed the decoder one byte at a
 time and through small buffers, and check that errors stick.
+
+### Body-length proof
+
+[`wire::framing::body_length`](crates/wire/src/framing.rt) decides where a
+response's body ends from the request method, the status and the values of
+every `Transfer-Encoding` and `Content-Length` field line. `http`'s
+`Framing::of` only collects those values and maps the answer.
+
+[The spec](crates/wire/specs/Framing.antt) follows RFC 9112 §6.3 rule by
+rule: no body after `HEAD` or with a 1xx, 204 or 304 status; otherwise
+`Transfer-Encoding` decides if present; otherwise `Content-Length`; otherwise
+the body runs until close. Both headers are lists (RFC 9110 §5.6.1), and
+several field lines combine as if joined by commas (§5.3), so each list is
+specified as a scanner over bytes that treats the end of a line as a comma.
+
+- **exact**: the result is the spec's `body`.
+- **overrides**: a `Sized` result implies there was no `Transfer-Encoding`
+  at all ([`te_overrides`](crates/wire/proofs/Framing.antt)). A conflicting
+  `Content-Length` can never take part in framing a body that also says
+  `Transfer-Encoding`, which is the confusion request smuggling relies on.
+
+Policy choices written into the spec: `Content-Length` values must all be
+equal decimal numbers below about 2^60 (`5, 5` is 5; `5, 6` is an error);
+transfer codings are names without parameters, compared without case;
+`chunked` alone is chunked framing; another coding last means the body runs
+until close; `chunked` after other codings is unsupported, since net doesn't
+decode transfer codings; an empty coding list is an error.
+
+Not covered yet: matching the header names (`http`'s `Headers::get_all`,
+case-insensitive, in the Rust dialect), which is part of piece 5.
 
 ## Building
 
