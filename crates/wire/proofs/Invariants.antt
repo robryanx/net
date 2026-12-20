@@ -2,9 +2,10 @@ from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Rattle.wire.crate.given use
-    put-given, serialize-given, is_token-given, is_field_value-given, is_request_target-given, parse_size-given, size_suffix_ok-given
+    chunked-trailer-given, put-given, serialize-given, is_token-given, is_field_value-given, is_request_target-given, parse_size-given, size_suffix_ok-given
 from Rattle.wire.specs use
     valid_fields, lines, request_line, accepts, line_size, scan, token, token_tail, field_bytes, target, target_tail
+from Rattle.wire.specs.Chunked use trailer, name_tail
 from Rattle.wire.types use Start
 from RattleGenerated.Prelude use [], length, true, ◌≡◌, ◌++◌, ◌∷◌
 
@@ -48,4 +49,10 @@ serialize = record {
       × (target now.target.now ≡ true)
       × (valid_fields now.fields.now ≡ valid_fields now.name-iterator)
       × (now.out ++ lines now.name-iterator ≡ request_line now.method.now now.target.now ++ [ 13, 10 ] ++ lines now.fields.now);
+}
+
+abbrev pub chunked-trailer {𝓁} : chunked-trailer-given {𝓁, _}
+chunked-trailer = record {
+  name = λ now. trailer now.line.now ≡ name_tail now.rest.now;
+  name-measure = λ now. length now.rest;
 }

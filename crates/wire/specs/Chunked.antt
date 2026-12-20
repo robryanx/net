@@ -1,0 +1,86 @@
+from Prim.Native.Nat use suc, zero
+from Rattle.wire.types use
+    chunked-Decoder as Decoder, Line, LineLf, Data, DataLf, Done, Malformed, TooLong
+from Rattle.wire.specs use SizeLine, field_bytes, limit, line_size, no_break, tchar
+from RattleGenerated.Prelude use
+    Bool, List, None, Some, [], cond, eqb, false, length, ltb, min, take, true, ℕ,
+    ◌&&◌, ◌++◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌∷◌, ◌≡◌
+
+abbrev pub name_tail : List ℕ → Bool
+name_tail [] = false
+name_tail (b ∷ xs) = cond (eqb b 58) (field_bytes xs) (tchar b && name_tail xs)
+
+abbrev pub trailer : List ℕ → Bool
+trailer [] = false
+trailer (b ∷ xs) = tchar b && name_tail xs
+
+abbrev pub finish : Bool → List ℕ → Decoder
+finish true [] = Done
+finish true (b ∷ xs) = cond (trailer (b ∷ xs)) (Line true []) Malformed
+finish false line = elim (line_size line) [
+    None ↦ Malformed
+  | Some n ↦ cond (eqb n 0) (Line true []) (Data n)
+  ]
+
+abbrev pub line_byte : ℕ → Bool → List ℕ → ℕ → Decoder
+line_byte cap t line b =
+    cond (ltb cap (length line + 2)) TooLong
+        (cond (eqb b 13) (LineLf t line)
+            (cond (eqb b 10) Malformed
+                (cond (eqb (length line + 2) cap) TooLong (Line t (line ++ [ b ])))))
+
+abbrev pub stopped : Decoder → Bool
+stopped Done = true
+stopped Malformed = true
+stopped TooLong = true
+stopped _ = false
+
+abbrev pub step : ℕ → Decoder → List ℕ → Decoder × ℕ × ℕ
+step cap s [] = (s, 0, 0)
+step cap (Line t line) (b ∷ xs) = (line_byte cap t line b, 1, 0)
+step cap (LineLf t line) (b ∷ xs) = (cond (eqb b 10) (finish t line) Malformed, 1, 0)
+step cap (Data n) (b ∷ xs) =
+    let k = min (length (b ∷ xs)) n in
+    cond (eqb n 0) (cond (eqb b 13) DataLf Malformed, 1, 0) (Data (n - k), k, k)
+step cap DataLf (b ∷ xs) = (cond (eqb b 10) (Line false []) Malformed, 1, 0)
+step cap s (b ∷ xs) = (s, 0, 0)
+
+-- A reference decoder independent of input buffer boundaries. Its result
+-- records the final state, payload and unread suffix. Even arbitrary bytes
+-- after the empty trailer line must survive unchanged.
+abbrev pub Decoded : Type 0
+Decoded = Decoder × List ℕ × List ℕ
+
+abbrev pub emit : List ℕ → Decoded → Decoded
+emit prefix r = (r.0, prefix ++ r.1, r.2)
+
+abbrev pub run : ℕ → Decoder → List ℕ → Decoded
+run cap s [] = (s, [], [])
+run cap (Line t line) (b ∷ xs) = run cap (line_byte cap t line b) xs
+run cap (LineLf t line) (b ∷ xs) = run cap (cond (eqb b 10) (finish t line) Malformed) xs
+run cap (Data zero) (b ∷ xs) = run cap (cond (eqb b 13) DataLf Malformed) xs
+run cap (Data (suc n)) (b ∷ xs) = emit [ b ] (run cap (Data n) xs)
+run cap DataLf (b ∷ xs) = run cap (cond (eqb b 10) (Line false []) Malformed) xs
+run cap s (b ∷ xs) = (s, [], b ∷ xs)
+
+-- This accounts for the whole consumed prefix, with any continuation.
+abbrev pub Resumes : ℕ → Decoder → List ℕ → (Decoder × ℕ × ℕ) → Type 0
+Resumes cap s input r = (tail : List ℕ) →
+    run cap s (take r.1 input ++ tail) ≡ emit (take r.2 input) (run cap r.0 tail)
+
+-- Supported RFC 9112 §7.1 bodies, independently of how they are fed in.
+-- The per-line limit includes CRLF. Only data bytes contribute to output.
+abbrev pub Fits : ℕ → List ℕ → Type 0
+Fits cap line = (length line + 2 ≤ cap) × (no_break line ≡ true)
+
+pub data Trailers (cap : ℕ) : List ℕ → Type 0 where
+  empty : 2 ≤ cap → Trailers cap [ 13, 10 ]
+  field : (line rest : List ℕ) → Fits cap line → trailer line ≡ true → Trailers cap rest
+      → Trailers cap (line ++ (13 ∷ 10 ∷ rest))
+
+pub data Body (cap : ℕ) : List ℕ → List ℕ → Type 0 where
+  last : (line fields : List ℕ) → Fits cap line → SizeLine line 0 → Trailers cap fields
+      → Body cap (line ++ (13 ∷ 10 ∷ fields)) []
+  chunk : (line bytes rest output : List ℕ) → Fits cap line → SizeLine line (length bytes)
+      → 0 < length bytes → length bytes < limit → Body cap rest output
+      → Body cap (line ++ (13 ∷ 10 ∷ (bytes ++ (13 ∷ 10 ∷ rest)))) (bytes ++ output)

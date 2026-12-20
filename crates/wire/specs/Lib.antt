@@ -1,3 +1,4 @@
+pub mod Chunked
 from RattleOwnership.References use RefValue
 from Rattle.wire.types use
     Ext, Start, Gap, BeforeName, Name, AfterName, BeforeValue, Token, Quoted, Escape, Invalid

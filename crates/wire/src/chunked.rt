@@ -1,0 +1,134 @@
+//! Incremental HTTP/1.1 chunked transfer coding. The caller retains the
+//! input and advances by exactly the consumed count, even at end of body.
+
+use super::{chunk_size, is_field_value, is_token_byte};
+ghost { use Rattle.wire.specs.Chunked as chunks };
+
+#[derive(Drop)]
+pub enum Decoder {
+    // true marks the trailer section. Only the current line is buffered.
+    Line(bool, Vec<u8>),
+    LineLf(bool, Vec<u8>),
+    // Zero bytes left means that the data CR is due.
+    Data(u64),
+    DataLf,
+    Done,
+    Malformed,
+    TooLong,
+}
+
+#[total]
+pub fn start() -> Decoder
+    ensures { result ≡ types.Line false [] }
+{
+    Decoder::Line(false, Vec::new())
+}
+
+// field-name ":" OWS field-value OWS. A colon in the value is data.
+#[total]
+fn trailer(line: &[u8]) -> bool
+    ensures { result ≡ chunks.trailer line.now }
+{
+    let Some((&first, mut rest)) = line.split_first() else { return false; };
+    if !is_token_byte(first) {
+        return false;
+    }
+    'name: while let Some((&b, tail)) = rest.split_first() {
+        if b == b':' {
+            return is_field_value(tail);
+        }
+        if !is_token_byte(b) {
+            return false;
+        }
+        rest = tail;
+    }
+    false
+}
+
+#[total]
+fn finish(trailers: bool, line: &[u8]) -> Decoder
+    ensures { result ≡ chunks.finish trailers line.now }
+{
+    if trailers {
+        if line.is_empty() {
+            return Decoder::Done;
+        }
+        if trailer(line) {
+            return Decoder::Line(true, Vec::new());
+        }
+        return Decoder::Malformed;
+    }
+    match chunk_size(line) {
+        Some(0) => Decoder::Line(true, Vec::new()),
+        Some(n) => Decoder::Data(n),
+        None => Decoder::Malformed,
+    }
+}
+
+#[total]
+fn line_byte(trailers: bool, mut line: Vec<u8>, b: u8, max_line: usize) -> Decoder
+    ensures { result ≡ chunks.line_byte max_line trailers line b }
+{
+    // Reserve both bytes of CRLF before growing the buffer.
+    if line.len() + 2 > max_line {
+        return Decoder::TooLong;
+    }
+    if b == b'\r' {
+        return Decoder::LineLf(trailers, line);
+    }
+    if b == b'\n' {
+        return Decoder::Malformed;
+    }
+    if line.len() + 2 == max_line {
+        return Decoder::TooLong;
+    }
+    line.push(b);
+    Decoder::Line(trailers, line)
+}
+
+#[total]
+fn advance(state: Decoder, input: &[u8], max_line: usize) -> (Decoder, usize, usize)
+    ensures { result ≡ chunks.step max_line state input.now }
+{
+    let Some((&b, _)) = input.split_first() else { return (state, 0, 0); };
+    match state {
+        Decoder::Line(trailers, line) => (line_byte(trailers, line, b, max_line), 1, 0),
+        Decoder::LineLf(trailers, line) => {
+            if b != b'\n' {
+                return (Decoder::Malformed, 1, 0);
+            }
+            (finish(trailers, &line), 1, 0)
+        }
+        Decoder::Data(0) => {
+            if b != b'\r' {
+                return (Decoder::Malformed, 1, 0);
+            }
+            (Decoder::DataLf, 1, 0)
+        }
+        Decoder::Data(n) => {
+            let count = if (input.len() as u64) < n { input.len() } else { n as usize };
+            (Decoder::Data(n - count as u64), count, count)
+        }
+        Decoder::DataLf => {
+            if b != b'\n' {
+                return (Decoder::Malformed, 1, 0);
+            }
+            (start(), 1, 0)
+        }
+        Decoder::Done | Decoder::Malformed | Decoder::TooLong => (state, 0, 0),
+    }
+}
+
+/// Returns (next state, bytes consumed, payload bytes at the front of input).
+/// Offer at most as much input as the output buffer can hold. Done and
+/// errors are sticky and consume nothing. EOF in an active state is truncation.
+#[total]
+pub fn step(state: Decoder, input: &[u8], max_line: usize) -> (Decoder, usize, usize)
+    ensures exact { result ≡ chunks.step max_line state input.now }
+    ensures resumes { chunks.Resumes max_line state input.now result }
+    ensures bounds { result.2 ≤ result.1 × result.1 ≤ length input.now }
+    ensures unread { result.1 + length (chunks.run max_line state input.now).2 ≤ length input.now }
+    ensures progress { chunks.stopped state ≡ false → 0 < length input.now → 0 < result.1 }
+{
+    advance(state, input, max_line)
+}

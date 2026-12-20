@@ -1,0 +1,119 @@
+from Prim.Native.Nat use suc, zero
+from Rattle.wire.types use chunked-Decoder as Decoder, Line, LineLf, Data, DataLf, Done, Malformed, TooLong
+from Rattle.wire.specs.Chunked use
+    Body, Decoded, Resumes, Trailers, chunk, emit, empty, field, finish, last, line_byte, run, step, trailer
+from RattleGenerated.Prelude use
+    Bool, List, Some, [], cond, drop, eqb, false, length, min, refl, take, true, ℕ, ◌++◌, ◌+◌, ◌-◌, ◌<◌, ◌∷◌, ◌≡◌, ◌≤◌
+from native.List use length-take_of_le, length-append, lengths, take-append-drop
+from native.Nat use sub-zero
+from Rattle.wire.specs use line_size, no_break
+from Rattle.wire.crate.proofs.Grammar use complete
+from std.List use append_assoc, append-nil
+from std.Path use ap, sym, ◌∙◌
+
+emit_join : (xs ys : List ℕ) (r : Decoded) → emit xs (emit ys r) ≡ emit (xs ++ ys) r
+emit_join xs ys r = ap (λ bs. (r.0, bs, r.2)) (sym (append_assoc xs ys r.1))
+
+-- A bulk copy is equivalent to consuming the same bytes one at a time.
+payload : (cap n : ℕ) (xs rest : List ℕ) → length xs ≤ n →
+    run cap (Data n) (xs ++ rest) ≡ emit xs (run cap (Data (n - length xs)) rest)
+payload cap n [] rest h = rw (sub-zero n) refl
+payload cap zero (x ∷ xs) rest h = absurd omega
+payload cap (suc n) (x ∷ xs) rest h =
+    let sub : suc n - length (x ∷ xs) ≡ n - length xs = omega in
+    rw sub (ap (emit [ x ]) (payload cap n xs rest omega) ∙ emit_join [ x ] xs _)
+
+pub resume : (cap : ℕ) (s : Decoder) (input : List ℕ) → Resumes cap s input (step cap s input)
+resume cap s [] tail = refl
+resume cap (Line t l) (b ∷ xs) tail = refl
+resume cap (LineLf t l) (b ∷ xs) tail = refl
+resume cap DataLf (b ∷ xs) tail = refl
+resume cap (Data zero) (b ∷ xs) tail = refl
+resume cap (Data (suc n)) (b ∷ xs) tail =
+    let k = min (length (b ∷ xs)) (suc n) in
+    let pos : eqb (suc n) 0 ≡ false = grind_qf in
+    let len = length-take_of_le k (b ∷ xs) omega in
+    rw pos (payload cap (suc n) (take k (b ∷ xs)) tail omega ∙
+        ap (λ m. emit (take k (b ∷ xs)) (run cap (Data (suc n - m)) tail)) len)
+resume cap Done (b ∷ xs) tail = refl
+resume cap Malformed (b ∷ xs) tail = refl
+resume cap TooLong (b ∷ xs) tail = refl
+
+-- The bytes left by the reference decoder form a suffix of its input.
+unread_bound : (cap : ℕ) (s : Decoder) (xs : List ℕ) → length (run cap s xs).2 ≤ length xs
+unread_bound cap s [] = omega
+unread_bound cap (Line t l) (b ∷ xs) = omega (unread_bound cap (line_byte cap t l b) xs)
+unread_bound cap (LineLf t l) (b ∷ xs) =
+    omega (unread_bound cap (cond (eqb b 10) (finish t l) Malformed) xs)
+unread_bound cap (Data zero) (b ∷ xs) = omega (unread_bound cap (cond (eqb b 13) DataLf Malformed) xs)
+unread_bound cap (Data (suc n)) (b ∷ xs) = omega (unread_bound cap (Data n) xs)
+unread_bound cap DataLf (b ∷ xs) = omega (unread_bound cap (cond (eqb b 10) (Line false []) Malformed) xs)
+unread_bound cap Done (b ∷ xs) = omega
+unread_bound cap Malformed (b ∷ xs) = omega
+unread_bound cap TooLong (b ∷ xs) = omega
+
+never_past : (cap : ℕ) (s : Decoder) (xs : List ℕ) (r : Decoder × ℕ × ℕ)
+    → Resumes cap s xs r → r.1 ≤ length xs → r.1 + length (run cap s xs).2 ≤ length xs
+never_past cap s xs r resume_from bound =
+    let eq = sym (ap (run cap s) (take-append-drop r.1 xs)) ∙ resume_from (drop r.1 xs) in
+    grind (lengths, unread_bound cap r.0 (drop r.1 xs))
+
+-- Accumulating bytes up to CRLF has the same effect as finishing one
+-- entire line, including when a buffer boundary splits CR from LF.
+read_line : (cap : ℕ) (t : Bool) (pre xs rest : List ℕ)
+    → length pre + length xs + 2 ≤ cap → no_break xs ≡ true
+    → run cap (Line t pre) (xs ++ (13 ∷ 10 ∷ rest)) ≡ run cap (finish t (pre ++ xs)) rest
+read_line cap t pre [] rest fits safe =
+    let cr : line_byte cap t pre 13 ≡ LineLf t pre = grind_qf in
+    rw (cr, append-nil pre) refl
+read_line cap t pre (b ∷ xs) rest fits safe =
+    let more : line_byte cap t pre b ≡ Line t (pre ++ [ b ]) = grind_qf in
+    let small : length (pre ++ [ b ]) + length xs + 2 ≤ cap = omega (length-append pre [ b ]) in
+    rw more (read_line cap t (pre ++ [ b ]) xs rest small grind_qf
+        ∙ ap (λ line. run cap (finish t line) rest) (append_assoc pre [ b ] xs))
+
+done : (cap : ℕ) (suffix : List ℕ) → run cap Done suffix ≡ (Done, [], suffix)
+done cap [] = refl
+done cap (b ∷ xs) = refl
+
+trailer_finish : (line : List ℕ) → trailer line ≡ true → finish true line ≡ Line true []
+trailer_finish [] h = absurd cc
+trailer_finish (b ∷ xs) h = rw h refl
+
+read_trailers : (cap : ℕ) (fields : List ℕ) → Trailers cap fields → (suffix : List ℕ)
+    → run cap (Line true []) (fields ++ suffix) ≡ (Done, [], suffix)
+read_trailers cap _ (empty fits) suffix =
+    read_line cap true [] [] suffix fits refl ∙ done cap suffix
+read_trailers cap _ (field line rest fits valid next) suffix =
+    ap (run cap (Line true [])) (append_assoc line (13 ∷ 10 ∷ rest) suffix)
+    ∙ read_line cap true [] line (rest ++ suffix) (omega fits.0) fits.1
+    ∙ ap (λ s. run cap s (rest ++ suffix)) (trailer_finish line valid)
+    ∙ read_trailers cap rest next suffix
+
+-- Every supported chunked body decodes to precisely its concatenated data.
+-- The input may have any continuation, including a second HTTP response.
+pub decode_body : (cap : ℕ) (encoded output : List ℕ) → Body cap encoded output → (suffix : List ℕ)
+    → run cap (Line false []) (encoded ++ suffix) ≡ (Done, output, suffix)
+decode_body cap _ _ (last line fields fits size trailers) suffix =
+    let zero_line : finish false line ≡ Line true [] = rw (complete line 0 size omega) refl in
+    ap (run cap (Line false [])) (append_assoc line (13 ∷ 10 ∷ fields) suffix)
+    ∙ read_line cap false [] line (fields ++ suffix) (omega fits.0) fits.1
+    ∙ ap (λ s. run cap s (fields ++ suffix)) zero_line
+    ∙ read_trailers cap fields trailers suffix
+decode_body cap _ _ (chunk line bytes rest output fits size pos bound next) suffix =
+    let n = length bytes in
+    let nz : eqb n 0 ≡ false = grind_qf in
+    let start_data : finish false line ≡ Data n = rw (complete line n size bound, nz) refl in
+    let sub : n - n ≡ 0 = omega in
+    let after = 13 ∷ 10 ∷ rest in
+    ap (run cap (Line false [])) (append_assoc line (13 ∷ 10 ∷ (bytes ++ after)) suffix)
+    ∙ read_line cap false [] line ((bytes ++ after) ++ suffix) (omega fits.0) fits.1
+    ∙ ap (λ s. run cap s ((bytes ++ after) ++ suffix)) start_data
+    ∙ ap (run cap (Data n)) (append_assoc bytes after suffix)
+    ∙ payload cap n bytes (after ++ suffix) omega
+    ∙ ap (emit bytes) (rw sub (decode_body cap rest output next suffix))
+
+pub step_unread : (cap : ℕ) (s : Decoder) (xs : List ℕ)
+    → (step cap s xs).1 ≤ length xs
+    → (step cap s xs).1 + length (run cap s xs).2 ≤ length xs
+step_unread cap s xs = never_past cap s xs (step cap s xs) (resume cap s xs)
