@@ -85,7 +85,7 @@ fn run(settings: &Settings) -> Result<(), Error> {
             Ok(f) => Box::new(f),
             Err(e) => return Err(Error::new(ErrorKind::Write, format!("Failed to open {path}: {e}"))),
         },
-        _ => Box::new(io::stdout()),
+        _ => Box::new(RawStdout),
     };
 
     let write_error = |e: io::Error| Error::new(ErrorKind::Write, format!("Failure writing output: {e}"));
@@ -112,6 +112,30 @@ fn copy_body(body: &mut dyn Read, out: &mut dyn Write) -> Result<(), Error> {
         if let Err(e) = out.write_all(&buffer[..n]) {
             return Err(Error::new(ErrorKind::Write, format!("Failure writing output: {e}")));
         }
+    }
+}
+
+/// Standard output through `std::io::write_all` on descriptor 1. Its
+/// contract in Rattle's std is that it writes exactly these bytes, in
+/// order, and makes no other call, or else gives up with an error. With
+/// `wire::body`'s proof that the reader hands out exactly the body, the
+/// only unproved link left between the network and the terminal is
+/// `copy_body`'s loop. Writes are already 64 KiB blocks, so nothing is
+/// buffered here.
+struct RawStdout;
+
+impl Write for RawStdout {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        io::write_all(1, bytes)?;
+        Ok(bytes.len())
+    }
+
+    fn write_all(&mut self, bytes: &[u8]) -> io::Result<()> {
+        io::write_all(1, bytes)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
     }
 }
 
