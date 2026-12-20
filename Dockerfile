@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM debian:bookworm-slim AS verify
+FROM debian:bookworm-slim AS dependencies
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential ca-certificates curl git python3 unzip zip zstd \
@@ -27,12 +27,16 @@ RUN revision=3237c1496bb7566637d2bacf51c67d8c984d4e56 && \
 
 WORKDIR /work/net
 COPY .bazelrc MODULE.bazel ./
+# Store proof results in a normal layer. BuildKit's GitHub cache does
+# not export cache mounts. Source edits reuse this layer and Bazel checks
+# the action keys before using its outputs.
+RUN bazel --batch build --jobs=4 @rattle//library/std:std @rattle//bazel:checked_linux_logic
+
+FROM dependencies AS verify
 COPY cli/ cli/
 COPY crates/ crates/
 # Bazel test builds all matching targets, including the verified CLI.
-# Keep the proof outputs out of the image layers.
-RUN --mount=type=cache,target=/root/.cache/bazel,sharing=locked \
-    bazel --batch test --jobs=4 --test_output=all //... && \
+RUN bazel --batch test --jobs=4 --test_output=all //... && \
     install -m 755 bazel-bin/cli/net /net
 
 FROM scratch
