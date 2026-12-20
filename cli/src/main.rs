@@ -1,0 +1,152 @@
+//! `net`: a small subset of curl.
+
+mod args;
+
+use args::{Command, Settings};
+use client::{Client, Error, ErrorKind};
+use encoding::Decoders;
+use std::fs::File;
+use std::io::{self, Read, Write};
+use transport::{Layered, Resolver, StaticResolver, SystemResolver, TcpDialer, TlsBackend, Tracer};
+use url::Url;
+
+const VERSION: &str = "net 0.1 (Rattle)";
+
+fn main() -> u8 {
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    let settings = match args::parse(&arguments) {
+        Ok(Command::Run(s)) => s,
+        Ok(Command::Help) => {
+            print!("{}", args::USAGE);
+            return 0;
+        }
+        Ok(Command::Version) => {
+            println!("{VERSION}");
+            println!("TLS: {}", match tls_backend() { Some(b) => b.name().to_string(), None => "none".to_string() });
+            return 0;
+        }
+        Err(message) => {
+            eprintln!("net: {message}");
+            eprintln!("net: try 'net --help' for more information");
+            return 2;
+        }
+    };
+
+    match run(&settings) {
+        Ok(()) => 0,
+        Err(error) => {
+            if !settings.silent || settings.show_error {
+                eprintln!("net: ({}) {}", error.kind.exit_code(), error.message);
+            }
+            error.kind.exit_code()
+        }
+    }
+}
+
+/// The TLS backend of this build. This is the one place to plug one in.
+fn tls_backend() -> Option<Box<dyn TlsBackend>> {
+    None
+}
+
+fn run(settings: &Settings) -> Result<(), Error> {
+    let url = Url::parse(&settings.url).map_err(Error::from_url)?;
+
+    let mut resolver: Box<dyn Resolver> = Box::new(SystemResolver);
+    if !settings.resolve.is_empty() {
+        let mut fixed = StaticResolver::new(resolver);
+        for (host, port, address) in &settings.resolve {
+            fixed.add(host, *port, *address);
+        }
+        resolver = Box::new(fixed);
+    }
+    let mut dialer = TcpDialer::new(resolver);
+    dialer.connect_timeout = settings.connect_timeout.or(settings.max_time);
+    dialer.io_timeout = settings.max_time;
+
+    let connector = Layered { dialer: Box::new(dialer), tls: tls_backend() };
+    let decoders = Decoders::new();
+    if settings.options.compressed && decoders.is_empty() {
+        return Err(Error::new(ErrorKind::BadArgument, "--compressed: this build has no content decoders yet".to_string()));
+    }
+    let trace: Box<dyn Tracer> = Box::new(Stderr { verbose: settings.verbose });
+    let client = Client::new(Box::new(connector), decoders, trace);
+
+    let mut response = client.fetch(url, &settings.options)?;
+
+    if settings.fail && response.head.status >= 400 {
+        return Err(Error::new(
+            ErrorKind::HttpError,
+            format!("The requested URL returned error: {}", response.head.status),
+        ));
+    }
+
+    let mut out: Box<dyn Write> = match &settings.output {
+        Some(path) if path != "-" => match File::create(path) {
+            Ok(f) => Box::new(f),
+            Err(e) => return Err(Error::new(ErrorKind::Write, format!("Failed to open {path}: {e}"))),
+        },
+        _ => Box::new(io::stdout()),
+    };
+
+    let write_error = |e: io::Error| Error::new(ErrorKind::Write, format!("Failure writing output: {e}"));
+    if settings.include {
+        for head in &response.history {
+            out.write_all(&head.raw).map_err(write_error)?;
+        }
+        out.write_all(&response.head.raw).map_err(write_error)?;
+    }
+    copy_body(&mut response.body, &mut *out)?;
+    out.flush().map_err(write_error)
+}
+
+/// Copies the body out, telling a failure to read from a failure to write.
+fn copy_body(body: &mut dyn Read, out: &mut dyn Write) -> Result<(), Error> {
+    let mut buffer = vec![0u8; 64 * 1024];
+    loop {
+        let n = match body.read(&mut buffer) {
+            Ok(0) => return Ok(()),
+            Ok(n) => n,
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+            Err(e) => return Err(Error::receiving(e)),
+        };
+        if let Err(e) = out.write_all(&buffer[..n]) {
+            return Err(Error::new(ErrorKind::Write, format!("Failure writing output: {e}")));
+        }
+    }
+}
+
+/// `-v` output on standard error, in curl's style.
+struct Stderr {
+    verbose: bool,
+}
+
+impl Tracer for Stderr {
+    fn info(&self, message: &str) {
+        if self.verbose {
+            eprintln!("* {message}");
+        }
+    }
+
+    fn sent_head(&self, head: &[u8]) {
+        if self.verbose {
+            print_lines("> ", head);
+        }
+    }
+
+    fn received_head(&self, head: &[u8]) {
+        if self.verbose {
+            print_lines("< ", head);
+        }
+    }
+}
+
+fn print_lines(prefix: &str, bytes: &[u8]) {
+    let text: String = bytes.iter().map(|&b| if b.is_ascii() { b as char } else { '?' }).collect();
+    for line in text.split('\n') {
+        let line = line.trim_end_matches('\r');
+        if !line.is_empty() {
+            eprintln!("{prefix}{line}");
+        }
+    }
+    eprintln!("{}", prefix.trim_end());
+}
