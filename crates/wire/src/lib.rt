@@ -10,6 +10,7 @@
 pub mod chunked;
 pub mod framing;
 pub mod response;
+pub mod dots;
 
 /// `HEXDIG` (RFC 5234), in either case.
 #[total]

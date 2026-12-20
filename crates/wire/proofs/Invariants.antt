@@ -2,13 +2,14 @@ from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Rattle.wire.crate.given use
-    chunked-trailer-given, framing-te_value-given, framing-te_lines-given, framing-cl_value-given, framing-cl_lines-given, response-name_len-given, response-lead-given, response-content_len-given, response-same_name-given, put-given, serialize-given, is_token-given, is_field_value-given, is_request_target-given, parse_size-given, size_suffix_ok-given
+    chunked-trailer-given, framing-te_value-given, framing-te_lines-given, framing-cl_value-given, framing-cl_lines-given, response-name_len-given, response-lead-given, response-content_len-given, response-same_name-given, dots-starts-given, dots-last_slash-given, dots-upto-given, dots-remove_dot_segments-given, put-given, serialize-given, is_token-given, is_field_value-given, is_request_target-given, parse_size-given, size_suffix_ok-given
 from Rattle.wire.specs use
     valid_fields, lines, request_line, accepts, line_size, scan, token, token_tail, field_bytes, target, target_tail
 from Rattle.wire.specs.Chunked use trailer, name_tail
 from Rattle.wire.types use Start, TeGap, NoCoding, ClGap
 from Rattle.wire.specs.Framing use te_scan, te_lines, cl_scan, cl_lines
 from Rattle.wire.specs.Response use name_len, lead, content, same
+from Rattle.wire.specs.Dots use starts, last_slash, upto, remove, run
 from RattleGenerated.Prelude use None, [], length, ◌+◌, ◌≤◌, true, ◌≡◌, ◌++◌, ◌∷◌
 
 abbrev pub parse_size {𝓁} : parse_size-given {𝓁, _}
@@ -107,4 +108,31 @@ abbrev pub response-same_name {𝓁} : response-same_name-given {𝓁, _}
 response-same_name = record {
   bytes = λ now. same now.a.now now.b.now ≡ same now.xs.now now.ys.now;
   bytes-measure = λ now. length now.xs;
+}
+
+abbrev pub dots-starts {𝓁} : dots-starts-given {𝓁, _}
+dots-starts = record {
+  prefix = λ now. (starts now.prefix.now now.xs.now ≡ starts now.p.now now.x.now)
+      × (length now.prefix.now + length now.x.now ≡ length now.xs.now + length now.p.now);
+  prefix-measure = λ now. length now.p;
+}
+
+abbrev pub dots-last_slash {𝓁} : dots-last_slash-given {𝓁, _}
+dots-last_slash = record {
+  scan = λ now. (last_slash 0 0 now.out.now ≡ last_slash now.i now.k now.rest.now)
+      × (now.i + length now.rest.now ≡ length now.out.now);
+  scan-measure = λ now. length now.rest;
+}
+
+abbrev pub dots-upto {𝓁} : dots-upto-given {𝓁, _}
+dots-upto = record {
+  segment = λ now. (upto now.start now.xs.now ≡ upto now.i now.rest.now)
+      × (now.i + length now.rest.now ≡ now.start + length now.xs.now);
+  segment-measure = λ now. length now.rest;
+}
+
+abbrev pub dots-remove_dot_segments {𝓁} : dots-remove_dot_segments-given {𝓁, _}
+dots-remove_dot_segments = record {
+  steps = λ now. remove now.path.now ≡ run (length now.rest.now) now.rest.now now.out;
+  steps-measure = λ now. length now.rest;
 }

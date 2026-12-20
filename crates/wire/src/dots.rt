@@ -1,0 +1,128 @@
+//! RFC 3986 §5.2.4, remove_dot_segments, one step of the RFC's loop at a
+//! time, so that each step is checked against the RFC's own rules.
+
+use super::put;
+ghost { use Rattle.wire.specs.Dots as dots };
+
+#[total]
+fn starts(prefix: &[u8], xs: &[u8]) -> bool
+    ensures { result ≡ dots.starts prefix.now xs.now }
+    ensures long { result ≡ true → length prefix.now ≤ length xs.now }
+{
+    let mut p = prefix;
+    let mut x = xs;
+    'prefix: while let Some((&a, pt)) = p.split_first() {
+        let Some((&b, xt)) = x.split_first() else { return false; };
+        if a != b {
+            return false;
+        }
+        p = pt;
+        x = xt;
+    }
+    true
+}
+
+#[total]
+fn exactly(whole: &[u8], xs: &[u8]) -> bool
+    ensures { result ≡ dots.exactly whole.now xs.now }
+{
+    xs.len() == whole.len() && starts(whole, xs)
+}
+
+#[total]
+fn last_slash(out: &[u8]) -> usize
+    ensures { result ≡ dots.last_slash 0 0 out.now }
+{
+    let mut i: usize = 0;
+    let mut k: usize = 0;
+    let mut rest = out;
+    'scan: while let Some((&b, tail)) = rest.split_first() {
+        if b == b'/' {
+            k = i;
+        }
+        i += 1;
+        rest = tail;
+    }
+    k
+}
+
+#[total]
+fn pop(out: &mut Vec<u8>)
+    ensures { out.new ≡ dots.pop out.old }
+{
+    let k = last_slash(out.as_slice());
+    out.truncate(k);
+}
+
+#[total]
+fn upto(start: usize, xs: &[u8]) -> usize
+    requires { start ≤ 1 }
+    ensures { result ≡ dots.upto start xs.now }
+    ensures bound { result ≤ start + length xs.now }
+{
+    let mut i = start;
+    let mut rest = xs;
+    'segment: while let Some((&b, tail)) = rest.split_first() {
+        if b == b'/' {
+            return i;
+        }
+        i += 1;
+        rest = tail;
+    }
+    i
+}
+
+#[total]
+fn seg_len(xs: &[u8]) -> usize
+    ensures { result ≡ dots.seg_len xs.now }
+    ensures bound { result ≤ length xs.now }
+{
+    let Some((_, tail)) = xs.split_first() else { return 0; };
+    upto(1, tail)
+}
+
+#[total]
+fn step<'a>(rest: &'a [u8], out: &mut Vec<u8>) -> &'a [u8]
+    ensures input { result.now ≡ (dots.step rest.now out.old).0 }
+    ensures output { out.new ≡ (dots.step rest.now out.old).1 }
+{
+    if starts(b"../", rest) {
+        return rest.split_at(3).1;
+    }
+    if starts(b"./", rest) {
+        return rest.split_at(2).1;
+    }
+    if starts(b"/./", rest) {
+        return rest.split_at(2).1;
+    }
+    if exactly(b"/.", rest) {
+        return b"/";
+    }
+    if starts(b"/../", rest) {
+        pop(out);
+        return rest.split_at(3).1;
+    }
+    if exactly(b"/..", rest) {
+        pop(out);
+        return b"/";
+    }
+    if exactly(b".", rest) || exactly(b"..", rest) {
+        return b"";
+    }
+    let (segment, after) = rest.split_at(seg_len(rest));
+    put(out, segment);
+    after
+}
+
+/// Removes `.` and `..` segments from a path, exactly as RFC 3986 §5.2.4.
+#[total]
+pub fn remove_dot_segments(path: &[u8]) -> Vec<u8>
+    ensures { result ≡ dots.remove path.now }
+{
+    let mut out = Vec::new();
+    let mut rest = path;
+    'steps: while !rest.is_empty() {
+        rest = step(rest, &mut out);
+    }
+    out
+}

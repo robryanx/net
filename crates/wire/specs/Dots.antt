@@ -1,0 +1,64 @@
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, [], cond, drop, eqb, false, length, take, true, ℕ,
+    ◌&&◌, ◌++◌, ◌+◌, ◌∷◌, ◌||◌, ◌≡◌
+
+-- Byte lists that start with, or are exactly, a given string.
+abbrev pub starts : List ℕ → List ℕ → Bool
+starts [] ys = true
+starts (p ∷ ps) [] = false
+starts (p ∷ ps) (y ∷ ys) = eqb p y && starts ps ys
+
+abbrev pub exactly : List ℕ → List ℕ → Bool
+exactly whole xs = eqb (length xs) (length whole) && starts whole xs
+
+-- "Remove the last segment and its preceding "/" (if any) from the output
+-- buffer": keep what comes before the output's last "/", or nothing.
+abbrev pub last_slash : ℕ → ℕ → List ℕ → ℕ
+last_slash i k [] = k
+last_slash i k (b ∷ xs) = last_slash (i + 1) (cond (eqb b 47) i k) xs
+
+abbrev pub pop : List ℕ → List ℕ
+pop out = take (last_slash 0 0 out) out
+
+-- "The first path segment in the input buffer ..., including the initial
+-- "/" character (if any) and any subsequent characters up to, but not
+-- including, the next "/"": the first byte and the non-"/" bytes after it.
+abbrev pub upto : ℕ → List ℕ → ℕ
+upto i [] = i
+upto i (b ∷ xs) = cond (eqb b 47) i (upto (i + 1) xs)
+
+abbrev pub seg_len : List ℕ → ℕ
+seg_len [] = 0
+seg_len (b ∷ xs) = upto 1 xs
+
+-- RFC 3986 §5.2.4, step 2: one pass of the loop, from the input and output
+-- buffers to the next ones. 46 is ".", 47 is "/". Replacing a prefix such
+-- as "/./" with "/" leaves the suffix after its first two bytes.
+abbrev pub step : List ℕ → List ℕ → List ℕ × List ℕ
+step xs out =
+    -- A. "../" or "./": remove that prefix.
+    cond (starts [ 46, 46, 47 ] xs) (drop 3 xs, out) (
+    cond (starts [ 46, 47 ] xs) (drop 2 xs, out) (
+    -- B. "/./" or "/." as a complete segment: replace it with "/".
+    cond (starts [ 47, 46, 47 ] xs) (drop 2 xs, out) (
+    cond (exactly [ 47, 46 ] xs) ([ 47 ], out) (
+    -- C. "/../" or "/.." as a complete segment: replace it with "/" and
+    -- remove the last segment from the output.
+    cond (starts [ 47, 46, 46, 47 ] xs) (drop 3 xs, pop out) (
+    cond (exactly [ 47, 46, 46 ] xs) ([ 47 ], pop out) (
+    -- D. Only "." or "..": remove it.
+    cond (exactly [ 46 ] xs || exactly [ 46, 46 ] xs) ([], out) (
+    -- E. Move the first segment to the end of the output.
+    (drop (seg_len xs) xs, out ++ take (seg_len xs) xs))))))))
+
+-- Step 2's "while the input buffer is not empty". Every pass shortens the
+-- input (proofs/Dots.antt), so the input's length bounds the passes.
+abbrev pub run : ℕ → List ℕ → List ℕ → List ℕ
+run zero xs out = out
+run (suc n) [] out = out
+run (suc n) (b ∷ xs) out = run n (step (b ∷ xs) out).0 (step (b ∷ xs) out).1
+
+-- Steps 1 and 3: start with an empty output buffer and return it.
+abbrev pub remove : List ℕ → List ℕ
+remove input = run (length input) input []

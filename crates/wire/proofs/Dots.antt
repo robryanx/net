@@ -1,0 +1,43 @@
+from Prim.Native.Nat use suc, zero
+from Rattle.wire.specs.Dots use exactly, remove, run, seg_len, starts, step, upto
+from RattleGenerated.Prelude use List, [], drop, length, refl, true, ℕ, ◌+◌, ◌<◌, ◌∷◌, ◌≡◌, ◌≤◌
+from native.List use length-drop
+
+starts_len : (p xs : List ℕ) → starts p xs ≡ true → length p ≤ length xs
+starts_len [] xs h = omega
+starts_len (p ∷ ps) [] h = absurd cc
+starts_len (p ∷ ps) (y ∷ ys) h = omega (starts_len ps ys grind_qf)
+
+upto_ge : (i : ℕ) (xs : List ℕ) → i ≤ upto i xs
+upto_ge i [] = omega
+upto_ge i (b ∷ xs) = grind_qf (upto_ge (i + 1) xs)
+
+-- Every pass of the RFC's loop shortens a nonempty input.
+pub shrink : (xs out : List ℕ) → 0 < length xs → length (step xs out).0 < length xs
+shrink [] out h = absurd omega
+shrink (b ∷ xs) out h =
+    grind_qf (length-drop 3 (b ∷ xs), length-drop 2 (b ∷ xs), length-drop (upto 1 xs) (b ∷ xs),
+        upto_ge 1 xs, starts_len [ 46, 46, 47 ] (b ∷ xs), starts_len [ 46, 47 ] (b ∷ xs),
+        starts_len [ 47, 46, 47 ] (b ∷ xs), starts_len [ 47, 46, 46, 47 ] (b ∷ xs))
+
+-- So any bound at least the input's length gives the same output.
+enough : (f g : ℕ) (xs out : List ℕ) → length xs ≤ f → length xs ≤ g → run f xs out ≡ run g xs out
+enough zero zero xs out hf hg = refl
+enough zero (suc g) [] out hf hg = refl
+enough zero (suc g) (b ∷ xs) out hf hg = absurd omega
+enough (suc f) zero [] out hf hg = refl
+enough (suc f) zero (b ∷ xs) out hf hg = absurd omega
+enough (suc f) (suc g) [] out hf hg = refl
+enough (suc f) (suc g) (b ∷ xs) out hf hg =
+    let s = step (b ∷ xs) out in
+    let less = shrink (b ∷ xs) out omega in
+    enough f g s.0 s.1 omega omega
+
+-- One pass of the loop, with the bound taken afresh from what is left.
+pub one_pass : (xs out : List ℕ) → 0 < length xs
+    → run (length xs) xs out ≡ run (length (step xs out).0) (step xs out).0 (step xs out).1
+one_pass [] out h = absurd omega
+one_pass (b ∷ xs) out h =
+    let s = step (b ∷ xs) out in
+    let less = shrink (b ∷ xs) out omega in
+    enough (length xs) (length s.0) s.0 s.1 omega omega

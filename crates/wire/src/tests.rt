@@ -184,3 +184,24 @@ mod response_lines {
         assert!(!same_name(b"[", b"{"));
     }
 }
+
+mod dot_segments {
+    use crate::dots::remove_dot_segments;
+
+    #[test]
+    fn rfc_walkthroughs() {
+        // RFC 3986 §5.2.4's two worked examples.
+        assert_eq!(remove_dot_segments(b"/a/b/c/./../../g"), b"/a/g".to_vec());
+        assert_eq!(remove_dot_segments(b"mid/content=5/../6"), b"mid/6".to_vec());
+    }
+
+    #[test]
+    fn edges() {
+        assert_eq!(remove_dot_segments(b""), b"".to_vec());
+        assert_eq!(remove_dot_segments(b"/.."), b"/".to_vec());
+        assert_eq!(remove_dot_segments(b"/../../x"), b"/x".to_vec());
+        assert_eq!(remove_dot_segments(b"//a/./"), b"//a/".to_vec());
+        assert_eq!(remove_dot_segments(b"/a/.b/..c/"), b"/a/.b/..c/".to_vec());
+        assert_eq!(remove_dot_segments(b"/a/%2e%2e/b"), b"/a/%2e%2e/b".to_vec());
+    }
+}
