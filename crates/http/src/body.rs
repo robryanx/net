@@ -5,6 +5,7 @@ use crate::headers::bad_data;
 use crate::response::ResponseHead;
 use std::io::{self, BufRead, Read};
 use wire::chunked::{self, Decoder};
+use wire::framing::{self, Body};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Framing {
@@ -17,50 +18,24 @@ pub enum Framing {
 }
 
 impl Framing {
+    /// Decided by `wire::framing::body_length`, which is proved to follow
+    /// RFC 9112 §6.3: Transfer-Encoding always overrides Content-Length, and
+    /// Content-Length values must all agree.
     pub fn of(request_method: &str, head: &ResponseHead) -> io::Result<Framing> {
-        if request_method.eq_ignore_ascii_case("HEAD") || head.status == 204 || head.status == 304 || head.status < 200 {
-            return Ok(Framing::Empty);
+        let te = head.headers.get_all("Transfer-Encoding");
+        let cl = head.headers.get_all("Content-Length");
+        let codings: Vec<&[u8]> = te.iter().map(|v| v.as_bytes()).collect();
+        let lengths: Vec<&[u8]> = cl.iter().map(|v| v.as_bytes()).collect();
+        let is_head = request_method.eq_ignore_ascii_case("HEAD");
+        match framing::body_length(is_head, head.status, &codings, &lengths) {
+            Body::Absent => Ok(Framing::Empty),
+            Body::Sized(n) => Ok(Framing::Length(n)),
+            Body::Chunks => Ok(Framing::Chunked),
+            Body::UntilClose => Ok(Framing::UntilClose),
+            Body::Unsupported => Err(bad_data(format!("unsupported transfer coding {te:?}"))),
+            Body::Rejected if te.is_empty() => Err(bad_data(format!("bad or conflicting Content-Length {cl:?}"))),
+            Body::Rejected => Err(bad_data(format!("bad Transfer-Encoding {te:?}"))),
         }
-
-        let codings = head.headers.get_all("Transfer-Encoding");
-        if !codings.is_empty() {
-            let mut list: Vec<String> = Vec::new();
-            for value in codings {
-                for coding in value.split(',') {
-                    let coding = coding.trim().to_ascii_lowercase();
-                    if !coding.is_empty() && coding != "identity" {
-                        list.push(coding);
-                    }
-                }
-            }
-            return match list.last().map(|s| s.as_str()) {
-                None => Ok(Framing::UntilClose),
-                Some("chunked") if list.len() == 1 => Ok(Framing::Chunked),
-                Some("chunked") => Err(bad_data(format!("unsupported transfer coding {:?}", list))),
-                // Not chunked last: the body runs until close (RFC 9112, 6.3.4).
-                Some(_) => Ok(Framing::UntilClose),
-            };
-        }
-
-        let lengths = head.headers.get_all("Content-Length");
-        if lengths.is_empty() {
-            return Ok(Framing::UntilClose);
-        }
-        let mut length: Option<u64> = None;
-        for value in lengths {
-            for part in value.split(',') {
-                let part = part.trim();
-                if part.is_empty() || !part.bytes().all(|b| b.is_ascii_digit()) {
-                    return Err(bad_data(format!("bad Content-Length {value:?}")));
-                }
-                let n: u64 = part.parse().map_err(|_| bad_data(format!("bad Content-Length {value:?}")))?;
-                if length.is_some() && length != Some(n) {
-                    return Err(bad_data("conflicting Content-Length headers".to_string()));
-                }
-                length = Some(n);
-            }
-        }
-        Ok(Framing::Length(length.unwrap_or(0)))
     }
 }
 
@@ -196,6 +171,29 @@ mod tests {
         let mut out = Vec::new();
         reader.read_to_end(&mut out)?;
         Ok(out)
+    }
+
+    fn framing(method: &str, status: u16, fields: &[(&str, &str)]) -> io::Result<Framing> {
+        let mut headers = crate::Headers::new();
+        for (name, value) in fields {
+            headers.append(name, value);
+        }
+        let head = ResponseHead { minor_version: 1, status, reason: String::new(), headers, raw: Vec::new() };
+        Framing::of(method, &head)
+    }
+
+    #[test]
+    fn framing_rules() {
+        assert_eq!(framing("HEAD", 200, &[("Content-Length", "5")]).unwrap(), Framing::Empty);
+        assert_eq!(framing("GET", 204, &[]).unwrap(), Framing::Empty);
+        assert_eq!(framing("GET", 200, &[("content-length", "5"), ("Content-Length", "5")]).unwrap(), Framing::Length(5));
+        assert_eq!(framing("GET", 200, &[("Transfer-Encoding", "chunked"), ("Content-Length", "5")]).unwrap(), Framing::Chunked);
+        assert_eq!(framing("GET", 200, &[("Transfer-Encoding", "gzip")]).unwrap(), Framing::UntilClose);
+        assert_eq!(framing("GET", 200, &[]).unwrap(), Framing::UntilClose);
+        assert!(framing("GET", 200, &[("Content-Length", "5"), ("Content-Length", "6")]).is_err());
+        assert!(framing("GET", 200, &[("Content-Length", "-1")]).is_err());
+        assert!(framing("GET", 200, &[("Transfer-Encoding", "gzip, chunked")]).is_err());
+        assert!(framing("GET", 200, &[("Transfer-Encoding", "")]).is_err());
     }
 
     #[test]
