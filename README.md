@@ -58,7 +58,7 @@ Two levels:
 |---|---|---|---|
 | 1 | Chunk-size line (hex, extensions) | RFC 9112 §7.1, RFC 9110 §5.6, RFC 5234 `HEXDIG` | soundness, completeness and round trip |
 | 2 | Header validation and request-head serialization | RFC 9110 §5, RFC 9112 §§2–5 | exact bytes and line framing proved |
-| 3 | Chunked body decoding, as an incremental (sans-IO) decoder that never reads past the terminator | RFC 9112 §7.1 | written and wired into `http`; proof check pending |
+| 3 | Chunked body decoding, as an incremental (sans-IO) decoder that never reads past the terminator | RFC 9112 §7.1 | proved: exact steps, any buffering, never past the terminator; used by `http` |
 | 4 | Message body length: Content-Length versus Transfer-Encoding | RFC 9112 §6.3 | planned |
 | 5 | Status line and header-field parsing | RFC 9112 §4, §5 | planned |
 | 6 | `remove_dot_segments` and relative URL resolution | RFC 3986 §5.2 | planned |
