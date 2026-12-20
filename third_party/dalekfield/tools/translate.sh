@@ -4,7 +4,7 @@
 # a NetField lean_lib in its lakefile, built with `lake build NetField`. Run with
 # RUSTUP_TOOLCHAIN=nightly-2026-08-15. Then copy WORK/tree/src here and rename `ml.` to `Dalek.`.
 set -euo pipefail
-antt=${ANTT:?set ANTT to a checkout of rattle's antt/}; top=$antt/mathlib; tr=$top/tools/translate
+antt=${ANTT:?set ANTT to a checkout of rattle antt/}; top=$antt/mathlib; tr=$top/tools/translate
 names=(NetField.mul_coeffs_mod_p NetField.carryChain_mod_p)
 co=$1; mkdir -p "$2"; work=$(cd "$2" && pwd)
 export PATH=$antt/target/release:$HOME/.elan/bin:$HOME/.cargo/bin:$PATH
