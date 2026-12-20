@@ -1,0 +1,77 @@
+-- Powers modulo p, for the inversion's addition chain (z^(p-2) as ref10's fe_invert
+-- computes it, the chain whose exponents verified-garbage's Invert.lean checks), and
+-- the bit facts of the constant-time swap.
+from RattleGenerated.Prelude use ThisTarget
+mod Pow ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use bit_and, bit_xor, suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌^◌, ◌<◌
+from Rattle.field.specs.Field use p
+from native.Nat use mod-mul-mod, mul-mod-mod, mul-suc, pow-add, pow-suc, pow-zero, one-mul, mod-mod
+from native.Bits use bit_and-two-pow-sub-one, bit_and_comm, bit_xor-zero, bit_xor_cancel_left, zero-bit_and
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- (a mod p)^k mod p = a^k mod p.
+pub pow-mod : (a k : ℕ) → (a % p) ^ k % p ≡ a ^ k % p
+pow-mod a zero = ap (λ t. t % p) (pow-zero (a % p) ∙ sym (pow-zero a))
+pow-mod a (suc k) =
+    ap (λ t. t % p) (pow-suc (a % p) k)
+    ∙ sym (mod-mul-mod ((a % p) ^ k) (a % p) p)
+    ∙ ap (λ t. t * (a % p) % p) (pow-mod a k)
+    ∙ mod-mul-mod (a ^ k) (a % p) p
+    ∙ mul-mod-mod (a ^ k) a p
+    ∙ ap (λ t. t % p) (sym (pow-suc a k))
+
+-- (a^m)^n = a^(m n).
+pub pow-pow : (a m n : ℕ) → (a ^ m) ^ n ≡ a ^ (m * n)
+pow-pow a m zero = let e : 0 ≡ m * 0 = omega in pow-zero (a ^ m) ∙ sym (pow-zero a) ∙ ap (λ t. a ^ t) e
+pow-pow a m (suc n) =
+    pow-suc (a ^ m) n
+    ∙ ap (λ t. t * a ^ m) (pow-pow a m n)
+    ∙ sym (pow-add a (m * n) m)
+    ∙ ap (λ t. a ^ t) (sym (mul-suc m n))
+
+-- A product of two powers of z, modulo p.
+pub chain-mul : (z e f x y : ℕ) → x ≡ z ^ e % p → y ≡ z ^ f % p → x * y % p ≡ z ^ (e + f) % p
+chain-mul z e f x y hx hy =
+    ap (λ t. t * y % p) hx ∙ ap (λ t. z ^ e % p * t % p) hy
+    ∙ mod-mul-mod (z ^ e) (z ^ f % p) p ∙ mul-mod-mod (z ^ e) (z ^ f) p
+    ∙ ap (λ t. t % p) (sym (pow-add z e f))
+
+-- A power of z squared n times, modulo p.
+pub chain-sq : (z e n x : ℕ) → x ≡ z ^ e % p → x ^ (2 ^ n) % p ≡ z ^ (e * 2 ^ n) % p
+chain-sq z e n x hx =
+    ap (λ t. t ^ (2 ^ n) % p) hx ∙ pow-mod (z ^ e) (2 ^ n) ∙ ap (λ t. t % p) (pow-pow z e (2 ^ n))
+
+square : (x : ℕ) → x * x ≡ x ^ 2
+square x = sym (pow-suc x 1 ∙ ap (λ t. t * x) (pow-suc x 0 ∙ omega))
+
+-- One squaring more: x^(2^(n+1)) from (x x)^(2^n).
+pub sq-more : (x n : ℕ) → (x * x % p) ^ (2 ^ n) % p ≡ x ^ (2 ^ suc n) % p
+sq-more x n =
+    let twice : 2 * 2 ^ n ≡ 2 ^ n * 2 = omega in
+    pow-mod (x * x) (2 ^ n)
+    ∙ ap (λ t. t ^ (2 ^ n) % p) (square x)
+    ∙ ap (λ t. t % p) (pow-pow x 2 (2 ^ n))
+    ∙ ap (λ t. x ^ t % p) twice
+    ∙ ap (λ t. x ^ t % p) (sym (pow-suc 2 n))
+
+-- The swap's selection, x xor (mask and (x xor y)): x for the mask 0, y for all ones.
+pub pick-zero : (x y : ℕ) → bit_xor x (bit_and 0 (bit_xor x y)) ≡ x
+pick-zero x y = ap (λ t. bit_xor x t) (zero-bit_and (bit_xor x y)) ∙ bit_xor-zero x
+
+pub pick-ones : (x y : ℕ) → bit_xor x y < 2 ^ 64
+    → bit_xor x (bit_and 18446744073709551615 (bit_xor x y)) ≡ y
+pick-ones x y small =
+    let ones : 18446744073709551615 ≡ 2 ^ 64 - 1 = omega in
+    ap (λ t. bit_xor x t)
+      (bit_and_comm 18446744073709551615 (bit_xor x y)
+        ∙ ap (λ m. bit_and (bit_xor x y) m) ones
+        ∙ bit_and-two-pow-sub-one 64 (bit_xor x y) ∙ omega)
+    ∙ bit_xor_cancel_left x y
+
+-- Squaring no times: a residue is its own first power.
+pub sq-none : (v n : ℕ) → n ≡ 0 → v % p ≡ (v % p) ^ (2 ^ n) % p
+sq-none v n zero-n =
+    let once : 2 ^ n ≡ 1 = ap (λ k. 2 ^ k) zero-n ∙ pow-zero 2 in
+    sym (ap (λ k. (v % p) ^ k % p) once
+      ∙ ap (λ t. t % p) (pow-suc (v % p) 0 ∙ ap (λ t. t * (v % p)) (pow-zero (v % p)) ∙ one-mul (v % p))
+      ∙ mod-mod v p)

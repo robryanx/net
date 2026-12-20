@@ -1,7 +1,8 @@
 //! Arithmetic modulo p = 2^255 - 19, the field of X25519, on numbers held as
-//! five limbs of 51 bits. The proofs use the field lemmas of the Beneficial AI
-//! Foundation's curve25519-dalek verification, translated from Lean 4 to AnTT
-//! (third_party/dalekfield). The limb layout follows curve25519-dalek's.
+//! five limbs of 51 bits. The multiplication's proof uses the field lemma of the
+//! Beneficial AI Foundation's curve25519-dalek verification, translated from Lean 4
+//! to AnTT (third_party/dalekfield); the carries and the rest are linear, and
+//! Rattle's own tactic proves them. The limb layout follows curve25519-dalek's.
 #![targets("x86_64-linux")]
 #![total]
 
@@ -31,11 +32,12 @@ pub fn mul_coeffs(a: Limbs, b: Limbs) -> Wide
     requires { b.2 < 18014398509481984 }
     requires { b.3 < 18014398509481984 }
     requires { b.4 < 18014398509481984 }
-    ensures {
-        specs.value (λ x y. x + y) (λ x y. x * y) (λ x y. x ^ y) result.0 result.1 result.2 result.3 result.4 % specs.p
-            ≡ specs.value (λ x y. x + y) (λ x y. x * y) (λ x y. x ^ y) a.0 a.1 a.2 a.3 a.4
-              * specs.value (λ x y. x + y) (λ x y. x * y) (λ x y. x ^ y) b.0 b.1 b.2 b.3 b.4 % specs.p
-    }
+    ensures { specs.val result.0 result.1 result.2 result.3 result.4 % specs.p ≡ specs.val a.0 a.1 a.2 a.3 a.4 * specs.val b.0 b.1 b.2 b.3 b.4 % specs.p }
+    ensures { result.0 < 30829262597550539044399821954744320 }
+    ensures { result.1 < 30829262597550539044399821954744320 }
+    ensures { result.2 < 30829262597550539044399821954744320 }
+    ensures { result.3 < 30829262597550539044399821954744320 }
+    ensures { result.4 < 30829262597550539044399821954744320 }
 {
     let (a0, a1, a2, a3, a4) = a;
     let (b0, b1, b2, b3, b4) = b;
@@ -45,4 +47,182 @@ pub fn mul_coeffs(a: Limbs, b: Limbs) -> Wide
     let c3 = prod(a3, b0) + prod(a2, b1) + prod(a1, b2) + prod(a0, b3) + 19 * prod(a4, b4);
     let c4 = prod(a4, b0) + prod(a3, b1) + prod(a2, b2) + prod(a1, b3) + prod(a0, b4);
     (c0, c1, c2, c3, c4)
+}
+
+/// Five coefficients below 2^115 carried into limbs below 2^52, the same number
+/// modulo p: each limb's bits above 51 go to the next, and the top limb's, times 19
+/// (2^255 ≡ 19), to the bottom.
+pub fn carry(c: Wide) -> Limbs
+    requires { c.0 < 41538374868278621028243970633760768 }
+    requires { c.1 < 41538374868278621028243970633760768 }
+    requires { c.2 < 41538374868278621028243970633760768 }
+    requires { c.3 < 41538374868278621028243970633760768 }
+    requires { c.4 < 41538374868278621028243970633760768 }
+    ensures { (specs.val result.0 result.1 result.2 result.3 result.4 % specs.p) ≡ (specs.val c.0 c.1 c.2 c.3 c.4 % specs.p) }
+    ensures { result.0 < 4503599627370496 }
+    ensures { result.1 < 4503599627370496 }
+    ensures { result.2 < 4503599627370496 }
+    ensures { result.3 < 4503599627370496 }
+    ensures { result.4 < 4503599627370496 }
+{
+    let (c0, c1, c2, c3, c4) = c;
+    let d1 = c1 + c0 / 2251799813685248;
+    let d2 = c2 + d1 / 2251799813685248;
+    let d3 = c3 + d2 / 2251799813685248;
+    let d4 = c4 + d3 / 2251799813685248;
+    let e0 = c0 % 2251799813685248 + 19 * (d4 / 2251799813685248);
+    let r1 = d1 % 2251799813685248 + e0 / 2251799813685248;
+    ((e0 % 2251799813685248) as u64, r1 as u64, (d2 % 2251799813685248) as u64, (d3 % 2251799813685248) as u64, (d4 % 2251799813685248) as u64)
+}
+
+/// `a + b` modulo p.
+pub fn add(a: Limbs, b: Limbs) -> Limbs
+    requires { a.0 < 4503599627370496 }
+    requires { a.1 < 4503599627370496 }
+    requires { a.2 < 4503599627370496 }
+    requires { a.3 < 4503599627370496 }
+    requires { a.4 < 4503599627370496 }
+    requires { b.0 < 4503599627370496 }
+    requires { b.1 < 4503599627370496 }
+    requires { b.2 < 4503599627370496 }
+    requires { b.3 < 4503599627370496 }
+    requires { b.4 < 4503599627370496 }
+    ensures { (specs.val result.0 result.1 result.2 result.3 result.4 % specs.p) ≡ specs.fadd (specs.val a.0 a.1 a.2 a.3 a.4 % specs.p) (specs.val b.0 b.1 b.2 b.3 b.4 % specs.p) }
+    ensures { result.0 < 4503599627370496 }
+    ensures { result.1 < 4503599627370496 }
+    ensures { result.2 < 4503599627370496 }
+    ensures { result.3 < 4503599627370496 }
+    ensures { result.4 < 4503599627370496 }
+{
+    carry((a.0 as u128 + b.0 as u128, a.1 as u128 + b.1 as u128, a.2 as u128 + b.2 as u128,
+        a.3 as u128 + b.3 as u128, a.4 as u128 + b.4 as u128))
+}
+
+/// `a − b` modulo p: `a + 4p − b`, limb by limb, which stays positive.
+pub fn sub(a: Limbs, b: Limbs) -> Limbs
+    requires { a.0 < 4503599627370496 }
+    requires { a.1 < 4503599627370496 }
+    requires { a.2 < 4503599627370496 }
+    requires { a.3 < 4503599627370496 }
+    requires { a.4 < 4503599627370496 }
+    requires { b.0 < 4503599627370496 }
+    requires { b.1 < 4503599627370496 }
+    requires { b.2 < 4503599627370496 }
+    requires { b.3 < 4503599627370496 }
+    requires { b.4 < 4503599627370496 }
+    ensures { (specs.val result.0 result.1 result.2 result.3 result.4 % specs.p) ≡ specs.fsub (specs.val a.0 a.1 a.2 a.3 a.4 % specs.p) (specs.val b.0 b.1 b.2 b.3 b.4 % specs.p) }
+    ensures { result.0 < 4503599627370496 }
+    ensures { result.1 < 4503599627370496 }
+    ensures { result.2 < 4503599627370496 }
+    ensures { result.3 < 4503599627370496 }
+    ensures { result.4 < 4503599627370496 }
+{
+    carry((a.0 as u128 + 9007199254740916 - b.0 as u128, a.1 as u128 + 9007199254740988 - b.1 as u128,
+        a.2 as u128 + 9007199254740988 - b.2 as u128, a.3 as u128 + 9007199254740988 - b.3 as u128,
+        a.4 as u128 + 9007199254740988 - b.4 as u128))
+}
+
+/// `a * b` modulo p.
+pub fn mul(a: Limbs, b: Limbs) -> Limbs
+    requires { a.0 < 4503599627370496 }
+    requires { a.1 < 4503599627370496 }
+    requires { a.2 < 4503599627370496 }
+    requires { a.3 < 4503599627370496 }
+    requires { a.4 < 4503599627370496 }
+    requires { b.0 < 4503599627370496 }
+    requires { b.1 < 4503599627370496 }
+    requires { b.2 < 4503599627370496 }
+    requires { b.3 < 4503599627370496 }
+    requires { b.4 < 4503599627370496 }
+    ensures { (specs.val result.0 result.1 result.2 result.3 result.4 % specs.p) ≡ specs.fmul (specs.val a.0 a.1 a.2 a.3 a.4 % specs.p) (specs.val b.0 b.1 b.2 b.3 b.4 % specs.p) }
+    ensures { result.0 < 4503599627370496 }
+    ensures { result.1 < 4503599627370496 }
+    ensures { result.2 < 4503599627370496 }
+    ensures { result.3 < 4503599627370496 }
+    ensures { result.4 < 4503599627370496 }
+{
+    carry(mul_coeffs(a, b))
+}
+
+/// `x` for the mask 0 and `y` for the mask of all ones, without a branch.
+fn pick(mask: u64, x: u64, y: u64) -> u64
+    requires { (mask ≡ 0) ⊎ (mask ≡ 18446744073709551615) }
+    ensures zero { mask ≡ 0 → result ≡ x }
+    ensures ones { mask ≡ 18446744073709551615 → result ≡ y }
+{
+    x ^ (mask & (x ^ y))
+}
+
+/// `(b, a)` if `swap` is 1 and `(a, b)` if it is 0 (RFC 7748 §5's cswap), by masks,
+/// so that its time doesn't depend on `swap`.
+pub fn cswap(swap: u64, a: Limbs, b: Limbs) -> (Limbs, Limbs)
+    requires { swap ≤ 1 }
+    ensures one { swap ≡ 1 → (result.0 ≡ b) × (result.1 ≡ a) }
+    ensures zero { swap ≡ 0 → (result.0 ≡ a) × (result.1 ≡ b) }
+{
+    let mask = 0u64.wrapping_sub(swap);
+    (
+        (pick(mask, a.0, b.0), pick(mask, a.1, b.1), pick(mask, a.2, b.2), pick(mask, a.3, b.3), pick(mask, a.4, b.4)),
+        (pick(mask, b.0, a.0), pick(mask, b.1, a.1), pick(mask, b.2, a.2), pick(mask, b.3, a.3), pick(mask, b.4, a.4)),
+    )
+}
+
+/// `x` squared `n` times: `x^(2^n)` modulo p.
+pub fn sqn(x: Limbs, n: usize) -> Limbs
+    requires { x.0 < 4503599627370496 }
+    requires { x.1 < 4503599627370496 }
+    requires { x.2 < 4503599627370496 }
+    requires { x.3 < 4503599627370496 }
+    requires { x.4 < 4503599627370496 }
+    ensures { (specs.val result.0 result.1 result.2 result.3 result.4 % specs.p) ≡ (specs.val x.0 x.1 x.2 x.3 x.4 % specs.p) ^ (2 ^ n) % specs.p }
+    ensures { result.0 < 4503599627370496 }
+    ensures { result.1 < 4503599627370496 }
+    ensures { result.2 < 4503599627370496 }
+    ensures { result.3 < 4503599627370496 }
+    ensures { result.4 < 4503599627370496 }
+{
+    if n == 0 {
+        return x;
+    }
+    sqn(mul(x, x), n - 1)
+}
+
+/// `z^(p−2)` modulo p, which is `1/z` for `z` not 0 (and 0 for 0), as RFC 7748 §5
+/// asks: ref10's addition chain, 254 squarings and 11 multiplications.
+pub fn invert(z: Limbs) -> Limbs
+    requires { z.0 < 4503599627370496 }
+    requires { z.1 < 4503599627370496 }
+    requires { z.2 < 4503599627370496 }
+    requires { z.3 < 4503599627370496 }
+    requires { z.4 < 4503599627370496 }
+    ensures { (specs.val result.0 result.1 result.2 result.3 result.4 % specs.p) ≡ (specs.val z.0 z.1 z.2 z.3 z.4 % specs.p) ^ (specs.p - 2) % specs.p }
+    ensures { result.0 < 4503599627370496 }
+    ensures { result.1 < 4503599627370496 }
+    ensures { result.2 < 4503599627370496 }
+    ensures { result.3 < 4503599627370496 }
+    ensures { result.4 < 4503599627370496 }
+{
+    let t0 = sqn(z, 1);
+    let t1 = sqn(t0, 2);
+    let t2 = mul(z, t1);
+    let t3 = mul(t0, t2);
+    let t4 = sqn(t3, 1);
+    let t5 = mul(t2, t4);
+    let t6 = sqn(t5, 5);
+    let t7 = mul(t6, t5);
+    let t8 = sqn(t7, 10);
+    let t9 = mul(t8, t7);
+    let t10 = sqn(t9, 20);
+    let t11 = mul(t10, t9);
+    let t12 = sqn(t11, 10);
+    let t13 = mul(t12, t7);
+    let t14 = sqn(t13, 50);
+    let t15 = mul(t14, t13);
+    let t16 = sqn(t15, 100);
+    let t17 = mul(t16, t15);
+    let t18 = sqn(t17, 50);
+    let t19 = mul(t18, t13);
+    let t20 = sqn(t19, 5);
+    let t21 = mul(t20, t3);
+    t21
 }

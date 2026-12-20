@@ -1,2 +1,10 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub mod Pow
 pub mod Field
-pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Pow use pick-ones, pick-zero, sq-more
+
+pub ruleset default_tactic = (auto, pick-ones, pick-zero, sq-more)

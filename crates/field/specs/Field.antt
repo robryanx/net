@@ -1,0 +1,19 @@
+-- Arithmetic modulo p = 2^255 - 19 on numbers of five 51-bit limbs.
+from RattleGenerated.Prelude use ThisTarget
+mod Field ⦃this_target : ThisTarget⦄ where
+from RattleGenerated.Prelude use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌^◌
+pub from Dalek.NetNative use p
+
+-- The number of five limbs of 51 bits: dalek's `value`, with native arithmetic.
+abbrev pub val : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+val x0 x1 x2 x3 x4 = x0 + 2 ^ 51 * x1 + 2 ^ 102 * x2 + 2 ^ 153 * x3 + 2 ^ 204 * x4
+
+-- The field's operations on residues, as RFC 7748 §5 uses them.
+abbrev pub fadd : ℕ → ℕ → ℕ
+fadd x y = (x + y) % p
+
+abbrev pub fsub : ℕ → ℕ → ℕ
+fsub x y = (x + p - y) % p
+
+abbrev pub fmul : ℕ → ℕ → ℕ
+fmul x y = x * y % p
