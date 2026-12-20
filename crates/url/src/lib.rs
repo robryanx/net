@@ -1,0 +1,340 @@
+//! URLs, for the subset of them that `net` speaks:
+//!
+//! ```text
+//! [scheme://]host[:port][/path][?query][#fragment]
+//! ```
+//!
+//! A missing scheme means `http`, as it does for curl. The fragment is
+//! dropped, since it is never sent. User info (`user:pass@`) is refused for now.
+//!
+//! This crate is pure: no IO and no dependencies beyond `std`. That makes it a
+//! good first candidate for real contracts later, as a `.rt` module.
+
+use std::fmt;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Scheme {
+    Http,
+    Https,
+}
+
+impl Scheme {
+    pub fn default_port(self) -> u16 {
+        match self {
+            Scheme::Http => 80,
+            Scheme::Https => 443,
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Scheme::Http => "http",
+            Scheme::Https => "https",
+        }
+    }
+
+    pub fn is_secure(self) -> bool {
+        self == Scheme::Https
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Url {
+    pub scheme: Scheme,
+    /// Lower-cased. An IPv6 literal is kept without its brackets.
+    pub host: String,
+    pub port: u16,
+    /// Always starts with `/`.
+    pub path: String,
+    /// Without the `?`.
+    pub query: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum UrlError {
+    UnsupportedScheme(String),
+    EmptyHost,
+    BadHost(String),
+    BadPort(String),
+    UserInfo,
+    BadCharacter(char),
+}
+
+impl fmt::Display for UrlError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            UrlError::UnsupportedScheme(s) => write!(f, "protocol \"{s}\" not supported"),
+            UrlError::EmptyHost => write!(f, "no host part in the URL"),
+            UrlError::BadHost(h) => write!(f, "bad host \"{h}\""),
+            UrlError::BadPort(p) => write!(f, "bad port number \"{p}\""),
+            UrlError::UserInfo => write!(f, "user info in URLs is not supported yet"),
+            UrlError::BadCharacter(c) => write!(f, "character {c:?} is not allowed in a URL"),
+        }
+    }
+}
+
+impl Url {
+    pub fn parse(input: &str) -> Result<Url, UrlError> {
+        let input = input.trim();
+        for c in input.chars() {
+            if c.is_control() || c == ' ' {
+                return Err(UrlError::BadCharacter(c));
+            }
+        }
+
+        let (scheme, rest) = match scheme_end(input) {
+            Some(end) => (parse_scheme(&input[..end])?, &input[end + 3..]),
+            None => (Scheme::Http, input),
+        };
+
+        let rest = match rest.bytes().position(|b| b == b'#') {
+            Some(i) => &rest[..i],
+            None => rest,
+        };
+        let split = rest
+            .bytes()
+            .position(|b| b == b'/' || b == b'?')
+            .unwrap_or(rest.len());
+        let authority = &rest[..split];
+        let tail = &rest[split..];
+
+        if authority.bytes().any(|b| b == b'@') {
+            return Err(UrlError::UserInfo);
+        }
+        let (host, port) = split_host_port(authority)?;
+        let port = port.unwrap_or(scheme.default_port());
+        let (path, query) = split_path_query(tail);
+
+        Ok(Url { scheme, host, port, path, query })
+    }
+
+    /// What goes after the method in the request line: the path and query.
+    pub fn request_target(&self) -> String {
+        match &self.query {
+            Some(q) => format!("{}?{}", self.path, q),
+            None => self.path.clone(),
+        }
+    }
+
+    /// The value of the `Host` header: the port shows only when it isn't the default.
+    pub fn authority(&self) -> String {
+        let host = if self.host.bytes().any(|b| b == b':') {
+            format!("[{}]", self.host)
+        } else {
+            self.host.clone()
+        };
+        if self.port == self.scheme.default_port() {
+            host
+        } else {
+            format!("{}:{}", host, self.port)
+        }
+    }
+
+    /// Resolves a `Location` header against this URL (RFC 3986, section 5.2).
+    pub fn join(&self, reference: &str) -> Result<Url, UrlError> {
+        let reference = reference.trim();
+        if scheme_end(reference).is_some() {
+            return Url::parse(reference);
+        }
+        if reference.starts_with("//") {
+            return Url::parse(&format!("{}:{}", self.scheme.as_str(), reference));
+        }
+
+        let reference = match reference.bytes().position(|b| b == b'#') {
+            Some(i) => &reference[..i],
+            None => reference,
+        };
+        let mut next = self.clone();
+        if reference.is_empty() {
+            return Ok(next);
+        }
+        if let Some(query) = reference.strip_prefix("?") {
+            next.query = Some(query.to_string());
+            return Ok(next);
+        }
+
+        let (path, query) = split_path_query(reference);
+        let merged = if reference.starts_with("/") {
+            path
+        } else {
+            // Relative: everything up to the base's last '/', then the reference.
+            let base_dir = match self.path.rfind('/') {
+                Some(i) => &self.path[..i + 1],
+                None => "/",
+            };
+            let (relative, _) = split_path_query_raw(reference);
+            format!("{base_dir}{relative}")
+        };
+        next.path = remove_dot_segments(&merged);
+        next.query = query;
+        Ok(next)
+    }
+}
+
+impl fmt::Display for Url {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}://{}{}", self.scheme.as_str(), self.authority(), self.request_target())
+    }
+}
+
+/// Where `scheme://` ends its scheme, if the text starts with one.
+fn scheme_end(text: &str) -> Option<usize> {
+    let bytes = text.as_bytes();
+    for (i, &b) in bytes.iter().enumerate() {
+        let ok = b.is_ascii_alphabetic()
+            || (i > 0 && (b.is_ascii_digit() || b == b'+' || b == b'-' || b == b'.'));
+        if b == b':' {
+            return if i > 0 && text[i..].starts_with("://") { Some(i) } else { None };
+        }
+        if !ok {
+            return None;
+        }
+    }
+    None
+}
+
+fn parse_scheme(text: &str) -> Result<Scheme, UrlError> {
+    match text.to_ascii_lowercase().as_str() {
+        "http" => Ok(Scheme::Http),
+        "https" => Ok(Scheme::Https),
+        _ => Err(UrlError::UnsupportedScheme(text.to_string())),
+    }
+}
+
+fn split_host_port(authority: &str) -> Result<(String, Option<u16>), UrlError> {
+    if authority.is_empty() {
+        return Err(UrlError::EmptyHost);
+    }
+
+    let (host, port_text) = if let Some(rest) = authority.strip_prefix("[") {
+        let close = match rest.bytes().position(|b| b == b']') {
+            Some(i) => i,
+            None => return Err(UrlError::BadHost(authority.to_string())),
+        };
+        let host = &rest[..close];
+        let after = &rest[close + 1..];
+        let port = if after.is_empty() {
+            None
+        } else if let Some(p) = after.strip_prefix(":") {
+            Some(p)
+        } else {
+            return Err(UrlError::BadHost(authority.to_string()));
+        };
+        if host.is_empty() || !host.bytes().all(|b| b.is_ascii_hexdigit() || b == b':' || b == b'.') {
+            return Err(UrlError::BadHost(host.to_string()));
+        }
+        (host, port)
+    } else {
+        let (host, port) = match authority.rfind(':') {
+            Some(i) => (&authority[..i], Some(&authority[i + 1..])),
+            None => (authority, None),
+        };
+        let valid = |b: u8| b.is_ascii_alphanumeric() || b == b'-' || b == b'.' || b == b'_';
+        if host.is_empty() {
+            return Err(UrlError::EmptyHost);
+        }
+        if !host.bytes().all(valid) || host.len() > 253 {
+            return Err(UrlError::BadHost(host.to_string()));
+        }
+        (host, port)
+    };
+
+    let port = match port_text {
+        None | Some("") => None,
+        Some(p) => match p.parse::<u16>() {
+            Ok(n) if n > 0 && p.bytes().all(|b| b.is_ascii_digit()) => Some(n),
+            _ => return Err(UrlError::BadPort(p.to_string())),
+        },
+    };
+    Ok((host.to_ascii_lowercase(), port))
+}
+
+fn split_path_query_raw(tail: &str) -> (&str, Option<&str>) {
+    match tail.bytes().position(|b| b == b'?') {
+        Some(i) => (&tail[..i], Some(&tail[i + 1..])),
+        None => (tail, None),
+    }
+}
+
+fn split_path_query(tail: &str) -> (String, Option<String>) {
+    let (path, query) = split_path_query_raw(tail);
+    let path = if path.is_empty() { "/".to_string() } else { path.to_string() };
+    (path, query.map(|q| q.to_string()))
+}
+
+/// Removes `.` and `..` segments from an absolute path.
+fn remove_dot_segments(path: &str) -> String {
+    let mut kept: Vec<&str> = Vec::new();
+    let segments: Vec<&str> = path.split('/').collect();
+    let last = segments.len().saturating_sub(1);
+    let mut ends_in_dir = false;
+    for (i, segment) in segments.iter().enumerate() {
+        match *segment {
+            "" if i == 0 => {}
+            "." => ends_in_dir = i == last,
+            ".." => {
+                kept.pop();
+                ends_in_dir = i == last;
+            }
+            s => {
+                kept.push(s);
+                ends_in_dir = false;
+            }
+        }
+    }
+    let mut out = String::new();
+    for segment in &kept {
+        out.push('/');
+        out.push_str(segment);
+    }
+    if out.is_empty() || ends_in_dir {
+        out.push('/');
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn plain() {
+        let u = Url::parse("http://Example.com/a/b?x=1#frag").unwrap();
+        assert_eq!(u.host, "example.com");
+        assert_eq!(u.port, 80);
+        assert_eq!(u.request_target(), "/a/b?x=1");
+        assert_eq!(u.authority(), "example.com");
+    }
+
+    #[test]
+    fn defaults_and_ports() {
+        let u = Url::parse("example.com:8080").unwrap();
+        assert_eq!(u.scheme, Scheme::Http);
+        assert_eq!(u.port, 8080);
+        assert_eq!(u.path, "/");
+        assert_eq!(u.authority(), "example.com:8080");
+        assert_eq!(Url::parse("https://h").unwrap().port, 443);
+        assert!(Url::parse("http://h:0/").is_err());
+        assert!(Url::parse("http://h:99999/").is_err());
+        assert!(Url::parse("ftp://h/").is_err());
+    }
+
+    #[test]
+    fn ipv6() {
+        let u = Url::parse("http://[::1]:8000/x").unwrap();
+        assert_eq!(u.host, "::1");
+        assert_eq!(u.authority(), "[::1]:8000");
+    }
+
+    #[test]
+    fn join() {
+        let base = Url::parse("http://h/a/b/c?q").unwrap();
+        assert_eq!(base.join("d").unwrap().to_string(), "http://h/a/b/d");
+        assert_eq!(base.join("../d?z").unwrap().to_string(), "http://h/a/d?z");
+        assert_eq!(base.join("/x").unwrap().to_string(), "http://h/x");
+        assert_eq!(base.join("?n").unwrap().to_string(), "http://h/a/b/c?n");
+        assert_eq!(base.join("//o:81/p").unwrap().to_string(), "http://o:81/p");
+        assert_eq!(base.join("https://s/").unwrap().to_string(), "https://s/");
+        assert_eq!(base.join("./").unwrap().to_string(), "http://h/a/b/");
+    }
+}
