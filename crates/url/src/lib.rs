@@ -132,44 +132,24 @@ impl Url {
         }
     }
 
-    /// Resolves a `Location` header against this URL (RFC 3986, section 5.2).
+    /// Resolves a `Location` header against this URL. `wire::reference`
+    /// is proved to follow RFC 3986 §5.2 (strict) and gives the target as
+    /// text, which is then parsed like any URL. Surrounding whitespace is
+    /// trimmed first, and the fragment is dropped.
     pub fn join(&self, reference: &str) -> Result<Url, UrlError> {
-        let reference = reference.trim();
-        if scheme_end(reference).is_some() {
-            return Url::parse(reference);
-        }
-        if reference.starts_with("//") {
-            return Url::parse(&format!("{}:{}", self.scheme.as_str(), reference));
-        }
-
-        let reference = match reference.bytes().position(|b| b == b'#') {
-            Some(i) => &reference[..i],
-            None => reference,
+        let (has_query, query) = match &self.query {
+            Some(q) => (true, q.as_str()),
+            None => (false, ""),
         };
-        let mut next = self.clone();
-        if reference.is_empty() {
-            return Ok(next);
-        }
-        if let Some(query) = reference.strip_prefix("?") {
-            next.query = Some(query.to_string());
-            return Ok(next);
-        }
-
-        let (path, query) = split_path_query(reference);
-        let merged = if reference.starts_with("/") {
-            path
-        } else {
-            // Relative: everything up to the base's last '/', then the reference.
-            let base_dir = match self.path.rfind('/') {
-                Some(i) => &self.path[..i + 1],
-                None => "/",
-            };
-            let (relative, _) = split_path_query_raw(reference);
-            format!("{base_dir}{relative}")
-        };
-        next.path = remove_dot_segments(&merged);
-        next.query = query;
-        Ok(next)
+        let target = wire::reference::resolve(
+            self.scheme.as_str().as_bytes(),
+            self.authority().as_bytes(),
+            self.path.as_bytes(),
+            has_query,
+            query.as_bytes(),
+            reference.trim().as_bytes(),
+        );
+        Url::parse(&String::from_utf8_lossy(&target))
     }
 }
 
@@ -316,6 +296,18 @@ mod tests {
         assert_eq!(base.join("//o:81/p").unwrap().to_string(), "http://o:81/p");
         assert_eq!(base.join("https://s/").unwrap().to_string(), "https://s/");
         assert_eq!(base.join("./").unwrap().to_string(), "http://h/a/b/");
+    }
+
+    #[test]
+    fn join_edges() {
+        let base = Url::parse("http://[::1]:8080/a/b?q").unwrap();
+        assert_eq!(base.join("c").unwrap().to_string(), "http://[::1]:8080/a/c");
+        assert_eq!(base.join("  /x?y#z  ").unwrap().to_string(), "http://[::1]:8080/x?y");
+        assert_eq!(base.join("HTTPS://Other/p").unwrap().to_string(), "https://other/p");
+        assert_eq!(base.join("?").unwrap().to_string(), "http://[::1]:8080/a/b?");
+        // Strict RFC 3986: "http:g" has a scheme, so it isn't resolved as a
+        // path, and without "//" it names no host.
+        assert!(base.join("http:g").is_err());
     }
 
     /// RFC 3986 §5.4, without its fragments (net drops them) and the
