@@ -61,7 +61,7 @@ Two levels:
 | 3 | Chunked body decoding, as an incremental (sans-IO) decoder that never reads past the terminator | RFC 9112 §7.1 | proved: exact steps, any buffering, never past the terminator; used by `http` |
 | 4 | Message body length: Content-Length versus Transfer-Encoding | RFC 9112 §6.3, RFC 9110 §§5.3, 5.6.1, 8.6 | proved: exact rules, Transfer-Encoding overrides Content-Length; used by `http` |
 | 5 | Status line and header-field parsing | RFC 9112 §§2.2, 4, 5, RFC 9110 §5.1 | proved: exact parsing and case-insensitive names; used by `http` |
-| 6 | `remove_dot_segments` and relative URL resolution | RFC 3986 §5.2 | planned |
+| 6 | `remove_dot_segments` and relative URL resolution | RFC 3986 §5.2.4 | proved: step for step as the RFC's loop; used by `url` (merging is tested against §5.4, not proved) |
 | 7 | IO claim: what `net` writes out is exactly the decoded body | Rattle's `io` clauses | stretch |
 
 ### Chunk-size proof
@@ -181,6 +181,25 @@ about a message's headers.
 
 Not covered: splitting the head into lines (`http`'s `read_line`, which
 takes LF or CRLF, as RFC 9112 §2.2 allows) and the size limits on the head.
+
+### Dot-segment proof
+
+[`wire::dots::remove_dot_segments`](crates/wire/src/dots.rt) is checked
+against [a spec](crates/wire/specs/Dots.antt) that transcribes RFC 3986
+§5.2.4's algorithm: an input and an output buffer, and a loop that applies
+the first of rules A to E that matches. Each rule is a line of the spec
+with the RFC's wording beside it. The code runs the same loop, one rule per
+pass, so the proof is that every pass of the code is that pass of the RFC.
+
+AnTT only accepts structural recursion, so the spec bounds the loop by the
+input's length. [`shrink`](crates/wire/proofs/Dots.antt) proves that every
+pass shortens the input, so the bound never cuts the loop short, and
+`enough` proves that any larger bound gives the same answer.
+
+`url`'s `join` (RFC 3986 §§5.2.2–5.2.3: which parts come from the
+reference and how a relative path merges with the base's) stays in the Rust
+dialect, unproved. It is tested against all of the RFC's §5.4 examples that
+apply to HTTP.
 
 ## Building
 
