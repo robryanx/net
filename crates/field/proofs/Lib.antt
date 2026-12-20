@@ -4,7 +4,8 @@ mod proofs ⦃this_target : ThisTarget⦄ where
 pub mod Pow
 pub mod Field
 
+from std.List use append_assoc, append-nil
 from Rattle.core.specs.Lemmas.Auto use auto
 from Pow use pick-ones, pick-zero, sq-more
 
-pub ruleset default_tactic = (auto, pick-ones, pick-zero, sq-more)
+pub ruleset default_tactic = (auto, append_assoc, append-nil, pick-ones, pick-zero, sq-more)

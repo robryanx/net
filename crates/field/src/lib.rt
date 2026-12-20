@@ -226,3 +226,109 @@ pub fn invert(z: Limbs) -> Limbs
     let t21 = mul(t20, t3);
     t21
 }
+
+/// The canonical residue of `a`: limbs below 2^51 whose number is below p, as
+/// curve25519-dalek's `to_bytes` reduces. A carry pass leaves a number below 2p;
+/// `q` is 1 exactly when it is at least p, found by carrying `+ 19` through; and
+/// `+ 19 q`, carried with the top bit dropped, subtracts `q p`.
+pub fn freeze(a: Limbs) -> Limbs
+    requires { a.0 < 4503599627370496 }
+    requires { a.1 < 4503599627370496 }
+    requires { a.2 < 4503599627370496 }
+    requires { a.3 < 4503599627370496 }
+    requires { a.4 < 4503599627370496 }
+    ensures { specs.val result.0 result.1 result.2 result.3 result.4 ≡ specs.val a.0 a.1 a.2 a.3 a.4 % specs.p }
+    ensures { result.0 < 2251799813685248 }
+    ensures { result.1 < 2251799813685248 }
+    ensures { result.2 < 2251799813685248 }
+    ensures { result.3 < 2251799813685248 }
+    ensures { result.4 < 2251799813685248 }
+{
+    let (a0, a1, a2, a3, a4) = a;
+    let s1 = a1 + a0 / 2251799813685248;
+    let s2 = a2 + s1 / 2251799813685248;
+    let s3 = a3 + s2 / 2251799813685248;
+    let s4 = a4 + s3 / 2251799813685248;
+    let m0 = a0 % 2251799813685248 + 19 * (s4 / 2251799813685248);
+    let m1 = s1 % 2251799813685248;
+    let m2 = s2 % 2251799813685248;
+    let m3 = s3 % 2251799813685248;
+    let m4 = s4 % 2251799813685248;
+    let q0 = (m0 + 19) / 2251799813685248;
+    let q1 = (m1 + q0) / 2251799813685248;
+    let q2 = (m2 + q1) / 2251799813685248;
+    let q3 = (m3 + q2) / 2251799813685248;
+    let q = (m4 + q3) / 2251799813685248;
+    let f0 = m0 + 19 * q;
+    let g1 = m1 + f0 / 2251799813685248;
+    let g2 = m2 + g1 / 2251799813685248;
+    let g3 = m3 + g2 / 2251799813685248;
+    let g4 = m4 + g3 / 2251799813685248;
+    (f0 % 2251799813685248, g1 % 2251799813685248, g2 % 2251799813685248, g3 % 2251799813685248, g4 % 2251799813685248)
+}
+
+/// `bytes` onto the end of `out`.
+pub fn put(out: &mut Vec<u8>, bytes: &[u8])
+    ensures { out.new ≡ out.old ++ bytes.now }
+{
+    for &b in bytes {
+        out.push(b);
+    }
+}
+
+/// The first `n` bytes of the number of `l`, little-endian: its low byte, then the
+/// bytes of the number shifted down by 8.
+fn bytes_of(n: usize, l: Limbs) -> Vec<u8>
+    requires { l.0 < 2251799813685248 }
+    requires { l.1 < 2251799813685248 }
+    requires { l.2 < 2251799813685248 }
+    requires { l.3 < 2251799813685248 }
+    requires { l.4 < 2251799813685248 }
+    ensures { result ≡ specs.le_bytes n (specs.val l.0 l.1 l.2 l.3 l.4) }
+{
+    if n == 0 {
+        return Vec::new();
+    }
+    let (l0, l1, l2, l3, l4) = l;
+    let next = (
+        l0 / 256 + l1 % 256 * 8796093022208,
+        l1 / 256 + l2 % 256 * 8796093022208,
+        l2 / 256 + l3 % 256 * 8796093022208,
+        l3 / 256 + l4 % 256 * 8796093022208,
+        l4 / 256,
+    );
+    let mut out = Vec::new();
+    out.push((l0 % 256) as u8);
+    let rest = bytes_of(n - 1, next);
+    put(&mut out, &rest);
+    out
+}
+
+/// RFC 7748 §5's encodeUCoordinate: the residue as 32 bytes, little-endian.
+pub fn to_bytes(a: Limbs) -> Vec<u8>
+    requires { a.0 < 4503599627370496 }
+    requires { a.1 < 4503599627370496 }
+    requires { a.2 < 4503599627370496 }
+    requires { a.3 < 4503599627370496 }
+    requires { a.4 < 4503599627370496 }
+    ensures { result ≡ specs.le_bytes 32 (specs.val a.0 a.1 a.2 a.3 a.4 % specs.p) }
+{
+    bytes_of(32, freeze(a))
+}
+
+/// The little-endian number of `b`, modulo p, by Horner's rule with the field's own
+/// operations: the first byte plus 256 times the number of the rest.
+pub fn from_bytes(b: &[u8]) -> Limbs
+    ensures { specs.val result.0 result.1 result.2 result.3 result.4 % specs.p ≡ specs.le_num b.now % specs.p }
+    ensures { result.0 < 4503599627370496 }
+    ensures { result.1 < 4503599627370496 }
+    ensures { result.2 < 4503599627370496 }
+    ensures { result.3 < 4503599627370496 }
+    ensures { result.4 < 4503599627370496 }
+{
+    let Some((&x, rest)) = b.split_first() else {
+        return (0, 0, 0, 0, 0);
+    };
+    let r = from_bytes(rest);
+    add((x as u64, 0, 0, 0, 0), mul(r, (256, 0, 0, 0, 0)))
+}

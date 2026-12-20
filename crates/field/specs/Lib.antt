@@ -1,2 +1,2 @@
 pub mod Field
-pub from Rattle.field.specs.Field use fadd, fmul, fsub, p, val
+pub from Rattle.field.specs.Field use fadd, fmul, fsub, le_bytes, le_num, p, val

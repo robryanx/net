@@ -1,7 +1,8 @@
 -- Arithmetic modulo p = 2^255 - 19 on numbers of five 51-bit limbs.
 from RattleGenerated.Prelude use ThisTarget
 mod Field ⦃this_target : ThisTarget⦄ where
-from RattleGenerated.Prelude use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌^◌
+from RattleGenerated.Prelude use List, [], ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌, ◌∷◌
+from Prim.Native.Nat use suc, zero
 pub from Dalek.NetNative use p
 
 -- The number of five limbs of 51 bits: dalek's `value`, with native arithmetic.
@@ -17,3 +18,13 @@ fsub x y = (x + p - y) % p
 
 abbrev pub fmul : ℕ → ℕ → ℕ
 fmul x y = x * y % p
+
+-- Little-endian numbers of bytes (RFC 7748 §5's decodeLittleEndian), and the low n
+-- bytes of a number (its encodeUCoordinate, for n = 32).
+abbrev pub le_num : List ℕ → ℕ
+le_num [] = 0
+le_num (b ∷ bs) = b + 256 * le_num bs
+
+abbrev pub le_bytes : ℕ → ℕ → List ℕ
+le_bytes zero x = []
+le_bytes (suc n) x = (x % 256) ∷ le_bytes n (x / 256)

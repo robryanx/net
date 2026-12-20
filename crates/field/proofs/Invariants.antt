@@ -1,6 +1,19 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
-from RattleGenerated.Prelude use ℕ
+from RattleGenerated.Prelude use List, length, ℕ, ◌++◌, ◌≡◌
+from Rattle.field.crate.given use put-given
+from RattleOwnership.References use RefValue
 
 abbrev pub sqn-size : (ℕ × ℕ × ℕ × ℕ × ℕ) → ℕ → ℕ
 sqn-size x n = n
+
+abbrev pub put {𝓁} : put-given {𝓁, _}
+put = record {
+  loop-b = λ now. now.out.old ++ now.b-iterator ≡ now.args.out.old ++ now.bytes.now;
+}
+
+abbrev pub bytes_of-size : ℕ → (ℕ × ℕ × ℕ × ℕ × ℕ) → ℕ
+bytes_of-size n l = n
+
+abbrev pub from_bytes-size : RefValue (List ℕ) → ℕ
+from_bytes-size b = length b.now
