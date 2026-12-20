@@ -48,6 +48,13 @@ pub trait TlsSession {
 
     fn is_handshaking(&self) -> bool;
 
+    /// Called once the handshake is done, before the client's last flight
+    /// is sent and before any data: the place to refuse the server. An
+    /// error ends the connection.
+    fn finish_handshake(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+
     /// Reads decrypted data. `Ok(0)` means that the peer closed the session
     /// properly (`close_notify`). An error of kind `WouldBlock` means that it
     /// needs more ciphertext first.
@@ -127,6 +134,7 @@ impl<S: TlsSession> SessionStream<S> {
                 return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "connection closed during the TLS handshake"));
             }
         }
+        self.session.finish_handshake()?;
         self.send_pending()
     }
 

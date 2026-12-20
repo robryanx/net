@@ -6,5 +6,6 @@ rattle_library(
     deps = [
         "@rattle//library/std",
         "//crates/tls",
+        "//crates/x509",
     ],
 )

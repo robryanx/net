@@ -80,4 +80,4 @@ time input = elim (next input) [
   ]
 
 abbrev pub from_unix : ℕ → ℕ
-from_unix t = t + 719468 * 86400
+from_unix t = cond (leb 1099511627776 t) 0 (t + 719468 * 86400)

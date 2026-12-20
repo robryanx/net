@@ -15,5 +15,6 @@ rattle_binary(
         "//crates/tls",
         "//crates/transport",
         "//crates/url",
+        "//crates/x509",
     ],
 )

@@ -8,6 +8,13 @@
 //! ciphertext it read and takes out the ciphertext to send, so a session is
 //! the same sans-IO state machine as `tls::TlsSession`.
 //!
+//! rustls runs the handshake and checks that the server holds the key of the
+//! certificate it presents. It doesn't decide whether to trust that
+//! certificate: the proved `x509` crate does, after the handshake, from the
+//! certificates that `peer_certificate` hands out, the trust anchors that
+//! `config_anchor` hands out, and the signatures that `verify_signature`
+//! checks (see `../src/backend.rs`).
+//!
 //! Everything in this file and in the crates below it is trusted, not proved:
 //! a Rattle verdict for `net` lists this crate's imports as its axioms.
 
@@ -18,7 +25,8 @@ use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, Server
 use rustls::crypto::{verify_tls12_signature, verify_tls13_signature, CryptoProvider};
 use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
-use rustls::{ClientConfig, ClientConnection, DigitallySignedStruct, RootCertStore, SignatureScheme};
+use rustls::client::Resumption;
+use rustls::{ClientConfig, ClientConnection, DigitallySignedStruct, SignatureScheme};
 
 /// What went wrong, as `failure` reports it.
 pub const OK: u8 = 0;
@@ -32,21 +40,21 @@ pub const SETUP: u8 = 3;
 /// The settings of every connection of a run.
 pub struct Config {
     config: Option<Arc<ClientConfig>>,
-    roots: usize,
+    anchors: Vec<CertificateDer<'static>>,
     error: String,
 }
 
-/// Makes the settings: trust the certificates in `roots_pem`, unless
-/// `insecure`, which accepts any certificate (curl's `-k`). Offers
+/// Makes the settings: the trust anchors are the certificates in
+/// `roots_pem`, unless `insecure` (curl's `-k`), which needs none. Offers
 /// `http/1.1` by ALPN.
 pub fn config(roots_pem: &[u8], insecure: bool) -> Config {
     match make_config(roots_pem, insecure) {
-        Ok((config, roots)) => Config { config: Some(Arc::new(config)), roots, error: String::new() },
-        Err(error) => Config { config: None, roots: 0, error },
+        Ok((config, anchors)) => Config { config: Some(Arc::new(config)), anchors, error: String::new() },
+        Err(error) => Config { config: None, anchors: Vec::new(), error },
     }
 }
 
-fn make_config(roots_pem: &[u8], insecure: bool) -> Result<(ClientConfig, usize), String> {
+fn make_config(roots_pem: &[u8], insecure: bool) -> Result<(ClientConfig, Vec<CertificateDer<'static>>), String> {
     // rustls now prefers aws-lc-rs, for its post-quantum key exchange. We keep
     // ring: it builds with only a C compiler, and it is much less C to trust.
     #[allow(deprecated)]
@@ -54,22 +62,23 @@ fn make_config(roots_pem: &[u8], insecure: bool) -> Result<(ClientConfig, usize)
     let builder = ClientConfig::builder_with_provider(provider.clone())
         .with_safe_default_protocol_versions()
         .map_err(|e| e.to_string())?;
-    let (mut config, roots) = if insecure {
-        let verifier = Arc::new(AnyCertificate { provider });
-        (builder.dangerous().with_custom_certificate_verifier(verifier).with_no_client_auth(), 0)
+    let anchors = if insecure {
+        Vec::new()
     } else {
-        let mut store = RootCertStore::empty();
         let certificates = CertificateDer::pem_slice_iter(roots_pem)
             .collect::<Result<Vec<_>, _>>()
             .map_err(|e| format!("the CA certificates can't be read: {e}"))?;
-        let (added, _ignored) = store.add_parsable_certificates(certificates);
-        if added == 0 {
+        if certificates.is_empty() {
             return Err("no usable CA certificates".to_string());
         }
-        (builder.with_root_certificates(store).with_no_client_auth(), added)
+        certificates
     };
+    let verifier = Arc::new(SignaturesOnly { provider });
+    let mut config = builder.dangerous().with_custom_certificate_verifier(verifier).with_no_client_auth();
     config.alpn_protocols = vec![b"http/1.1".to_vec()];
-    Ok((config, roots))
+    // A resumed session presents no certificates to check.
+    config.resumption = Resumption::disabled();
+    Ok((config, anchors))
 }
 
 /// Empty if the settings were made, or else why not.
@@ -77,9 +86,14 @@ pub fn config_error(config: &Config) -> &str {
     &config.error
 }
 
-/// How many CA certificates the settings trust.
+/// How many trust anchors the settings have.
 pub fn config_roots(config: &Config) -> usize {
-    config.roots
+    config.anchors.len()
+}
+
+/// The DER of trust anchor `i`, or empty past the last.
+pub fn config_anchor(config: &Config, i: usize) -> &[u8] {
+    config.anchors.get(i).map_or(&[], |c| c.as_ref())
 }
 
 /// One connection.
@@ -247,19 +261,57 @@ pub fn close(session: &mut Session) {
     }
 }
 
+/// How many certificates the server presented, its own first.
+pub fn peer_certificates(session: &Session) -> usize {
+    session.connection.as_ref().and_then(|c| c.peer_certificates()).map_or(0, |certs| certs.len())
+}
+
+/// The DER of the server's certificate `i`, or empty past the last.
+pub fn peer_certificate(session: &Session, i: usize) -> &[u8] {
+    let certs = session.connection.as_ref().and_then(|c| c.peer_certificates());
+    certs.and_then(|certs| certs.get(i)).map_or(&[], |c| c.as_ref())
+}
+
+/// Records that the server's certificates weren't accepted, so that the
+/// session reports `CERTIFICATE` with `why`.
+pub fn refuse(session: &mut Session, why: &str) {
+    session.fail(CERTIFICATE, why.to_string());
+}
+
+/// Whether `signature` is a valid signature of `message` by `key`, under
+/// the scheme that `x509::signature::scheme` numbered: 1 to 3, RSA PKCS#1
+/// v1.5 with SHA-256, -384, -512; 4 and 5, ECDSA on P-256 with SHA-256 or
+/// -384; 6 and 7, ECDSA on P-384 with SHA-256 or -384; 8, Ed25519. `key` is
+/// the subjectPublicKey's bytes, as ring takes them.
+pub fn verify_signature(scheme: u8, key: &[u8], message: &[u8], signature: &[u8]) -> bool {
+    use ring::signature as s;
+    let algorithm: &dyn s::VerificationAlgorithm = match scheme {
+        1 => &s::RSA_PKCS1_2048_8192_SHA256,
+        2 => &s::RSA_PKCS1_2048_8192_SHA384,
+        3 => &s::RSA_PKCS1_2048_8192_SHA512,
+        4 => &s::ECDSA_P256_SHA256_ASN1,
+        5 => &s::ECDSA_P256_SHA384_ASN1,
+        6 => &s::ECDSA_P384_SHA256_ASN1,
+        7 => &s::ECDSA_P384_SHA384_ASN1,
+        8 => &s::ED25519,
+        _ => return false,
+    };
+    s::UnparsedPublicKey::new(algorithm, key).verify(message, signature).is_ok()
+}
+
 /// After the handshake, like `"TLSv1.3 / TLS13_AES_128_GCM_SHA256, ALPN http/1.1"`.
 pub fn describe(session: &Session) -> &str {
     &session.description
 }
 
-/// Accepts any certificate, but still checks that the server holds the key
-/// it signed the handshake with. Only for `-k`.
+/// Leaves the certificate to `x509`, after the handshake, but checks that
+/// the server holds the key it signed the handshake with.
 #[derive(Debug)]
-struct AnyCertificate {
+struct SignaturesOnly {
     provider: Arc<CryptoProvider>,
 }
 
-impl ServerCertVerifier for AnyCertificate {
+impl ServerCertVerifier for SignaturesOnly {
     fn verify_server_cert(
         &self,
         _end_entity: &CertificateDer<'_>,

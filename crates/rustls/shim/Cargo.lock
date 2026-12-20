@@ -99,6 +99,7 @@ dependencies = [
 name = "rustls_shim"
 version = "0.0.0"
 dependencies = [
+ "ring",
  "rustls",
 ]
 

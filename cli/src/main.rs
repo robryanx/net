@@ -25,6 +25,7 @@ fn main() -> u8 {
         Ok(Command::Version) => {
             println!("{VERSION}");
             println!("TLS: rustls (ring), through Rust FFI; trusted, not proved");
+            println!("Certificates: x509, proved; signatures by ring, trusted");
             return 0;
         }
         Err(message) => {
@@ -47,11 +48,14 @@ fn main() -> u8 {
 
 /// The TLS backend of this build. This is the one place to plug one in.
 fn tls_backend(settings: &Settings) -> Box<dyn TlsBackend> {
+    // A clock before 1970 gives 0, which no certificate's period starts at.
+    let unix = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    let now = x509::time::from_unix(unix);
     let rustls = if settings.insecure {
-        Rustls::new(&[], true)
+        Rustls::new(&[], true, now)
     } else {
         match read_ca_bundle(settings.cacert.as_deref()) {
-            Ok(pem) => Rustls::new(&pem, false),
+            Ok(pem) => Rustls::new(&pem, false, now),
             // Only an https:// connection fails for it, with curl's 77.
             Err(message) => Rustls::unusable(message),
         }

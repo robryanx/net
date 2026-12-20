@@ -1,5 +1,6 @@
 //! net's TLS backend while our own is written: rustls, through the Rust in
-//! `shim/lib.rs`. See docs/PHASE3.md, step 3a.
+//! `shim/lib.rs`, with the decision to trust the server's certificate made
+//! by the proved `x509` crate. See docs/PHASE3.md, steps 3a and 3b.
 //!
 //! The imports below are the whole boundary. Only byte slices, `&str`,
 //! numbers and two opaque types cross it, and the shim does no IO: Rattle
@@ -23,6 +24,9 @@ extern "Rust" {
     fn config_error(config: &Config) -> &str;
 
     fn config_roots(config: &Config) -> usize;
+
+    /// The DER of trust anchor `i`, or empty past the last.
+    fn config_anchor(config: &Config, i: usize) -> &[u8];
 
     #[rust_name = "session"]
     fn new_session(config: &Config, host: &str) -> Session;
@@ -53,4 +57,17 @@ extern "Rust" {
 
     #[rust_name = "describe"]
     fn description(session: &Session) -> &str;
+
+    /// How many certificates the server presented, its own first.
+    fn peer_certificates(session: &Session) -> usize;
+
+    /// The DER of the server's certificate `i`, or empty past the last.
+    fn peer_certificate(session: &Session, i: usize) -> &[u8];
+
+    /// Fails the session as `failure` 2, with `why`.
+    fn refuse(session: &mut Session, why: &str);
+
+    /// Whether ring finds `signature` a valid signature of `message` by
+    /// `key` under `scheme`, as `x509::signature::scheme` numbers them.
+    fn verify_signature(scheme: u8, key: &[u8], message: &[u8], signature: &[u8]) -> bool;
 }
