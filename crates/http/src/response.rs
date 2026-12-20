@@ -1,7 +1,8 @@
 //! The status line and headers of a response.
 
 use crate::Limits;
-use crate::headers::{Headers, bad_data, is_token};
+use crate::headers::{Headers, bad_data};
+use wire::response;
 use std::io::{self, BufRead};
 
 #[derive(Debug, Clone)]
@@ -34,31 +35,29 @@ pub fn read_head(input: &mut dyn BufRead, limits: &Limits) -> io::Result<Respons
 
 fn read_one_head(input: &mut dyn BufRead, limits: &Limits) -> io::Result<ResponseHead> {
     let mut raw = Vec::new();
-    let status_line = read_line(input, &mut raw, limits)?;
-    if status_line.is_empty() && raw.is_empty() {
+    let Some(status_line) = read_line(input, &mut raw, limits)? else {
         return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "empty reply from server"));
-    }
-    let (minor_version, status, reason) = parse_status_line(&status_line)?;
+    };
+    // Parsed by `wire::response`, proved against RFC 9112 §4.
+    let Some((minor_version, status)) = response::status_line(&status_line) else {
+        return Err(bad_data(format!("bad status line {:?}", text(&status_line))));
+    };
+    let reason = text(status_line.get(13..).unwrap_or(&[]));
 
     let mut headers = Headers::new();
     loop {
-        let line = read_line(input, &mut raw, limits)?;
+        let Some(line) = read_line(input, &mut raw, limits)? else {
+            return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "connection closed in the middle of the headers"));
+        };
         if line.is_empty() {
             break;
         }
-        if line.starts_with(' ') || line.starts_with('\t') {
-            // Obsolete line folding (RFC 9112, section 5.2): join with a space.
-            return Err(bad_data("folded header lines are not supported".to_string()));
-        }
-        let colon = match line.bytes().position(|b| b == b':') {
-            Some(i) => i,
-            None => return Err(bad_data(format!("header line without a colon: {line:?}"))),
+        // Proved against RFC 9112 §5: a token name directly before the colon,
+        // and a value with no CR, LF or other control bytes.
+        let Some((name_end, start, end)) = response::field_line(&line) else {
+            return Err(bad_data(format!("bad header line {:?}", text(&line))));
         };
-        let name = &line[..colon];
-        if !is_token(name) {
-            return Err(bad_data(format!("bad header name {name:?}")));
-        }
-        headers.append(name, line[colon + 1..].trim_matches(|c| c == ' ' || c == '\t'));
+        headers.append(&text(&line[..name_end]), &text(&line[start..end]));
         if headers.len() > limits.max_headers {
             return Err(bad_data("too many headers".to_string()));
         }
@@ -67,15 +66,22 @@ fn read_one_head(input: &mut dyn BufRead, limits: &Limits) -> io::Result<Respons
     Ok(ResponseHead { minor_version, status, reason, headers, raw })
 }
 
-/// Reads one line into `raw`, and returns it without its line ending.
-/// Accepts a bare `\n` as well as `\r\n`, as RFC 9112 allows.
-fn read_line(input: &mut dyn BufRead, raw: &mut Vec<u8>, limits: &Limits) -> io::Result<String> {
+/// Header bytes as text. Values are meant to be ASCII; other bytes
+/// (obs-text) are shown as `?`.
+fn text(bytes: &[u8]) -> String {
+    bytes.iter().map(|&b| if b.is_ascii() { b as char } else { '?' }).collect()
+}
+
+/// Reads one line into `raw`, and returns it without its line ending, or
+/// `None` at a clean end of input. Accepts a bare `\n` as well as `\r\n`, as
+/// RFC 9112 §2.2 allows; a CR anywhere else is refused by the parsers.
+fn read_line(input: &mut dyn BufRead, raw: &mut Vec<u8>, limits: &Limits) -> io::Result<Option<Vec<u8>>> {
     let start = raw.len();
     loop {
         let available = input.fill_buf()?;
         if available.is_empty() {
             if raw.len() == start {
-                return Ok(String::new());
+                return Ok(None);
             }
             return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "connection closed in the middle of the headers"));
         }
@@ -96,32 +102,7 @@ fn read_line(input: &mut dyn BufRead, raw: &mut Vec<u8>, limits: &Limits) -> io:
     if line.last() == Some(&b'\r') {
         line = &line[..line.len() - 1];
     }
-    match String::from_utf8(line.to_vec()) {
-        Ok(s) => Ok(s),
-        // Header values are meant to be ASCII; keep going with what we can read.
-        Err(_) => Ok(line.iter().map(|&b| if b.is_ascii() { b as char } else { '?' }).collect()),
-    }
-}
-
-fn parse_status_line(line: &str) -> io::Result<(u8, u16, String)> {
-    let bad = || bad_data(format!("bad status line {line:?}"));
-    let rest = line.strip_prefix("HTTP/1.").ok_or_else(bad)?;
-    let mut bytes = rest.bytes();
-    let minor = match bytes.next() {
-        Some(b'0') => 0,
-        Some(b'1') => 1,
-        _ => return Err(bad()),
-    };
-    let rest = rest[1..].strip_prefix(" ").ok_or_else(bad)?;
-    if rest.len() < 3 || !rest.as_bytes()[..3].iter().all(|b| b.is_ascii_digit()) {
-        return Err(bad());
-    }
-    let status: u16 = rest[..3].parse().map_err(|_| bad())?;
-    if status < 100 {
-        return Err(bad());
-    }
-    let reason = rest[3..].trim_start_matches(' ').to_string();
-    Ok((minor, status, reason))
+    Ok(Some(line.to_vec()))
 }
 
 #[cfg(test)]
@@ -138,6 +119,39 @@ mod tests {
         assert_eq!(head.headers.get("a"), Some("b"));
         assert_eq!(head.headers.get("C"), Some("d"));
         assert_eq!(input, b"body");
+    }
+
+    fn parse(text: &'static [u8]) -> io::Result<ResponseHead> {
+        let mut input: &[u8] = text;
+        read_head(&mut input, &Limits::default())
+    }
+
+    #[test]
+    fn status_lines() {
+        let head = parse(b"HTTP/1.0 200\r\n\r\n").unwrap();
+        assert_eq!((head.minor_version, head.status, head.reason.as_str()), (0, 200, ""));
+        assert_eq!(parse(b"HTTP/1.1 301 Moved \xff\r\n\r\n").unwrap().reason, "Moved ?");
+        assert!(parse(b"HTTP/2 200\r\n\r\n").is_err());
+        assert!(parse(b"http/1.1 200 OK\r\n\r\n").is_err());
+        assert!(parse(b"HTTP/1.1 099 Low\r\n\r\n").is_err());
+        assert!(parse(b"HTTP/1.1 200OK\r\n\r\n").is_err());
+        assert!(parse(b"HTTP/1.1 200 O\rK\r\n\r\n").is_err());
+        assert!(parse(b"").is_err());
+    }
+
+    #[test]
+    fn field_lines() {
+        let head = parse(b"HTTP/1.1 200 OK\r\nX-A:\t a  b \t\r\nEmpty:\r\nBlank:   \r\n\r\n").unwrap();
+        assert_eq!(head.headers.get("x-a"), Some("a  b"));
+        assert_eq!(head.headers.get("EMPTY"), Some(""));
+        assert_eq!(head.headers.get("blank"), Some(""));
+        assert!(parse(b"HTTP/1.1 200 OK\r\nTransfer-Encoding : chunked\r\n\r\n").is_err());
+        assert!(parse(b"HTTP/1.1 200 OK\r\nA: b\r\n folded\r\n\r\n").is_err());
+        assert!(parse(b"HTTP/1.1 200 OK\r\nA: b\rc\r\n\r\n").is_err());
+        assert!(parse(b"HTTP/1.1 200 OK\r\nA: b\0\r\n\r\n").is_err());
+        assert!(parse(b"HTTP/1.1 200 OK\r\n: b\r\n\r\n").is_err());
+        assert!(parse(b"HTTP/1.1 200 OK\r\nA b\r\n\r\n").is_err());
+        assert!(parse(b"HTTP/1.1 200 OK\r\nA: b\r\n").is_err());
     }
 
     #[test]

@@ -24,12 +24,12 @@ impl Headers {
     }
 
     pub fn remove(&mut self, name: &str) {
-        self.fields.retain(|(n, _)| !n.eq_ignore_ascii_case(name));
+        self.fields.retain(|(n, _)| !same_name(n, name));
     }
 
     pub fn get(&self, name: &str) -> Option<&str> {
         for (n, v) in &self.fields {
-            if n.eq_ignore_ascii_case(name) {
+            if same_name(n, name) {
                 return Some(v.as_str());
             }
         }
@@ -39,7 +39,7 @@ impl Headers {
     pub fn get_all(&self, name: &str) -> Vec<&str> {
         let mut out = Vec::new();
         for (n, v) in &self.fields {
-            if n.eq_ignore_ascii_case(name) {
+            if same_name(n, name) {
                 out.push(v.as_str());
             }
         }
@@ -61,6 +61,11 @@ impl Headers {
     pub fn is_empty(&self) -> bool {
         self.fields.is_empty()
     }
+}
+
+/// Case-insensitive name comparison, by `wire::response::same_name`.
+fn same_name(a: &str, b: &str) -> bool {
+    wire::response::same_name(a.as_bytes(), b.as_bytes())
 }
 
 /// A token, as RFC 9110 defines a field name.
