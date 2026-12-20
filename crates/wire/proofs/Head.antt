@@ -1,0 +1,22 @@
+from RattleGenerated.Prelude use List, [], refl, true, ℕ, ◌∷◌, ◌≡◌
+from Rattle.wire.specs use field_bytes, no_break, target, target_tail, token, token_tail
+
+token_tail_safe : (xs : List ℕ) → token_tail xs ≡ true → no_break xs ≡ true
+token_tail_safe [] _ = refl
+token_tail_safe (b ∷ xs) h = grind_qf (token_tail_safe xs)
+
+pub token_safe : (xs : List ℕ) → token xs ≡ true → no_break xs ≡ true
+token_safe [] _ = refl
+token_safe (b ∷ xs) h = grind_qf (token_tail_safe xs)
+
+pub value_safe : (xs : List ℕ) → field_bytes xs ≡ true → no_break xs ≡ true
+value_safe [] _ = refl
+value_safe (b ∷ xs) h = grind_qf (value_safe xs)
+
+target_tail_safe : (xs : List ℕ) → target_tail xs ≡ true → no_break xs ≡ true
+target_tail_safe [] _ = refl
+target_tail_safe (b ∷ xs) h = grind_qf (target_tail_safe xs)
+
+pub target_safe : (xs : List ℕ) → target xs ≡ true → no_break xs ≡ true
+target_safe [] _ = refl
+target_safe (b ∷ xs) h = grind_qf (target_tail_safe xs)

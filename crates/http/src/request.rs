@@ -28,7 +28,7 @@ impl Request {
         if !is_token(&self.method) {
             return Err(invalid(format!("bad method {:?}", self.method)));
         }
-        if !self.target.starts_with('/') || self.target.bytes().any(|b| b <= b' ' || b == 0x7f) {
+        if !wire::is_request_target(self.target.as_bytes()) {
             return Err(invalid(format!("bad request target {:?}", self.target)));
         }
 

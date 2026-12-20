@@ -65,19 +65,15 @@ impl Headers {
 
 /// A token, as RFC 9110 defines a field name.
 pub fn is_token(text: &str) -> bool {
-    !text.is_empty()
-        && text.bytes().all(|b| {
-            b.is_ascii_alphanumeric()
-                || matches!(b, b'!' | b'#' | b'$' | b'%' | b'&' | b'\'' | b'*' | b'+' | b'-' | b'.' | b'^' | b'_' | b'`' | b'|' | b'~')
-        })
+    wire::is_token(text.as_bytes())
 }
 
-/// Refuses a name or value that could split or smuggle a header.
+/// Validate the field name and the bytes following the colon, including OWS.
 pub fn check_field(name: &str, value: &str) -> io::Result<()> {
     if !is_token(name) {
         return Err(invalid(format!("bad header name {name:?}")));
     }
-    if value.bytes().any(|b| b == b'\r' || b == b'\n' || b == 0) {
+    if !wire::is_field_value(value.as_bytes()) {
         return Err(invalid(format!("bad value for header {name}")));
     }
     Ok(())

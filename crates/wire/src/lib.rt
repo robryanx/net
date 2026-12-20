@@ -151,5 +151,55 @@ pub fn chunk_size(line: &[u8]) -> Option<u64>
     parse_size(line)
 }
 
+/// A method or field name must be a nonempty HTTP token.
+#[total]
+pub fn is_token(text: &[u8]) -> bool
+    ensures { result ≡ specs.token text.now }
+    ensures safe { result ≡ true → specs.no_break text.now ≡ true }
+{
+    let Some((&first, rest)) = text.split_first() else { return false; };
+    if !is_token_byte(first) {
+        return false;
+    }
+    for &b in rest {
+        if !is_token_byte(b) {
+            return false;
+        }
+    }
+    true
+}
+
+/// Bytes after the colon, including any surrounding optional whitespace.
+#[total]
+pub fn is_field_value(value: &[u8]) -> bool
+    ensures { result ≡ specs.field_bytes value.now }
+    ensures safe { result ≡ true → specs.no_break value.now ≡ true }
+{
+    for &b in value {
+        if !is_pair_byte(b) {
+            return false;
+        }
+    }
+    true
+}
+
+/// Check the request target's line boundaries, leaving URL parsing to url.
+#[total]
+pub fn is_request_target(target: &[u8]) -> bool
+    ensures { result ≡ specs.target target.now }
+    ensures safe { result ≡ true → specs.no_break target.now ≡ true }
+{
+    let Some((&first, rest)) = target.split_first() else { return false; };
+    if first != b'/' {
+        return false;
+    }
+    for &b in rest {
+        if b <= b' ' || b == 127 {
+            return false;
+        }
+    }
+    true
+}
+
 #[cfg(test)]
 mod tests;

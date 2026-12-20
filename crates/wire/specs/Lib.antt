@@ -1,7 +1,7 @@
 from Rattle.wire.types use
     Ext, Start, Gap, BeforeName, Name, AfterName, BeforeValue, Token, Quoted, Escape, Invalid
 from RattleGenerated.Prelude use
-    Bool, List, None, Option, Some, [], cond, eqb, false, leb, ltb, true, ℕ,
+    Bool, List, None, Option, Some, [], cond, eqb, false, leb, ltb, not, true, ℕ,
     ◌&&◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌, ◌||◌, ◌∷◌, ◌≡◌
 
 -- RFC 5234, Appendix B.1. ABNF literals are case insensitive.
@@ -86,3 +86,33 @@ scan n (b ∷ xs) =
 abbrev pub line_size : List ℕ → Option ℕ
 line_size [] = None
 line_size (b ∷ xs) = cond (is_hexdig b) (scan (hexdig_value b) xs) None
+
+-- RFC 9110 §§5.1, 5.5, 5.6.2. Methods and field names are 1*tchar.
+abbrev pub token_tail : List ℕ → Bool
+token_tail [] = true
+token_tail (b ∷ xs) = tchar b && token_tail xs
+
+abbrev pub token : List ℕ → Bool
+token [] = false
+token (b ∷ xs) = tchar b && token_tail xs
+
+-- RFC 9112 §5. The caller supplies OWS field-value OWS. With the
+-- surrounding whitespace included this is *( SP / HTAB / VCHAR / obs-text ),
+-- exactly the byte class following a backslash in a quoted pair.
+abbrev pub field_bytes : List ℕ → Bool
+field_bytes [] = true
+field_bytes (b ∷ xs) = pair_byte b && field_bytes xs
+
+-- net supports slash-prefixed targets without spaces, controls or DEL.
+-- URL syntax and percent encoding are handled separately.
+abbrev pub target_tail : List ℕ → Bool
+target_tail [] = true
+target_tail (b ∷ xs) = ((leb 33 b && leb b 126) || (leb 128 b && leb b 255)) && target_tail xs
+
+abbrev pub target : List ℕ → Bool
+target [] = false
+target (b ∷ xs) = eqb b 47 && target_tail xs
+
+abbrev pub no_break : List ℕ → Bool
+no_break [] = true
+no_break (b ∷ xs) = not (eqb b 13 || eqb b 10) && no_break xs

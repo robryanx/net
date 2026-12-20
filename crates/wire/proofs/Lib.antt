@@ -2,7 +2,9 @@ from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
 pub mod Grammar
+pub mod Head
+from Rattle.wire.crate.proofs.Head use token_safe, value_safe, target_safe
 from Rattle.core.specs.Lemmas.Auto use auto
 from Rattle.wire.crate.proofs.Grammar use sound, complete
 
-pub ruleset default_tactic = (auto, sound, complete)
+pub ruleset default_tactic = (auto, sound, complete, token_safe, value_safe, target_safe)

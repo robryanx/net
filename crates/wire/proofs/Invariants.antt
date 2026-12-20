@@ -1,8 +1,8 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.wire.crate.given use parse_size-given, size_suffix_ok-given
-from Rattle.wire.specs use accepts, line_size, scan
+from Rattle.wire.crate.given use is_token-given, is_field_value-given, is_request_target-given, parse_size-given, size_suffix_ok-given
+from Rattle.wire.specs use accepts, line_size, scan, token, token_tail, field_bytes, target, target_tail
 from Rattle.wire.types use Start
 from RattleGenerated.Prelude use length, ◌≡◌
 
@@ -15,4 +15,19 @@ parse_size = record {
 abbrev pub size_suffix_ok {𝓁} : size_suffix_ok-given {𝓁, _}
 size_suffix_ok = record {
   loop-b = λ now. accepts Start now.rest.now ≡ accepts now.state now.b-iterator;
+}
+
+abbrev pub is_token {𝓁} : is_token-given {𝓁, _}
+is_token = record {
+  loop-b = λ now. token now.text.now ≡ token_tail now.b-iterator;
+}
+
+abbrev pub is_field_value {𝓁} : is_field_value-given {𝓁, _}
+is_field_value = record {
+  loop-b = λ now. field_bytes now.value.now ≡ field_bytes now.b-iterator;
+}
+
+abbrev pub is_request_target {𝓁} : is_request_target-given {𝓁, _}
+is_request_target = record {
+  loop-b = λ now. target now.target.now ≡ target_tail now.b-iterator;
 }

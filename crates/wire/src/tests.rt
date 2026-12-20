@@ -34,3 +34,28 @@ fn malformed_extensions() {
     assert_eq!(chunk_size(b"1;x=\"\x7f\""), None);
     assert_eq!(chunk_size(b"1;x=\"\"y"), None);
 }
+
+#[test]
+fn request_components() {
+    assert!(super::is_token(b"X-Trace_123"));
+    assert!(!super::is_token(b""));
+    assert!(!super::is_token(b"X:"));
+    assert!(!super::is_token(b"X Y"));
+    assert!(!super::is_token(b"X\r\nY"));
+    assert!(!super::is_token(b"\x80"));
+    assert!(super::is_request_target(b"/"));
+    assert!(super::is_request_target(b"/x?q=%20"));
+    assert!(!super::is_request_target(b""));
+    assert!(!super::is_request_target(b"x"));
+    assert!(!super::is_request_target(b"/a b"));
+    assert!(!super::is_request_target(b"/\n"));
+    assert!(!super::is_request_target(b"/\x7f"));
+    assert!(super::is_field_value(b""));
+    assert!(super::is_field_value(b" \tA: B\x80\xff\t"));
+    assert!(!super::is_field_value(b"\0"));
+    assert!(!super::is_field_value(b"\x0b"));
+    assert!(!super::is_field_value(b"\x1f"));
+    assert!(!super::is_field_value(b"\x7f"));
+    assert!(!super::is_field_value(b"x\r"));
+    assert!(!super::is_field_value(b"x\n"));
+}
