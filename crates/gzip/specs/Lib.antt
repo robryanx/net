@@ -1,4 +1,5 @@
 from Prim.Native.Nat use bit_xor
+from Rattle.format.specs.Adler32 use adler32
 from Rattle.format.specs.Deflate use inflate
 from RattleGenerated.Prelude use
     Bool, List, None, Option, Some, [], cond, drop, eqb, false, length, ltb, leb, true, ℕ,
@@ -81,3 +82,28 @@ body t = elim (inflate t) [
 -- examples/zlib's reference decoder reads it, then the trailer.
 abbrev pub decode : List ℕ → Option (List ℕ)
 decode s = elim (header s) [ None ↦ None | Some k ↦ body (drop (length s - k) s) ]
+
+-- RFC 1950 §2.2: CMF and FLG, the DEFLATE stream, then ADLER32 of the
+-- data, 4 bytes big-endian. CM is 8 (deflate), CINFO (the window) at most
+-- 7, CMF * 256 + FLG a multiple of 31, and no preset dictionary (FDICT).
+abbrev pub zlib_header : ℕ → ℕ → Bool
+zlib_header cmf flg =
+    eqb (cmf % 16) 8 && leb (cmf / 16) 7 && eqb ((cmf * 256 + flg) % 31) 0 && eqb (flg / 32 % 2) 0
+
+abbrev pub be32 : ℕ → ℕ → ℕ → ℕ → ℕ
+be32 a b c d = 16777216 * a + 65536 * b + 256 * c + d
+
+abbrev pub adler_ok : List ℕ → List ℕ → Bool
+adler_ok bytes (a ∷ b ∷ c ∷ d ∷ []) = eqb (be32 a b c d) (adler32 bytes)
+adler_ok bytes r = false
+
+abbrev pub zlib_body : List ℕ → Option (List ℕ)
+zlib_body t = elim (inflate t) [
+    None ↦ None
+  | Some r ↦ cond (adler_ok r.0 r.1) (Some r.0) None
+  ]
+
+-- What a zlib stream decodes to.
+abbrev pub zlib : List ℕ → Option (List ℕ)
+zlib (cmf ∷ flg ∷ t) = cond (zlib_header cmf flg) (zlib_body t) None
+zlib s = None

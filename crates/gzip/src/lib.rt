@@ -1,14 +1,19 @@
 #![targets("x86_64-linux")]
 
-//! Gzip (RFC 1952): a header, a DEFLATE stream and a trailer of the CRC-32
-//! and length of the data. The DEFLATE stream is decoded by the verified
-//! decoder of Rattle's examples/zlib, and the whole is proved against
+//! Gzip (RFC 1952) and zlib (RFC 1950): each a header, a DEFLATE stream and
+//! a checksum of the data. The DEFLATE stream is decoded by the verified
+//! decoder of Rattle's examples/zlib, and each whole is proved against
 //! `specs/Lib.antt`, which uses that decoder's reference `inflate`.
+//!
+//! We call that decoder's `inflate` crate directly, and not its `codec` or
+//! `zip`: those bring the compressor and an AVX-512 Adler-32, whose `asm fn`s
+//! a proved program that links foreign code (rustls) can't have.
 
-pub use codec::Error;
-use codec::inflate;
+pub use common::Error;
+use inflate::inflate;
 
 ghost { from Rattle.common.types use Error };
+ghost { use Rattle.format.specs.Adler32 as adler };
 ghost { use Rattle.common.specs.Claims as claims };
 
 /// One bit of the CRC register (RFC 1952 §8), reflected, with the
@@ -193,6 +198,73 @@ pub fn gunzip(stream: &[u8], out: &mut [u8]) -> Result<usize, Error>
     let (len, used) = inflate(body, out)?;
     let data = (&*out).split_at(len).0;
     if !trailer_ok(data, body.split_at(used).1) {
+        return Err(Error::Invalid);
+    }
+    Ok(len)
+}
+
+/// Adler-32 (RFC 1950 §2.2 and §9), against examples/zlib's spec of it.
+/// That example's `format` crate has the same function, but keeps it
+/// private; this one and its loop invariant follow it.
+#[total]
+fn adler32(bytes: &[u8]) -> u32
+    ensures { result ≡ adler.adler32 bytes.now }
+{
+    let (mut s1, mut s2) = (1, 0);
+    for &byte in bytes {
+        s1 = (s1 + byte as u32) % 65521;
+        s2 = (s2 + s1) % 65521;
+    }
+    s2 * 65536 + s1
+}
+
+/// CMF and FLG (RFC 1950 §2.2): CM is 8, CINFO at most 7, FCHECK holds,
+/// and FDICT is clear.
+#[total]
+fn zlib_header(cmf: u8, flg: u8) -> bool
+    ensures { result ≡ specs.zlib_header cmf flg }
+{
+    cmf % 16 == 8 && cmf / 16 <= 7 && (cmf as u32 * 256 + flg as u32) % 31 == 0 && flg / 32 % 2 == 0
+}
+
+#[total]
+fn be32(a: u8, b: u8, c: u8, d: u8) -> u32
+    ensures { result ≡ specs.be32 a b c d }
+{
+    16777216 * a as u32 + 65536 * b as u32 + 256 * c as u32 + d as u32
+}
+
+/// ADLER32, big-endian, and nothing after it.
+#[total]
+fn adler_ok(bytes: &[u8], rest: &[u8]) -> bool
+    ensures { result ≡ specs.adler_ok bytes.now rest.now }
+{
+    let Some((&a, r)) = rest.split_first() else { return false; };
+    let Some((&b, r)) = r.split_first() else { return false; };
+    let Some((&c, r)) = r.split_first() else { return false; };
+    let Some((&d, r)) = r.split_first() else { return false; };
+    r.is_empty() && be32(a, b, c, d) == adler32(bytes)
+}
+
+/// The same as `gunzip`, for a zlib stream: what HTTP calls `deflate`.
+#[total]
+pub fn unzlib(stream: &[u8], out: &mut [u8]) -> Result<usize, Error>
+    ensures {
+        elim result [
+          | Ok n ↦ (n ≤ length out.new) × (specs.zlib stream.now ≡ Some (take n out.new))
+          | Err Error.Invalid ↦ specs.zlib stream.now ≡ None
+          | Err Error.TooSmall ↦ (all : List ℕ) → specs.zlib stream.now ≡ Some all → length out.new < length all
+        ]
+    }
+{
+    let Some((&cmf, r)) = stream.split_first() else { return Err(Error::Invalid); };
+    let Some((&flg, body)) = r.split_first() else { return Err(Error::Invalid); };
+    if !zlib_header(cmf, flg) {
+        return Err(Error::Invalid);
+    }
+    let (len, used) = inflate(body, out)?;
+    let data = (&*out).split_at(len).0;
+    if !adler_ok(data, body.split_at(used).1) {
         return Err(Error::Invalid);
     }
     Ok(len)

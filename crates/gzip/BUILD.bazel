@@ -7,7 +7,7 @@ rattle_library(
     deps = [
         "@rattle//examples/zlib/common",
         "@rattle//examples/zlib/format",
-        "@rattle//examples/zlib/variants/faster:codec",
+        "@rattle//examples/zlib/inflate",
         "@rattle//library/std",
     ],
 )

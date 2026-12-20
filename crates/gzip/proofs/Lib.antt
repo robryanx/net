@@ -1,6 +1,8 @@
 from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
+pub mod Adler32
+
 from std.List use append_assoc, append-nil
 from Rattle.core.specs.Lemmas.Auto use auto
 

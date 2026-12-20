@@ -1,10 +1,10 @@
 //! `Content-Encoding` decoders (`--compressed`).
 //!
 //! A decoder wraps the body's reader in one that yields the decoded bytes.
-//! `gzip` (RFC 1952) is this repository's proved `gzip` crate, and `deflate`
-//! (the zlib format, RFC 1950, as RFC 9110 §8.4.1.2 says) is the proved
-//! `zip::decompress` of Rattle's `examples/zlib`. Both decode whole buffers,
-//! so the body is read in full first.
+//! `gzip` (RFC 1952) and `deflate` (the zlib format, RFC 1950, as RFC 9110
+//! §8.4.1.2 says) are both this repository's proved `gzip` crate, over the
+//! verified `inflate` of Rattle's `examples/zlib`. Both decode whole
+//! buffers, so the body is read in full first.
 
 use std::io::{self, Cursor, Read};
 
@@ -54,7 +54,7 @@ fn decode_whole(format: Format, input: &[u8]) -> io::Result<Vec<u8>> {
         let mut out = vec![0u8; size];
         let result = match format {
             Format::Gzip => gzip::gunzip(input, &mut out),
-            Format::Zlib => zip::decompress(input, &mut out),
+            Format::Zlib => gzip::unzlib(input, &mut out),
         };
         match result {
             Ok(n) => {

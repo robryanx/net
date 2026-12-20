@@ -4,7 +4,6 @@ rattle_library(
     name = "encoding",
     deps = [
         "//crates/gzip",
-        "@rattle//examples/zlib/zip",
         "@rattle//library/std",
     ],
 )

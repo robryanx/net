@@ -1,9 +1,20 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.gzip.crate.given use crc32-given, zero_at-given
+from Rattle.format.specs.Adler32 use step
+from Rattle.gzip.crate.given use adler32-given, crc32-given, zero_at-given
 from Rattle.gzip.specs use update, zero_at as zero_spec
-from RattleGenerated.Prelude use length, ◌+◌, ◌≡◌
+from RattleGenerated.Prelude use length, ◌+◌, ◌<◌, ◌≡◌
+from std.List use foldl
+
+-- As examples/zlib's format crate states it for its own adler32.
+abbrev pub adler32 {𝓁} : adler32-given {𝓁, _}
+adler32 = record {
+  loop-byte = λ now.
+      (now.s1 < 65521)
+      × (now.s2 < 65521)
+      × (foldl step (now.s1, now.s2) now.byte-iterator ≡ foldl step (1, 0) now.bytes.now);
+}
 
 abbrev pub crc32 {𝓁} : crc32-given {𝓁, _}
 crc32 = record {

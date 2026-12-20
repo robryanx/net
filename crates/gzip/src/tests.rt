@@ -1,4 +1,4 @@
-use super::{crc32, gunzip, Error};
+use super::{crc32, gunzip, unzlib, Error};
 
 #[test]
 fn crc() {
@@ -36,4 +36,25 @@ fn rejects() {
     let mut reserved = HELLO.to_vec();
     reserved[3] = 0x20;
     assert!(matches!(gunzip(&reserved, &mut out), Err(Error::Invalid)));
+}
+
+// `zlib.compress(b'hello\n')`.
+const ZLIB: &[u8] = b"\x78\x9c\xcb\x48\xcd\xc9\xc9\xe7\x02\x00\x08\x4b\x02\x1f";
+
+#[test]
+fn zlib() {
+    let mut out = [0u8; 16];
+    assert!(matches!(unzlib(ZLIB, &mut out), Ok(6)));
+    assert_eq!(&out[..6], b"hello\n");
+    let mut bad = ZLIB.to_vec();
+    bad[13] ^= 1; // the Adler-32
+    assert!(matches!(unzlib(&bad, &mut out), Err(Error::Invalid)));
+    let mut bad = ZLIB.to_vec();
+    bad[1] ^= 1; // FCHECK
+    assert!(matches!(unzlib(&bad, &mut out), Err(Error::Invalid)));
+    let mut long = ZLIB.to_vec();
+    long.push(0);
+    assert!(matches!(unzlib(&long, &mut out), Err(Error::Invalid)));
+    let mut small = [0u8; 3];
+    assert!(matches!(unzlib(ZLIB, &mut small), Err(Error::TooSmall)));
 }
