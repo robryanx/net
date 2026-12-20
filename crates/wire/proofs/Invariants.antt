@@ -1,10 +1,12 @@
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
-from Rattle.wire.crate.given use is_token-given, is_field_value-given, is_request_target-given, parse_size-given, size_suffix_ok-given
-from Rattle.wire.specs use accepts, line_size, scan, token, token_tail, field_bytes, target, target_tail
+from Rattle.wire.crate.given use
+    put-given, serialize-given, is_token-given, is_field_value-given, is_request_target-given, parse_size-given, size_suffix_ok-given
+from Rattle.wire.specs use
+    valid_fields, lines, request_line, accepts, line_size, scan, token, token_tail, field_bytes, target, target_tail
 from Rattle.wire.types use Start
-from RattleGenerated.Prelude use length, ◌≡◌
+from RattleGenerated.Prelude use [], length, true, ◌≡◌, ◌++◌, ◌∷◌
 
 abbrev pub parse_size {𝓁} : parse_size-given {𝓁, _}
 parse_size = record {
@@ -30,4 +32,20 @@ is_field_value = record {
 abbrev pub is_request_target {𝓁} : is_request_target-given {𝓁, _}
 is_request_target = record {
   loop-b = λ now. target now.target.now ≡ target_tail now.b-iterator;
+}
+
+abbrev pub put {𝓁} : put-given {𝓁, _}
+put = record {
+  loop-b = λ now. now.out.old ++ now.b-iterator ≡ now.args.out.old ++ now.bytes.now;
+}
+
+-- At each field boundary the request line is valid, the consumed fields
+-- are valid, and finishing with the remaining lines gives the whole head.
+abbrev pub serialize {𝓁} : serialize-given {𝓁, _}
+serialize = record {
+  loop-name = λ now.
+      (token now.method.now ≡ true)
+      × (target now.target.now ≡ true)
+      × (valid_fields now.fields.now ≡ valid_fields now.name-iterator)
+      × (now.out ++ lines now.name-iterator ≡ request_line now.method.now now.target.now ++ [ 13, 10 ] ++ lines now.fields.now);
 }

@@ -1,8 +1,9 @@
+from RattleOwnership.References use RefValue
 from Rattle.wire.types use
     Ext, Start, Gap, BeforeName, Name, AfterName, BeforeValue, Token, Quoted, Escape, Invalid
 from RattleGenerated.Prelude use
-    Bool, List, None, Option, Some, [], cond, eqb, false, leb, ltb, not, true, ℕ,
-    ◌&&◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌, ◌||◌, ◌∷◌, ◌≡◌
+    Bool, List, None, Option, Some, [], cond, eqb, false, leb, length, ltb, not, true, ℕ,
+    ◌&&◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌||◌, ◌∷◌, ◌≡◌
 
 -- RFC 5234, Appendix B.1. ABNF literals are case insensitive.
 abbrev pub is_hexdig : ℕ → Bool
@@ -116,3 +117,36 @@ target (b ∷ xs) = eqb b 47 && target_tail xs
 abbrev pub no_break : List ℕ → Bool
 no_break [] = true
 no_break (b ∷ xs) = not (eqb b 13 || eqb b 10) && no_break xs
+
+-- RFC 9112 §§2.1, 3, 5. A field is a pair of borrowed byte slices.
+abbrev pub Field : Type 0
+Field = RefValue (List ℕ) × RefValue (List ℕ)
+
+abbrev pub valid_fields : List Field → Bool
+valid_fields [] = true
+valid_fields (f ∷ fs) = token f.0.now && field_bytes f.1.now && valid_fields fs
+
+abbrev pub version : List ℕ
+version = [ 32, 72, 84, 84, 80, 47, 49, 46, 49 ]  -- SP HTTP/1.1
+
+abbrev pub request_line : List ℕ → List ℕ → List ℕ
+request_line method path = method ++ (32 ∷ (path ++ version))
+
+abbrev pub field_line : Field → List ℕ
+field_line f = f.0.now ++ (58 ∷ 32 ∷ f.1.now)
+
+abbrev pub lines : List Field → List ℕ
+lines [] = [ 13, 10 ]
+lines (f ∷ fs) = field_line f ++ [ 13, 10 ] ++ lines fs
+
+abbrev pub serialize : List ℕ → List ℕ → List Field → Option (List ℕ)
+serialize method path fs =
+    cond (token method && target path && valid_fields fs)
+        (Some (request_line method path ++ [ 13, 10 ] ++ lines fs)) None
+
+-- Exactly n nonempty, CRLF-terminated lines and one empty line. No
+-- embedded CR or LF, no early terminator and no bytes after the head.
+pub data Framed : List ℕ → ℕ → Type 0 where
+  done : Framed [ 13, 10 ] 0
+  line_then : (line rest : List ℕ) (n : ℕ) → 0 < length line → no_break line ≡ true
+      → Framed rest n → Framed (line ++ [ 13, 10 ] ++ rest) (n + 1)

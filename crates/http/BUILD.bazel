@@ -1,6 +1,12 @@
-load("@rattle//bazel:rules.bzl", "rattle_library")
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
 
 rattle_library(
     name = "http",
     deps = ["@rattle//library/std", "//crates/wire"],
+)
+
+rattle_test(
+    name = "http_test",
+    size = "small",
+    crate = ":http",
 )

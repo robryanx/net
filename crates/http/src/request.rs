@@ -25,25 +25,36 @@ impl Request {
     /// The request line and headers, as they go on the wire. A
     /// `Content-Length` is added when there is a body and none was given.
     pub fn head_bytes(&self) -> io::Result<Vec<u8>> {
+        let needs_length = !self.body.is_empty() || matches!(self.method.as_str(), "POST" | "PUT" | "PATCH");
+        let length = if needs_length && !self.headers.contains("Content-Length") && !self.headers.contains("Transfer-Encoding") {
+            Some(self.body.len().to_string())
+        } else {
+            None
+        };
+
+        let mut fields: Vec<(&[u8], &[u8])> = Vec::with_capacity(self.headers.len());
+        for (name, value) in self.headers.iter() {
+            fields.push((name.as_bytes(), value.as_bytes()));
+        }
+        if let Some(value) = &length {
+            fields.push((b"Content-Length", value.as_bytes()));
+        }
+
+        if let Some(head) = wire::request_head(self.method.as_bytes(), self.target.as_bytes(), &fields) {
+            return Ok(head);
+        }
+
+        // Recover the specific diagnostic only on the error path.
         if !is_token(&self.method) {
             return Err(invalid(format!("bad method {:?}", self.method)));
         }
         if !wire::is_request_target(self.target.as_bytes()) {
             return Err(invalid(format!("bad request target {:?}", self.target)));
         }
-
-        let mut out = Vec::with_capacity(256);
-        out.extend_from_slice(format!("{} {} HTTP/1.1\r\n", self.method, self.target).as_bytes());
         for (name, value) in self.headers.iter() {
             check_field(name, value)?;
-            out.extend_from_slice(format!("{name}: {value}\r\n").as_bytes());
         }
-        let needs_length = !self.body.is_empty() || matches!(self.method.as_str(), "POST" | "PUT" | "PATCH");
-        if needs_length && !self.headers.contains("Content-Length") && !self.headers.contains("Transfer-Encoding") {
-            out.extend_from_slice(format!("Content-Length: {}\r\n", self.body.len()).as_bytes());
-        }
-        out.extend_from_slice(b"\r\n");
-        Ok(out)
+        Err(invalid("invalid request head".to_string()))
     }
 
     pub fn write_to(&self, out: &mut dyn Write) -> io::Result<()> {
@@ -69,10 +80,28 @@ mod tests {
     }
 
     #[test]
+    fn preserves_order_and_length_policy() {
+        let mut r = Request::new("POST", "/");
+        r.headers.append("X", "one");
+        r.headers.append("X", "two");
+        assert_eq!(r.head_bytes().unwrap(),
+            b"POST / HTTP/1.1\r\nX: one\r\nX: two\r\nContent-Length: 0\r\n\r\n".to_vec());
+        r.headers.append("content-length", "0");
+        assert_eq!(r.head_bytes().unwrap(),
+            b"POST / HTTP/1.1\r\nX: one\r\nX: two\r\ncontent-length: 0\r\n\r\n".to_vec());
+        r.headers = Headers::new();
+        r.headers.append("Transfer-Encoding", "chunked");
+        assert_eq!(r.head_bytes().unwrap(),
+            b"POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n".to_vec());
+    }
+
+    #[test]
     fn refuses_injection() {
         let mut r = Request::new("GET", "/");
         r.headers.append("X", "a\r\nEvil: 1");
-        assert!(r.head_bytes().is_err());
+        let mut out = Vec::new();
+        assert!(r.write_to(&mut out).is_err());
+        assert!(out.is_empty());
         assert!(Request::new("GET", "/a b").head_bytes().is_err());
     }
 }

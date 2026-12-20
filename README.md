@@ -11,7 +11,7 @@ swapped out without touching the others.
 
 | Crate | What it does | Swap point |
 |---|---|---|
-| `crates/wire` | Pure HTTP byte parsers with checked contracts. | |
+| `crates/wire` | Pure HTTP parsing and serialization with checked contracts. | |
 | `crates/url` | Parses URLs and resolves redirect `Location`s. Pure. | |
 | `crates/http` | HTTP/1.1 over any `Read`/`Write`: request serialization, response heads, body framing (Content-Length, chunked, until close). Pure. | |
 | `crates/transport` | Resolving, dialing TCP, and the TLS seam. | `Resolver`, `Dialer`, `TlsBackend`, `Connector` |
@@ -50,14 +50,14 @@ Two levels:
   free of undefined behaviour. The Rust-dialect crates get this with no
   contracts written. (TLS through FFI will later make that verdict rest on
   named axioms.)
-- **Correctness, for the parsers.** The `wire` contracts tie the parser to
+- **Correctness, for wire formats.** The `wire` contracts tie the code to
   [a grammar in AnTT](crates/wire/specs/Lib.antt). Comparing that grammar
   with the RFC remains a human review step.
 
 | # | Piece | Spec | Status |
 |---|---|---|---|
 | 1 | Chunk-size line (hex, extensions) | RFC 9112 §7.1, RFC 9110 §5.6, RFC 5234 `HEXDIG` | soundness, completeness and round trip |
-| 2 | Header field validation and request-head serialization: no header or request splitting | RFC 9110 §5 `token`, `field-value` | planned |
+| 2 | Header validation and request-head serialization | RFC 9110 §5, RFC 9112 §§2–5 | exact bytes and line framing proved |
 | 3 | Chunked body decoding, as an incremental (sans-IO) decoder that never reads past the terminator | RFC 9112 §7.1 | planned |
 | 4 | Message body length: Content-Length versus Transfer-Encoding | RFC 9112 §6.3 | planned |
 | 5 | Status line and header-field parsing | RFC 9112 §4, §5 | planned |
@@ -81,6 +81,21 @@ chunk data and processing trailers remain outside its scope.
 Run `bazel build //crates/wire:wire` for the proof and
 `bazel test //crates/wire:wire_test` for the parser examples.
 `bazel run //crates/wire:wire.dev` gives incremental proof feedback.
+
+### Request-head proof
+
+[`wire::request_head`](crates/wire/src/lib.rt) checks the method and field
+names as HTTP tokens. The target must start with `/` and contain no spaces,
+control bytes or DEL. Values may include spaces, tabs and non-ASCII bytes.
+A bad component rejects the entire head before the client writes any bytes.
+
+[The proof](crates/wire/proofs/Head.antt) establishes that the output
+preserves the supplied fields in order, including duplicates, with exactly
+one request line, one line per field and one final empty line. No input
+can insert a CR or LF into a line. The HTTP layer selects the fields,
+including any automatic `Content-Length`, before calling the serializer.
+The proof covers line boundaries. Body length policy and URL syntax
+are separate roadmap items.
 
 ## Building
 

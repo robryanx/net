@@ -201,5 +201,48 @@ pub fn is_request_target(target: &[u8]) -> bool
     true
 }
 
+#[total]
+fn put(out: &mut Vec<u8>, bytes: &[u8])
+    ensures { out.new ≡ out.old ++ bytes.now }
+{
+    for &b in bytes {
+        out.push(b);
+    }
+}
+
+#[total]
+fn serialize(method: &[u8], target: &[u8], fields: &[(&[u8], &[u8])]) -> Option<Vec<u8>>
+    ensures { result ≡ specs.serialize method.now target.now fields.now }
+{
+    if !is_token(method) || !is_request_target(target) {
+        return None;
+    }
+    let mut out = Vec::new();
+    put(&mut out, method);
+    out.push(b' ');
+    put(&mut out, target);
+    put(&mut out, b" HTTP/1.1\r\n");
+    for &(name, value) in fields {
+        if !is_token(name) || !is_field_value(value) {
+            return None;
+        }
+        put(&mut out, name);
+        put(&mut out, b": ");
+        put(&mut out, value);
+        put(&mut out, b"\r\n");
+    }
+    put(&mut out, b"\r\n");
+    Some(out)
+}
+
+/// Validate and serialize the entire head before any bytes can be written.
+#[total]
+pub fn request_head(method: &[u8], target: &[u8], fields: &[(&[u8], &[u8])]) -> Option<Vec<u8>>
+    ensures exact { result ≡ specs.serialize method.now target.now fields.now }
+    ensures framing { (bs : List ℕ) → result ≡ Some bs → specs.Framed bs (length fields.now + 1) }
+{
+    serialize(method, target, fields)
+}
+
 #[cfg(test)]
 mod tests;

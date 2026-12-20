@@ -1,5 +1,9 @@
-from RattleGenerated.Prelude use List, [], refl, true, ℕ, ◌∷◌, ◌≡◌
-from Rattle.wire.specs use field_bytes, no_break, target, target_tail, token, token_tail
+from RattleGenerated.Prelude use List, Some, [], length, refl, true, ℕ, ◌++◌, ◌+◌, ◌∷◌, ◌≡◌
+from Rattle.wire.specs use
+    Field, Framed, done, line_then, lines, serialize, valid_fields, field_line, request_line, version,
+    field_bytes, no_break, target, target_tail, token, token_tail
+from native.List use lengths
+from std.Path use subst
 
 token_tail_safe : (xs : List ℕ) → token_tail xs ≡ true → no_break xs ≡ true
 token_tail_safe [] _ = refl
@@ -20,3 +24,32 @@ target_tail_safe (b ∷ xs) h = grind_qf (target_tail_safe xs)
 pub target_safe : (xs : List ℕ) → target xs ≡ true → no_break xs ≡ true
 target_safe [] _ = refl
 target_safe (b ∷ xs) h = grind_qf (target_tail_safe xs)
+
+join_safe : (xs ys : List ℕ) → no_break xs ≡ true → no_break ys ≡ true → no_break (xs ++ ys) ≡ true
+join_safe [] ys _ h = h
+join_safe (x ∷ xs) ys h k = grind_qf (join_safe xs ys)
+
+field_safe : (f : Field) → token f.0.now ≡ true → field_bytes f.1.now ≡ true → no_break (field_line f) ≡ true
+field_safe f name value =
+    join_safe f.0.now (58 ∷ 32 ∷ f.1.now) (token_safe f.0.now name) (value_safe f.1.now value)
+
+fields_framed : (fs : List Field) → valid_fields fs ≡ true → Framed (lines fs) (length fs)
+fields_framed [] _ = done
+fields_framed (f ∷ fs) h =
+    subst (Framed (lines (f ∷ fs))) omega
+        (line_then (field_line f) (lines fs) (length fs) (grind lengths)
+            (field_safe f grind_qf grind_qf) (fields_framed fs grind_qf))
+
+request_safe : (method path : List ℕ) → token method ≡ true → target path ≡ true
+    → no_break (request_line method path) ≡ true
+request_safe method path m t =
+    join_safe method (32 ∷ (path ++ version)) (token_safe method m)
+        (join_safe path version (target_safe path t) refl)
+
+pub framed : (method path : List ℕ) (fs : List Field) (bs : List ℕ)
+    → serialize method path fs ≡ Some bs → Framed bs (length fs + 1)
+framed method path fs bs ok =
+    let eq : request_line method path ++ [ 13, 10 ] ++ lines fs ≡ bs = grind_qf in
+    subst (λ xs. Framed xs (length fs + 1)) eq
+        (line_then (request_line method path) (lines fs) (length fs) (grind lengths)
+            (request_safe method path grind_qf grind_qf) (fields_framed fs grind_qf))

@@ -59,3 +59,22 @@ fn request_components() {
     assert!(!super::is_field_value(b"x\r"));
     assert!(!super::is_field_value(b"x\n"));
 }
+
+#[test]
+fn request_head_bytes() {
+    use super::request_head;
+    assert_eq!(request_head(b"GET", b"/", &[]), Some(b"GET / HTTP/1.1\r\n\r\n".to_vec()));
+    let fields: &[(&[u8], &[u8])] = &[(b"X", b""), (b"X", b" \tx\xff")];
+    assert_eq!(request_head(b"GET", b"/a?b", fields),
+        Some(b"GET /a?b HTTP/1.1\r\nX: \r\nX:  \tx\xff\r\n\r\n".to_vec()));
+}
+
+#[test]
+fn rejects_split_lines() {
+    use super::request_head;
+    assert!(request_head(b"GET\r", b"/", &[]).is_none());
+    assert!(request_head(b"GET", b"/\r\n", &[]).is_none());
+    assert!(request_head(b"GET", b"/", &[(b"X\nY", b"")]).is_none());
+    assert!(request_head(b"GET", b"/", &[(b"X", b"ok"), (b"Y", b"a\r\nB: b")]).is_none());
+    assert!(request_head(b"GET", b"/", &[(b"X", b"\r\n\r\n")]).is_none());
+}
