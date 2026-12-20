@@ -230,6 +230,17 @@ is RFC 3986 §3.2 as net narrows it:
 and lowercases the host. The scheme must be `http` or `https`, and the
 authority ends at the first `/` or `?`, as RFC 3986 Appendix B says.
 
+### Whole-body proof
+
+[`wire::body::step`](crates/wire/src/body.rt) reads a body in any framing
+that `body_length` decides: a length, chunked (by the decoder above) or
+until close. [Its spec](crates/wire/specs/Body.antt) has a reference
+reader, `run`, that takes the whole input at once, and the **resumes**
+clause says that every step agrees with it, so the bytes handed out are the
+body whatever sizes the network's reads come in, and nothing past the body
+is consumed. `http`'s `BodyReader` is now only plumbing around it, for all
+three framings.
+
 ## Building
 
 ### Verified Docker build
