@@ -61,7 +61,7 @@ Two levels:
 | 3 | Chunked body decoding, as an incremental (sans-IO) decoder that never reads past the terminator | RFC 9112 §7.1 | proved: exact steps, any buffering, never past the terminator; used by `http` |
 | 4 | Message body length: Content-Length versus Transfer-Encoding | RFC 9112 §6.3, RFC 9110 §§5.3, 5.6.1, 8.6 | proved: exact rules, Transfer-Encoding overrides Content-Length; used by `http` |
 | 5 | Status line and header-field parsing | RFC 9112 §§2.2, 4, 5, RFC 9110 §5.1 | proved: exact parsing and case-insensitive names; used by `http` |
-| 6 | `remove_dot_segments` and relative URL resolution | RFC 3986 §5.2.4 | proved: step for step as the RFC's loop; used by `url` (merging is tested against §5.4, not proved) |
+| 6 | `remove_dot_segments` and relative URL resolution | RFC 3986 §5.2, Appendix B | proved: dot segments step for step as the RFC's loop; resolution as §5.2.2–5.3; used by `url` |
 | 7 | IO claim: what `net` writes out is exactly the decoded body | Rattle's `io` clauses | stretch |
 
 ### Chunk-size proof
@@ -196,10 +196,24 @@ input's length. [`shrink`](crates/wire/proofs/Dots.antt) proves that every
 pass shortens the input, so the bound never cuts the loop short, and
 `enough` proves that any larger bound gives the same answer.
 
-`url`'s `join` (RFC 3986 §§5.2.2–5.2.3: which parts come from the
-reference and how a relative path merges with the base's) stays in the Rust
-dialect, unproved. It is tested against all of the RFC's §5.4 examples that
-apply to HTTP.
+### Reference-resolution proof
+
+[`wire::reference::resolve`](crates/wire/src/reference.rt) resolves a
+reference such as a `Location` header against the current URL, given as
+its scheme, authority, path and query. [Its spec](crates/wire/specs/Reference.antt)
+follows RFC 3986 section by section: Appendix B's expression to split the
+reference into scheme, authority, path, query and fragment; §5.2.2's strict
+transform; §5.2.3's merge; `remove_dot_segments` from the proof above; and
+§5.3's recomposition, without the fragment. `url`'s `join` trims the
+reference, calls it, and parses the result like any URL.
+
+It is also tested against all of the RFC's §5.4 examples that apply to
+HTTP. Being strict, `http:g` is a reference with a scheme and no host, so
+it is an error rather than the path `g`.
+
+Not covered: `Url::parse` itself (scheme, host, port, IPv6 literals and
+the refusal of `user@host`), which decides where net connects. It is the
+next thing to prove.
 
 ## Building
 
