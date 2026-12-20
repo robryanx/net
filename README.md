@@ -62,7 +62,7 @@ Two levels:
 | 4 | Message body length: Content-Length versus Transfer-Encoding | RFC 9112 §6.3, RFC 9110 §§5.3, 5.6.1, 8.6 | proved: exact rules, Transfer-Encoding overrides Content-Length; used by `http` |
 | 5 | Status line and header-field parsing | RFC 9112 §§2.2, 4, 5, RFC 9110 §5.1 | proved: exact parsing and case-insensitive names; used by `http` |
 | 6 | `remove_dot_segments` and relative URL resolution | RFC 3986 §5.2, Appendix B | proved: dot segments step for step as the RFC's loop; resolution as §5.2.2–5.3; host and port (§3.2); used by `url` |
-| 7 | IO claim: what `net` writes out is exactly the decoded body | Rattle's `io` clauses | stretch |
+| 7 | IO claim: what `net` writes out is exactly the decoded body | Rattle's `io` clauses | in parts: body reader proved for every framing; stdout by std's proved `io::write_all`; the copy loop between them and the socket are unproved |
 
 ### Chunk-size proof
 
@@ -240,6 +240,25 @@ clause says that every step agrees with it, so the bytes handed out are the
 body whatever sizes the network's reads come in, and nothing past the body
 is consumed. `http`'s `BodyReader` is now only plumbing around it, for all
 three framings.
+
+### From the network to standard output
+
+What `net` prints is decided by two proved pieces and joined by a little
+unproved code:
+
+1. `wire::body` decides which bytes are body, whatever sizes the reads come
+   in (above).
+2. Standard output goes through `std::io::write_all(1, ..)`, whose contract
+   in Rattle's std says it writes exactly the bytes it is given, in order,
+   with no other call, or gives up with an error.
+3. Unproved: `cli`'s `copy_body`, a ten-line loop from one to the other;
+   `BodyReader`'s plumbing; and the socket, since Rattle's `TcpStream`
+   doesn't expose its descriptor for an `io` clause about what was read.
+   `-o FILE` writes through `std::fs::File` instead.
+
+Run against a server that sends a chunked body one byte per packet, with a
+conflicting `Content-Length` and a second response straight after it, `net`
+prints exactly the chunked body.
 
 ## Building
 
