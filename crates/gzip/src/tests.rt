@@ -1,0 +1,39 @@
+use super::{crc32, gunzip, Error};
+
+#[test]
+fn crc() {
+    assert_eq!(crc32(b""), 0);
+    assert_eq!(crc32(b"123456789"), 0xCBF4_3926);
+    assert_eq!(crc32(b"The quick brown fox jumps over the lazy dog"), 0x414F_A339);
+}
+
+// `printf 'hello\n' | gzip -n` and the same with a file name and comment.
+const HELLO: &[u8] = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03\xcb\x48\xcd\xc9\xc9\xe7\x02\x00\x20\x30\x3a\x36\x06\x00\x00\x00";
+
+#[test]
+fn decodes() {
+    let mut out = [0u8; 16];
+    assert!(matches!(gunzip(HELLO, &mut out), Ok(6)));
+    assert_eq!(&out[..6], b"hello\n");
+}
+
+#[test]
+fn too_small() {
+    let mut out = [0u8; 3];
+    assert!(matches!(gunzip(HELLO, &mut out), Err(Error::TooSmall)));
+}
+
+#[test]
+fn rejects() {
+    let mut out = [0u8; 16];
+    let mut bad = HELLO.to_vec();
+    bad[18] ^= 1; // the CRC
+    assert!(matches!(gunzip(&bad, &mut out), Err(Error::Invalid)));
+    let mut trailing = HELLO.to_vec();
+    trailing.push(0);
+    assert!(matches!(gunzip(&trailing, &mut out), Err(Error::Invalid)));
+    assert!(gunzip(&HELLO[..10], &mut out).is_err());
+    let mut reserved = HELLO.to_vec();
+    reserved[3] = 0x20;
+    assert!(matches!(gunzip(&reserved, &mut out), Err(Error::Invalid)));
+}

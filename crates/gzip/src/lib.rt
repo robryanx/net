@@ -1,0 +1,202 @@
+#![targets("x86_64-linux")]
+
+//! Gzip (RFC 1952): a header, a DEFLATE stream and a trailer of the CRC-32
+//! and length of the data. The DEFLATE stream is decoded by the verified
+//! decoder of Rattle's examples/zlib, and the whole is proved against
+//! `specs/Lib.antt`, which uses that decoder's reference `inflate`.
+
+pub use codec::Error;
+use codec::inflate;
+
+ghost { from Rattle.common.types use Error };
+ghost { use Rattle.common.specs.Claims as claims };
+
+/// One bit of the CRC register (RFC 1952 §8), reflected, with the
+/// polynomial 0xEDB88320.
+#[total]
+fn shift(c: u32) -> u32
+    ensures { result ≡ specs.shift c }
+{
+    if c % 2 == 1 { (c / 2) ^ 0xEDB8_8320 } else { c / 2 }
+}
+
+#[total]
+fn crc_byte(c: u32, b: u8) -> u32
+    ensures { result ≡ specs.crc_byte c b }
+{
+    let c = c ^ (b as u32);
+    shift(shift(shift(shift(shift(shift(shift(shift(c))))))))
+}
+
+/// The CRC-32 of RFC 1952 §8 (also ISO 3309 and ITU-T V.42).
+#[total]
+pub fn crc32(bytes: &[u8]) -> u32
+    ensures { result ≡ specs.crc32 bytes.now }
+{
+    let mut c: u32 = 0xFFFF_FFFF;
+    for &b in bytes {
+        c = crc_byte(c, b);
+    }
+    c ^ 0xFFFF_FFFF
+}
+
+#[total]
+fn has(flags: u8, bit: u8) -> bool
+    requires { 0 < bit }
+    ensures { result ≡ specs.has flags bit }
+{
+    (flags / bit) % 2 == 1
+}
+
+// The index of the first zero byte, or the length.
+#[total]
+fn zero_at(xs: &[u8]) -> usize
+    ensures { result ≡ specs.zero_at 0 xs.now }
+    ensures bound { result ≤ length xs.now }
+{
+    let mut i: usize = 0;
+    let mut rest = xs;
+    'scan: while let Some((&b, tail)) = rest.split_first() {
+        if b == 0 {
+            return i;
+        }
+        i += 1;
+        rest = tail;
+    }
+    i
+}
+
+// Each optional part of the header, given what follows the fixed part,
+// returns how many bytes are left after the header.
+#[total]
+fn fhcrc(flags: u8, r: &[u8]) -> Option<usize>
+    ensures { result ≡ specs.fhcrc flags r.now }
+    ensures bound { (k : ℕ) → result ≡ Some k → k ≤ length r.now }
+{
+    if has(flags, 2) {
+        if r.len() < 2 {
+            return None;
+        }
+        return Some(r.len() - 2);
+    }
+    Some(r.len())
+}
+
+#[total]
+fn fcomment(flags: u8, r: &[u8]) -> Option<usize>
+    ensures { result ≡ specs.fcomment flags r.now }
+    ensures bound { (k : ℕ) → result ≡ Some k → k ≤ length r.now }
+{
+    if has(flags, 16) {
+        let z = zero_at(r);
+        if z == r.len() {
+            return None;
+        }
+        return fhcrc(flags, r.split_at(z + 1).1);
+    }
+    fhcrc(flags, r)
+}
+
+#[total]
+fn fname(flags: u8, r: &[u8]) -> Option<usize>
+    ensures { result ≡ specs.fname flags r.now }
+    ensures bound { (k : ℕ) → result ≡ Some k → k ≤ length r.now }
+{
+    if has(flags, 8) {
+        let z = zero_at(r);
+        if z == r.len() {
+            return None;
+        }
+        return fcomment(flags, r.split_at(z + 1).1);
+    }
+    fcomment(flags, r)
+}
+
+#[total]
+fn fextra(flags: u8, r: &[u8]) -> Option<usize>
+    ensures { result ≡ specs.fextra flags r.now }
+    ensures bound { (k : ℕ) → result ≡ Some k → k ≤ length r.now }
+{
+    if !has(flags, 4) {
+        return fname(flags, r);
+    }
+    let Some((&x0, r)) = r.split_first() else { return None; };
+    let Some((&x1, r)) = r.split_first() else { return None; };
+    let n = x0 as usize + 256 * x1 as usize;
+    if r.len() < n {
+        return None;
+    }
+    fname(flags, r.split_at(n).1)
+}
+
+/// How many bytes are left after the header, if it is valid.
+#[total]
+fn header(s: &[u8]) -> Option<usize>
+    ensures { result ≡ specs.header s.now }
+    ensures bound { (k : ℕ) → result ≡ Some k → k ≤ length s.now }
+{
+    let Some((&id1, r)) = s.split_first() else { return None; };
+    let Some((&id2, r)) = r.split_first() else { return None; };
+    let Some((&cm, r)) = r.split_first() else { return None; };
+    let Some((&flags, r)) = r.split_first() else { return None; };
+    let Some((_, r)) = r.split_first() else { return None; };
+    let Some((_, r)) = r.split_first() else { return None; };
+    let Some((_, r)) = r.split_first() else { return None; };
+    let Some((_, r)) = r.split_first() else { return None; };
+    let Some((_, r)) = r.split_first() else { return None; };
+    let Some((_, r)) = r.split_first() else { return None; };
+    if !(id1 == 0x1f && id2 == 0x8b && cm == 8 && flags < 32) {
+        return None;
+    }
+    fextra(flags, r)
+}
+
+#[total]
+fn le32(a: u8, b: u8, c: u8, d: u8) -> u32
+    ensures { result ≡ specs.le32 a b c d }
+{
+    a as u32 + 256 * b as u32 + 65536 * c as u32 + 16777216 * d as u32
+}
+
+/// CRC32 and ISIZE, both little-endian, and nothing after them.
+#[total]
+fn trailer_ok(bytes: &[u8], rest: &[u8]) -> bool
+    ensures { result ≡ specs.trailer_ok bytes.now rest.now }
+{
+    let Some((&a, r)) = rest.split_first() else { return false; };
+    let Some((&b, r)) = r.split_first() else { return false; };
+    let Some((&c, r)) = r.split_first() else { return false; };
+    let Some((&d, r)) = r.split_first() else { return false; };
+    let Some((&e, r)) = r.split_first() else { return false; };
+    let Some((&f, r)) = r.split_first() else { return false; };
+    let Some((&g, r)) = r.split_first() else { return false; };
+    let Some((&h, r)) = r.split_first() else { return false; };
+    r.is_empty() && le32(a, b, c, d) == crc32(bytes) && le32(e, f, g, h) == (bytes.len() % 4294967296) as u32
+}
+
+/// Writes the data at the start of `out`, and gives its length. As with
+/// examples/zlib's `decompress`, `TooSmall` means `out` can't hold it (or,
+/// possibly, that the stream is malformed), and `Invalid` that it is
+/// malformed. One gzip member, with nothing after it.
+#[total]
+pub fn gunzip(stream: &[u8], out: &mut [u8]) -> Result<usize, Error>
+    ensures {
+        elim result [
+          | Ok n ↦ (n ≤ length out.new) × (specs.decode stream.now ≡ Some (take n out.new))
+          | Err Error.Invalid ↦ specs.decode stream.now ≡ None
+          | Err Error.TooSmall ↦ (all : List ℕ) → specs.decode stream.now ≡ Some all → length out.new < length all
+        ]
+    }
+{
+    let Some(left) = header(stream) else { return Err(Error::Invalid); };
+    let body = stream.split_at(stream.len() - left).1;
+    let (len, used) = inflate(body, out)?;
+    let data = (&*out).split_at(len).0;
+    if !trailer_ok(data, body.split_at(used).1) {
+        return Err(Error::Invalid);
+    }
+    Ok(len)
+}
+
+#[cfg(test)]
+mod tests;

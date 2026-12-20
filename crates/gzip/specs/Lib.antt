@@ -1,0 +1,83 @@
+from Prim.Native.Nat use bit_xor
+from Rattle.format.specs.Deflate use inflate
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, length, ltb, leb, true, ℕ,
+    ◌%◌, ◌&&◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌∷◌, ◌≡◌
+
+-- RFC 1952 §8: the CRC register, reflected, polynomial 0xEDB88320, one bit
+-- at a time and eight bits a byte; it starts all ones and ends inverted.
+abbrev pub shift : ℕ → ℕ
+shift c = cond (eqb (c % 2) 1) (bit_xor (c / 2) 3988292384) (c / 2)
+
+abbrev pub crc_byte : ℕ → ℕ → ℕ
+crc_byte c b = shift (shift (shift (shift (shift (shift (shift (shift (bit_xor c b))))))))
+
+abbrev pub update : ℕ → List ℕ → ℕ
+update c [] = c
+update c (b ∷ xs) = update (crc_byte c b) xs
+
+abbrev pub crc32 : List ℕ → ℕ
+crc32 bytes = bit_xor (update 4294967295 bytes) 4294967295
+
+-- §2.3.1. A member starts ID1 = 31, ID2 = 139, CM = 8 (deflate), FLG,
+-- MTIME (4 bytes), XFL and OS. FLG's reserved bits 5 to 7 must be zero.
+-- Then, by FLG: FEXTRA (4), two bytes of length XLEN and that many bytes;
+-- FNAME (8) and FCOMMENT (16), each ending at a zero byte; FHCRC (2), two
+-- bytes, which net doesn't check. FTEXT (1) is only a hint.
+abbrev pub has : ℕ → ℕ → Bool
+has flags bit = eqb ((flags / bit) % 2) 1
+
+abbrev pub zero_at : ℕ → List ℕ → ℕ
+zero_at i [] = i
+zero_at i (b ∷ xs) = cond (eqb b 0) i (zero_at (i + 1) xs)
+
+-- Each returns how many bytes are left after the header.
+abbrev pub fhcrc : ℕ → List ℕ → Option ℕ
+fhcrc flags r = cond (has flags 2) (cond (ltb (length r) 2) None (Some (length r - 2))) (Some (length r))
+
+abbrev pub fcomment : ℕ → List ℕ → Option ℕ
+fcomment flags r =
+    cond (has flags 16)
+        (cond (eqb (zero_at 0 r) (length r)) None (fhcrc flags (drop (zero_at 0 r + 1) r)))
+        (fhcrc flags r)
+
+abbrev pub fname : ℕ → List ℕ → Option ℕ
+fname flags r =
+    cond (has flags 8)
+        (cond (eqb (zero_at 0 r) (length r)) None (fcomment flags (drop (zero_at 0 r + 1) r)))
+        (fcomment flags r)
+
+abbrev pub extra : ℕ → List ℕ → Option ℕ
+extra flags (x0 ∷ x1 ∷ r) =
+    cond (ltb (length r) (x0 + 256 * x1)) None (fname flags (drop (x0 + 256 * x1) r))
+extra flags r = None
+
+abbrev pub fextra : ℕ → List ℕ → Option ℕ
+fextra flags r = cond (has flags 4) (extra flags r) (fname flags r)
+
+abbrev pub header : List ℕ → Option ℕ
+header (id1 ∷ id2 ∷ cm ∷ flags ∷ m0 ∷ m1 ∷ m2 ∷ m3 ∷ xfl ∷ os ∷ r) =
+    cond (eqb id1 31 && eqb id2 139 && eqb cm 8 && ltb flags 32) (fextra flags r) None
+header s = None
+
+-- §2.3.1, after the compressed blocks: CRC32 of the bytes, then ISIZE, its
+-- length modulo 2^32, each 4 bytes little-endian. net reads one member
+-- and nothing after it.
+abbrev pub le32 : ℕ → ℕ → ℕ → ℕ → ℕ
+le32 a b c d = a + 256 * b + 65536 * c + 16777216 * d
+
+abbrev pub trailer_ok : List ℕ → List ℕ → Bool
+trailer_ok bytes (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ []) =
+    eqb (le32 a b c d) (crc32 bytes) && eqb (le32 e f g h) (length bytes % 4294967296)
+trailer_ok bytes r = false
+
+abbrev pub body : List ℕ → Option (List ℕ)
+body t = elim (inflate t) [
+    None ↦ None
+  | Some r ↦ cond (trailer_ok r.0 r.1) (Some r.0) None
+  ]
+
+-- What a gzip member decodes to: the header, then a DEFLATE stream as
+-- examples/zlib's reference decoder reads it, then the trailer.
+abbrev pub decode : List ℕ → Option (List ℕ)
+decode s = elim (header s) [ None ↦ None | Some k ↦ body (drop (length s - k) s) ]
