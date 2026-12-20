@@ -60,7 +60,7 @@ Two levels:
 | 2 | Header validation and request-head serialization | RFC 9110 §5, RFC 9112 §§2–5 | exact bytes and line framing proved |
 | 3 | Chunked body decoding, as an incremental (sans-IO) decoder that never reads past the terminator | RFC 9112 §7.1 | proved: exact steps, any buffering, never past the terminator; used by `http` |
 | 4 | Message body length: Content-Length versus Transfer-Encoding | RFC 9112 §6.3, RFC 9110 §§5.3, 5.6.1, 8.6 | proved: exact rules, Transfer-Encoding overrides Content-Length; used by `http` |
-| 5 | Status line and header-field parsing | RFC 9112 §4, §5 | planned |
+| 5 | Status line and header-field parsing | RFC 9112 §§2.2, 4, 5, RFC 9110 §5.1 | proved: exact parsing and case-insensitive names; used by `http` |
 | 6 | `remove_dot_segments` and relative URL resolution | RFC 3986 §5.2 | planned |
 | 7 | IO claim: what `net` writes out is exactly the decoded body | Rattle's `io` clauses | stretch |
 
@@ -155,8 +155,32 @@ transfer codings are names without parameters, compared without case;
 until close; `chunked` after other codings is unsupported, since net doesn't
 decode transfer codings; an empty coding list is an error.
 
-Not covered yet: matching the header names (`http`'s `Headers::get_all`,
-case-insensitive, in the Rust dialect), which is part of piece 5.
+Matching the header names is proved too, by piece 5's `same_name`.
+
+### Response-head proof
+
+[`wire::response`](crates/wire/src/response.rt) parses a response head one
+line at a time, against [its spec](crates/wire/specs/Response.antt):
+
+- **`status_line`**: `HTTP/1.` DIGIT SP, three digits from 100 to 999, then
+  nothing or SP and a reason of visible bytes, SP, HTAB and obs-text. It
+  returns the minor version and the code.
+- **`field_line`**: a token name directly followed by a colon, then a value
+  whose every byte is SP, HTAB, VCHAR or obs-text. It returns where the name
+  ends and where the value starts and ends, without its surrounding
+  whitespace.
+- **`same_name`**: names compare without ASCII case. `Headers` uses it for
+  every lookup, so `transfer-encoding` and `TRANSFER-ENCODING` reach
+  `body_length` like `Transfer-Encoding` does.
+
+Things the spec refuses that a looser parser lets through: whitespace
+between a name and its colon (`Transfer-Encoding : chunked`), a line that
+starts with whitespace (obsolete folding), and a bare CR or other control
+byte in a value. Each of those has been a way to make two parsers disagree
+about a message's headers.
+
+Not covered: splitting the head into lines (`http`'s `read_line`, which
+takes LF or CRLF, as RFC 9112 §2.2 allows) and the size limits on the head.
 
 ## Building
 
