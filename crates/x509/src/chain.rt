@@ -1,0 +1,189 @@
+//! Whether to trust a server's chain: RFC 5280 §6, narrowed as webpki
+//! narrows it. The leaf must be in date, name the host, and be for a TLS
+//! server; then a path must lead from it, through at most six of the
+//! certificates the server sent, to a trust anchor.
+//!
+//! The search is greedy: at each step it takes the first certificate that
+//! could have issued the one below it, and doesn't come back to try
+//! another. Trust anchors are tried first at every step. That can refuse a
+//! chain that a search with backtracking would accept, never the reverse.
+//!
+//! Signatures aren't checked here. The caller passes `facts`: the pairs
+//! (certificate, issuer) whose signature it has checked, with the issuer's
+//! key and the scheme that `signature::scheme` picks. Every link of a path
+//! has to be one of them, so what the theorem says about signatures is
+//! exactly as good as the code that made `facts`.
+
+use crate::cert::{parse, spki};
+use crate::der::{before, expect, next, same};
+use crate::names::matches;
+
+ghost { use Rattle.x509.specs.Chain as chain };
+
+/// What `check` decided.
+#[derive(Drop)]
+pub enum Verdict {
+    /// A path leads to a trust anchor.
+    Trusted,
+    /// No certificate, or the leaf is outside the grammar `cert` reads.
+    Unreadable,
+    /// The leaf isn't valid at this time.
+    OutOfDate,
+    /// The leaf doesn't name the host.
+    WrongName,
+    /// The leaf is a CA, or its extKeyUsage leaves out TLS servers.
+    NotServer,
+    /// No path to a trust anchor.
+    Untrusted,
+}
+
+/// A trust anchor's subject, and its key's algorithm and bytes. Anchors
+/// are taken as a name and a key, as webpki takes them: any version, and
+/// their extensions and validity aren't read.
+pub fn anchor(input: &[u8]) -> Option<(&[u8], &[u8], &[u8])>
+    ensures {
+        elim result [
+          | None ↦ chain.anchor input.now ≡ None
+          | Some r ↦ chain.anchor input.now ≡ Some (r.0.now, r.1.now, r.2.now)
+        ]
+    }
+{
+    let Some((body, _rest)) = expect(input, 0x30) else { return None; };
+    let Some((tbs, _r)) = expect(body, 0x30) else { return None; };
+    let mut r = tbs;
+    if let Some((tag, _version, after)) = next(tbs) {
+        if tag == 0xa0 {
+            r = after;
+        }
+    }
+    let Some((_serial, r1)) = expect(r, 0x02) else { return None; };
+    let Some((_alg, r2)) = expect(r1, 0x30) else { return None; };
+    let Some((_issuer, r3)) = expect(r2, 0x30) else { return None; };
+    let Some((_validity, r4)) = expect(r3, 0x30) else { return None; };
+    let Some((_subject, r5)) = expect(r4, 0x30) else { return None; };
+    let subject = before(r4, r5);
+    let Some((key_info, _r6)) = expect(r5, 0x30) else { return None; };
+    let Some((key_alg, key)) = spki(key_info) else { return None; };
+    Some((subject, key_alg, key))
+}
+
+/// Whether `facts` has the pair (`child`, `issuer`).
+pub fn signed(facts: &[(&[u8], &[u8])], child: &[u8], issuer: &[u8]) -> bool
+    ensures { result ≡ chain.signed facts.now child.now issuer.now }
+{
+    let mut rest = facts;
+    'facts: while let Some((&(c, i), r)) = rest.split_first() {
+        if same(c, child) && same(i, issuer) {
+            return true;
+        }
+        rest = r;
+    }
+    false
+}
+
+/// Whether the trust anchor `a` issued `child`: its subject is the child's
+/// issuer, and `facts` says that its key made the child's signature.
+pub fn anchored(facts: &[(&[u8], &[u8])], a: &[u8], child: &[u8]) -> bool
+    ensures { result ≡ chain.anchored facts.now a.now child.now }
+{
+    let Some((subject, _key_alg, _key)) = anchor(a) else { return false; };
+    let Some(c) = parse(child) else { return false; };
+    same(subject, c.issuer) && signed(facts, child, a)
+}
+
+/// Whether `p` could have issued `child` in a server's chain, with `below`
+/// CA certificates between it and the leaf: its subject is the child's
+/// issuer; it is a CA that may sign certificates (keyUsage) for TLS servers
+/// (extKeyUsage); its pathLenConstraint allows `below`; it is valid `now`;
+/// and `facts` says that its key made the child's signature.
+pub fn issues(facts: &[(&[u8], &[u8])], p: &[u8], child: &[u8], below: u64, now: u64) -> bool
+    ensures { result ≡ chain.issues facts.now p.now child.now below now }
+{
+    let Some(pc) = parse(p) else { return false; };
+    let Some(c) = parse(child) else { return false; };
+    same(pc.subject, c.issuer)
+        && pc.ca
+        && pc.key_cert_sign
+        && pc.server_auth
+        && (!pc.limited || below <= pc.path_len)
+        && pc.not_before <= now
+        && now <= pc.not_after
+        && signed(facts, child, p)
+}
+
+/// Whether one of the trust anchors issued `child`.
+pub fn in_anchors(facts: &[(&[u8], &[u8])], anchors: &[&[u8]], child: &[u8]) -> bool
+    ensures { result ≡ chain.in_anchors facts.now anchors.now child.now }
+{
+    let mut rest = anchors;
+    'anchors: while let Some((&a, r)) = rest.split_first() {
+        if anchored(facts, a, child) {
+            return true;
+        }
+        rest = r;
+    }
+    false
+}
+
+/// The first of `cands` that could have issued `child`.
+pub fn find<'a>(facts: &[(&[u8], &[u8])], cands: &[&'a [u8]], child: &[u8], below: u64, now: u64) -> Option<&'a [u8]>
+    ensures {
+        elim result [
+          | None ↦ chain.find facts.now cands.now child.now below now ≡ None
+          | Some p ↦ chain.find facts.now cands.now child.now below now ≡ Some p.now
+        ]
+    }
+{
+    let mut rest = cands;
+    'cands: while let Some((&p, r)) = rest.split_first() {
+        if issues(facts, p, child, below, now) {
+            return Some(p);
+        }
+        rest = r;
+    }
+    None
+}
+
+/// Whether a path leads from `child` to a trust anchor, through at most
+/// `fuel` more of `cands`.
+pub fn path(facts: &[(&[u8], &[u8])], fuel: u64, child: &[u8], cands: &[&[u8]], anchors: &[&[u8]], below: u64, now: u64) -> bool
+    requires { below + fuel < 2 ^ 32 }
+    ensures { result ≡ chain.path facts.now fuel child.now cands.now anchors.now below now }
+{
+    if in_anchors(facts, anchors, child) {
+        return true;
+    }
+    if fuel == 0 {
+        return false;
+    }
+    let Some(p) = find(facts, cands, child, below, now) else { return false; };
+    path(facts, fuel - 1, p, cands, anchors, below + 1, now)
+}
+
+/// The decision: `chain` is what the server sent, leaf first; `anchors`
+/// are the trusted roots; `host` is the name asked for, lower case, or
+/// `ip` its address (4 or 16 bytes) if it is one; `now` is as `time`
+/// counts; `facts` are the signatures that the caller checked.
+pub fn check(
+    facts: &[(&[u8], &[u8])],
+    chain_der: &[&[u8]],
+    anchors: &[&[u8]],
+    host: &[u8],
+    ip: &[u8],
+    now: u64,
+) -> Verdict
+    ensures { result ≡ chain.check facts.now chain_der.now anchors.now host.now ip.now now }
+{
+    let Some((&leaf, rest)) = chain_der.split_first() else { return Verdict::Unreadable; };
+    let Some(c) = parse(leaf) else { return Verdict::Unreadable; };
+    if !(c.not_before <= now && now <= c.not_after) {
+        return Verdict::OutOfDate;
+    }
+    if !matches(c.names.len(), c.names, host, ip) {
+        return Verdict::WrongName;
+    }
+    if c.ca || !c.server_auth {
+        return Verdict::NotServer;
+    }
+    if path(facts, 6, leaf, rest, anchors, 0, now) { Verdict::Trusted } else { Verdict::Untrusted }
+}

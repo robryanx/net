@@ -1,0 +1,54 @@
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, leb, length, ltb, take, true, ℕ,
+    ◌%◌, ◌&&◌, ◌*◌, ◌+◌, ◌-◌, ◌∷◌, ◌≡◌
+
+-- X.690 §8.1.3: the length octets. Below 128 the short form; otherwise
+-- 0x80 + n then n bytes, big-endian. DER (§10.1) asks for the fewest bytes,
+-- so a long form must hold a number that the next shorter one can't. We
+-- take at most three length bytes (0x81 to 0x83).
+abbrev pub long3 : ℕ → ℕ → ℕ → List ℕ → Option (ℕ × List ℕ)
+long3 b x y (z ∷ r) =
+    cond (eqb b 131)
+      (cond (leb 65536 (x * 65536 + y * 256 + z)) (Some (x * 65536 + y * 256 + z, r)) None)
+      None
+long3 b x y [] = None
+
+abbrev pub long2 : ℕ → ℕ → List ℕ → Option (ℕ × List ℕ)
+long2 b x (y ∷ r) =
+    cond (eqb b 130) (cond (leb 256 (x * 256 + y)) (Some (x * 256 + y, r)) None) (long3 b x y r)
+long2 b x [] = None
+
+abbrev pub long1 : ℕ → List ℕ → Option (ℕ × List ℕ)
+long1 b (x ∷ r) = cond (eqb b 129) (cond (leb 128 x) (Some (x, r)) None) (long2 b x r)
+long1 b [] = None
+
+abbrev pub length_of : List ℕ → Option (ℕ × List ℕ)
+length_of (b ∷ r) = cond (ltb b 128) (Some (b, r)) (long1 b r)
+length_of [] = None
+
+-- §8.1.2: one identifier byte; 31 in its low five bits would mean a high
+-- tag number in the bytes after it, which X.509 never uses. Then the
+-- length, then that many bytes of contents.
+abbrev pub next : List ℕ → Option (ℕ × List ℕ × List ℕ)
+next (t ∷ r) = cond (eqb (t % 32) 31) None (elim (length_of r) [
+    None ↦ None
+  | Some p ↦ cond (leb p.0 (length p.1)) (Some (t, take p.0 p.1, drop p.0 p.1)) None
+  ])
+next [] = None
+
+-- An element with the tag the grammar expects there.
+abbrev pub expect : List ℕ → ℕ → Option (List ℕ × List ℕ)
+expect s tag = elim (next s) [
+    None ↦ None
+  | Some e ↦ cond (eqb e.0 tag) (Some (e.1, e.2)) None
+  ]
+
+-- The whole element, header and all, that s starts with, when r follows it.
+abbrev pub before : List ℕ → List ℕ → List ℕ
+before s r = take (length s - length r) s
+
+abbrev pub same : List ℕ → List ℕ → Bool
+same [] [] = true
+same (x ∷ xs) (y ∷ ys) = eqb x y && same xs ys
+same (x ∷ xs) [] = false
+same [] (y ∷ ys) = false

@@ -1,0 +1,108 @@
+//! Certificate times (RFC 5280 §4.1.2.5), as seconds since 0000-03-01 in
+//! the proleptic Gregorian calendar, so that they stay natural numbers.
+
+use crate::der;
+
+ghost { use Rattle.x509.specs.Time as time };
+
+/// Two ASCII digits, and what follows them.
+fn pair(s: &[u8]) -> Option<(u64, &[u8])>
+    ensures {
+        elim result [
+          | None ↦ time.pair s.now ≡ None
+          | Some r ↦ time.pair s.now ≡ Some (r.0, r.1.now)
+        ]
+    }
+    ensures small { elim result [ None ↦ ⊤ | Some r ↦ r.0 < 100 ] }
+{
+    let Some((&a, r)) = s.split_first() else { return None; };
+    let Some((&b, r)) = r.split_first() else { return None; };
+    if a < b'0' || a > b'9' || b < b'0' || b > b'9' {
+        return None;
+    }
+    Some(((a - b'0') as u64 * 10 + (b - b'0') as u64, r))
+}
+
+fn leap(y: u64) -> bool
+    ensures { result ≡ time.leap y }
+{
+    (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
+}
+
+fn days_in(y: u64, m: u64) -> u64
+    ensures { result ≡ time.days_in y m }
+{
+    if m == 2 {
+        if leap(y) { 29 } else { 28 }
+    } else if m == 4 || m == 6 || m == 9 || m == 11 {
+        30
+    } else {
+        31
+    }
+}
+
+/// A date and time, checked, as seconds.
+fn stamp(y: u64, mo: u64, d: u64, h: u64, mi: u64, s: u64) -> Option<u64>
+    requires { (y < 10000) × (mo < 100) × (d < 100) × (h < 100) × (mi < 100) × (s < 100) }
+    ensures { result ≡ time.stamp y mo d h mi s }
+{
+    if y < 1 || mo < 1 || mo > 12 || d < 1 || d > days_in(y, mo) || h > 23 || mi > 59 || s > 59 {
+        return None;
+    }
+    let (y2, mp) = if mo <= 2 { (y - 1, mo + 9) } else { (y, mo - 3) };
+    let days = 365 * y2 + y2 / 4 + y2 / 400 + (153 * mp + 2) / 5 + d - 1 - y2 / 100;
+    Some(days * 86400 + h * 3600 + mi * 60 + s)
+}
+
+/// The rest of a time after its year: MMDDHHMMSSZ, and nothing after.
+fn after_year(y: u64, s: &[u8]) -> Option<u64>
+    requires { y < 10000 }
+    ensures { result ≡ time.after_year y s.now }
+{
+    let Some((mo, r)) = pair(s) else { return None; };
+    let Some((d, r)) = pair(r) else { return None; };
+    let Some((h, r)) = pair(r) else { return None; };
+    let Some((mi, r)) = pair(r) else { return None; };
+    let Some((sec, r)) = pair(r) else { return None; };
+    let Some((&z, r)) = r.split_first() else { return None; };
+    if z != b'Z' || !r.is_empty() {
+        return None;
+    }
+    stamp(y, mo, d, h, mi, sec)
+}
+
+/// A Time element (UTCTime or GeneralizedTime) at the start of `input`,
+/// and what follows it.
+pub fn time(input: &[u8]) -> Option<(u64, &[u8])>
+    ensures {
+        elim result [
+          | None ↦ time.time input.now ≡ None
+          | Some r ↦ time.time input.now ≡ Some (r.0, r.1.now)
+        ]
+    }
+{
+    let Some((tag, body, rest)) = der::next(input) else { return None; };
+    if tag == 0x17 {
+        // §4.1.2.5.1: YYMMDDHHMMSSZ; YY of 50 or more is 19YY.
+        let Some((yy, r)) = pair(body) else { return None; };
+        let y = if yy >= 50 { 1900 + yy } else { 2000 + yy };
+        let Some(t) = after_year(y, r) else { return None; };
+        Some((t, rest))
+    } else if tag == 0x18 {
+        // §4.1.2.5.2: YYYYMMDDHHMMSSZ.
+        let Some((c, r)) = pair(body) else { return None; };
+        let Some((yy, r)) = pair(r) else { return None; };
+        let Some(t) = after_year(c * 100 + yy, r) else { return None; };
+        Some((t, rest))
+    } else {
+        None
+    }
+}
+
+/// Unix time as these seconds: 1970-01-01 is day 719468 after 0000-03-01.
+pub fn from_unix(t: u64) -> u64
+    requires { t < 2 ^ 40 }
+    ensures { result ≡ time.from_unix t }
+{
+    t + 719468 * 86400
+}

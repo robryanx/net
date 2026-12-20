@@ -1,0 +1,83 @@
+from Rattle.x509.specs.Der use next
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, eqb, leb, ltb, not, ℕ,
+    ◌%◌, ◌&&◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌||◌, ◌∷◌, ◌≡◌
+
+-- Two ASCII digits.
+abbrev pub digit : ℕ → Bool
+digit b = leb 48 b && leb b 57
+
+abbrev pub pair : List ℕ → Option (ℕ × List ℕ)
+pair (a ∷ b ∷ r) = cond (digit a && digit b) (Some ((a - 48) * 10 + (b - 48), r)) None
+pair r = None
+
+abbrev pub leap : ℕ → Bool
+leap y = (eqb (y % 4) 0 && not (eqb (y % 100) 0)) || eqb (y % 400) 0
+
+abbrev pub days_in : ℕ → ℕ → ℕ
+days_in y m = cond (eqb m 2) (cond (leap y) 29 28)
+    (cond (eqb m 4 || eqb m 6 || eqb m 9 || eqb m 11) 30 31)
+
+-- Days since 0000-03-01: the year starts in March, so that February's
+-- leap day falls at its end (H. Hinnant's days_from_civil, kept in ℕ).
+abbrev pub days : ℕ → ℕ → ℕ → ℕ
+days y m d =
+    let y2 = cond (leb m 2) (y - 1) y in
+    let mp = cond (leb m 2) (m + 9) (m - 3) in
+    365 * y2 + y2 / 4 + y2 / 400 + (153 * mp + 2) / 5 + d - 1 - y2 / 100
+
+-- A valid date and time of day, as seconds; no leap seconds, and no year 0.
+abbrev pub stamp : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Option ℕ
+stamp y mo d h mi s =
+    cond (leb 1 y && leb 1 mo && leb mo 12 && leb 1 d && leb d (days_in y mo) && ltb h 24 && ltb mi 60 && ltb s 60)
+      (Some (days y mo d * 86400 + h * 3600 + mi * 60 + s))
+      None
+
+-- RFC 5280 §4.1.2.5.1 and §4.1.2.5.2: always UTC (Z), always seconds, no
+-- fractions.
+abbrev pub after_year : ℕ → List ℕ → Option ℕ
+after_year y s = elim (pair s) [
+    None ↦ None
+  | Some mo ↦ elim (pair mo.1) [
+      None ↦ None
+    | Some d ↦ elim (pair d.1) [
+        None ↦ None
+      | Some h ↦ elim (pair h.1) [
+          None ↦ None
+        | Some mi ↦ elim (pair mi.1) [
+            None ↦ None
+          | Some sec ↦ elim sec.1 [
+              [] ↦ None
+            | z ∷ r ↦ cond (eqb z 90) (elim r [ [] ↦ stamp y mo.0 d.0 h.0 mi.0 sec.0 | x ∷ xs ↦ None ]) None
+            ]
+          ]
+        ]
+      ]
+    ]
+  ]
+
+-- UTCTime (tag 0x17): YY, where 50 to 99 mean 19YY. GeneralizedTime (0x18):
+-- YYYY.
+abbrev pub time : List ℕ → Option (ℕ × List ℕ)
+time input = elim (next input) [
+    None ↦ None
+  | Some e ↦ cond (eqb e.0 23)
+      (elim (pair e.1) [
+          None ↦ None
+        | Some yy ↦ elim (after_year (cond (leb 50 yy.0) (1900 + yy.0) (2000 + yy.0)) yy.1) [
+            None ↦ None | Some t ↦ Some (t, e.2) ]
+        ])
+      (cond (eqb e.0 24)
+        (elim (pair e.1) [
+            None ↦ None
+          | Some c ↦ elim (pair c.1) [
+              None ↦ None
+            | Some yy ↦ elim (after_year (c.0 * 100 + yy.0) yy.1) [
+                None ↦ None | Some t ↦ Some (t, e.2) ]
+            ]
+          ])
+        None)
+  ]
+
+abbrev pub from_unix : ℕ → ℕ
+from_unix t = t + 719468 * 86400

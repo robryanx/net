@@ -1,0 +1,60 @@
+//! Which signature scheme a certificate's signature uses, decided from
+//! the whole DER encodings of the signature algorithm and of the issuer's
+//! key algorithm, as webpki decides it. Checking the signature itself is
+//! left to the caller (see `chain`).
+
+use crate::der::same;
+
+ghost { use Rattle.x509.specs.Signature as sig };
+
+/// The scheme for a signature algorithm and an issuer's key algorithm,
+/// both whole AlgorithmIdentifiers, or 0 for none that we take.
+pub fn scheme(alg: &[u8], key_alg: &[u8]) -> u8
+    ensures { result ≡ sig.scheme alg.now key_alg.now }
+{
+    // rsaEncryption (RFC 8017), with sha256/384/512WithRSAEncryption, whose
+    // parameters are NULL or, from some issuers, absent.
+    if same(key_alg, &[48, 13, 6, 9, 42, 134, 72, 134, 247, 13, 1, 1, 1, 5, 0]) {
+        if same(alg, &[48, 13, 6, 9, 42, 134, 72, 134, 247, 13, 1, 1, 11, 5, 0])
+            || same(alg, &[48, 11, 6, 9, 42, 134, 72, 134, 247, 13, 1, 1, 11])
+        {
+            return 1;
+        }
+        if same(alg, &[48, 13, 6, 9, 42, 134, 72, 134, 247, 13, 1, 1, 12, 5, 0])
+            || same(alg, &[48, 11, 6, 9, 42, 134, 72, 134, 247, 13, 1, 1, 12])
+        {
+            return 2;
+        }
+        if same(alg, &[48, 13, 6, 9, 42, 134, 72, 134, 247, 13, 1, 1, 13, 5, 0])
+            || same(alg, &[48, 11, 6, 9, 42, 134, 72, 134, 247, 13, 1, 1, 13])
+        {
+            return 3;
+        }
+        return 0;
+    }
+    // id-ecPublicKey on P-256 or P-384 (RFC 5480), with ecdsa-with-SHA256
+    // or ecdsa-with-SHA384 (RFC 5758).
+    if same(key_alg, &[48, 19, 6, 7, 42, 134, 72, 206, 61, 2, 1, 6, 8, 42, 134, 72, 206, 61, 3, 1, 7]) {
+        if same(alg, &[48, 10, 6, 8, 42, 134, 72, 206, 61, 4, 3, 2]) {
+            return 4;
+        }
+        if same(alg, &[48, 10, 6, 8, 42, 134, 72, 206, 61, 4, 3, 3]) {
+            return 5;
+        }
+        return 0;
+    }
+    if same(key_alg, &[48, 16, 6, 7, 42, 134, 72, 206, 61, 2, 1, 6, 5, 43, 129, 4, 0, 34]) {
+        if same(alg, &[48, 10, 6, 8, 42, 134, 72, 206, 61, 4, 3, 2]) {
+            return 6;
+        }
+        if same(alg, &[48, 10, 6, 8, 42, 134, 72, 206, 61, 4, 3, 3]) {
+            return 7;
+        }
+        return 0;
+    }
+    // Ed25519 (RFC 8410), for both.
+    if same(key_alg, &[48, 5, 6, 3, 43, 101, 112]) && same(alg, &[48, 5, 6, 3, 43, 101, 112]) {
+        return 8;
+    }
+    0
+}

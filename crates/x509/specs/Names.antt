@@ -1,0 +1,49 @@
+from Prim.Native.Nat use suc, zero
+from Rattle.x509.specs.Der use next, same
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, eqb, false, leb, true, ℕ,
+    ◌&&◌, ◌+◌, ◌||◌, ◌∷◌, ◌≡◌
+
+-- RFC 9525 §6.3, and RFC 4343 for case: DNS names compare equal ignoring
+-- ASCII case.
+abbrev pub lower : ℕ → ℕ
+lower b = cond (leb 65 b && leb b 90) (b + 32) b
+
+abbrev pub same_ci : List ℕ → List ℕ → Bool
+same_ci [] [] = true
+same_ci (x ∷ xs) (y ∷ ys) = eqb (lower x) (lower y) && same_ci xs ys
+same_ci (x ∷ xs) [] = false
+same_ci [] (y ∷ ys) = false
+
+abbrev pub has_dot : List ℕ → Bool
+has_dot [] = false
+has_dot (c ∷ cs) = eqb c 46 || has_dot cs
+
+-- The rest of the host after its first label's first byte.
+abbrev pub skip_label : List ℕ → List ℕ → Bool
+skip_label rest [] = false
+skip_label rest (c ∷ cs) = cond (eqb c 46) (same_ci cs rest) (skip_label rest cs)
+
+-- §6.3: the wildcard stands for exactly one whole, non-empty label.
+abbrev pub wildcard : List ℕ → List ℕ → Bool
+wildcard rest [] = false
+wildcard rest (c ∷ cs) = cond (eqb c 46) false (skip_label rest cs)
+
+-- A presented dNSName against the host: `*.` then at least two labels, or
+-- the same name.
+abbrev pub dns : List ℕ → List ℕ → Bool
+dns (a ∷ b ∷ rest) host = cond (eqb a 42 && eqb b 46) (has_dot rest && wildcard rest host) (same_ci (a ∷ b ∷ rest) host)
+dns d host = same_ci d host
+
+-- GeneralName's dNSName is [2] IA5String and iPAddress [7] OCTET STRING,
+-- both IMPLICIT (RFC 5280 §4.2.1.6). The fuel is as in Cert.antt.
+abbrev pub hit : ℕ → List ℕ → List ℕ → List ℕ → Bool
+hit tag value host [] = eqb tag 130 && dns value host
+hit tag value host (i ∷ is) = eqb tag 135 && same value (i ∷ is)
+
+abbrev pub matches : ℕ → List ℕ → List ℕ → List ℕ → Bool
+matches zero names host ip = false
+matches (suc f) names host ip = elim (next names) [
+    None ↦ false
+  | Some e ↦ hit e.0 e.1 host ip || matches f e.2 host ip
+  ]

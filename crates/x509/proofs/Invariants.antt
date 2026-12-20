@@ -1,0 +1,74 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.x509.crate.given use
+    der-same-given, names-same_ci-given, names-has_dot-given, names-wildcard-given,
+    chain-signed-given, chain-in_anchors-given, chain-find-given
+from Rattle.x509.specs.Der use same
+from Rattle.x509.specs.Names use same_ci, has_dot, skip_label
+from Rattle.x509.specs.Chain use signed, in_anchors, find
+from RattleGenerated.Prelude use List, length, ℕ, ◌≡◌
+from RattleOwnership.References use RefValue
+
+abbrev pub der-same {𝓁} : der-same-given {𝓁, _}
+der-same = record {
+  bytes = λ now. same now.a.now now.b.now ≡ same now.p.now now.q.now;
+  bytes-measure = λ now. length now.p;
+}
+
+-- The walks over DER lists end because their fuel shrinks.
+abbrev pub cert-occurs-size : ℕ → RefValue (List ℕ) → RefValue (List ℕ) → ℕ
+cert-occurs-size fuel s oid = fuel
+
+abbrev pub cert-extensions_ok-size : ℕ → RefValue (List ℕ) → ℕ
+cert-extensions_ok-size fuel s = fuel
+
+abbrev pub cert-value_of-size : ℕ → RefValue (List ℕ) → RefValue (List ℕ) → ℕ
+cert-value_of-size fuel s oid = fuel
+
+abbrev pub cert-has_server_auth-size : ℕ → RefValue (List ℕ) → ℕ
+cert-has_server_auth-size fuel s = fuel
+
+abbrev pub names-same_ci {𝓁} : names-same_ci-given {𝓁, _}
+names-same_ci = record {
+  bytes = λ now. same_ci now.a.now now.b.now ≡ same_ci now.p.now now.q.now;
+  bytes-measure = λ now. length now.p;
+}
+
+abbrev pub names-has_dot {𝓁} : names-has_dot-given {𝓁, _}
+names-has_dot = record {
+  bytes = λ now. has_dot now.s.now ≡ has_dot now.r.now;
+  bytes-measure = λ now. length now.r;
+}
+
+abbrev pub names-wildcard {𝓁} : names-wildcard-given {𝓁, _}
+names-wildcard = record {
+  label = λ now. skip_label now.rest.now now.r.now ≡ skip_label now.rest.now now.h.now;
+  label-measure = λ now. length now.h;
+}
+
+abbrev pub chain-in_anchors {𝓁} : chain-in_anchors-given {𝓁, _}
+chain-in_anchors = record {
+  anchors = λ now. in_anchors now.facts.now now.anchors.now now.child.now ≡ in_anchors now.facts.now now.rest.now now.child.now;
+  anchors-measure = λ now. length now.rest;
+}
+
+abbrev pub chain-find {𝓁} : chain-find-given {𝓁, _}
+chain-find = record {
+  cands = λ now. find now.facts.now now.cands.now now.child.now now.below now.now ≡ find now.facts.now now.rest.now now.child.now now.below now.now;
+  cands-measure = λ now. length now.rest;
+}
+
+abbrev pub names-matches-size : ℕ → RefValue (List ℕ) → RefValue (List ℕ) → RefValue (List ℕ) → ℕ
+names-matches-size fuel names host ip = fuel
+
+abbrev pub chain-signed {𝓁} : chain-signed-given {𝓁, _}
+chain-signed = record {
+  facts = λ now. signed now.facts.now now.child.now now.issuer.now ≡ signed now.rest.now now.child.now now.issuer.now;
+  facts-measure = λ now. length now.rest;
+}
+
+abbrev pub chain-path-size :
+    RefValue (List (RefValue (List ℕ) × RefValue (List ℕ))) → ℕ → RefValue (List ℕ)
+    → RefValue (List (RefValue (List ℕ))) → RefValue (List (RefValue (List ℕ))) → ℕ → ℕ → ℕ
+chain-path-size facts fuel child cands anchors below now = fuel

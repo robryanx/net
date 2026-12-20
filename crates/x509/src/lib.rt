@@ -1,0 +1,20 @@
+#![targets("x86_64-linux")]
+#![total]
+
+//! Deciding whether to trust a TLS server's certificate chain (step 3b of
+//! docs/PHASE3.md): DER (X.690), the parts of X.509 (RFC 5280) that a
+//! server's chain uses, path validation, and host name matching (RFC 9525).
+//! Every function here is proved against the spec in `specs/` that it
+//! names. The design follows webpki, rustls's verifier, which we read as a
+//! guide: names and algorithms are compared as whole DER encodings, and
+//! anything unexpected is refused. No code was copied.
+
+pub mod der;
+pub mod time;
+pub mod cert;
+pub mod names;
+pub mod signature;
+pub mod chain;
+
+#[cfg(test)]
+mod tests;

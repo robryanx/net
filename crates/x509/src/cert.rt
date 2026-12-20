@@ -1,0 +1,383 @@
+//! The parts of an X.509 certificate (RFC 5280 §4.1) that checking a
+//! server's chain needs. Anything outside this grammar is refused.
+
+use crate::der::{before, expect, next, same};
+use crate::time::time;
+
+ghost { use Rattle.x509.specs.Cert as cert };
+
+/// A certificate's parts. The slices point into its DER.
+#[derive(Drop)]
+pub struct Cert<'a> {
+    /// The whole tbsCertificate element: what the signature is over.
+    pub tbs: &'a [u8],
+    /// signatureAlgorithm, the whole element (§4.1.1.2).
+    pub alg: &'a [u8],
+    /// signatureValue's bytes.
+    pub signature: &'a [u8],
+    /// The issuer and subject Names, whole, compared byte for byte.
+    pub issuer: &'a [u8],
+    pub subject: &'a [u8],
+    /// subjectPublicKeyInfo's algorithm, whole, and its key's bytes.
+    pub key_alg: &'a [u8],
+    pub key: &'a [u8],
+    /// The validity period, as `time` counts seconds.
+    pub not_before: u64,
+    pub not_after: u64,
+    /// basicConstraints (§4.2.1.9): cA, and pathLenConstraint if `limited`.
+    pub ca: bool,
+    pub limited: bool,
+    pub path_len: u64,
+    /// keyUsage (§4.2.1.3) is absent or has keyCertSign.
+    pub key_cert_sign: bool,
+    /// extKeyUsage (§4.2.1.12) is absent or has id-kp-serverAuth.
+    pub server_auth: bool,
+    /// subjectAltName's GeneralNames (§4.2.1.6), or empty.
+    pub names: &'a [u8],
+}
+
+/// A BIT STRING's contents with no unused bits: its bytes.
+fn bits(s: &[u8]) -> Option<&[u8]>
+    ensures { elim result [ None ↦ cert.bits s.now ≡ None | Some r ↦ cert.bits s.now ≡ Some r.now ] }
+{
+    let Some((&unused, r)) = s.split_first() else { return None; };
+    if unused != 0 {
+        return None;
+    }
+    Some(r)
+}
+
+/// Certificate ::= SEQUENCE { tbsCertificate, signatureAlgorithm,
+/// signatureValue }, and nothing after it: the whole tbsCertificate, its
+/// contents, the whole signatureAlgorithm, and the signature's bytes.
+pub fn outer(input: &[u8]) -> Option<(&[u8], &[u8], &[u8], &[u8])>
+    ensures {
+        elim result [
+          | None ↦ cert.outer input.now ≡ None
+          | Some r ↦ cert.outer input.now ≡ Some (r.0.now, r.1.now, r.2.now, r.3.now)
+        ]
+    }
+{
+    let Some((body, rest)) = expect(input, 0x30) else { return None; };
+    if !rest.is_empty() {
+        return None;
+    }
+    let Some((tbs_body, r)) = expect(body, 0x30) else { return None; };
+    let tbs = before(body, r);
+    let Some((_alg_body, r2)) = expect(r, 0x30) else { return None; };
+    let alg = before(r, r2);
+    let Some((sig_body, r3)) = expect(r2, 0x03) else { return None; };
+    if !r3.is_empty() {
+        return None;
+    }
+    let Some(signature) = bits(sig_body) else { return None; };
+    Some((tbs, tbs_body, alg, signature))
+}
+
+/// TBSCertificate (§4.1.2), version 3 only: the whole inner signature
+/// AlgorithmIdentifier, the whole issuer, the validity's contents, the
+/// whole subject, the subjectPublicKeyInfo's contents, and the list of
+/// extensions (empty without any). Unique identifiers (§4.1.2.8) are
+/// refused.
+pub fn tbs(s: &[u8]) -> Option<(&[u8], &[u8], &[u8], &[u8], &[u8], &[u8])>
+    ensures {
+        elim result [
+          | None ↦ cert.tbs s.now ≡ None
+          | Some r ↦ cert.tbs s.now ≡ Some (r.0.now, r.1.now, r.2.now, r.3.now, r.4.now, r.5.now)
+        ]
+    }
+{
+    let Some((v, r)) = expect(s, 0xa0) else { return None; };
+    let Some((n, vr)) = expect(v, 0x02) else { return None; };
+    if !vr.is_empty() || !same(n, &[2]) {
+        return None;
+    }
+    let Some((_serial, r)) = expect(r, 0x02) else { return None; };
+    let Some((_a, r1)) = expect(r, 0x30) else { return None; };
+    let alg = before(r, r1);
+    let Some((_i, r2)) = expect(r1, 0x30) else { return None; };
+    let issuer = before(r1, r2);
+    let Some((validity, r3)) = expect(r2, 0x30) else { return None; };
+    let Some((_s, r4)) = expect(r3, 0x30) else { return None; };
+    let subject = before(r3, r4);
+    let Some((spki, r5)) = expect(r4, 0x30) else { return None; };
+    if r5.is_empty() {
+        return Some((alg, issuer, validity, subject, spki, r5));
+    }
+    let Some((e, r6)) = expect(r5, 0xa3) else { return None; };
+    if !r6.is_empty() {
+        return None;
+    }
+    let Some((list, r7)) = expect(e, 0x30) else { return None; };
+    if !r7.is_empty() {
+        return None;
+    }
+    Some((alg, issuer, validity, subject, spki, list))
+}
+
+/// Validity ::= SEQUENCE { notBefore Time, notAfter Time }, its contents.
+pub fn validity(s: &[u8]) -> Option<(u64, u64)>
+    ensures { result ≡ cert.validity s.now }
+{
+    let Some((not_before, r)) = time(s) else { return None; };
+    let Some((not_after, r)) = time(r) else { return None; };
+    if !r.is_empty() {
+        return None;
+    }
+    Some((not_before, not_after))
+}
+
+/// SubjectPublicKeyInfo's contents: the whole algorithm, and the key bytes.
+pub fn spki(s: &[u8]) -> Option<(&[u8], &[u8])>
+    ensures {
+        elim result [
+          | None ↦ cert.spki s.now ≡ None
+          | Some r ↦ cert.spki s.now ≡ Some (r.0.now, r.1.now)
+        ]
+    }
+{
+    let Some((_a, r)) = expect(s, 0x30) else { return None; };
+    let alg = before(s, r);
+    let Some((key, r2)) = expect(r, 0x03) else { return None; };
+    if !r2.is_empty() {
+        return None;
+    }
+    let Some(key) = bits(key) else { return None; };
+    Some((alg, key))
+}
+
+/// Extension ::= SEQUENCE { extnID OID, critical BOOLEAN DEFAULT FALSE,
+/// extnValue OCTET STRING }, its contents: the OID's bytes, whether it is
+/// critical, and the value's bytes.
+pub fn extension(s: &[u8]) -> Option<(&[u8], bool, &[u8])>
+    ensures {
+        elim result [
+          | None ↦ cert.extension s.now ≡ None
+          | Some r ↦ cert.extension s.now ≡ Some (r.0.now, r.1, r.2.now)
+        ]
+    }
+{
+    let Some((oid, r)) = expect(s, 0x06) else { return None; };
+    let Some((tag, flag, r2)) = next(r) else { return None; };
+    let mut critical = false;
+    let mut r3 = r;
+    if tag == 0x01 {
+        let Some((&b, fr)) = flag.split_first() else { return None; };
+        if !fr.is_empty() || (b != 0 && b != 255) {
+            return None;
+        }
+        critical = b == 255;
+        r3 = r2;
+    }
+    let Some((value, r4)) = expect(r3, 0x04) else { return None; };
+    if !r4.is_empty() {
+        return None;
+    }
+    Some((oid, critical, value))
+}
+
+/// The extensions that this crate reads, by their OIDs' bytes: 2.5.29.19,
+/// 2.5.29.15, 2.5.29.37 and 2.5.29.17.
+pub fn known(oid: &[u8]) -> bool
+    ensures { result ≡ cert.known oid.now }
+{
+    same(oid, &[85, 29, 19]) || same(oid, &[85, 29, 15]) || same(oid, &[85, 29, 37]) || same(oid, &[85, 29, 17])
+}
+
+/// Whether an extension in the list has this OID.
+fn occurs(fuel: usize, s: &[u8], oid: &[u8]) -> bool
+    ensures { result ≡ cert.occurs fuel s.now oid.now }
+{
+    if fuel == 0 {
+        return false;
+    }
+    let Some((e, rest)) = expect(s, 0x30) else { return false; };
+    let Some((o, _critical, _value)) = extension(e) else { return false; };
+    same(o, oid) || occurs(fuel - 1, rest, oid)
+}
+
+/// Every extension parses, none is there twice (§4.2), and none that is
+/// critical is one this crate doesn't read.
+fn extensions_ok(fuel: usize, s: &[u8]) -> bool
+    ensures { result ≡ cert.extensions_ok fuel s.now }
+{
+    if s.is_empty() {
+        return true;
+    }
+    if fuel == 0 {
+        return false;
+    }
+    let Some((e, rest)) = expect(s, 0x30) else { return false; };
+    let Some((oid, critical, _value)) = extension(e) else { return false; };
+    if critical && !known(oid) {
+        return false;
+    }
+    !occurs(rest.len(), rest, oid) && extensions_ok(fuel - 1, rest)
+}
+
+/// The value of the extension with this OID, if there is one.
+fn value_of<'a>(fuel: usize, s: &'a [u8], oid: &[u8]) -> Option<&'a [u8]>
+    ensures { elim result [ None ↦ cert.value_of fuel s.now oid.now ≡ None | Some r ↦ cert.value_of fuel s.now oid.now ≡ Some r.now ] }
+{
+    if fuel == 0 {
+        return None;
+    }
+    let Some((e, rest)) = expect(s, 0x30) else { return None; };
+    let Some((o, _critical, value)) = extension(e) else { return None; };
+    if same(o, oid) {
+        return Some(value);
+    }
+    value_of(fuel - 1, rest, oid)
+}
+
+/// An INTEGER from 0 to 255, in the fewest bytes.
+fn small(n: &[u8]) -> Option<u64>
+    ensures { result ≡ cert.small n.now }
+{
+    let Some((&a, r)) = n.split_first() else { return None; };
+    if r.is_empty() {
+        return if a < 128 { Some(a as u64) } else { None };
+    }
+    let Some((&b, r2)) = r.split_first() else { return None; };
+    if a == 0 && b >= 128 && r2.is_empty() { Some(b as u64) } else { None }
+}
+
+/// BasicConstraints ::= SEQUENCE { cA BOOLEAN DEFAULT FALSE,
+/// pathLenConstraint INTEGER (0..MAX) OPTIONAL }: cA, whether there is a
+/// pathLenConstraint, and its value.
+fn basic(v: &[u8]) -> Option<(bool, bool, u64)>
+    ensures { result ≡ cert.basic v.now }
+{
+    let Some((body, r)) = expect(v, 0x30) else { return None; };
+    if !r.is_empty() {
+        return None;
+    }
+    let mut ca = false;
+    let mut rest = body;
+    if let Some((tag, flag, r2)) = next(body) {
+        if tag == 0x01 {
+            let Some((&b, fr)) = flag.split_first() else { return None; };
+            if !fr.is_empty() || (b != 0 && b != 255) {
+                return None;
+            }
+            ca = b == 255;
+            rest = r2;
+        }
+    }
+    if rest.is_empty() {
+        return Some((ca, false, 0));
+    }
+    let Some((n, r3)) = expect(rest, 0x02) else { return None; };
+    if !r3.is_empty() {
+        return None;
+    }
+    let Some(limit) = small(n) else { return None; };
+    Some((ca, true, limit))
+}
+
+/// KeyUsage, a BIT STRING: whether keyCertSign (bit 5) is set.
+fn key_usage(v: &[u8]) -> Option<bool>
+    ensures { result ≡ cert.key_usage v.now }
+{
+    let Some((body, r)) = expect(v, 0x03) else { return None; };
+    if !r.is_empty() {
+        return None;
+    }
+    let Some((&unused, r2)) = body.split_first() else { return None; };
+    let Some((&first, _more)) = r2.split_first() else { return None; };
+    if unused > 7 {
+        return None;
+    }
+    Some((first / 4) % 2 == 1)
+}
+
+/// Whether a list of KeyPurposeIds has id-kp-serverAuth (1.3.6.1.5.5.7.3.1).
+fn has_server_auth(fuel: usize, s: &[u8]) -> bool
+    ensures { result ≡ cert.has_server_auth fuel s.now }
+{
+    if fuel == 0 {
+        return false;
+    }
+    let Some((oid, rest)) = expect(s, 0x06) else { return false; };
+    same(oid, &[43, 6, 1, 5, 5, 7, 3, 1]) || has_server_auth(fuel - 1, rest)
+}
+
+/// ExtKeyUsageSyntax ::= SEQUENCE SIZE (1..MAX) OF KeyPurposeId: whether
+/// it has id-kp-serverAuth.
+fn ext_key_usage(v: &[u8]) -> Option<bool>
+    ensures { result ≡ cert.ext_key_usage v.now }
+{
+    let Some((list, r)) = expect(v, 0x30) else { return None; };
+    if !r.is_empty() {
+        return None;
+    }
+    Some(has_server_auth(list.len(), list))
+}
+
+/// SubjectAltName ::= GeneralNames, a SEQUENCE: its contents.
+fn alt_names(v: &[u8]) -> Option<&[u8]>
+    ensures { elim result [ None ↦ cert.alt_names v.now ≡ None | Some r ↦ cert.alt_names v.now ≡ Some r.now ] }
+{
+    let Some((list, r)) = expect(v, 0x30) else { return None; };
+    if !r.is_empty() {
+        return None;
+    }
+    Some(list)
+}
+
+/// A certificate's parts, or `None` if it is outside the grammar above.
+pub fn parse(input: &[u8]) -> Option<Cert<'_>>
+    ensures {
+        elim result [
+          | None ↦ cert.parse input.now ≡ None
+          | Some c ↦ cert.parse input.now ≡ Some (record {
+                tbs = c.tbs.now; alg = c.alg.now; signature = c.signature.now;
+                issuer = c.issuer.now; subject = c.subject.now;
+                key_alg = c.key_alg.now; key = c.key.now;
+                not_before = c.not_before; not_after = c.not_after;
+                ca = c.ca; limited = c.limited; path_len = c.path_len;
+                key_cert_sign = c.key_cert_sign; server_auth = c.server_auth;
+                names = c.names.now })
+        ]
+    }
+{
+    let Some((tbs_all, tbs_body, alg, signature)) = outer(input) else { return None; };
+    let Some((inner_alg, issuer, period, subject, key_info, exts)) = tbs(tbs_body) else { return None; };
+    // §4.1.1.2: the two signature algorithms must be the same.
+    if !same(inner_alg, alg) {
+        return None;
+    }
+    let Some((not_before, not_after)) = validity(period) else { return None; };
+    let Some((key_alg, key)) = spki(key_info) else { return None; };
+    if !extensions_ok(exts.len(), exts) {
+        return None;
+    }
+    let mut ca = false;
+    let mut limited = false;
+    let mut path_len = 0;
+    if let Some(v) = value_of(exts.len(), exts, &[85, 29, 19]) {
+        let Some((c, l, p)) = basic(v) else { return None; };
+        ca = c;
+        limited = l;
+        path_len = p;
+    }
+    let mut key_cert_sign = true;
+    if let Some(v) = value_of(exts.len(), exts, &[85, 29, 15]) {
+        let Some(k) = key_usage(v) else { return None; };
+        key_cert_sign = k;
+    }
+    let mut server_auth = true;
+    if let Some(v) = value_of(exts.len(), exts, &[85, 29, 37]) {
+        let Some(s) = ext_key_usage(v) else { return None; };
+        server_auth = s;
+    }
+    let mut names: &[u8] = &[];
+    if let Some(v) = value_of(exts.len(), exts, &[85, 29, 17]) {
+        let Some(n) = alt_names(v) else { return None; };
+        names = n;
+    }
+    Some(Cert {
+        tbs: tbs_all, alg, signature, issuer, subject, key_alg, key,
+        not_before, not_after, ca, limited, path_len, key_cert_sign, server_auth, names,
+    })
+}

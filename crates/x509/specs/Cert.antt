@@ -1,0 +1,329 @@
+from Prim.Native.Nat use suc, zero
+from Rattle.x509.specs.Der use before, expect, next, same
+from Rattle.x509.specs.Time use time
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, eqb, false, leb, length, ltb, not, true, ℕ,
+    ◌%◌, ◌&&◌, ◌/◌, ◌||◌, ◌∷◌, ◌≡◌
+
+-- RFC 5280 §4.1, as far as a server's chain needs it.
+
+-- A BIT STRING with no unused bits (X.690 §8.6): its bytes.
+abbrev pub bits : List ℕ → Option (List ℕ)
+bits (u ∷ r) = cond (eqb u 0) (Some r) None
+bits [] = None
+
+-- Certificate ::= SEQUENCE { tbsCertificate TBSCertificate,
+--     signatureAlgorithm AlgorithmIdentifier, signatureValue BIT STRING }
+-- Gives the whole tbsCertificate, its contents, the whole
+-- signatureAlgorithm, and the signature's bytes.
+abbrev pub outer : List ℕ → Option (List ℕ × List ℕ × List ℕ × List ℕ)
+outer s = elim (expect s 48) [
+    None ↦ None
+  | Some a ↦ elim a.1 [
+      [] ↦ elim (expect a.0 48) [
+        None ↦ None
+      | Some t ↦ elim (expect t.1 48) [
+          None ↦ None
+        | Some g ↦ elim (expect g.1 3) [
+            None ↦ None
+          | Some v ↦ elim v.1 [
+              [] ↦ elim (bits v.0) [
+                None ↦ None
+              | Some sig ↦ Some (before a.0 t.1, t.0, before t.1 g.1, sig)
+              ]
+            | x ∷ xs ↦ None
+            ]
+          ]
+        ]
+      ]
+    | x ∷ xs ↦ None
+    ]
+  ]
+
+-- TBSCertificate ::= SEQUENCE { version [0] EXPLICIT Version, serialNumber
+--     INTEGER, signature AlgorithmIdentifier, issuer Name, validity
+--     Validity, subject Name, subjectPublicKeyInfo SubjectPublicKeyInfo,
+--     extensions [3] EXPLICIT Extensions OPTIONAL }
+-- Version 3 only (INTEGER 2), and no issuerUniqueID or subjectUniqueID.
+-- Gives the whole inner signature algorithm, the whole issuer, the
+-- validity's contents, the whole subject, the subjectPublicKeyInfo's
+-- contents, and the extensions' list.
+abbrev pub tbs_fields : List ℕ → Option (List ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ)
+tbs_fields r = elim (expect r 2) [
+    None ↦ None
+  | Some serial ↦ elim (expect serial.1 48) [
+      None ↦ None
+    | Some a ↦ elim (expect a.1 48) [
+        None ↦ None
+      | Some i ↦ elim (expect i.1 48) [
+          None ↦ None
+        | Some val ↦ elim (expect val.1 48) [
+            None ↦ None
+          | Some sub ↦ elim (expect sub.1 48) [
+              None ↦ None
+            | Some k ↦ elim k.1 [
+                [] ↦ Some (before serial.1 a.1, before a.1 i.1, val.0, before val.1 sub.1, k.0, [])
+              | x ∷ xs ↦ elim (expect k.1 163) [
+                  None ↦ None
+                | Some e ↦ elim e.1 [
+                    [] ↦ elim (expect e.0 48) [
+                      None ↦ None
+                    | Some l ↦ elim l.1 [
+                        [] ↦ Some (before serial.1 a.1, before a.1 i.1, val.0, before val.1 sub.1, k.0, l.0)
+                      | z ∷ zs ↦ None
+                      ]
+                    ]
+                  | y ∷ ys ↦ None
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    ]
+  ]
+
+abbrev pub tbs : List ℕ → Option (List ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ)
+tbs s = elim (expect s 160) [
+    None ↦ None
+  | Some v ↦ elim (expect v.0 2) [
+      None ↦ None
+    | Some n ↦ elim n.1 [
+        [] ↦ cond (same n.0 [ 2 ]) (tbs_fields v.1) None
+      | x ∷ xs ↦ None
+      ]
+    ]
+  ]
+
+-- Validity ::= SEQUENCE { notBefore Time, notAfter Time }
+abbrev pub validity : List ℕ → Option (ℕ × ℕ)
+validity s = elim (time s) [
+    None ↦ None
+  | Some a ↦ elim (time a.1) [
+      None ↦ None
+    | Some b ↦ elim b.1 [ [] ↦ Some (a.0, b.0) | x ∷ xs ↦ None ]
+    ]
+  ]
+
+-- SubjectPublicKeyInfo ::= SEQUENCE { algorithm AlgorithmIdentifier,
+--     subjectPublicKey BIT STRING }: the whole algorithm, and the key.
+abbrev pub spki : List ℕ → Option (List ℕ × List ℕ)
+spki s = elim (expect s 48) [
+    None ↦ None
+  | Some a ↦ elim (expect a.1 3) [
+      None ↦ None
+    | Some k ↦ elim k.1 [
+        [] ↦ elim (bits k.0) [ None ↦ None | Some key ↦ Some (before s a.1, key) ]
+      | x ∷ xs ↦ None
+      ]
+    ]
+  ]
+
+-- A BOOLEAN's contents. DER would leave out a FALSE that is the DEFAULT,
+-- but some issuers write it, and webpki takes it too.
+abbrev pub flag : List ℕ → Option Bool
+flag (b ∷ []) = cond (eqb b 0 || eqb b 255) (Some (eqb b 255)) None
+flag r = None
+
+abbrev pub ext_value : List ℕ → Bool → List ℕ → Option (List ℕ × Bool × List ℕ)
+ext_value oid c r = elim (expect r 4) [
+    None ↦ None
+  | Some v ↦ elim v.1 [ [] ↦ Some (oid, c, v.0) | x ∷ xs ↦ None ]
+  ]
+
+-- Extension ::= SEQUENCE { extnID OBJECT IDENTIFIER, critical BOOLEAN
+--     DEFAULT FALSE, extnValue OCTET STRING }
+abbrev pub extension : List ℕ → Option (List ℕ × Bool × List ℕ)
+extension s = elim (expect s 6) [
+    None ↦ None
+  | Some o ↦ elim (next o.1) [
+      None ↦ None
+    | Some f ↦ cond (eqb f.0 1)
+        (elim (flag f.1) [ None ↦ None | Some c ↦ ext_value o.0 c f.2 ])
+        (ext_value o.0 false o.1)
+    ]
+  ]
+
+-- basicConstraints, keyUsage, extKeyUsage, subjectAltName.
+abbrev pub known : List ℕ → Bool
+known oid = same oid [ 85, 29, 19 ] || same oid [ 85, 29, 15 ] || same oid [ 85, 29, 37 ] || same oid [ 85, 29, 17 ]
+
+-- The walks over lists below take a fuel, which the code passes as the
+-- list's length: every element takes at least two bytes, so it never runs
+-- out first. Running out would only ever refuse.
+abbrev pub occurs : ℕ → List ℕ → List ℕ → Bool
+occurs zero s oid = false
+occurs (suc f) s oid = elim (expect s 48) [
+    None ↦ false
+  | Some e ↦ elim (extension e.0) [ None ↦ false | Some x ↦ same x.0 oid || occurs f e.1 oid ]
+  ]
+
+-- §4.2: each extension parses and appears once, and a critical one is
+-- one that we read.
+abbrev pub extensions_ok : ℕ → List ℕ → Bool
+extensions_ok f [] = true
+extensions_ok zero (y ∷ ys) = false
+extensions_ok (suc f) (y ∷ ys) = elim (expect (y ∷ ys) 48) [
+    None ↦ false
+  | Some e ↦ elim (extension e.0) [
+      None ↦ false
+    | Some x ↦ cond (x.1 && not (known x.0)) false
+        (not (occurs (length e.1) e.1 x.0) && extensions_ok f e.1)
+    ]
+  ]
+
+abbrev pub value_of : ℕ → List ℕ → List ℕ → Option (List ℕ)
+value_of zero s oid = None
+value_of (suc f) s oid = elim (expect s 48) [
+    None ↦ None
+  | Some e ↦ elim (extension e.0) [
+      None ↦ None
+    | Some x ↦ cond (same x.0 oid) (Some x.2) (value_of f e.1 oid)
+    ]
+  ]
+
+-- An INTEGER from 0 to 255 in the fewest bytes.
+abbrev pub small : List ℕ → Option ℕ
+small (a ∷ []) = cond (ltb a 128) (Some a) None
+small (a ∷ b ∷ []) = cond (eqb a 0 && leb 128 b) (Some b) None
+small r = None
+
+abbrev pub limit : Bool → List ℕ → Option (Bool × Bool × ℕ)
+limit ca [] = Some (ca, false, 0)
+limit ca (y ∷ ys) = elim (expect (y ∷ ys) 2) [
+    None ↦ None
+  | Some n ↦ elim n.1 [
+      [] ↦ elim (small n.0) [ None ↦ None | Some p ↦ Some (ca, true, p) ]
+    | z ∷ zs ↦ None
+    ]
+  ]
+
+-- §4.2.1.9: BasicConstraints ::= SEQUENCE { cA BOOLEAN DEFAULT FALSE,
+--     pathLenConstraint INTEGER (0..MAX) OPTIONAL }
+abbrev pub basic : List ℕ → Option (Bool × Bool × ℕ)
+basic v = elim (expect v 48) [
+    None ↦ None
+  | Some b ↦ elim b.1 [
+      [] ↦ elim (next b.0) [
+        None ↦ limit false b.0
+      | Some e ↦ cond (eqb e.0 1)
+          (elim (flag e.1) [ None ↦ None | Some c ↦ limit c e.2 ])
+          (limit false b.0)
+      ]
+    | x ∷ xs ↦ None
+    ]
+  ]
+
+-- §4.2.1.3: KeyUsage ::= BIT STRING; keyCertSign is bit 5, counting from
+-- the first byte's top bit.
+abbrev pub key_usage : List ℕ → Option Bool
+key_usage v = elim (expect v 3) [
+    None ↦ None
+  | Some b ↦ elim b.1 [
+      [] ↦ elim b.0 [
+        [] ↦ None
+      | u ∷ r ↦ elim r [
+          [] ↦ None
+        | first ∷ more ↦ cond (leb u 7) (Some (eqb ((first / 4) % 2) 1)) None
+        ]
+      ]
+    | x ∷ xs ↦ None
+    ]
+  ]
+
+-- §4.2.1.12: id-kp-serverAuth is 1.3.6.1.5.5.7.3.1.
+abbrev pub has_server_auth : ℕ → List ℕ → Bool
+has_server_auth zero s = false
+has_server_auth (suc f) s = elim (expect s 6) [
+    None ↦ false
+  | Some o ↦ same o.0 [ 43, 6, 1, 5, 5, 7, 3, 1 ] || has_server_auth f o.1
+  ]
+
+abbrev pub ext_key_usage : List ℕ → Option Bool
+ext_key_usage v = elim (expect v 48) [
+    None ↦ None
+  | Some l ↦ elim l.1 [ [] ↦ Some (has_server_auth (length l.0) l.0) | x ∷ xs ↦ None ]
+  ]
+
+-- §4.2.1.6: SubjectAltName ::= GeneralNames, a SEQUENCE OF GeneralName.
+abbrev pub alt_names : List ℕ → Option (List ℕ)
+alt_names v = elim (expect v 48) [
+    None ↦ None
+  | Some l ↦ elim l.1 [ [] ↦ Some l.0 | x ∷ xs ↦ None ]
+  ]
+
+pub record Cert : Type 0 where
+  pub tbs : List ℕ
+  pub alg : List ℕ
+  pub signature : List ℕ
+  pub issuer : List ℕ
+  pub subject : List ℕ
+  pub key_alg : List ℕ
+  pub key : List ℕ
+  pub not_before : ℕ
+  pub not_after : ℕ
+  pub ca : Bool
+  pub limited : Bool
+  pub path_len : ℕ
+  pub key_cert_sign : Bool
+  pub server_auth : Bool
+  pub names : List ℕ
+
+-- An absent extension means: not a CA, no limit on key usage or on
+-- purpose, and no names.
+abbrev pub basic_or : Option (List ℕ) → Option (Bool × Bool × ℕ)
+basic_or None = Some (false, false, 0)
+basic_or (Some v) = basic v
+
+abbrev pub usage_or : Option (List ℕ) → Option Bool
+usage_or None = Some true
+usage_or (Some v) = key_usage v
+
+abbrev pub purpose_or : Option (List ℕ) → Option Bool
+purpose_or None = Some true
+purpose_or (Some v) = ext_key_usage v
+
+abbrev pub names_or : Option (List ℕ) → Option (List ℕ)
+names_or None = Some []
+names_or (Some v) = alt_names v
+
+abbrev pub with_extensions :
+    (List ℕ × List ℕ × List ℕ × List ℕ) → (List ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ)
+    → (ℕ × ℕ) → (List ℕ × List ℕ) → Option Cert
+with_extensions o t period k = elim (basic_or (value_of (length t.5) t.5 [ 85, 29, 19 ])) [
+    None ↦ None
+  | Some b ↦ elim (usage_or (value_of (length t.5) t.5 [ 85, 29, 15 ])) [
+      None ↦ None
+    | Some kcs ↦ elim (purpose_or (value_of (length t.5) t.5 [ 85, 29, 37 ])) [
+        None ↦ None
+      | Some sa ↦ elim (names_or (value_of (length t.5) t.5 [ 85, 29, 17 ])) [
+          None ↦ None
+        | Some names ↦ Some (record {
+            tbs = o.0; alg = o.2; signature = o.3; issuer = t.1; subject = t.3;
+            key_alg = k.0; key = k.1; not_before = period.0; not_after = period.1;
+            ca = b.0; limited = b.1; path_len = b.2; key_cert_sign = kcs; server_auth = sa;
+            names = names })
+        ]
+      ]
+    ]
+  ]
+
+-- A certificate's parts. §4.1.1.2: its two signature algorithms must be
+-- the same.
+abbrev pub parse : List ℕ → Option Cert
+parse s = elim (outer s) [
+    None ↦ None
+  | Some o ↦ elim (tbs o.1) [
+      None ↦ None
+    | Some t ↦ cond (same t.0 o.2)
+        (elim (validity t.2) [
+            None ↦ None
+          | Some period ↦ elim (spki t.4) [
+              None ↦ None
+            | Some k ↦ cond (extensions_ok (length t.5) t.5) (with_extensions o t period k) None
+            ]
+          ])
+        None
+    ]
+  ]

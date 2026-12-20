@@ -1,0 +1,91 @@
+//! Matching a server's host against its certificate (RFC 9525 §6.3):
+//! subjectAltName only, never the subject's common name. A dNSName is
+//! compared ignoring ASCII case, and a wildcard is only ever the whole
+//! leftmost label. An IP address matches only an iPAddress name.
+
+use crate::der::{next, same};
+
+ghost { use Rattle.x509.specs.Names as nm };
+
+fn lower(b: u8) -> u8
+    ensures { result ≡ nm.lower b }
+{
+    if b >= b'A' && b <= b'Z' { b + 32 } else { b }
+}
+
+/// Equal, ignoring ASCII case.
+pub fn same_ci(a: &[u8], b: &[u8]) -> bool
+    ensures { result ≡ nm.same_ci a.now b.now }
+{
+    let mut p = a;
+    let mut q = b;
+    'bytes: while let Some((&x, pt)) = p.split_first() {
+        let Some((&y, qt)) = q.split_first() else { return false; };
+        if lower(x) != lower(y) {
+            return false;
+        }
+        p = pt;
+        q = qt;
+    }
+    q.is_empty()
+}
+
+fn has_dot(s: &[u8]) -> bool
+    ensures { result ≡ nm.has_dot s.now }
+{
+    let mut r = s;
+    'bytes: while let Some((&c, rest)) = r.split_first() {
+        if c == b'.' {
+            return true;
+        }
+        r = rest;
+    }
+    false
+}
+
+/// `host` is one label, a dot, then `rest` (ignoring case).
+fn wildcard(rest: &[u8], host: &[u8]) -> bool
+    ensures { result ≡ nm.wildcard rest.now host.now }
+{
+    let Some((&c, r)) = host.split_first() else { return false; };
+    if c == b'.' {
+        return false;
+    }
+    let mut h = r;
+    'label: while let Some((&c, after)) = h.split_first() {
+        if c == b'.' {
+            return same_ci(after, rest);
+        }
+        h = after;
+    }
+    false
+}
+
+/// Whether a presented dNSName matches `host`. `*.example.com` matches
+/// `www.example.com` but not `example.com` or `a.b.example.com`, and a
+/// wildcard needs a dot after it, so `*.com` matches nothing.
+pub fn dns(d: &[u8], host: &[u8]) -> bool
+    ensures { result ≡ nm.dns d.now host.now }
+{
+    if let Some((&a, r)) = d.split_first() {
+        if let Some((&b, rest)) = r.split_first() {
+            if a == b'*' && b == b'.' {
+                return has_dot(rest) && wildcard(rest, host);
+            }
+        }
+    }
+    same_ci(d, host)
+}
+
+/// Whether a list of GeneralNames has a dNSName ([2]) that matches `host`
+/// or, when `ip` isn't empty, an iPAddress ([7]) that is `ip`.
+pub fn matches(fuel: usize, names: &[u8], host: &[u8], ip: &[u8]) -> bool
+    ensures { result ≡ nm.matches fuel names.now host.now ip.now }
+{
+    if fuel == 0 {
+        return false;
+    }
+    let Some((tag, value, rest)) = next(names) else { return false; };
+    let hit = if ip.is_empty() { tag == 0x82 && dns(value, host) } else { tag == 0x87 && same(value, ip) };
+    hit || matches(fuel - 1, rest, host, ip)
+}

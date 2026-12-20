@@ -1,0 +1,15 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# Plain Rattle: the server certificate checks of RFC 5280 and RFC 9525,
+# proved against specs/. Only the signature arithmetic is foreign: ring,
+# through shim/, an axiom of every program that uses this crate.
+rattle_library(
+    name = "x509",
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "x509_test",
+    size = "small",
+    crate = ":x509",
+)

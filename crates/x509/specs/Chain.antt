@@ -1,0 +1,116 @@
+from Prim.Native.Nat use suc, zero
+from Rattle.x509.specs.Cert use parse, spki
+from Rattle.x509.specs.Der use before, expect, next, same
+from Rattle.x509.specs.Names use matches
+from Rattle.x509.types use
+    chain-Verdict as Verdict, Trusted, Unreadable, OutOfDate, WrongName, NotServer, Untrusted
+from RattleOwnership.References use RefValue
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, eqb, false, leb, length, not, true, ℕ,
+    ◌&&◌, ◌+◌, ◌||◌, ◌∷◌, ◌≡◌
+
+abbrev pub Der : Type 0
+Der = RefValue (List ℕ)
+
+-- The signatures the caller checked: (certificate, issuer) pairs. What
+-- makes a pair true is outside this spec; see src/chain.rt.
+abbrev pub Facts : Type 0
+Facts = List (Der × Der)
+
+abbrev pub signed : Facts → List ℕ → List ℕ → Bool
+signed [] c i = false
+signed (f ∷ fs) c i = (same f.0.now c && same f.1.now i) || signed fs c i
+
+-- A trust anchor, as a name and a key: the subject, and the
+-- subjectPublicKeyInfo's algorithm and key, of a certificate of any
+-- version. Nothing else of it is read.
+abbrev pub anchor_fields : List ℕ → Option (List ℕ × List ℕ × List ℕ)
+anchor_fields r = elim (expect r 2) [
+    None ↦ None
+  | Some serial ↦ elim (expect serial.1 48) [
+      None ↦ None
+    | Some a ↦ elim (expect a.1 48) [
+        None ↦ None
+      | Some i ↦ elim (expect i.1 48) [
+          None ↦ None
+        | Some v ↦ elim (expect v.1 48) [
+            None ↦ None
+          | Some sub ↦ elim (expect sub.1 48) [
+              None ↦ None
+            | Some k ↦ elim (spki k.0) [
+                None ↦ None
+              | Some key ↦ Some (before v.1 sub.1, key.0, key.1)
+              ]
+            ]
+          ]
+        ]
+      ]
+    ]
+  ]
+
+abbrev pub skip_version : List ℕ → List ℕ
+skip_version r = elim (next r) [ None ↦ r | Some e ↦ cond (eqb e.0 160) e.2 r ]
+
+abbrev pub anchor : List ℕ → Option (List ℕ × List ℕ × List ℕ)
+anchor s = elim (expect s 48) [
+    None ↦ None
+  | Some a ↦ elim (expect a.0 48) [ None ↦ None | Some t ↦ anchor_fields (skip_version t.0) ]
+  ]
+
+-- §6.1.3 (a)(1) and (a)(4): the anchor's key signed the child, and its
+-- name is the child's issuer. Names are compared byte for byte.
+abbrev pub anchored : Facts → List ℕ → List ℕ → Bool
+anchored facts a c = elim (anchor a) [
+    None ↦ false
+  | Some k ↦ elim (parse c) [
+      None ↦ false
+    | Some cc ↦ same k.0 cc.issuer && signed facts c a
+    ]
+  ]
+
+-- §6.1.3 and §6.1.4 for an intermediate p over the child c, with `below`
+-- CA certificates under p: p's name is c's issuer (a)(4); p is a CA (k)
+-- whose pathLenConstraint allows them (l, m); its keyUsage allows signing
+-- certificates (n); it is valid now (a)(2); its key signed c (a)(1). As
+-- webpki does, its extKeyUsage must allow TLS servers too.
+abbrev pub issues : Facts → List ℕ → List ℕ → ℕ → ℕ → Bool
+issues facts p c below now = elim (parse p) [
+    None ↦ false
+  | Some pc ↦ elim (parse c) [
+      None ↦ false
+    | Some cc ↦ same pc.subject cc.issuer && pc.ca && pc.key_cert_sign && pc.server_auth
+        && (not pc.limited || leb below pc.path_len)
+        && leb pc.not_before now && leb now pc.not_after
+        && signed facts c p
+    ]
+  ]
+
+abbrev pub in_anchors : Facts → List Der → List ℕ → Bool
+in_anchors facts [] c = false
+in_anchors facts (a ∷ more) c = anchored facts a.now c || in_anchors facts more c
+
+abbrev pub find : Facts → List Der → List ℕ → ℕ → ℕ → Option (List ℕ)
+find facts [] c below now = None
+find facts (p ∷ ps) c below now = cond (issues facts p.now c below now) (Some p.now) (find facts ps c below now)
+
+-- From c, up through at most f more certificates of the server's, to an
+-- anchor: greedily, with anchors first.
+abbrev pub path : Facts → ℕ → List ℕ → List Der → List Der → ℕ → ℕ → Bool
+path facts zero c cands anchors below now = in_anchors facts anchors c
+path facts (suc f) c cands anchors below now = in_anchors facts anchors c || elim (find facts cands c below now) [
+    None ↦ false
+  | Some p ↦ path facts f p cands anchors (below + 1) now
+  ]
+
+-- The leaf: in date (§6.1.3 (a)(2)), naming the host (RFC 9525), not a
+-- CA and allowed for TLS servers (as webpki asks); then a path of at most
+-- six intermediates.
+abbrev pub check : Facts → List Der → List Der → List ℕ → List ℕ → ℕ → Verdict
+check facts [] anchors host ip now = Unreadable
+check facts (l ∷ rest) anchors host ip now = elim (parse l.now) [
+    None ↦ Unreadable
+  | Some c ↦ cond (not (leb c.not_before now && leb now c.not_after)) OutOfDate
+      (cond (not (matches (length c.names) c.names host ip)) WrongName
+        (cond (c.ca || not c.server_auth) NotServer
+          (cond (path facts 6 l.now rest anchors 0 now) Trusted Untrusted)))
+  ]
