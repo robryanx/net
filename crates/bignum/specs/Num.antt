@@ -1,0 +1,20 @@
+-- Numbers as little-endian lists of 64-bit limbs.
+from RattleGenerated.Prelude use ThisTarget
+mod Num ⦃this_target : ThisTarget⦄ where
+from RattleGenerated.Prelude use List, [], ℕ, ◌*◌, ◌+◌, ◌∷◌
+from Prim.Native.Nat use suc, zero
+
+-- The number of the limbs.
+abbrev pub lv : List ℕ → ℕ
+lv [] = 0
+lv (x ∷ xs) = x + 18446744073709551616 * lv xs
+
+-- 2^(64 k) for k limbs: the first number they cannot hold.
+abbrev pub cap : ℕ → ℕ
+cap zero = 1
+cap (suc k) = 18446744073709551616 * cap k
+
+-- The number of big-endian bytes after acc (RFC 8017's OS2IP is be_go 0).
+abbrev pub be_go : ℕ → List ℕ → ℕ
+be_go acc [] = acc
+be_go acc (b ∷ bs) = be_go (256 * acc + b) bs

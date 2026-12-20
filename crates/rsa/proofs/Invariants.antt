@@ -1,0 +1,13 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from RattleOwnership.References use MutValue, RefValue
+from RattleGenerated.Prelude use List, length, ℕ, ◌++◌, ◌≡◌
+from Rattle.rsa.crate.given use put-given
+
+abbrev pub put {𝓁} : put-given {𝓁, _}
+put = record {
+  loop-b = λ now. now.out.old ++ now.b-iterator ≡ now.args.out.old ++ now.bytes.now;
+}
+
+abbrev pub push_ffs-size : MutValue (List ℕ) → ℕ → ℕ
+push_ffs-size out n = n

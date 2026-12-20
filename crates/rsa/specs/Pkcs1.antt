@@ -1,0 +1,25 @@
+-- RSASSA-PKCS1-v1_5 verification, RFC 8017 §8.2.2 with EMSA-PKCS1-v1_5 (§9.2),
+-- after verified-garbage's Spec/RsaPkcs1Sig.lean: the signature s is valid for the
+-- DigestInfo T (the hash's prefix then its value) under the key (n, e) when s has
+-- n's length k, s < n, and s^e mod n is the number of EM = 0x00 01 FF…FF 00 T, the
+-- k-byte encoding of T, which needs at least 8 bytes FF.
+from RattleGenerated.Prelude use ThisTarget
+mod Pkcs1 ⦃this_target : ThisTarget⦄ where
+from RattleGenerated.Prelude use List, [], length, ℕ, ◌%◌, ◌+◌, ◌-◌, ◌^◌, ◌++◌, ◌∷◌, ◌≡◌, ◌<◌, ◌≤◌
+from Prim.Native.Nat use suc, zero
+pub from Rattle.bignum.specs.Num use be_go, lv
+
+abbrev pub ffs : ℕ → List ℕ
+ffs zero = []
+ffs (suc n) = 255 ∷ ffs n
+
+-- EMSA-PKCS1-v1_5-ENCODE's EM for k bytes (steps 4 and 5).
+abbrev pub encode : ℕ → List ℕ → List ℕ
+encode k t = [ 0 , 1 ] ++ ffs (k - length t - 3) ++ [ 0 ] ++ t
+
+-- What a valid signature satisfies (RSAVP1's s < n; m = s^e mod n; EM' as k octets,
+-- compared through OS2IP since both are k octets).
+abbrev pub Accepts : List ℕ → ℕ → List ℕ → List ℕ → Type 0
+Accepts n e s t =
+    (length s ≡ length n) × (length t + 11 ≤ length n) × (be_go 0 s < be_go 0 n)
+    × (be_go 0 s ^ e % be_go 0 n ≡ be_go 0 (encode (length n) t))

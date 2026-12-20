@@ -1,0 +1,83 @@
+//! RSASSA-PKCS1-v1_5 signature verification (RFC 8017 §8.2.2) on the bignum crate:
+//! `verify` accepts only signatures that specs/Pkcs1.antt calls valid.
+#![targets("x86_64-linux")]
+#![total]
+
+use bignum::{cmp, cons, from_be, ge, has_headroom, modexp, zeros};
+
+#[cfg(test)]
+mod tests;
+
+/// The DER of a SHA-256 DigestInfo but for the hash (RFC 8017 §9.2, note 1).
+pub const SHA256_PREFIX: &[u8] = b"\x30\x31\x30\x0d\x06\x09\x60\x86\x48\x01\x65\x03\x04\x02\x01\x05\x00\x04\x20";
+/// The same for SHA-384.
+pub const SHA384_PREFIX: &[u8] = b"\x30\x41\x30\x0d\x06\x09\x60\x86\x48\x01\x65\x03\x04\x02\x02\x05\x00\x04\x30";
+/// The same for SHA-512.
+pub const SHA512_PREFIX: &[u8] = b"\x30\x51\x30\x0d\x06\x09\x60\x86\x48\x01\x65\x03\x04\x02\x03\x05\x00\x04\x40";
+
+/// `bytes` onto the end of `out`.
+fn put(out: &mut Vec<u8>, bytes: &[u8])
+    ensures { out.new ≡ out.old ++ bytes.now }
+{
+    for &b in bytes {
+        out.push(b);
+    }
+}
+
+/// `n` bytes 0xFF onto `out`.
+fn push_ffs(out: &mut Vec<u8>, n: usize)
+    ensures { out.new ≡ out.old ++ specs.ffs n }
+{
+    if n == 0 {
+        return;
+    }
+    out.push(255);
+    push_ffs(out, n - 1);
+}
+
+/// EMSA-PKCS1-v1_5's EM of `t` for `k` bytes.
+fn encode(k: usize, t: &[u8]) -> Vec<u8>
+    requires { length t.now + 11 ≤ k }
+    ensures { result ≡ specs.encode k t.now }
+{
+    let mut out = Vec::new();
+    out.push(0);
+    out.push(1);
+    push_ffs(&mut out, k - t.len() - 3);
+    out.push(0);
+    put(&mut out, t);
+    out
+}
+
+/// RSASSA-PKCS1-V1_5-VERIFY of the signature `s` of the DigestInfo `t` (a prefix
+/// above, then the hash) under the key with modulus `n` and exponent `e`, both
+/// big-endian: true only if the signature is valid.
+pub fn verify(n: &[u8], e: u64, s: &[u8], t: &[u8]) -> bool
+    ensures { result ≡ true → specs.Accepts n.now e s.now t.now }
+{
+    let k = n.len();
+    if s.len() != k || k < t.len() + 11 {
+        return false;
+    }
+    let m = k / 8 + 2;
+    let Some(nn) = from_be(n, m) else {
+        return false;
+    };
+    let Some(ss) = from_be(s, m) else {
+        return false;
+    };
+    let em = encode(k, t);
+    let Some(ee) = from_be(&em, m) else {
+        return false;
+    };
+    if !has_headroom(&nn) {
+        return false;
+    }
+    let z = zeros(m - 1);
+    let two = cons(2, &z);
+    if !ge(&nn, &two) || ge(&ss, &nn) {
+        return false;
+    }
+    let x = modexp(&ss, e, &nn);
+    cmp(&x, &ee) == 1
+}

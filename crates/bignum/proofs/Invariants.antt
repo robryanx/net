@@ -1,0 +1,41 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from RattleOwnership.References use RefValue
+from RattleGenerated.Prelude use List, length, ℕ, ◌∷◌, ◌++◌, ◌≡◌
+from Rattle.bignum.crate.given use cons-given
+from Rattle.bignum.specs.Num use lv
+
+abbrev pub cons {𝓁} : cons-given {𝓁, _}
+cons = record {
+  loop-r = λ now. now.out ++ now.r-iterator ≡ now.args.x ∷ now.args.rest.now;
+}
+
+abbrev pub add-size : RefValue (List ℕ) → RefValue (List ℕ) → ℕ → ℕ
+add-size a b c = length a.now
+
+abbrev pub sub-size : RefValue (List ℕ) → RefValue (List ℕ) → ℕ → ℕ
+sub-size a b c = length a.now
+
+abbrev pub cmp-size : RefValue (List ℕ) → RefValue (List ℕ) → ℕ
+cmp-size a b = length a.now
+
+abbrev pub zeros-size : ℕ → ℕ
+zeros-size n = n
+
+abbrev pub halve-size : RefValue (List ℕ) → ℕ
+halve-size b = length b.now
+
+abbrev pub is_zero-size : RefValue (List ℕ) → ℕ
+is_zero-size b = length b.now
+
+abbrev pub mul_loop-size : RefValue (List ℕ) → RefValue (List ℕ) → RefValue (List ℕ) → RefValue (List ℕ) → ℕ
+mul_loop-size r p b n = lv b.now
+
+abbrev pub exp_loop-size : RefValue (List ℕ) → RefValue (List ℕ) → ℕ → RefValue (List ℕ) → ℕ
+exp_loop-size r s e n = e
+
+abbrev pub shift8-size : RefValue (List ℕ) → ℕ → ℕ
+shift8-size a c = length a.now
+
+abbrev pub from_be_after-size : RefValue (List ℕ) → RefValue (List ℕ) → ℕ
+from_be_after-size acc bs = length bs.now

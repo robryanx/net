@@ -1,0 +1,14 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# Plain Rattle: unsigned numbers of any size as little-endian 64-bit limbs, and
+# modular arithmetic on them for RSA's public operation, proved against specs/.
+rattle_library(
+    name = "bignum",
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "bignum_test",
+    size = "small",
+    crate = ":bignum",
+)

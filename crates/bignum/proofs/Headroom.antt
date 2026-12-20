@@ -1,0 +1,37 @@
+-- A number whose top limb is 0 leaves room for twice it.
+from RattleGenerated.Prelude use ThisTarget
+mod Headroom {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattle.bignum.crate.needs {𝓁} as needs
+from Rattle.bignum.specs.Num use cap, lv
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌^◌, ◌<◌, ◌≤◌
+from RattleGenerated.Prelude use List, [], length, ◌++◌, ◌∷◌
+from native.List use get_elem?
+from Rattle.core.specs.Sequences.Slice use Gets
+from std.Option use some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+abbrev pub Limbs : List ℕ → Type 0
+Limbs xs = (i x : ℕ) → get_elem? xs i ≡ some x → x < 2 ^ 64
+
+below : (xs : List ℕ) → Limbs xs → lv (xs ++ [ 0 ]) < cap (length xs)
+below [] _ = omega
+below (x ∷ xs) items =
+    let head : x < 2 ^ 64 = items zero x refl in
+    let rest = below xs (λ i y g. items (suc i) y g) in
+    omega
+
+length-snoc : (xs : List ℕ) → length (xs ++ [ 0 ]) ≡ suc (length xs)
+length-snoc [] = refl
+length-snoc (x ∷ xs) = ap suc (length-snoc xs)
+
+pub has_headroom-returns : needs.has_headroom-returns-goal
+has_headroom-returns known =
+  let a = known.args.a.now in
+  let init = known.in-Some.field-0.1.now in
+  let parts = subst (λ o. Gets (0 < length a) (λ it. a ≡ it.1.now ++ [ it.0.now ]) o)
+    known.in-Some.is known.split_last-top.ensures.value in
+  let e : a ≡ init ++ [ 0 ] = parts.1 ∙ ap (λ t. init ++ [ t ]) known.if-top-ne0.is in
+  let b = below init known.ranges-init.init-items in
+  let c : cap (length (init ++ [ 0 ])) ≡ cap (suc (length init)) = ap cap (length-snoc init) in
+  let fits : 2 * lv (init ++ [ 0 ]) ≤ cap (length (init ++ [ 0 ])) = omega in
+  λ _. subst (λ l. 2 * lv l ≤ cap (length l)) (sym e) fits

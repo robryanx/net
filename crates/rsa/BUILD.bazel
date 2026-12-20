@@ -1,0 +1,14 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+# Plain Rattle: RSASSA-PKCS1-v1_5 signature verification (RFC 8017 §8.2.2) on
+# the bignum crate, proved sound against specs/.
+rattle_library(
+    name = "rsa",
+    deps = ["@rattle//library/std", "//crates/bignum"],
+)
+
+rattle_test(
+    name = "rsa_test",
+    size = "small",
+    crate = ":rsa",
+)

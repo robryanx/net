@@ -1,0 +1,77 @@
+-- Congruences modulo n for the loops of mulmod and modexp.
+from RattleGenerated.Prelude use ThisTarget
+mod Mod ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌^◌, ◌<◌
+from native.Nat use add-mod-mod, mod-add-mod, mod-eq_of_lt, mod-mul-mod, mul-mod-mod, pow-add, pow-suc, pow-zero, one-mul, mul-one
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- (u mod n + (v mod n) h) mod n = (u + v h) mod n.
+pub add-mul-mod : (u v h n : ℕ) → (u % n + v % n * h) % n ≡ (u + v * h) % n
+add-mul-mod u v h n =
+    mod-add-mod u n (v % n * h)
+    ∙ sym (add-mod-mod u (v % n * h) n)
+    ∙ ap (λ t. (u + t) % n) (mod-mul-mod v h n)
+    ∙ add-mod-mod u (v * h) n
+
+-- One step of mulmod's loop: b = 2h + c, r2 = r + p c and p2 = 2p, modulo n.
+pub mul-step : (n r p c h b r2 p2 out : ℕ) → b ≡ 2 * h + c → r2 ≡ (r + p * c) % n
+    → p2 ≡ (p + p) % n → out ≡ (r2 + p2 * h) % n → out ≡ (r + p * b) % n
+mul-step n r p c h b r2 p2 out hb hr hp ho =
+    let poly : r + p * c + (p + p) * h ≡ r + p * (2 * h + c) = omega in
+    ho ∙ ap (λ t. (t + p2 * h) % n) hr ∙ ap (λ t. ((r + p * c) % n + t * h) % n) hp
+      ∙ add-mul-mod (r + p * c) (p + p) h n ∙ ap (λ t. t % n) poly
+      ∙ ap (λ t. (r + p * t) % n) (sym hb)
+
+-- A number below n is its own residue, plus nothing.
+pub own-residue : (r n k : ℕ) → r < n → r ≡ (r + k * 0) % n
+own-residue r n k small =
+    let none : r + k * 0 ≡ r = omega in
+    sym (ap (λ t. t % n) none ∙ mod-eq_of_lt small)
+
+-- (a mod n)^k mod n = a^k mod n.
+pub pow-mod : (a k n : ℕ) → (a % n) ^ k % n ≡ a ^ k % n
+pow-mod a zero n = ap (λ t. t % n) (pow-zero (a % n) ∙ sym (pow-zero a))
+pow-mod a (suc k) n =
+    ap (λ t. t % n) (pow-suc (a % n) k)
+    ∙ sym (mod-mul-mod ((a % n) ^ k) (a % n) n)
+    ∙ ap (λ t. t * (a % n) % n) (pow-mod a k n)
+    ∙ mod-mul-mod (a ^ k) (a % n) n
+    ∙ mul-mod-mod (a ^ k) a n
+    ∙ ap (λ t. t % n) (sym (pow-suc a k))
+
+-- (a a)^h = a^(2h).
+pub sq-pow : (a h : ℕ) → (a * a) ^ h ≡ a ^ (2 * h)
+sq-pow a zero = let z : 0 ≡ 2 * 0 = omega in pow-zero (a * a) ∙ sym (pow-zero a) ∙ ap (λ t. a ^ t) z
+sq-pow a (suc h) =
+    let two : 2 * suc h ≡ suc (suc (2 * h)) = omega in
+    pow-suc (a * a) h ∙ ap (λ t. t * (a * a)) (sq-pow a h)
+      ∙ (let poly : a ^ (2 * h) * (a * a) ≡ a ^ (2 * h) * a * a = omega in poly)
+      ∙ ap (λ t. t * a) (sym (pow-suc a (2 * h))) ∙ sym (pow-suc a (suc (2 * h)))
+      ∙ ap (λ t. a ^ t) (sym two)
+
+-- One step of modexp's loop: e = 2h + c, r2 = r s^c and s2 = s s, modulo n.
+pub exp-step : (n r s c h e r2 s2 out : ℕ) → e ≡ 2 * h + c → r2 ≡ r * s ^ c % n
+    → s2 ≡ s * s % n → out ≡ r2 * s2 ^ h % n → out ≡ r * s ^ e % n
+exp-step n r s c h e r2 s2 out he hr hs ho =
+    ho ∙ ap (λ t. t * s2 ^ h % n) hr ∙ ap (λ t. r * s ^ c % n * t ^ h % n) hs
+      ∙ sym (mul-mod-mod (r * s ^ c % n) ((s * s % n) ^ h) n)
+      ∙ ap (λ t. r * s ^ c % n * t % n) (pow-mod (s * s) h n)
+      ∙ mul-mod-mod (r * s ^ c % n) ((s * s) ^ h) n
+      ∙ mod-mul-mod (r * s ^ c) ((s * s) ^ h) n
+      ∙ ap (λ t. r * s ^ c * t % n) (sq-pow s h)
+      ∙ (let assoc : r * s ^ c * s ^ (2 * h) ≡ r * (s ^ c * s ^ (2 * h)) = omega in ap (λ t. t % n) assoc)
+      ∙ ap (λ t. r * t % n) (sym (pow-add s c (2 * h)))
+      ∙ ap (λ t. r * s ^ t % n) (let sum : c + 2 * h ≡ e = omega in sum)
+
+-- r s^0 mod n = r, for r below n.
+pub exp-none : (r s n : ℕ) → r < n → r ≡ r * s ^ 0 % n
+exp-none r s n small =
+    sym (ap (λ t. r * t % n) (pow-zero s) ∙ ap (λ t. t % n) (mul-one r) ∙ mod-eq_of_lt small)
+
+-- r s^0 = r, for the tactic.
+pub exp-zero : (r s : ℕ) → r * s ^ 0 ≡ r
+exp-zero r s = ap (λ t. r * t) (pow-zero s) ∙ mul-one r
+
+-- s^1 = s.
+pub pow-one : (s : ℕ) → s ^ 1 ≡ s
+pow-one s = pow-suc s 0 ∙ ap (λ t. t * s) (pow-zero s) ∙ one-mul s
