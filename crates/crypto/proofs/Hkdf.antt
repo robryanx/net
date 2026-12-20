@@ -1,0 +1,17 @@
+-- HKDF's blocks past n = 0, as one step: the automatic tactic doesn't
+-- turn n into suc (n − 1) by itself.
+
+from RattleGenerated.Prelude use ThisTarget
+mod Hkdf ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use suc, ℕ, ◌+◌, ◌-◌
+from Rattle.crypto.specs.Hkdf use blocks
+from Rattle.crypto.specs.Hmac use hmac
+from RattleGenerated.Prelude use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, sym, ◌≡◌
+
+pub blocks-unfold : (n i : ℕ) (prev prk info : List ℕ) → ¬ (n ≡ 0)
+    → blocks n i prev prk info
+      ≡ hmac prk (prev ++ info ++ [ i ]) ++ blocks (n - 1) (i + 1) (hmac prk (prev ++ info ++ [ i ])) prk info
+blocks-unfold n i prev prk info nonzero =
+    let more : suc (n - 1) ≡ n = omega nonzero in
+    ap (λ (j : ℕ). blocks j i prev prk info) (sym more)

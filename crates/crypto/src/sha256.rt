@@ -183,7 +183,7 @@ fn pad(message: &[u8]) -> Vec<u8>
 }
 
 #[total]
-fn put(out: &mut Vec<u8>, bytes: &[u8])
+pub(crate) fn put(out: &mut Vec<u8>, bytes: &[u8])
     ensures { out.new ≡ out.old ++ bytes.now }
 {
     for &b in bytes {

@@ -1,0 +1,17 @@
+from Prim.Native.Nat use bit_xor
+from Rattle.crypto.specs.Sha256 use sha256, zeros
+from RattleGenerated.Prelude use List, [], cond, length, ltb, ℕ, ◌-◌, ◌++◌, ◌∷◌
+
+-- RFC 2104 §2, with H = SHA-256: B = 64.
+
+abbrev pub xored : ℕ → List ℕ → List ℕ
+xored c [] = []
+xored c (b ∷ bs) = bit_xor b c ∷ xored c bs
+
+-- A key longer than B bytes is replaced by its hash; then zeros to B bytes.
+abbrev pub block_key : List ℕ → List ℕ
+block_key k = cond (ltb 64 (length k)) (sha256 k) k ++ zeros (64 - length (cond (ltb 64 (length k)) (sha256 k) k))
+
+-- ipad is 0x36 (54) and opad 0x5C (92), each repeated B times.
+abbrev pub hmac : List ℕ → List ℕ → List ℕ
+hmac k m = sha256 (xored 92 (block_key k) ++ sha256 (xored 54 (block_key k) ++ m))

@@ -1,0 +1,87 @@
+//! HKDF with HMAC-SHA-256 (RFC 5869 §2), and TLS 1.3's HKDF-Expand-Label
+//! and Derive-Secret (RFC 8446 §7.1). Written for net;
+//! jiayaoqijia/openssl-rattle was read as a guide for how to state HKDF;
+//! no code was copied.
+
+use crate::hmac::hmac;
+use crate::sha256::{put, sha256};
+
+ghost { use Rattle.crypto.specs.Hkdf as spec };
+
+/// HKDF-Extract (§2.2): PRK = HMAC-Hash(salt, IKM).
+#[total]
+pub fn extract(salt: &[u8], ikm: &[u8]) -> Vec<u8>
+    ensures { result ≡ spec.extract salt.now ikm.now }
+{
+    hmac(salt, ikm)
+}
+
+/// T(i) to T(i + n − 1) of §2.3, after T(i − 1) = `prev`.
+#[total]
+fn blocks(n: usize, i: usize, prev: &[u8], prk: &[u8], info: &[u8]) -> Vec<u8>
+    requires { i + n ≤ 256 }
+    ensures { result ≡ spec.blocks n i prev.now prk.now info.now }
+{
+    if n == 0 {
+        return Vec::new();
+    }
+    let mut input = Vec::new();
+    put(&mut input, prev);
+    put(&mut input, info);
+    input.push(i as u8);
+    let t = hmac(prk, &input);
+    let rest = blocks(n - 1, i + 1, &t, prk, info);
+    let mut out = t;
+    put(&mut out, &rest);
+    out
+}
+
+/// HKDF-Expand (§2.3): the first L bytes of T(1) | T(2) | …, where
+/// L ≤ 255 · HashLen.
+#[total]
+pub fn expand(prk: &[u8], info: &[u8], size: usize) -> Vec<u8>
+    requires { size ≤ 255 * 32 }
+    ensures { result ≡ spec.expand prk.now info.now size }
+{
+    let mut out = blocks((size + 31) / 32, 1, &[], prk, info);
+    out.truncate(size);
+    out
+}
+
+/// The HkdfLabel structure of RFC 8446 §7.1, encoded: the length as two
+/// bytes, then "tls13 " and the label with a one-byte length, then the
+/// context with a one-byte length.
+#[total]
+fn hkdf_label(size: usize, label: &[u8], context: &[u8]) -> Vec<u8>
+    requires { (size < 65536) × (length label.now ≤ 249) × (length context.now ≤ 255) }
+    ensures { result ≡ spec.hkdf_label size label.now context.now }
+{
+    let mut out = Vec::new();
+    out.push((size / 256) as u8);
+    out.push((size % 256) as u8);
+    out.push((6 + label.len()) as u8);
+    put(&mut out, b"tls13 ");
+    put(&mut out, label);
+    out.push(context.len() as u8);
+    put(&mut out, context);
+    out
+}
+
+/// HKDF-Expand-Label(Secret, Label, Context, Length).
+#[total]
+pub fn expand_label(secret: &[u8], label: &[u8], context: &[u8], size: usize) -> Vec<u8>
+    requires { (size ≤ 255 * 32) × (length label.now ≤ 249) × (length context.now ≤ 255) }
+    ensures { result ≡ spec.expand_label secret.now label.now context.now size }
+{
+    expand(secret, &hkdf_label(size, label, context), size)
+}
+
+/// Derive-Secret(Secret, Label, Messages): the label expanded with the
+/// transcript hash of the messages, to Hash.length bytes.
+#[total]
+pub fn derive_secret(secret: &[u8], label: &[u8], messages: &[u8]) -> Vec<u8>
+    requires { length label.now ≤ 249 }
+    ensures { result ≡ spec.derive_secret secret.now label.now messages.now }
+{
+    expand_label(secret, label, &sha256(messages), 32)
+}

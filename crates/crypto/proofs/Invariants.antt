@@ -3,9 +3,10 @@ mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Rattle.crypto.crate.given use
     sha256-words-given, sha256-schedule-given, sha256-rounds-given, sha256-pad-given,
-    sha256-put-given
+    sha256-put-given, hmac-xor_into-given, hmac-block_key-given
 from Rattle.crypto.specs.Sha256 use words, schedule, rounds, k, zeros
 from RattleOwnership.References use RefValue
+from Rattle.crypto.specs.Hmac use xored
 from Rattle.core.specs.Numbers.Bits use big_endian
 from RattleGenerated.Prelude use List, length, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌++◌, ◌∷◌, ◌≡◌, ◌≤◌
 
@@ -43,3 +44,18 @@ sha256-put = record {
 
 abbrev pub sha256-blocks-size : ℕ → (ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) → RefValue (List ℕ) → ℕ
 sha256-blocks-size n h r = n
+
+abbrev pub hmac-xor_into {𝓁} : hmac-xor_into-given {𝓁, _}
+hmac-xor_into = record {
+  bytes = λ now. now.out.old ++ xored now.c now.r.now ≡ now.args.out.old ++ xored now.c now.bytes.now;
+  bytes-measure = λ now. length now.r;
+}
+
+abbrev pub hmac-block_key {𝓁} : hmac-block_key-given {𝓁, _}
+hmac-block_key = record {
+  zeros = λ now. (now.k ++ zeros now.zeros ≡ now.k-initial ++ zeros (64 - length now.k-initial));
+  zeros-measure = λ now. now.zeros;
+}
+
+abbrev pub hkdf-blocks-size : ℕ → ℕ → RefValue (List ℕ) → RefValue (List ℕ) → RefValue (List ℕ) → ℕ
+hkdf-blocks-size n i prev prk info = n

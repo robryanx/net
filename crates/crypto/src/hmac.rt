@@ -1,0 +1,51 @@
+//! HMAC-SHA-256 (RFC 2104, with SHA-256 as H, so B = 64 and L = 32).
+//! Written for net; jiayaoqijia/openssl-rattle was read as a guide for how
+//! to state it; no code was copied.
+
+use crate::sha256::{put, sha256};
+
+ghost { use Rattle.crypto.specs.Hmac as spec };
+
+/// Appends each byte of `bytes` xor `c`.
+#[total]
+fn xor_into(out: &mut Vec<u8>, bytes: &[u8], c: u8)
+    ensures { out.new ≡ out.old ++ spec.xored c bytes.now }
+{
+    let mut r = bytes;
+    'bytes: while let Some((&b, rest)) = r.split_first() {
+        out.push(b ^ c);
+        r = rest;
+    }
+}
+
+/// RFC 2104 §2: a key longer than B is hashed first, then zeros fill it to
+/// B bytes.
+#[total]
+fn block_key(key: &[u8]) -> Vec<u8>
+    ensures { result ≡ spec.block_key key.now }
+{
+    let mut k = if key.len() > 64 { sha256(key) } else { key.to_vec() };
+    let n = k.len();
+    let mut zeros = if n < 64 { 64 - n } else { 0 };
+    'zeros: while zeros > 0 {
+        k.push(0);
+        zeros -= 1;
+    }
+    k
+}
+
+/// H(K xor opad, H(K xor ipad, text)).
+#[total]
+pub fn hmac(key: &[u8], message: &[u8]) -> Vec<u8>
+    ensures { result ≡ spec.hmac key.now message.now }
+{
+    let k = block_key(key);
+    let mut inner = Vec::new();
+    xor_into(&mut inner, &k, 0x36);
+    put(&mut inner, message);
+    let inner_hash = sha256(&inner);
+    let mut outer = Vec::new();
+    xor_into(&mut outer, &k, 0x5c);
+    put(&mut outer, &inner_hash);
+    sha256(&outer)
+}
