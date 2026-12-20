@@ -2,9 +2,11 @@
 
 A small subset of curl, written in [Rattle](https://github.com/anthropics/rattle), for fun.
 
-Status: `http://` and `https://` work, with `--compressed`. HTTPS currently
-goes through rustls, over Rust FFI and trusted rather than proved. Replacing
-it with proved code is [the phase 3 plan](docs/PHASE3.md).
+Status: `http://` and `https://` work, with `--compressed`. For HTTPS,
+rustls runs the TLS protocol, over Rust FFI and trusted rather than proved,
+but whether to trust the server's certificate is decided by proved code
+(`crates/x509`), with only the signature arithmetic left to ring. Replacing
+the rest is [the phase 3 plan](docs/PHASE3.md).
 
 ## Layout
 
@@ -18,7 +20,8 @@ swapped out without touching the others.
 | `crates/http` | HTTP/1.1 over any `Read`/`Write`: request serialization, response heads, body framing (Content-Length, chunked, until close). Pure. | |
 | `crates/transport` | Resolving, dialing TCP, and the TLS seam. | `Resolver`, `Dialer`, `TlsBackend`, `Connector` |
 | `crates/tls` | Helpers for TLS backends: a sans-IO `TlsSession` trait and the stream that pumps it. | `TlsSession`, `SessionFactory` |
-| `crates/rustls` | The TLS backend for now: rustls (with ring), through `extern "Rust"` imports and a small Rust shim. Trusted, not proved. | a `SessionFactory` |
+| `crates/rustls` | The TLS backend for now: rustls (with ring), through `extern "Rust"` imports and a small Rust shim. Trusted, not proved, except that it asks `x509` whether to trust the server. | a `SessionFactory` |
+| `crates/x509` | Proved certificate checking: DER, X.509 v3 certificates, host names (RFC 9525), and the path to a trust anchor. | `chain::check` |
 | `crates/gzip` | Gzip (RFC 1952) and zlib (RFC 1950) over the verified DEFLATE decoder of Rattle's `examples/zlib`, with a CRC-32 and an Adler-32. Plain Rattle, proved. | |
 | `crates/encoding` | `Content-Encoding` decoders for `--compressed`: `gzip` and `deflate`. | `ContentDecoder` |
 | `crates/client` | Ties it together: sends a request, follows redirects, maps errors to curl's exit codes. | takes a `Box<dyn Connector>` |
@@ -264,6 +267,50 @@ Run against a server that sends a chunked body one byte per packet, with a
 conflicting `Content-Length` and a second response straight after it, `net`
 prints exactly the chunked body.
 
+### Certificate proof
+
+When the TLS handshake is done, and before the client's last flight or any
+request is sent, [`x509::chain::check`](crates/x509/src/chain.rt) decides
+whether to trust the server. [Its spec](crates/x509/specs/Chain.antt), and
+those of the modules under it, follow:
+
+- X.690's DER (definite, minimal lengths, low tag numbers);
+- RFC 5280 §4.1 for a v3 certificate, with basicConstraints, keyUsage,
+  extKeyUsage and subjectAltName read, a duplicate extension refused, and
+  an unknown critical one refused;
+- UTCTime and GeneralizedTime, as seconds on a proleptic Gregorian count;
+- RFC 9525 for the host: subjectAltName only, never the common name; a
+  dNSName compared without ASCII case, and a wildcard only as the whole
+  leftmost label with at least two labels after it; an IP address only
+  against an iPAddress;
+- RFC 5280 §6.1 for the path, narrowed as webpki narrows it: the leaf in
+  date, for the host, not a CA, and allowed for TLS servers; then at most
+  six intermediates, each in date, a CA allowed to sign certificates and
+  for TLS servers, within its pathLenConstraint, and named as its child's
+  issuer, up to a trust anchor (any certificate in the CA bundle, taken as
+  a name and a key).
+
+The search is greedy: at each step it takes the first certificate that
+could have issued the last one, with anchors first, and never backtracks.
+That can refuse a tangled chain that a backtracking search would accept,
+but not the reverse. Revocation isn't checked, as curl doesn't by default.
+
+Signatures are the one part not proved here. `check` takes a list of
+`facts`, (certificate, issuer) pairs, and every link of an accepted path
+must be one of them. The adapter in `crates/rustls/src/backend.rs` makes
+that list: for each pair whose names chain, it asks ring through the shim,
+under the scheme that the proved `x509::signature::scheme` picks from the
+algorithm identifiers (RSA PKCS#1 v1.5 with SHA-256/384/512, ECDSA P-256
+and P-384, Ed25519). So the theorem is: `Trusted` means a path exists in
+which every rule above holds and every signature is one that ring
+accepted.
+
+rustls itself still checks that the server holds its certificate's key
+(the handshake signature), and session resumption is off, since a resumed
+session presents no certificate. `-k` skips `check`. Against badssl.com's
+hosts and 48 popular sites, `net` accepts and refuses exactly where curl
+does.
+
 ### Gzip proof
 
 [`gzip::gunzip`](crates/gzip/src/lib.rt) decodes one gzip member into a
@@ -336,7 +383,10 @@ every crate's contracts, is proved. Since `net` calls rustls, the verdict is
 conditional. `bazel-bin/cli/net.verdict.axioms` lists each import in
 `crates/rustls/src/lib.rt` as an axiom: that it is memory-safe and keeps to
 its Rust type. Those imports have no functional contracts, so no proof
-depends on what rustls returns, only on rustls not corrupting memory.
+depends on what rustls returns, only on rustls not corrupting memory. In
+particular, `x509::chain::check`'s contract holds of whatever certificates
+rustls hands over; what rides on the shim is that they are the ones the
+server sent, and that `verify_signature` is right about each signature.
 
 A proved program that links foreign code can't contain `asm fn`s. That is
 why `gzip` calls examples/zlib's `inflate` crate directly, rather than its

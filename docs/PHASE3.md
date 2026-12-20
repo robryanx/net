@@ -211,11 +211,26 @@ up: a proved program with foreign code can't contain `asm fn`s, so `gzip`
 moved off examples/zlib's `zip` and `codec` to its `inflate`, with a proved
 `unzlib` of our own.
 
-**3b. Proved certificate checking inside rustls (M–L).** rustls lets a
+**3b. Proved certificate checking inside rustls (M–L). Done.** rustls lets a
 client supply its own `ServerCertVerifier`. Have it call into a Rattle
 export, an `extern "C" fn`, that does components 8, 9 and 10 with proofs.
 TLS still runs in rustls, but the decision to trust a server becomes ours
 and proved: about the most security per unit of proof in the whole phase.
+
+*As built:* the check runs after the handshake rather than inside
+rustls's verifier, which avoids calling back from Rust into Rattle. rustls
+gets a verifier that only checks handshake signatures (as for `-k`); a new
+`TlsSession::finish_handshake` hook then runs before the client's last
+flight and any request, and refuses the server unless the proved
+`x509::chain::check` says `Trusted`. Resumption is off, since a resumed
+session presents no certificates. Signature checking (component 7) is
+still ring's: the adapter passes `check` the pairs that ring verified, and
+the theorem is stated relative to them. A spec `axiom` for "ring accepts
+this signature" would have let the contract name it, but a library may not
+rest on an axiom, only a program, so that waits until 3c brings our own
+signature code. PEM decoding of the CA bundle also stays in the shim.
+Component 9's trust store is "any certificate in the bundle, as a name and
+a key", as webpki takes anchors.
 
 **3c. Crypto building blocks (from scratch, M–L in total).** In this order:
 SHA-256, then HMAC, HKDF and the key schedule, then the bignum library,
