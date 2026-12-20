@@ -1,0 +1,8 @@
+**
+!.bazelrc
+!.bazelversion
+!MODULE.bazel
+!cli/
+!cli/**
+!crates/
+!crates/**

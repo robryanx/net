@@ -99,7 +99,28 @@ are separate roadmap items.
 
 ## Building
 
-Needs a bootstrapped Rattle compiler (see the Rattle README). Then:
+### Verified Docker build
+
+On x86-64 Linux with AVX2, run the same build as GitHub Actions with
+Docker BuildKit. Allow 16 GiB of memory and extra space for Bazel's cache.
+
+```sh
+docker build --progress=plain -t net:ci .
+docker run --rm net:ci --version
+```
+
+The [Dockerfile](Dockerfile) pins Bazel and the Rattle source revision. It
+checks the [community compiler](https://github.com/CS21B043/rattle-bench/releases/tag/rattle-3237c1496)
+against the [independently reproduced SHA-256](https://github.com/anthropics/rattle/issues/13).
+It runs `bazel test //...` to build the CLI, verify the proofs and run the
+HTTP, URL and wire tests. Only the verified executable goes into the final
+image. CI runs on pushes and pull requests and can also be started manually.
+
+### Local builds
+
+With a bootstrapped compiler at `../src/rattle/rattle/build/rattle`, run
+`bazel test //...` for the same checks. For a development build that skips
+proofs, use the helper script.
 
 ```sh
 RATTLE=~/src/rattle/rattle ./build.sh      # writes build/net
