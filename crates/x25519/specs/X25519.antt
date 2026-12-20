@@ -1,0 +1,60 @@
+-- X25519, RFC 7748 §5, following verified-garbage's Spec/X25519.lean (itself the
+-- RFC's pseudocode), over residues modulo p as natural numbers.
+from RattleGenerated.Prelude use ThisTarget
+mod X25519 ⦃this_target : ThisTarget⦄ where
+from RattleGenerated.Prelude use
+    List, [], cond, drop, eqb, take, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌^◌, ◌++◌, ◌∷◌
+from Prim.Native.Nat use bit_and, bit_or, bit_xor, suc, zero
+pub from Rattle.field.specs.Field use fadd, fmul, fsub, le_bytes, le_num, p, val
+
+-- decodeScalar25519: k_list[0] &= 248; k_list[31] &= 127; k_list[31] |= 64.
+abbrev top : List ℕ → List ℕ
+top [] = []
+top (b ∷ bs) = [ bit_or (bit_and b 127) 64 ]
+
+abbrev pub clamp : List ℕ → List ℕ
+clamp [] = []
+clamp (b ∷ bs) = bit_and b 248 ∷ (take 30 bs ++ top (drop 30 bs))
+
+-- decodeUCoordinate's mask of the unused top bit: u_list[-1] &= 127.
+abbrev high : List ℕ → List ℕ
+high [] = []
+high (b ∷ bs) = [ bit_and b 127 ]
+
+abbrev pub mask : List ℕ → List ℕ
+mask u = take 31 u ++ high (drop 31 u)
+
+-- The ladder's loop, for t = n − 1 down to 0, from (x_2, z_2, x_3, z_3, swap):
+-- RFC 7748 §5's iteration, with cswap(s, a, b) = (b, a) if s = 1 and (a, b) otherwise.
+abbrev pub ladder : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ × ℕ × ℕ × ℕ × ℕ
+ladder zero k x1 x2 z2 x3 z3 swap = (x2 , z2 , x3 , z3 , swap)
+ladder (suc t) k x1 x2 z2 x3 z3 swap =
+    let kt = k / 2 ^ t % 2 in
+    let s = bit_xor swap kt in
+    let sx2 = cond (eqb s 1) x3 x2 in
+    let sx3 = cond (eqb s 1) x2 x3 in
+    let sz2 = cond (eqb s 1) z3 z2 in
+    let sz3 = cond (eqb s 1) z2 z3 in
+    let a = fadd sx2 sz2 in
+    let aa = fmul a a in
+    let b = fsub sx2 sz2 in
+    let bb = fmul b b in
+    let e = fsub aa bb in
+    let c = fadd sx3 sz3 in
+    let d = fsub sx3 sz3 in
+    let da = fmul d a in
+    let cb = fmul c b in
+    ladder t k x1 (fmul aa bb) (fmul e (fadd aa (fmul 121665 e))) (fmul (fadd da cb) (fadd da cb))
+      (fmul x1 (fmul (fsub da cb) (fsub da cb))) kt
+
+-- X25519(k, u): the ladder over 255 bits from (1, 0, u, 1, 0), a last cswap, and
+-- x_2 · z_2^(p−2), encoded as 32 bytes.
+abbrev pub x25519 : List ℕ → List ℕ → List ℕ
+x25519 kb ub =
+    let k = le_num (clamp kb) in
+    let u = le_num (mask ub) % p in
+    let st = ladder 255 k u 1 0 u 1 0 in
+    let swap = st.4 in
+    let x2 = cond (eqb swap 1) st.2 st.0 in
+    let z2 = cond (eqb swap 1) st.3 st.1 in
+    le_bytes 32 (fmul x2 (z2 ^ (p - 2) % p))

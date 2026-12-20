@@ -1,0 +1,36 @@
+-- bit's result, by le_num-bit, and x25519's, by chaining what its calls give.
+from RattleGenerated.Prelude use ThisTarget
+mod Top {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattle.x25519.crate.needs {𝓁} as needs
+from Rattle.x25519.crate.proofs.Bits use le_num-bit
+from Rattle.x25519.specs.X25519 use clamp, fmul, ladder, le_bytes, le_num, mask, p, val
+from RattleGenerated.Prelude use cond, eqb, ◌%◌, ◌-◌, ◌^◌
+from std.Path use ap, ◌∙◌, ◌≡◌
+
+pub bit-returns : needs.bit-returns-goal
+bit-returns known =
+  le_num-bit known.args.k.now known.args.t known.element-k.value known.ranges.k-items known.element-k.is
+
+pub x25519-returns : needs.x25519-returns-goal
+x25519-returns known =
+  let K = known.deref-2.ensures.value ∙ known.clamp-kc.ensures.value in
+  let U = known.from_bytes-x1.ensures.value
+    ∙ ap (λ b. le_num b % p) (known.deref.ensures.value ∙ known.mask-um.ensures.value) in
+  let L : ladder 255 (le_num known.deref-2.result.now)
+        (val known.from_bytes-x1.result.0 known.from_bytes-x1.result.1 known.from_bytes-x1.result.2
+          known.from_bytes-x1.result.3 known.from_bytes-x1.result.4 % p) 1 0
+        (val known.from_bytes-x1.result.0 known.from_bytes-x1.result.1 known.from_bytes-x1.result.2
+          known.from_bytes-x1.result.3 known.from_bytes-x1.result.4 % p) 1 0
+      ≡ ladder 255 (le_num (clamp known.args.k.now)) (le_num (mask known.args.u.now) % p) 1 0
+        (le_num (mask known.args.u.now) % p) 1 0
+    = λ i. ladder 255 (le_num (K i)) (U i) 1 0 (U i) 1 0 in
+  let S = known.ladder-x2.ensures.last ∙ ap (λ l. l.4) L in
+  let E0 = known.ladder-x2.ensures.x2 ∙ ap (λ l. l.0) L in
+  let E1 = known.ladder-x2.ensures.z2 ∙ ap (λ l. l.1) L in
+  let E2 = known.ladder-x2.ensures.x3 ∙ ap (λ l. l.2) L in
+  let E3 = known.ladder-x2.ensures.z3 ∙ ap (λ l. l.3) L in
+  let X2 = known.swap-rx2.ensures.first ∙ (λ i. cond (eqb (S i) 1) (E2 i) (E0 i)) in
+  let Z2 = known.swap-rz2.ensures.first ∙ (λ i. cond (eqb (S i) 1) (E3 i) (E1 i)) in
+  let I = known.invert.ensures.value ∙ ap (λ z. z ^ (p - 2) % p) Z2 in
+  known.to_bytes.ensures.value
+    ∙ ap (λ v. le_bytes 32 v) (known.mul.ensures.value ∙ (λ i. fmul (X2 i) (I i)))

@@ -99,6 +99,19 @@ spec is short. Add AES-128-GCM second for the servers that insist on it,
 with the timing caveat written down. With both, the Property to prove is
 "open (seal m) = m", and that a failed tag gives back no plaintext.
 
+**Status: X25519 is done** (`crates/field`, `crates/x25519`). `x25519` is
+proved equal to RFC 7748 §5 as verified-garbage writes it in Lean: the
+255-step ladder, the final cswap, and x_2 · z_2^(p−2), encoded. Prior art
+cut it down. The spec is verified-garbage's, and the limb layout and
+canonical reduction are curve25519-dalek's. The one nonlinear step, the
+limb product, is dalek's translated lemma. The inversion is ref10's
+addition chain, with four short lemmas of our own about powers mod p.
+Rattle's tactic proved the carries, freeze, both byte conversions,
+add/sub, the swap and the whole ladder recursion by itself. The hand
+proofs are the top-level chaining and the fact that byte t/8's bit
+(t mod 8) is bit t of the number. Tested against RFC 7748 §5.2 (including
+1,000 chained iterations) and §6.1.
+
 **Status: ChaCha20-Poly1305 is done** (`crates/aead`). `seal` and `open`
 are proved equal to RFC 8439 §2.8 written as a spec over the crypto and
 poly1305 crates' specs. `open` gives no plaintext unless the whole tag

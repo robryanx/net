@@ -22,7 +22,8 @@ swapped out without touching the others.
 | `crates/tls` | Helpers for TLS backends: a sans-IO `TlsSession` trait and the stream that pumps it. | `TlsSession`, `SessionFactory` |
 | `crates/rustls` | The TLS backend for now: rustls (with ring), through `extern "Rust"` imports and a small Rust shim. Trusted, not proved, except that it asks `x509` whether to trust the server. | a `SessionFactory` |
 | `crates/crypto` | Proved cryptography for the TLS client to come: SHA-256, HMAC, HKDF with TLS 1.3's Expand-Label and Derive-Secret, ChaCha20. Not used by `net` yet. | functions |
-| `crates/field` | Arithmetic modulo 2^255 − 19 for X25519, on five 51-bit limbs. Proved with lemmas translated from curve25519-dalek's Lean proofs (`third_party/dalekfield`). Started: the limb product. | functions |
+| `crates/field` | Arithmetic modulo 2^255 − 19 on five 51-bit limbs: add, sub, mul, constant-time swap, inversion, canonical reduction, and bytes. The multiplication is proved with curve25519-dalek's lemma (`third_party/dalekfield`); the rest by Rattle's own tactic and short lemmas. | functions |
+| `crates/x25519` | X25519 (RFC 7748 §5), proved equal to the RFC's ladder. No branch on the scalar. Not used by `net` yet. | functions |
 | `crates/poly1305` | Poly1305 (RFC 8439), proved equal to the RFC's algorithm. Its multiplication is proved with verified-garbage's Lean lemma (`third_party/vgpoly`); the rest by Rattle's own tactic. Not used by `net` yet. | functions |
 | `crates/aead` | ChaCha20-Poly1305 (RFC 8439 §2.8): `seal` and `open`, proved equal to the RFC. `open` checks the whole tag in constant time. Not used by `net` yet. | functions |
 | `third_party/dalekfield` | curve25519-dalek's field lemmas, translated from Lean 4 to AnTT. Mostly generated; see its README. | lemmas |

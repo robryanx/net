@@ -1,0 +1,20 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+AXIOMS = ["Prim.Axiom.lem", "Prim.Axiom.ac", "Dalek.Base.Choice.eps"]
+
+# X25519 (RFC 7748 §5), proved against specs/, on the field crate. It carries
+# the field crate's axioms, from the Lean translation of dalek's lemma.
+rattle_library(
+    name = "x25519",
+    axioms = AXIOMS,
+    logic = "//crates/field:logic",
+    deps = ["@rattle//library/std", "//crates/field"],
+)
+
+rattle_test(
+    name = "x25519_test",
+    size = "small",
+    axioms = AXIOMS,
+    crate = ":x25519",
+    logic = "//crates/field:logic",
+)

@@ -1,0 +1,55 @@
+-- Bit t of a little-endian number of bytes is bit (t mod 8) of byte t / 8.
+from RattleGenerated.Prelude use ThisTarget
+mod Bits ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use bit_and, suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌^◌, ◌<◌
+from RattleGenerated.Prelude use List, [], ◌∷◌
+from native.List use get_elem?
+from Rattle.field.specs.Field use le_num
+from std.Option use none-ne-some, some, some-injective
+from native.Nat use div-div-eq-div-mul, pow-add
+from native.Bits use bit_and-two-pow-sub-one
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+abbrev pub Bytes : List ℕ → Type 0
+Bytes bs = (i x : ℕ) → get_elem? bs i ≡ some x → x < 2 ^ 8
+
+-- Below bit 8, b + 256 L has the bits of b.
+low-bit : (c b L : ℕ) → c < 8 → (b + 256 * L) / 2 ^ c % 2 ≡ b / 2 ^ c % 2
+low-bit zero b L _ = omega
+low-bit (suc zero) b L _ = omega
+low-bit (suc (suc zero)) b L _ = omega
+low-bit (suc (suc (suc zero))) b L _ = omega
+low-bit (suc (suc (suc (suc zero)))) b L _ = omega
+low-bit (suc (suc (suc (suc (suc zero))))) b L _ = omega
+low-bit (suc (suc (suc (suc (suc (suc zero)))))) b L _ = omega
+low-bit (suc (suc (suc (suc (suc (suc (suc zero))))))) b L _ = omega
+low-bit (suc (suc (suc (suc (suc (suc (suc (suc (c))))))))) b L big = absurd omega
+
+byte-bit : (bs : List ℕ) (q r e : ℕ) → r < 8 → Bytes bs → get_elem? bs q ≡ some e
+    → le_num bs / 2 ^ (8 * q + r) % 2 ≡ e / 2 ^ r % 2
+byte-bit [] q r e _ _ got = absurd (none-ne-some e got)
+byte-bit (b ∷ rest) zero r e small items got =
+    let same : b ≡ e = some-injective b e got in
+    let r-eq : 8 * zero + r ≡ r = omega in
+    ap (λ s. le_num (b ∷ rest) / 2 ^ s % 2) r-eq ∙ low-bit r b (le_num rest) small
+      ∙ ap (λ x. x / 2 ^ r % 2) same
+byte-bit (b ∷ rest) (suc q) r e small items got =
+    let head : b < 2 ^ 8 = items zero b refl in
+    let tail : Bytes rest = λ i x g. items (suc i) x g in
+    let split : 8 * suc q + r ≡ 8 + (8 * q + r) = omega in
+    let drop-byte : (b + 256 * le_num rest) / 2 ^ 8 ≡ le_num rest = omega in
+    let shift : le_num (b ∷ rest) / 2 ^ (8 + (8 * q + r)) ≡ le_num rest / 2 ^ (8 * q + r) =
+        ap (λ y. (b + 256 * le_num rest) / y) (pow-add 2 8 (8 * q + r))
+        ∙ sym (div-div-eq-div-mul (b + 256 * le_num rest) (2 ^ 8) (2 ^ (8 * q + r)))
+        ∙ ap (λ y. y / 2 ^ (8 * q + r)) drop-byte in
+    ap (λ s. le_num (b ∷ rest) / 2 ^ s % 2) split ∙ ap (λ y. y % 2) shift
+      ∙ byte-bit rest q r e small tail got
+
+pub le_num-bit : (bs : List ℕ) (t e : ℕ) → Bytes bs → get_elem? bs (t / 8) ≡ some e
+    → bit_and (e / 2 ^ (t % 8)) 1 ≡ le_num bs / 2 ^ t % 2
+le_num-bit bs t e items got =
+    let t-eq : 8 * (t / 8) + t % 8 ≡ t = omega in
+    let r-small : t % 8 < 8 = omega in
+    bit_and-two-pow-sub-one 1 (e / 2 ^ (t % 8))
+      ∙ sym (byte-bit bs (t / 8) (t % 8) e r-small items got)
+      ∙ ap (λ s. le_num bs / 2 ^ s % 2) t-eq

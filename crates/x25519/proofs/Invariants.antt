@@ -1,0 +1,11 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from RattleOwnership.References use RefValue
+from RattleGenerated.Prelude use List, length, ℕ, ◌-◌, ◌≡◌, ◌≤◌
+
+abbrev pub ladder-size : ℕ → RefValue (List ℕ) → (ℕ × ℕ × ℕ × ℕ × ℕ) → (ℕ × ℕ × ℕ × ℕ × ℕ)
+    → (ℕ × ℕ × ℕ × ℕ × ℕ) → (ℕ × ℕ × ℕ × ℕ × ℕ) → (ℕ × ℕ × ℕ × ℕ × ℕ) → ℕ → ℕ
+ladder-size n k x1 x2 z2 x3 z3 swap = n
+
+abbrev pub tests-iterate-size : ℕ → RefValue (List ℕ) → RefValue (List ℕ) → ℕ
+tests-iterate-size n k u = n
