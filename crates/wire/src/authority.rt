@@ -1,0 +1,139 @@
+//! A URL's authority (RFC 3986 §3.2): where net connects. The host is a
+//! name or a bracketed IPv6 literal, with an optional port.
+
+use super::dots::starts;
+use super::is_hex_digit;
+use super::reference::{member, until};
+ghost { use Rattle.wire.specs.Authority as auth };
+ghost { use Rattle.wire.specs.Reference as refs };
+
+#[derive(Drop)]
+pub enum Authority {
+    /// The host's start and end in the authority, and the port.
+    Host(usize, usize, u16),
+    NoHost,
+    UserInfo,
+    BadHost,
+    BadPort,
+}
+
+#[total]
+fn reg_name(host: &[u8]) -> bool
+    ensures { result ≡ auth.reg host.now }
+{
+    for &b in host {
+        let ok = (b'a' <= b && b <= b'z') || (b'A' <= b && b <= b'Z') || (b'0' <= b && b <= b'9')
+            || b == b'-' || b == b'.' || b == b'_';
+        if !ok {
+            return false;
+        }
+    }
+    true
+}
+
+#[total]
+fn v6(host: &[u8]) -> bool
+    ensures { result ≡ auth.v6 host.now }
+{
+    for &b in host {
+        if !(is_hex_digit(b) || b == b':' || b == b'.') {
+            return false;
+        }
+    }
+    true
+}
+
+#[total]
+fn port_value(text: &[u8]) -> Option<u32>
+    ensures { result ≡ auth.port_value 0 text.now }
+{
+    let mut v: u32 = 0;
+    let mut rest = text;
+    'digits: while let Some((&b, tail)) = rest.split_first() {
+        if !(b'0' <= b && b <= b'9' && v < 6554) {
+            return None;
+        }
+        v = v * 10 + (b - b'0') as u32;
+        rest = tail;
+    }
+    Some(v)
+}
+
+#[total]
+fn port_of(start: usize, end: usize, default_port: u16, text: &[u8]) -> Authority
+    ensures { result ≡ auth.port_of start end default_port text.now }
+{
+    if text.is_empty() {
+        return Authority::Host(start, end, default_port);
+    }
+    match port_value(text) {
+        None => Authority::BadPort,
+        Some(v) => {
+            if 0 < v && v <= 65535 {
+                Authority::Host(start, end, v as u16)
+            } else {
+                Authority::BadPort
+            }
+        }
+    }
+}
+
+#[total]
+fn literal(a: &[u8], default_port: u16) -> Authority
+    requires { 0 < length a.now }
+    ensures { result ≡ auth.literal a.now default_port }
+{
+    let inner = a.split_at(1).1;
+    let c = until(b"]", inner);
+    if c == inner.len() {
+        return Authority::BadHost;
+    }
+    let (host, rest) = inner.split_at(c);
+    let after = rest.split_at(1).1;
+    if host.is_empty() || !v6(host) {
+        return Authority::BadHost;
+    }
+    if after.is_empty() {
+        return Authority::Host(1, 1 + c, default_port);
+    }
+    if starts(b":", after) {
+        return port_of(1, 1 + c, default_port, after.split_at(1).1);
+    }
+    Authority::BadHost
+}
+
+#[total]
+fn named(a: &[u8], default_port: u16) -> Authority
+    ensures { result ≡ auth.named a.now default_port }
+{
+    let n = until(b":", a);
+    let (host, rest) = a.split_at(n);
+    if host.is_empty() {
+        return Authority::NoHost;
+    }
+    if !(host.len() <= 253 && reg_name(host)) {
+        return Authority::BadHost;
+    }
+    if rest.is_empty() {
+        return Authority::Host(0, n, default_port);
+    }
+    port_of(0, n, default_port, rest.split_at(1).1)
+}
+
+/// The host and port of an authority, or why there are none.
+#[total]
+pub fn parse(a: &[u8], default_port: u16) -> Authority
+    ensures exact { result ≡ auth.authority a.now default_port }
+    ensures no_userinfo { refs.member 64 a.now ≡ true → result ≡ types.UserInfo }
+{
+    if member(b'@', a) {
+        return Authority::UserInfo;
+    }
+    if a.is_empty() {
+        return Authority::NoHost;
+    }
+    if starts(b"[", a) {
+        return literal(a, default_port);
+    }
+    named(a, default_port)
+}

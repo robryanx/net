@@ -1,0 +1,65 @@
+from Rattle.wire.types use authority-Authority as Authority, Host, NoHost, UserInfo, BadHost, BadPort
+from Rattle.wire.specs use is_hexdig
+from Rattle.wire.specs.Dots use starts
+from Rattle.wire.specs.Reference use member, until
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, leb, length, ltb, not, take, true, ℕ,
+    ◌&&◌, ◌*◌, ◌+◌, ◌-◌, ◌∷◌, ◌||◌, ◌≡◌
+
+-- RFC 3986 §3.2: authority = [ userinfo "@" ] host [ ":" port ].
+-- net refuses userinfo: any "@" in the authority is an error, so a URL
+-- can't name one host and connect to another.
+
+-- §3.2.2 reg-name, narrowed to letters, digits, "-", "." and "_" (no
+-- percent-encoding or sub-delims), at most 253 bytes, as DNS names are.
+abbrev pub reg_byte : ℕ → Bool
+reg_byte b = (leb 97 b && leb b 122) || (leb 65 b && leb b 90) || (leb 48 b && leb b 57)
+    || eqb b 45 || eqb b 46 || eqb b 95
+
+abbrev pub reg : List ℕ → Bool
+reg [] = true
+reg (b ∷ xs) = reg_byte b && reg xs
+
+-- §3.2.2 IP-literal = "[" IPv6address "]", narrowed to its byte class:
+-- hex digits, ":" and ".". The address itself is checked when it is used.
+abbrev pub v6 : List ℕ → Bool
+v6 [] = true
+v6 (b ∷ xs) = (is_hexdig b || eqb b 58 || eqb b 46) && v6 xs
+
+-- §3.2.3 port = *DIGIT. Empty means the scheme's default; otherwise 1 to
+-- 65535. Digits stop being taken once the value can't stay below 65540.
+abbrev pub port_value : ℕ → List ℕ → Option ℕ
+port_value v [] = Some v
+port_value v (b ∷ xs) =
+    cond (leb 48 b && leb b 57 && ltb v 6554) (port_value (v * 10 + (b - 48)) xs) None
+
+abbrev pub port_of : ℕ → ℕ → ℕ → List ℕ → Authority
+port_of s e d text = cond (eqb (length text) 0) (Host s e d) (elim (port_value 0 text) [
+    None ↦ BadPort
+  | Some v ↦ cond (ltb 0 v && leb v 65535) (Host s e v) BadPort
+  ])
+
+-- "[" host "]" [ ":" port ], with the host's offsets in the authority.
+abbrev pub literal : List ℕ → ℕ → Authority
+literal a d =
+    let inner = drop 1 a in
+    let c = until [ 93 ] 0 inner in
+    let after = drop 1 (drop c inner) in
+    cond (eqb c (length inner)) BadHost
+    (cond (eqb c 0 || not (v6 (take c inner))) BadHost
+    (cond (eqb (length after) 0) (Host 1 (1 + c) d)
+    (cond (starts [ 58 ] after) (port_of 1 (1 + c) d (drop 1 after)) BadHost)))
+
+-- host [ ":" port ], the host ending at the first ":".
+abbrev pub named : List ℕ → ℕ → Authority
+named a d =
+    let n = until [ 58 ] 0 a in
+    cond (eqb n 0) NoHost
+    (cond (not (leb n 253 && reg (take n a))) BadHost
+    (cond (eqb (length (drop n a)) 0) (Host 0 n d) (port_of 0 n d (drop 1 (drop n a)))))
+
+abbrev pub authority : List ℕ → ℕ → Authority
+authority a d =
+    cond (member 64 a) UserInfo
+    (cond (eqb (length a) 0) NoHost
+    (cond (starts [ 91 ] a) (literal a d) (named a d)))

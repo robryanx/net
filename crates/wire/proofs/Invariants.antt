@@ -2,7 +2,7 @@ from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Rattle.wire.crate.given use
-    chunked-trailer-given, framing-te_value-given, framing-te_lines-given, framing-cl_value-given, framing-cl_lines-given, response-name_len-given, response-lead-given, response-content_len-given, response-same_name-given, dots-starts-given, dots-last_slash-given, dots-upto-given, dots-remove_dot_segments-given, reference-member-given, reference-until-given, reference-dir_len-given, put-given, serialize-given, is_token-given, is_field_value-given, is_request_target-given, parse_size-given, size_suffix_ok-given
+    chunked-trailer-given, framing-te_value-given, framing-te_lines-given, framing-cl_value-given, framing-cl_lines-given, response-name_len-given, response-lead-given, response-content_len-given, response-same_name-given, dots-starts-given, dots-last_slash-given, dots-upto-given, dots-remove_dot_segments-given, reference-member-given, reference-until-given, reference-dir_len-given, authority-reg_name-given, authority-v6-given, authority-port_value-given, put-given, serialize-given, is_token-given, is_field_value-given, is_request_target-given, parse_size-given, size_suffix_ok-given
 from Rattle.wire.specs use
     valid_fields, lines, request_line, accepts, line_size, scan, token, token_tail, field_bytes, target, target_tail
 from Rattle.wire.specs.Chunked use trailer, name_tail
@@ -11,6 +11,7 @@ from Rattle.wire.specs.Framing use te_scan, te_lines, cl_scan, cl_lines
 from Rattle.wire.specs.Response use name_len, lead, content, same
 from Rattle.wire.specs.Dots use starts, last_slash, upto, remove, run
 from Rattle.wire.specs.Reference use member, until, dir_len
+from Rattle.wire.specs.Authority use reg, v6, port_value
 from RattleGenerated.Prelude use None, [], length, ◌+◌, ◌≤◌, true, ◌≡◌, ◌++◌, ◌∷◌
 
 abbrev pub parse_size {𝓁} : parse_size-given {𝓁, _}
@@ -155,4 +156,20 @@ reference-dir_len = record {
   scan = λ now. (dir_len 0 0 now.p.now ≡ dir_len now.i now.k now.rest.now)
       × (now.i + length now.rest.now ≡ length now.p.now) × (now.k ≤ now.i);
   scan-measure = λ now. length now.rest;
+}
+
+abbrev pub authority-reg_name {𝓁} : authority-reg_name-given {𝓁, _}
+authority-reg_name = record {
+  loop-b = λ now. reg now.host.now ≡ reg now.b-iterator;
+}
+
+abbrev pub authority-v6 {𝓁} : authority-v6-given {𝓁, _}
+authority-v6 = record {
+  loop-b = λ now. v6 now.host.now ≡ v6 now.b-iterator;
+}
+
+abbrev pub authority-port_value {𝓁} : authority-port_value-given {𝓁, _}
+authority-port_value = record {
+  digits = λ now. port_value 0 now.text.now ≡ port_value now.v now.rest.now;
+  digits-measure = λ now. length now.rest;
 }

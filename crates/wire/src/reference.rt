@@ -7,7 +7,7 @@ use super::dots::{remove_dot_segments, starts};
 ghost { use Rattle.wire.specs.Reference as refs };
 
 #[total]
-fn member(b: u8, stops: &[u8]) -> bool
+pub(crate) fn member(b: u8, stops: &[u8]) -> bool
     ensures { result ≡ refs.member b stops.now }
 {
     for &s in stops {
@@ -20,7 +20,7 @@ fn member(b: u8, stops: &[u8]) -> bool
 
 // The index of the first byte that is one of `stops`, or the length.
 #[total]
-fn until(stops: &[u8], xs: &[u8]) -> usize
+pub(crate) fn until(stops: &[u8], xs: &[u8]) -> usize
     ensures { result ≡ refs.until stops.now 0 xs.now }
     ensures bound { result ≤ length xs.now }
 {
