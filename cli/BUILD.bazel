@@ -1,0 +1,14 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "net",
+    deps = [
+        "@rattle//library/std",
+        "//crates/client",
+        "//crates/encoding",
+        "//crates/http",
+        "//crates/tls",
+        "//crates/transport",
+        "//crates/url",
+    ],
+)

@@ -1,0 +1,10 @@
+"""net: a small subset of curl, in Rattle."""
+
+module(name = "net")
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    # The rattle/ folder of a Rattle checkout, which has its MODULE.bazel.
+    path = "../src/rattle/rattle",
+)

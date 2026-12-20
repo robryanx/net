@@ -1,0 +1,6 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "client",
+    deps = ["@rattle//library/std", "//crates/url", "//crates/http", "//crates/transport", "//crates/encoding"],
+)

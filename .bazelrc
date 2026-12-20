@@ -1,0 +1,4 @@
+# Rattle's own options, such as where its folder is.
+try-import %workspace%/../src/rattle/rattle/user.bazelrc
+# Your own, which git ignores.
+try-import %workspace%/user.bazelrc
