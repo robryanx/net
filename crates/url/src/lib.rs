@@ -98,11 +98,7 @@ impl Url {
         let authority = &rest[..split];
         let tail = &rest[split..];
 
-        if authority.bytes().any(|b| b == b'@') {
-            return Err(UrlError::UserInfo);
-        }
-        let (host, port) = split_host_port(authority)?;
-        let port = port.unwrap_or(scheme.default_port());
+        let (host, port) = split_host_port(authority, scheme.default_port())?;
         let (path, query) = split_path_query(tail);
         // RFC 3986 §5.2.2 removes dot segments from every reference's path.
         let path = remove_dot_segments(&path);
@@ -183,52 +179,18 @@ fn parse_scheme(text: &str) -> Result<Scheme, UrlError> {
     }
 }
 
-fn split_host_port(authority: &str) -> Result<(String, Option<u16>), UrlError> {
-    if authority.is_empty() {
-        return Err(UrlError::EmptyHost);
+/// The host and port, by `wire::authority`, which is proved against
+/// RFC 3986 §3.2 as net narrows it: no userinfo, a name of letters, digits,
+/// "-", "." and "_", or a bracketed IPv6 literal, and a port from 1 to 65535.
+fn split_host_port(authority: &str, default_port: u16) -> Result<(String, u16), UrlError> {
+    use wire::authority::{self, Authority};
+    match authority::parse(authority.as_bytes(), default_port) {
+        Authority::Host(start, end, port) => Ok((authority[start..end].to_ascii_lowercase(), port)),
+        Authority::NoHost => Err(UrlError::EmptyHost),
+        Authority::UserInfo => Err(UrlError::UserInfo),
+        Authority::BadHost => Err(UrlError::BadHost(authority.to_string())),
+        Authority::BadPort => Err(UrlError::BadPort(authority.to_string())),
     }
-
-    let (host, port_text) = if let Some(rest) = authority.strip_prefix("[") {
-        let close = match rest.bytes().position(|b| b == b']') {
-            Some(i) => i,
-            None => return Err(UrlError::BadHost(authority.to_string())),
-        };
-        let host = &rest[..close];
-        let after = &rest[close + 1..];
-        let port = if after.is_empty() {
-            None
-        } else if let Some(p) = after.strip_prefix(":") {
-            Some(p)
-        } else {
-            return Err(UrlError::BadHost(authority.to_string()));
-        };
-        if host.is_empty() || !host.bytes().all(|b| b.is_ascii_hexdigit() || b == b':' || b == b'.') {
-            return Err(UrlError::BadHost(host.to_string()));
-        }
-        (host, port)
-    } else {
-        let (host, port) = match authority.rfind(':') {
-            Some(i) => (&authority[..i], Some(&authority[i + 1..])),
-            None => (authority, None),
-        };
-        let valid = |b: u8| b.is_ascii_alphanumeric() || b == b'-' || b == b'.' || b == b'_';
-        if host.is_empty() {
-            return Err(UrlError::EmptyHost);
-        }
-        if !host.bytes().all(valid) || host.len() > 253 {
-            return Err(UrlError::BadHost(host.to_string()));
-        }
-        (host, port)
-    };
-
-    let port = match port_text {
-        None | Some("") => None,
-        Some(p) => match p.parse::<u16>() {
-            Ok(n) if n > 0 && p.bytes().all(|b| b.is_ascii_digit()) => Some(n),
-            _ => return Err(UrlError::BadPort(p.to_string())),
-        },
-    };
-    Ok((host.to_ascii_lowercase(), port))
 }
 
 fn split_path_query_raw(tail: &str) -> (&str, Option<&str>) {
@@ -284,6 +246,28 @@ mod tests {
         let u = Url::parse("http://[::1]:8000/x").unwrap();
         assert_eq!(u.host, "::1");
         assert_eq!(u.authority(), "[::1]:8000");
+        assert_eq!(Url::parse("http://[::FFFF:1.2.3.4]/").unwrap().host, "::ffff:1.2.3.4");
+        assert_eq!(Url::parse("http://[::1]/").unwrap().port, 80);
+        assert!(Url::parse("http://[]/").is_err());
+        assert!(Url::parse("http://[::1/").is_err());
+        assert!(Url::parse("http://[::1]x/").is_err());
+        assert!(Url::parse("http://[fe80::1%eth0]/").is_err());
+    }
+
+    #[test]
+    fn hosts_and_ports() {
+        assert_eq!(Url::parse("http://Ex_a-1.COM:65535").unwrap().host, "ex_a-1.com");
+        assert_eq!(Url::parse("http://h:65535").unwrap().port, 65535);
+        assert_eq!(Url::parse("http://h:0080").unwrap().port, 80);
+        assert_eq!(Url::parse("http://h:/").unwrap().port, 80);
+        assert_eq!(Url::parse("http://h:65536/"), Err(UrlError::BadPort("h:65536".to_string())));
+        assert_eq!(Url::parse("http://h:8a/"), Err(UrlError::BadPort("h:8a".to_string())));
+        assert_eq!(Url::parse("http://h:1:2/"), Err(UrlError::BadPort("h:1:2".to_string())));
+        assert_eq!(Url::parse("http://good.com@evil.com/"), Err(UrlError::UserInfo));
+        assert_eq!(Url::parse("http://:80/"), Err(UrlError::EmptyHost));
+        assert!(matches!(Url::parse("http://a%2eb/"), Err(UrlError::BadHost(_))));
+        assert!(matches!(Url::parse(&format!("http://{}/", "a".repeat(254))), Err(UrlError::BadHost(_))));
+        assert!(Url::parse(&format!("http://{}/", "a".repeat(253))).is_ok());
     }
 
     #[test]
