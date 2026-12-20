@@ -1,0 +1,48 @@
+//! Arithmetic modulo p = 2^255 - 19, the field of X25519, on numbers held as
+//! five limbs of 51 bits. The proofs use the field lemmas of the Beneficial AI
+//! Foundation's curve25519-dalek verification, translated from Lean 4 to AnTT
+//! (third_party/dalekfield). The limb layout follows curve25519-dalek's.
+#![targets("x86_64-linux")]
+#![total]
+
+pub type Limbs = (u64, u64, u64, u64, u64);
+pub type Wide = (u128, u128, u128, u128, u128);
+
+/// The product of two limbs below 2^54, which is below 2^108.
+fn prod(x: u64, y: u64) -> u128
+    requires { x < 18014398509481984 }
+    requires { y < 18014398509481984 }
+    ensures { result ≡ x * y }
+    ensures { result < 324518553658426726783156020576256 }
+{
+    x as u128 * y as u128
+}
+
+/// The schoolbook product of `a` and `b`, with what is above 2^255 folded back
+/// times 19: five coefficients that stand for `a * b` modulo p.
+pub fn mul_coeffs(a: Limbs, b: Limbs) -> Wide
+    requires { a.0 < 18014398509481984 }
+    requires { a.1 < 18014398509481984 }
+    requires { a.2 < 18014398509481984 }
+    requires { a.3 < 18014398509481984 }
+    requires { a.4 < 18014398509481984 }
+    requires { b.0 < 18014398509481984 }
+    requires { b.1 < 18014398509481984 }
+    requires { b.2 < 18014398509481984 }
+    requires { b.3 < 18014398509481984 }
+    requires { b.4 < 18014398509481984 }
+    ensures {
+        specs.value (λ x y. x + y) (λ x y. x * y) (λ x y. x ^ y) result.0 result.1 result.2 result.3 result.4 % specs.p
+            ≡ specs.value (λ x y. x + y) (λ x y. x * y) (λ x y. x ^ y) a.0 a.1 a.2 a.3 a.4
+              * specs.value (λ x y. x + y) (λ x y. x * y) (λ x y. x ^ y) b.0 b.1 b.2 b.3 b.4 % specs.p
+    }
+{
+    let (a0, a1, a2, a3, a4) = a;
+    let (b0, b1, b2, b3, b4) = b;
+    let c0 = prod(a0, b0) + 19 * (prod(a4, b1) + prod(a3, b2) + prod(a2, b3) + prod(a1, b4));
+    let c1 = prod(a1, b0) + prod(a0, b1) + 19 * (prod(a4, b2) + prod(a3, b3) + prod(a2, b4));
+    let c2 = prod(a2, b0) + prod(a1, b1) + prod(a0, b2) + 19 * (prod(a4, b3) + prod(a3, b4));
+    let c3 = prod(a3, b0) + prod(a2, b1) + prod(a1, b2) + prod(a0, b3) + 19 * prod(a4, b4);
+    let c4 = prod(a4, b0) + prod(a3, b1) + prod(a2, b2) + prod(a1, b3) + prod(a0, b4);
+    (c0, c1, c2, c3, c4)
+}

@@ -1,0 +1,2 @@
+-- Arithmetic modulo p = 2^255 - 19 on numbers of five 51-bit limbs.
+pub from Dalek.NetNative use p, value

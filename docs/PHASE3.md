@@ -249,6 +249,19 @@ type in Rattle's logic, so ChaCha's state is four rows of four.
 Everything left (Poly1305, X25519, RSA, ECDSA) needs the bignum
 library.
 
+*Borrowed proofs:* `crates/field` begins X25519's field arithmetic modulo
+2^255 − 19 on dalek's 51-bit limbs. Its proofs use two lemmas from the
+Beneficial AI Foundation's Lean 4 verification of curve25519-dalek
+(`mul_coeffs_mod_p`, `carryChain_mod_p`), translated mechanically by the
+Lean→AnTT translator in Rattle's repo and vendored as
+`third_party/dalekfield`. A hand-written module restates them with native
+arithmetic, and then `mul_coeffs`'s result is one application of the
+lemma. The cost: three classical axioms in that crate's verdict (excluded
+middle, choice, and the translator's `Classical.choice`), and trust in the
+translator as `TRUST.md` describes. This works for any pure-ℕ lemma; dalek's
+lemmas about its Rust code (via Aeneas) don't carry over, since they're
+about a different model of the code.
+
 **3d. Proved TLS 1.3 client (L).** The record layer, then the handshake
 state machine on the 3c crypto, as a second `TlsSession` implementation.
 Run against the same servers as rustls and compare. When it agrees, make it

@@ -1,0 +1,14 @@
+-- The product's result is dalek's `mul_coeffs`, restated with native
+-- arithmetic in third_party/dalekfield/src/NetNative.antt.
+from RattleGenerated.Prelude use ThisTarget
+mod Field {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattle.field.crate.needs {𝓁} as needs
+from Dalek.NetNative use mul_coeffs
+
+pub mul_coeffs-returns : needs.mul_coeffs-returns-goal
+mul_coeffs-returns known =
+  mul_coeffs known.args.a.0 known.args.a.1 known.args.a.2 known.args.a.3 known.args.a.4
+    known.args.b.0 known.args.b.1 known.args.b.2 known.args.b.3 known.args.b.4
+    known.c0.result known.c1.result known.c2.result known.c3.result known.c4.result
+    omega omega omega omega omega
+
