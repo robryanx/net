@@ -1,0 +1,82 @@
+from Rattle.wire.specs.Dots use remove, starts
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, length, ltb, take, true, ℕ,
+    ◌&&◌, ◌++◌, ◌+◌, ◌∷◌, ◌||◌, ◌≡◌
+
+-- Bytes: ":" 58, "/" 47, "?" 63, "#" 35.
+abbrev pub member : ℕ → List ℕ → Bool
+member b [] = false
+member b (s ∷ ss) = eqb s b || member b ss
+
+-- The index of the first byte that is one of the stops, or the length.
+abbrev pub until : List ℕ → ℕ → List ℕ → ℕ
+until stops i [] = i
+until stops i (b ∷ xs) = cond (member b stops) i (until stops (i + 1) xs)
+
+-- RFC 3986 Appendix B splits a reference with the expression
+--   ^(([^:/?#]+):)?(//([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?
+-- A scheme is one or more bytes other than ":/?#", followed by ":".
+abbrev pub scheme_len : List ℕ → Option ℕ
+scheme_len r =
+    cond (ltb 0 (until [ 58, 47, 63, 35 ] 0 r) && starts [ 58 ] (drop (until [ 58, 47, 63, 35 ] 0 r) r))
+        (Some (until [ 58, 47, 63, 35 ] 0 r)) None
+
+abbrev pub hier : List ℕ → List ℕ
+hier r = elim (scheme_len r) [ None ↦ r | Some n ↦ drop (n + 1) r ]
+
+-- "//" and an authority of bytes other than "/?#".
+abbrev pub has_auth : List ℕ → Bool
+has_auth r = starts [ 47, 47 ] (hier r)
+
+abbrev pub auth : List ℕ → List ℕ
+auth r = cond (has_auth r) (take (until [ 47, 63, 35 ] 0 (drop 2 (hier r))) (drop 2 (hier r))) []
+
+abbrev pub tail : List ℕ → List ℕ
+tail r = cond (has_auth r) (drop (until [ 47, 63, 35 ] 0 (drop 2 (hier r))) (drop 2 (hier r))) (hier r)
+
+-- The path: bytes other than "?#". Then "?" and a query of bytes other
+-- than "#". Whatever follows "#" is the fragment.
+abbrev pub path : List ℕ → List ℕ
+path r = take (until [ 63, 35 ] 0 (tail r)) (tail r)
+
+abbrev pub after_path : List ℕ → List ℕ
+after_path r = drop (until [ 63, 35 ] 0 (tail r)) (tail r)
+
+abbrev pub has_query : List ℕ → Bool
+has_query r = starts [ 63 ] (after_path r)
+
+abbrev pub query : List ℕ → List ℕ
+query r = cond (has_query r) (take (until [ 35 ] 0 (drop 1 (after_path r))) (drop 1 (after_path r))) []
+
+-- §5.2.3. With a base that has an authority and an empty path, "/" and
+-- the reference's path. Otherwise the base path without its last segment
+-- (up to and including its last "/", or nothing if it has none), and the
+-- reference's path.
+abbrev pub dir_len : ℕ → ℕ → List ℕ → ℕ
+dir_len i k [] = k
+dir_len i k (b ∷ xs) = dir_len (i + 1) (cond (eqb b 47) (i + 1) k) xs
+
+abbrev pub merge : List ℕ → List ℕ → List ℕ
+merge base p = cond (eqb (length base) 0) ([ 47 ] ++ p) (take (dir_len 0 0 base) base ++ p)
+
+-- §5.3, without the fragment: scheme ":" ["//" authority] path ["?" query].
+abbrev pub compose : List ℕ → Bool → List ℕ → List ℕ → Bool → List ℕ → List ℕ
+compose s ha a p hq q =
+    s ++ [ 58 ] ++ cond ha ([ 47, 47 ] ++ a) [] ++ p ++ cond hq ([ 63 ] ++ q) []
+
+-- §5.2.2, strict. The base is scheme, authority, path and an optional query.
+-- When the reference has no scheme and no authority:
+--   an empty path keeps the base path, and the base query unless the
+--   reference has one; a path starting with "/" replaces the base path;
+--   any other path is merged with it. Dot segments are removed every time
+--   the path comes from the reference.
+abbrev pub resolve : List ℕ → List ℕ → List ℕ → Bool → List ℕ → List ℕ → List ℕ
+resolve s a p hq q r = elim (scheme_len r) [
+    Some n ↦ compose (take n r) (has_auth r) (auth r) (remove (path r)) (has_query r) (query r)
+  | None ↦
+      cond (has_auth r) (compose s true (auth r) (remove (path r)) (has_query r) (query r))
+      (cond (eqb (length (path r)) 0)
+          (cond (has_query r) (compose s true a p true (query r)) (compose s true a p hq q))
+      (cond (starts [ 47 ] (path r)) (compose s true a (remove (path r)) (has_query r) (query r))
+          (compose s true a (remove (merge p (path r))) (has_query r) (query r))))
+  ]

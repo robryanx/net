@@ -1,0 +1,146 @@
+//! Resolving a reference, such as a `Location` header, against a base URL:
+//! RFC 3986 §5.2, from splitting the reference (Appendix B) through the
+//! transform (§5.2.2) and merge (§5.2.3) to recomposition (§5.3).
+
+use super::put;
+use super::dots::{remove_dot_segments, starts};
+ghost { use Rattle.wire.specs.Reference as refs };
+
+#[total]
+fn member(b: u8, stops: &[u8]) -> bool
+    ensures { result ≡ refs.member b stops.now }
+{
+    for &s in stops {
+        if s == b {
+            return true;
+        }
+    }
+    false
+}
+
+// The index of the first byte that is one of `stops`, or the length.
+#[total]
+fn until(stops: &[u8], xs: &[u8]) -> usize
+    ensures { result ≡ refs.until stops.now 0 xs.now }
+    ensures bound { result ≤ length xs.now }
+{
+    let mut i: usize = 0;
+    let mut rest = xs;
+    'scan: while let Some((&b, tail)) = rest.split_first() {
+        if member(b, stops) {
+            return i;
+        }
+        i += 1;
+        rest = tail;
+    }
+    i
+}
+
+#[total]
+fn scheme_len(r: &[u8]) -> Option<usize>
+    ensures { result ≡ refs.scheme_len r.now }
+    ensures bound { (n : ℕ) → result ≡ Some n → n < length r.now }
+{
+    let n = until(b":/?#", r);
+    if n > 0 && starts(b":", r.split_at(n).1) {
+        return Some(n);
+    }
+    None
+}
+
+// The length of the base path up to and including its last "/".
+#[total]
+fn dir_len(p: &[u8]) -> usize
+    ensures { result ≡ refs.dir_len 0 0 p.now }
+    ensures bound { result ≤ length p.now }
+{
+    let mut i: usize = 0;
+    let mut k: usize = 0;
+    let mut rest = p;
+    'scan: while let Some((&b, tail)) = rest.split_first() {
+        i += 1;
+        if b == b'/' {
+            k = i;
+        }
+        rest = tail;
+    }
+    k
+}
+
+#[total]
+fn merge(base: &[u8], path: &[u8]) -> Vec<u8>
+    ensures { result ≡ refs.merge base.now path.now }
+{
+    let mut out = Vec::new();
+    if base.is_empty() {
+        out.push(b'/');
+    } else {
+        put(&mut out, base.split_at(dir_len(base)).0);
+    }
+    put(&mut out, path);
+    out
+}
+
+#[total]
+fn compose(scheme: &[u8], has_authority: bool, authority: &[u8], path: &[u8], has_query: bool, query: &[u8]) -> Vec<u8>
+    ensures { result ≡ refs.compose scheme.now has_authority authority.now path.now has_query query.now }
+{
+    let mut out = Vec::new();
+    put(&mut out, scheme);
+    out.push(b':');
+    if has_authority {
+        put(&mut out, b"//");
+        put(&mut out, authority);
+    }
+    put(&mut out, path);
+    if has_query {
+        out.push(b'?');
+        put(&mut out, query);
+    }
+    out
+}
+
+/// The target of `reference` against a base URL given by its parts, which
+/// always has an authority. The fragment is dropped, as net never sends one.
+#[total]
+pub fn resolve(scheme: &[u8], authority: &[u8], path: &[u8], has_query: bool, query: &[u8], reference: &[u8]) -> Vec<u8>
+    ensures { result ≡ refs.resolve scheme.now authority.now path.now has_query query.now reference.now }
+{
+    let r_scheme = scheme_len(reference);
+    let hier = match r_scheme {
+        None => reference,
+        Some(n) => reference.split_at(n + 1).1,
+    };
+    let r_has_auth = starts(b"//", hier);
+    let (r_auth, tail) = if r_has_auth {
+        let after = hier.split_at(2).1;
+        after.split_at(until(b"/?#", after))
+    } else {
+        (b"".as_slice(), hier)
+    };
+    let (r_path, after_path) = tail.split_at(until(b"?#", tail));
+    let r_has_query = starts(b"?", after_path);
+    let r_query = if r_has_query {
+        let rest = after_path.split_at(1).1;
+        rest.split_at(until(b"#", rest)).0
+    } else {
+        b"".as_slice()
+    };
+
+    if let Some(n) = r_scheme {
+        return compose(reference.split_at(n).0, r_has_auth, r_auth, &remove_dot_segments(r_path), r_has_query, r_query);
+    }
+    if r_has_auth {
+        return compose(scheme, true, r_auth, &remove_dot_segments(r_path), r_has_query, r_query);
+    }
+    if r_path.is_empty() {
+        if r_has_query {
+            return compose(scheme, true, authority, path, true, r_query);
+        }
+        return compose(scheme, true, authority, path, has_query, query);
+    }
+    if starts(b"/", r_path) {
+        return compose(scheme, true, authority, &remove_dot_segments(r_path), r_has_query, r_query);
+    }
+    compose(scheme, true, authority, &remove_dot_segments(&merge(path, r_path)), r_has_query, r_query)
+}

@@ -2,7 +2,7 @@ from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Rattle.wire.crate.given use
-    chunked-trailer-given, framing-te_value-given, framing-te_lines-given, framing-cl_value-given, framing-cl_lines-given, response-name_len-given, response-lead-given, response-content_len-given, response-same_name-given, dots-starts-given, dots-last_slash-given, dots-upto-given, dots-remove_dot_segments-given, put-given, serialize-given, is_token-given, is_field_value-given, is_request_target-given, parse_size-given, size_suffix_ok-given
+    chunked-trailer-given, framing-te_value-given, framing-te_lines-given, framing-cl_value-given, framing-cl_lines-given, response-name_len-given, response-lead-given, response-content_len-given, response-same_name-given, dots-starts-given, dots-last_slash-given, dots-upto-given, dots-remove_dot_segments-given, reference-member-given, reference-until-given, reference-dir_len-given, put-given, serialize-given, is_token-given, is_field_value-given, is_request_target-given, parse_size-given, size_suffix_ok-given
 from Rattle.wire.specs use
     valid_fields, lines, request_line, accepts, line_size, scan, token, token_tail, field_bytes, target, target_tail
 from Rattle.wire.specs.Chunked use trailer, name_tail
@@ -10,6 +10,7 @@ from Rattle.wire.types use Start, TeGap, NoCoding, ClGap
 from Rattle.wire.specs.Framing use te_scan, te_lines, cl_scan, cl_lines
 from Rattle.wire.specs.Response use name_len, lead, content, same
 from Rattle.wire.specs.Dots use starts, last_slash, upto, remove, run
+from Rattle.wire.specs.Reference use member, until, dir_len
 from RattleGenerated.Prelude use None, [], length, ◌+◌, ◌≤◌, true, ◌≡◌, ◌++◌, ◌∷◌
 
 abbrev pub parse_size {𝓁} : parse_size-given {𝓁, _}
@@ -135,4 +136,23 @@ abbrev pub dots-remove_dot_segments {𝓁} : dots-remove_dot_segments-given {�
 dots-remove_dot_segments = record {
   steps = λ now. remove now.path.now ≡ run (length now.rest.now) now.rest.now now.out;
   steps-measure = λ now. length now.rest;
+}
+
+abbrev pub reference-member {𝓁} : reference-member-given {𝓁, _}
+reference-member = record {
+  loop-s = λ now. member now.b now.stops.now ≡ member now.b now.s-iterator;
+}
+
+abbrev pub reference-until {𝓁} : reference-until-given {𝓁, _}
+reference-until = record {
+  scan = λ now. (until now.stops.now 0 now.xs.now ≡ until now.stops.now now.i now.rest.now)
+      × (now.i + length now.rest.now ≡ length now.xs.now);
+  scan-measure = λ now. length now.rest;
+}
+
+abbrev pub reference-dir_len {𝓁} : reference-dir_len-given {𝓁, _}
+reference-dir_len = record {
+  scan = λ now. (dir_len 0 0 now.p.now ≡ dir_len now.i now.k now.rest.now)
+      × (now.i + length now.rest.now ≡ length now.p.now) × (now.k ≤ now.i);
+  scan-measure = λ now. length now.rest;
 }

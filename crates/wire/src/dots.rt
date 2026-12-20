@@ -5,7 +5,7 @@ use super::put;
 ghost { use Rattle.wire.specs.Dots as dots };
 
 #[total]
-fn starts(prefix: &[u8], xs: &[u8]) -> bool
+pub(crate) fn starts(prefix: &[u8], xs: &[u8]) -> bool
     ensures { result ≡ dots.starts prefix.now xs.now }
     ensures long { result ≡ true → length prefix.now ≤ length xs.now }
 {
