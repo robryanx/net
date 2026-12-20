@@ -9,6 +9,7 @@
 
 pub mod chunked;
 pub mod framing;
+pub mod response;
 
 /// `HEXDIG` (RFC 5234), in either case.
 #[total]

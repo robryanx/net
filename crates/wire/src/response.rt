@@ -1,0 +1,148 @@
+//! A response's status line and header field lines (RFC 9112 §§4, 5), one
+//! line at a time. The caller splits lines and strips CRLF or a bare LF.
+
+use super::{is_field_value, is_token_byte};
+use super::framing::lower;
+ghost { use Rattle.wire.specs.Response as response };
+
+#[total]
+fn is_digit(b: u8) -> bool
+    ensures { result ≡ response.digit b }
+{
+    b'0' <= b && b <= b'9'
+}
+
+// [ SP reason-phrase ], where reason-phrase = *( HTAB / SP / VCHAR / obs-text ).
+#[total]
+fn reason_ok(rest: &[u8]) -> bool
+    ensures { result ≡ response.reason rest.now }
+{
+    let Some((&first, tail)) = rest.split_first() else { return true; };
+    first == b' ' && is_field_value(tail)
+}
+
+/// `HTTP/1.x ddd [reason]`: the minor version and the status code (100–999).
+#[total]
+pub fn status_line(line: &[u8]) -> Option<(u8, u16)>
+    ensures { result ≡ response.status_line line.now }
+{
+    let Some((&h, r)) = line.split_first() else { return None; };
+    let Some((&t1, r)) = r.split_first() else { return None; };
+    let Some((&t2, r)) = r.split_first() else { return None; };
+    let Some((&p, r)) = r.split_first() else { return None; };
+    let Some((&slash, r)) = r.split_first() else { return None; };
+    let Some((&one, r)) = r.split_first() else { return None; };
+    let Some((&dot, r)) = r.split_first() else { return None; };
+    let Some((&m, r)) = r.split_first() else { return None; };
+    let Some((&sp, r)) = r.split_first() else { return None; };
+    let Some((&a, r)) = r.split_first() else { return None; };
+    let Some((&b, r)) = r.split_first() else { return None; };
+    let Some((&c, rest)) = r.split_first() else { return None; };
+    if !(h == b'H' && t1 == b'T' && t2 == b'T' && p == b'P' && slash == b'/' && one == b'1' && dot == b'.') {
+        return None;
+    }
+    if !(is_digit(m) && sp == b' ' && b'1' <= a && a <= b'9' && is_digit(b) && is_digit(c)) {
+        return None;
+    }
+    if !reason_ok(rest) {
+        return None;
+    }
+    Some((m - b'0', (a - b'0') as u16 * 100 + (b - b'0') as u16 * 10 + (c - b'0') as u16))
+}
+
+// The length of the field name, which must be followed by a colon.
+#[total]
+fn name_len(line: &[u8]) -> Option<usize>
+    ensures { result ≡ response.name_len 0 line.now }
+    ensures bound { (n : ℕ) → result ≡ Some n → n < length line.now }
+{
+    let mut i: usize = 0;
+    let mut rest = line;
+    'name: while let Some((&b, tail)) = rest.split_first() {
+        if b == b':' {
+            if i == 0 {
+                return None;
+            }
+            return Some(i);
+        }
+        if !is_token_byte(b) {
+            return None;
+        }
+        i += 1;
+        rest = tail;
+    }
+    None
+}
+
+// The count of leading SP and HTAB.
+#[total]
+fn lead(bytes: &[u8]) -> usize
+    ensures { result ≡ response.lead 0 bytes.now }
+    ensures bound { result ≤ length bytes.now }
+{
+    let mut i: usize = 0;
+    let mut rest = bytes;
+    'ows: while let Some((&b, tail)) = rest.split_first() {
+        if b != b' ' && b != b'\t' {
+            return i;
+        }
+        i += 1;
+        rest = tail;
+    }
+    i
+}
+
+// The length up to and including the last byte that is not SP or HTAB.
+#[total]
+fn content_len(bytes: &[u8]) -> usize
+    ensures { result ≡ response.content 0 0 bytes.now }
+    ensures bound { result ≤ length bytes.now }
+{
+    let mut i: usize = 0;
+    let mut end: usize = 0;
+    let mut rest = bytes;
+    'value: while let Some((&b, tail)) = rest.split_first() {
+        i += 1;
+        if b != b' ' && b != b'\t' {
+            end = i;
+        }
+        rest = tail;
+    }
+    end
+}
+
+/// `field-name ":" OWS field-value OWS`. Returns where the name ends and
+/// where the trimmed value starts and ends. No whitespace may precede the
+/// colon, and a line starting with whitespace (obsolete folding) is refused.
+#[total]
+pub fn field_line(line: &[u8]) -> Option<(usize, usize, usize)>
+    ensures { result ≡ response.field_line line.now }
+{
+    let Some(n) = name_len(line) else { return None; };
+    let (_, after) = line.split_at(n + 1);
+    if !is_field_value(after) {
+        return None;
+    }
+    let l = lead(after);
+    let (_, value) = after.split_at(l);
+    let start = n + 1 + l;
+    Some((n, start, start + content_len(value)))
+}
+
+/// Field names compare without regard to ASCII case (RFC 9110 §5.1).
+#[total]
+pub fn same_name(a: &[u8], b: &[u8]) -> bool
+    ensures { result ≡ response.same a.now b.now }
+{
+    let mut xs = a;
+    let mut ys = b;
+    'bytes: while let Some((&x, xt)) = xs.split_first() {
+        let Some((&y, yt)) = ys.split_first() else { return false; };
+        if lower(x) != lower(y) {
+            return false;
+        }
+        xs = xt;
+        ys = yt;
+    }
+    ys.is_empty()
+}

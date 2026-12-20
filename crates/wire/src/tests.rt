@@ -142,3 +142,45 @@ mod framing_rules {
         assert!(is_close(body_length(false, 200, &[b"gzip"], &[b"5"])));
     }
 }
+
+mod response_lines {
+    use crate::response::{field_line, same_name, status_line};
+
+    #[test]
+    fn status() {
+        assert_eq!(status_line(b"HTTP/1.1 200 OK"), Some((1, 200)));
+        assert_eq!(status_line(b"HTTP/1.0 404"), Some((0, 404)));
+        assert_eq!(status_line(b"HTTP/1.1 999 \t x"), Some((1, 999)));
+        assert_eq!(status_line(b"HTTP/1.1 099 x"), None);
+        assert_eq!(status_line(b"HTTP/1.1 20"), None);
+        assert_eq!(status_line(b"HTTP/1.1 200OK"), None);
+        assert_eq!(status_line(b"HTTP/1.1 2a0 x"), None);
+        assert_eq!(status_line(b"HTTP/2.0 200 x"), None);
+        assert_eq!(status_line(b"HTTP/1.1 200 \x7f"), None);
+    }
+
+    #[test]
+    fn fields() {
+        assert_eq!(field_line(b"A:b"), Some((1, 2, 3)));
+        assert_eq!(field_line(b"Name: \t v a l \t "), Some((4, 8, 13)));
+        assert_eq!(field_line(b"X:"), Some((1, 2, 2)));
+        assert_eq!(field_line(b"X:   "), Some((1, 5, 5)));
+        assert_eq!(field_line(b"A:b:c"), Some((1, 2, 5)));
+        assert_eq!(field_line(b"A :b"), None);
+        assert_eq!(field_line(b" A:b"), None);
+        assert_eq!(field_line(b":b"), None);
+        assert_eq!(field_line(b"Ab"), None);
+        assert_eq!(field_line(b"A:b\rc"), None);
+        assert_eq!(field_line(b"A:\x01"), None);
+    }
+
+    #[test]
+    fn names() {
+        assert!(same_name(b"Transfer-Encoding", b"transfer-encoding"));
+        assert!(same_name(b"", b""));
+        assert!(!same_name(b"Content-Length", b"Content-Lengths"));
+        assert!(!same_name(b"Content-Lengths", b"Content-Length"));
+        assert!(!same_name(b"a", b"\x41\x00"));
+        assert!(!same_name(b"[", b"{"));
+    }
+}

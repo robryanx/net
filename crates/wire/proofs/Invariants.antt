@@ -2,13 +2,14 @@ from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Rattle.wire.crate.given use
-    chunked-trailer-given, framing-te_value-given, framing-te_lines-given, framing-cl_value-given, framing-cl_lines-given, put-given, serialize-given, is_token-given, is_field_value-given, is_request_target-given, parse_size-given, size_suffix_ok-given
+    chunked-trailer-given, framing-te_value-given, framing-te_lines-given, framing-cl_value-given, framing-cl_lines-given, response-name_len-given, response-lead-given, response-content_len-given, response-same_name-given, put-given, serialize-given, is_token-given, is_field_value-given, is_request_target-given, parse_size-given, size_suffix_ok-given
 from Rattle.wire.specs use
     valid_fields, lines, request_line, accepts, line_size, scan, token, token_tail, field_bytes, target, target_tail
 from Rattle.wire.specs.Chunked use trailer, name_tail
 from Rattle.wire.types use Start, TeGap, NoCoding, ClGap
 from Rattle.wire.specs.Framing use te_scan, te_lines, cl_scan, cl_lines
-from RattleGenerated.Prelude use None, [], length, true, ◌≡◌, ◌++◌, ◌∷◌
+from Rattle.wire.specs.Response use name_len, lead, content, same
+from RattleGenerated.Prelude use None, [], length, ◌+◌, ◌≤◌, true, ◌≡◌, ◌++◌, ◌∷◌
 
 abbrev pub parse_size {𝓁} : parse_size-given {𝓁, _}
 parse_size = record {
@@ -77,4 +78,33 @@ framing-cl_value = record {
 abbrev pub framing-cl_lines {𝓁} : framing-cl_lines-given {𝓁, _}
 framing-cl_lines = record {
   loop-value = λ now. cl_lines (ClGap None) now.lengths.now ≡ cl_lines now.state now.value-iterator;
+}
+
+-- Each scan equals the scan of what is left, from the counts so far; the
+-- counts plus what is left make up the whole input, so they can't overflow.
+abbrev pub response-name_len {𝓁} : response-name_len-given {𝓁, _}
+response-name_len = record {
+  name = λ now. (name_len 0 now.line.now ≡ name_len now.i now.rest.now)
+      × (now.i + length now.rest.now ≡ length now.line.now);
+  name-measure = λ now. length now.rest;
+}
+
+abbrev pub response-lead {𝓁} : response-lead-given {𝓁, _}
+response-lead = record {
+  ows = λ now. (lead 0 now.bytes.now ≡ lead now.i now.rest.now)
+      × (now.i + length now.rest.now ≡ length now.bytes.now);
+  ows-measure = λ now. length now.rest;
+}
+
+abbrev pub response-content_len {𝓁} : response-content_len-given {𝓁, _}
+response-content_len = record {
+  value = λ now. (content 0 0 now.bytes.now ≡ content now.i now.end now.rest.now)
+      × (now.i + length now.rest.now ≡ length now.bytes.now) × (now.end ≤ now.i);
+  value-measure = λ now. length now.rest;
+}
+
+abbrev pub response-same_name {𝓁} : response-same_name-given {𝓁, _}
+response-same_name = record {
+  bytes = λ now. same now.a.now now.b.now ≡ same now.xs.now now.ys.now;
+  bytes-measure = λ now. length now.xs;
 }

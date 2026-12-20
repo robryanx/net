@@ -1,0 +1,63 @@
+from Rattle.wire.specs use field_bytes, tchar, wsp
+from Rattle.wire.specs.Framing use lower
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, leb, true, ℕ,
+    ◌&&◌, ◌*◌, ◌+◌, ◌-◌, ◌∷◌, ◌≡◌
+
+abbrev pub digit : ℕ → Bool
+digit b = leb 48 b && leb b 57
+
+-- RFC 9112 §4. status-line = HTTP-version SP status-code SP [ reason-phrase ],
+-- HTTP-version = "HTTP/" DIGIT "." DIGIT, case-sensitive, and
+-- reason-phrase = 1*( HTAB / SP / VCHAR / obs-text ). net needs major
+-- version 1 and a code of 100 to 999 (RFC 9110 §15), and, as many clients
+-- do, also accepts a status line that stops right after the code.
+abbrev pub reason : List ℕ → Bool
+reason [] = true
+reason (b ∷ xs) = eqb b 32 && field_bytes xs
+
+abbrev pub status_line : List ℕ → Option (ℕ × ℕ)
+status_line (h ∷ t1 ∷ t2 ∷ p ∷ s ∷ one ∷ dot ∷ m ∷ sp ∷ a ∷ b ∷ c ∷ rest) =
+    cond (eqb h 72 && eqb t1 84 && eqb t2 84 && eqb p 80 && eqb s 47 && eqb one 49 && eqb dot 46
+            && digit m && eqb sp 32 && leb 49 a && leb a 57 && digit b && digit c && reason rest)
+        (Some (m - 48, (a - 48) * 100 + (b - 48) * 10 + (c - 48))) None
+status_line xs = None
+
+-- RFC 9112 §5. field-line = field-name ":" OWS field-value OWS, with
+-- field-name = token (RFC 9110 §5.1). No whitespace is allowed between
+-- the name and the colon (§5.1), and obs-fold is refused (§5.2) since a
+-- line starting with whitespace has no token before its colon.
+abbrev pub name_len : ℕ → List ℕ → Option ℕ
+name_len i [] = None
+name_len i (b ∷ xs) = cond (eqb b 58) (cond (eqb i 0) None (Some i)) (cond (tchar b) (name_len (i + 1) xs) None)
+
+-- The OWS before the value.
+abbrev pub lead : ℕ → List ℕ → ℕ
+lead i [] = i
+lead i (b ∷ xs) = cond (wsp b) (lead (i + 1) xs) i
+
+-- The value without its trailing OWS: the length up to the last byte
+-- that isn't SP or HTAB, of bytes that start with no whitespace.
+abbrev pub content : ℕ → ℕ → List ℕ → ℕ
+content i e [] = e
+content i e (b ∷ xs) = cond (wsp b) (content (i + 1) e xs) (content (i + 1) (i + 1) xs)
+
+-- (end of name, start of value, end of value), as offsets into the line.
+-- Everything after the colon is checked as *( SP / HTAB / VCHAR /
+-- obs-text ), so a bare CR, a NUL or another control byte is refused.
+abbrev pub value_of : ℕ → List ℕ → Option (ℕ × ℕ × ℕ)
+value_of n after =
+    let l = lead 0 after in
+    cond (field_bytes after) (Some (n, n + 1 + l, n + 1 + l + content 0 0 (drop l after))) None
+
+abbrev pub field_line : List ℕ → Option (ℕ × ℕ × ℕ)
+field_line line = elim (name_len 0 line) [
+    None ↦ None
+  | Some n ↦ value_of n (drop (n + 1) line)
+  ]
+
+-- RFC 9110 §5.1: field names are case-insensitive.
+abbrev pub same : List ℕ → List ℕ → Bool
+same [] [] = true
+same (x ∷ xs) (y ∷ ys) = eqb (lower x) (lower y) && same xs ys
+same xs ys = false

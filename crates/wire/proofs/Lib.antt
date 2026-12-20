@@ -5,6 +5,7 @@ pub mod Grammar
 pub mod Head
 pub mod Chunked
 pub mod Framing
+pub mod Response
 from Rattle.wire.crate.proofs.Chunked use resume, step_unread
 from Rattle.wire.crate.proofs.Framing use te_overrides
 from Rattle.wire.crate.proofs.Head use token_safe, value_safe, target_safe, framed

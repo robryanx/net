@@ -51,7 +51,7 @@ enum Cl {
 }
 
 #[total]
-fn lower(b: u8) -> u8
+pub(crate) fn lower(b: u8) -> u8
     ensures { result ≡ framing.lower b }
 {
     if b'A' <= b && b <= b'Z' { b + 32 } else { b }
