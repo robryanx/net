@@ -78,3 +78,67 @@ fn rejects_split_lines() {
     assert!(request_head(b"GET", b"/", &[(b"X", b"ok"), (b"Y", b"a\r\nB: b")]).is_none());
     assert!(request_head(b"GET", b"/", &[(b"X", b"\r\n\r\n")]).is_none());
 }
+
+mod framing_rules {
+    use crate::framing::{Body, body_length};
+
+    fn sized(body: Body) -> Option<u64> {
+        match body {
+            Body::Sized(n) => Some(n),
+            _ => None,
+        }
+    }
+
+    fn is_chunks(body: Body) -> bool { matches!(body, Body::Chunks) }
+    fn is_close(body: Body) -> bool { matches!(body, Body::UntilClose) }
+    fn is_rejected(body: Body) -> bool { matches!(body, Body::Rejected) }
+    fn is_absent(body: Body) -> bool { matches!(body, Body::Absent) }
+
+    #[test]
+    fn no_body() {
+        let five: &[&[u8]] = &[b"5"];
+        assert!(is_absent(body_length(true, 200, &[], five)));
+        assert!(is_absent(body_length(false, 204, &[b"chunked"], five)));
+        assert!(is_absent(body_length(false, 304, &[], five)));
+        assert!(is_absent(body_length(false, 100, &[], &[])));
+    }
+
+    #[test]
+    fn content_length() {
+        assert_eq!(sized(body_length(false, 200, &[], &[b"0"])), Some(0));
+        assert_eq!(sized(body_length(false, 200, &[], &[b" 42 "])), Some(42));
+        assert_eq!(sized(body_length(false, 200, &[], &[b"42, 42", b"042"])), Some(42));
+        assert_eq!(sized(body_length(false, 200, &[], &[b"1152921504606846969"])), Some(1152921504606846969));
+        assert!(is_rejected(body_length(false, 200, &[], &[b"1152921504606846970"])));
+        assert!(is_rejected(body_length(false, 200, &[], &[b"42", b"43"])));
+        assert!(is_rejected(body_length(false, 200, &[], &[b"42, 43"])));
+        assert!(is_rejected(body_length(false, 200, &[], &[b""])));
+        assert!(is_rejected(body_length(false, 200, &[], &[b"+5"])));
+        assert!(is_rejected(body_length(false, 200, &[], &[b"5 5"])));
+        assert!(is_rejected(body_length(false, 200, &[], &[b"0x10"])));
+        assert!(is_close(body_length(false, 200, &[], &[])));
+    }
+
+    #[test]
+    fn transfer_encoding() {
+        assert!(is_chunks(body_length(false, 200, &[b"chunked"], &[])));
+        assert!(is_chunks(body_length(false, 200, &[b" ChUnKeD ,"], &[])));
+        assert!(is_chunks(body_length(false, 200, &[b"", b"chunked"], &[])));
+        assert!(is_close(body_length(false, 200, &[b"gzip"], &[])));
+        assert!(is_close(body_length(false, 200, &[b"chunked, gzip"], &[])));
+        assert!(is_close(body_length(false, 200, &[b"chunkedx"], &[])));
+        assert!(is_close(body_length(false, 200, &[b"chunke"], &[])));
+        assert!(matches!(body_length(false, 200, &[b"gzip", b"chunked"], &[]), Body::Unsupported));
+        assert!(matches!(body_length(false, 200, &[b"chunked,chunked"], &[]), Body::Unsupported));
+        assert!(is_rejected(body_length(false, 200, &[b""], &[])));
+        assert!(is_rejected(body_length(false, 200, &[b"chunked;q=1"], &[])));
+        assert!(is_rejected(body_length(false, 200, &[b"chunked x"], &[])));
+    }
+
+    #[test]
+    fn transfer_encoding_overrides_length() {
+        assert!(is_chunks(body_length(false, 200, &[b"chunked"], &[b"5"])));
+        assert!(is_chunks(body_length(false, 200, &[b"chunked"], &[b"5", b"6"])));
+        assert!(is_close(body_length(false, 200, &[b"gzip"], &[b"5"])));
+    }
+}

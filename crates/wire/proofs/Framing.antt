@@ -1,0 +1,15 @@
+from Rattle.wire.types use framing-Body as Body, framing-Te as Te, Sized, TeGap, TeName, TeAfter, TeBad,
+    NoCoding, OnlyChunked, ChunkedLast, OtherLast
+from Rattle.wire.specs.Framing use Value, body, te_body
+from RattleGenerated.Prelude use Bool, List, [], refl, ℕ, ◌∷◌, ◌≡◌
+
+-- A coding list never yields a length.
+te_unsized : (s : Te) (n : ℕ) → te_body s ≡ Sized n → ⊥
+te_unsized s n e = grind_qf
+
+-- RFC 9112 §6.3 rule 3: with Transfer-Encoding present, Content-Length is
+-- never used, whatever it says. This is the rule request smuggling turns on.
+pub te_overrides : (head : Bool) (status : ℕ) (te cl : List Value) (n : ℕ)
+    → body head status te cl ≡ Sized n → te ≡ []
+te_overrides head status [] cl n e = refl
+te_overrides head status (v ∷ vs) cl n e = absurd grind_qf

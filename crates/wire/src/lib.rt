@@ -8,6 +8,7 @@
 //! proved to return without panicking.
 
 pub mod chunked;
+pub mod framing;
 
 /// `HEXDIG` (RFC 5234), in either case.
 #[total]

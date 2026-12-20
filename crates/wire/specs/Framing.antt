@@ -1,0 +1,128 @@
+from RattleOwnership.References use RefValue
+from Rattle.wire.types use
+    framing-Body as Body, Absent, Sized, Chunks, UntilClose, Rejected, Unsupported,
+    framing-Codings as Codings, NoCoding, OnlyChunked, ChunkedLast, OtherLast,
+    framing-Te as Te, TeGap, TeName, TeAfter, TeBad,
+    framing-Cl as Cl, ClGap, ClDigits, ClAfter, ClBad
+from Rattle.wire.specs use tchar, wsp
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, eqb, false, leb, ltb, true, ℕ,
+    ◌&&◌, ◌*◌, ◌+◌, ◌-◌, ◌||◌, ◌∷◌, ◌≡◌
+
+-- One field line's value, as the caller passes it.
+abbrev pub Value : Type 0
+Value = RefValue (List ℕ)
+
+-- RFC 9112 §7: transfer coding names are case-insensitive.
+abbrev pub lower : ℕ → ℕ
+lower b = cond (leb 65 b && leb b 90) (b + 32) b
+
+-- Byte k of "chunked", for k < 7.
+abbrev pub word : ℕ → ℕ
+word k =
+    cond (eqb k 0) 99 (cond (eqb k 1) 104 (cond (eqb k 2) 117 (cond (eqb k 3) 110
+        (cond (eqb k 4) 107 (cond (eqb k 5) 101 100)))))
+
+-- How much of "chunked" a name matches after one more byte; 8 is no match.
+abbrev pub next_match : ℕ → ℕ → ℕ
+next_match k b = cond (ltb k 7 && eqb (lower b) (word k)) (k + 1) 8
+
+-- Record one more coding, which is or isn't chunked.
+abbrev pub coded : Codings → Bool → Codings
+coded NoCoding c = cond c OnlyChunked OtherLast
+coded s c = cond c ChunkedLast OtherLast
+
+-- RFC 9112 §6.1, Transfer-Encoding = #transfer-coding, with the list rule
+-- of RFC 9110 §5.6.1: elements separated by commas with optional
+-- whitespace, and empty elements ignored. net accepts a coding name
+-- (a token) without parameters; transfer-parameters are rejected.
+abbrev pub te_byte : Te → ℕ → Te
+te_byte (TeGap s) b =
+    cond (wsp b || eqb b 44) (TeGap s) (cond (tchar b) (TeName s (next_match 0 b)) TeBad)
+te_byte (TeName s k) b =
+    cond (tchar b) (TeName s (next_match k b))
+        (cond (wsp b) (TeAfter s (eqb k 7)) (cond (eqb b 44) (TeGap (coded s (eqb k 7))) TeBad))
+te_byte (TeAfter s c) b = cond (wsp b) (TeAfter s c) (cond (eqb b 44) (TeGap (coded s c)) TeBad)
+te_byte TeBad b = TeBad
+
+abbrev pub te_scan : Te → List ℕ → Te
+te_scan s [] = s
+te_scan s (b ∷ xs) = te_scan (te_byte s b) xs
+
+-- RFC 9110 §5.3: field lines combine as if joined by commas, so the end
+-- of a line ends its last element.
+abbrev pub te_end : Te → Te
+te_end (TeName s k) = TeGap (coded s (eqb k 7))
+te_end (TeAfter s c) = TeGap (coded s c)
+te_end s = s
+
+abbrev pub te_lines : Te → List Value → Te
+te_lines s [] = s
+te_lines s (v ∷ vs) = te_lines (te_end (te_scan s v.now)) vs
+
+-- RFC 9112 §6.3 rule 4. Chunked as the only coding gives chunked framing.
+-- With another coding last, the body runs until close. net doesn't decode
+-- transfer codings under chunked, and a list with no coding is malformed.
+abbrev pub te_body : Te → Body
+te_body (TeGap OnlyChunked) = Chunks
+te_body (TeGap ChunkedLast) = Unsupported
+te_body (TeGap OtherLast) = UntilClose
+te_body s = Rejected
+
+-- RFC 9110 §8.6, Content-Length = 1*DIGIT. A list of identical values
+-- may be taken as that value; anything else is an unrecoverable error
+-- (RFC 9112 §6.3 rule 5). Values stay below 2^60, as chunk sizes do.
+abbrev pub digit : ℕ → Bool
+digit b = leb 48 b && leb b 57
+
+abbrev pub cap : ℕ
+cap = 115292150460684697  -- ⌊2^60 / 10⌋
+
+abbrev pub agree : Option ℕ → ℕ → Cl
+agree None n = ClGap (Some n)
+agree (Some m) n = cond (eqb m n) (ClGap (Some m)) ClBad
+
+abbrev pub cl_byte : Cl → ℕ → Cl
+cl_byte (ClGap seen) b =
+    cond (wsp b || eqb b 44) (ClGap seen) (cond (digit b) (ClDigits seen (b - 48)) ClBad)
+cl_byte (ClDigits seen n) b =
+    cond (digit b) (cond (ltb n cap) (ClDigits seen (n * 10 + (b - 48))) ClBad)
+        (cond (wsp b) (ClAfter seen n) (cond (eqb b 44) (agree seen n) ClBad))
+cl_byte (ClAfter seen n) b = cond (wsp b) (ClAfter seen n) (cond (eqb b 44) (agree seen n) ClBad)
+cl_byte ClBad b = ClBad
+
+abbrev pub cl_scan : Cl → List ℕ → Cl
+cl_scan s [] = s
+cl_scan s (b ∷ xs) = cl_scan (cl_byte s b) xs
+
+abbrev pub cl_end : Cl → Cl
+cl_end (ClDigits seen n) = agree seen n
+cl_end (ClAfter seen n) = agree seen n
+cl_end s = s
+
+abbrev pub cl_lines : Cl → List Value → Cl
+cl_lines s [] = s
+cl_lines s (v ∷ vs) = cl_lines (cl_end (cl_scan s v.now)) vs
+
+abbrev pub cl_body : Cl → Body
+cl_body (ClGap (Some n)) = Sized n
+cl_body s = Rejected
+
+-- RFC 9112 §6.3, the rules that apply to a response. Rule 1: no body
+-- after HEAD or with a 1xx, 204 or 304 status. (Rule 2 is CONNECT, which
+-- net never sends.) Rules 3 and 4: Transfer-Encoding, if present, decides
+-- and Content-Length is ignored. Rules 5 and 6: otherwise Content-Length.
+-- Rule 8: with neither, the body runs until close.
+abbrev pub no_body : Bool → ℕ → Bool
+no_body head status = head || ltb status 200 || eqb status 204 || eqb status 304
+
+abbrev pub by_length : List Value → Body
+by_length [] = UntilClose
+by_length (v ∷ vs) = cl_body (cl_lines (ClGap None) (v ∷ vs))
+
+abbrev pub by_coding : List Value → List Value → Body
+by_coding [] cl = by_length cl
+by_coding (v ∷ vs) cl = te_body (te_lines (TeGap NoCoding) (v ∷ vs))
+
+abbrev pub body : Bool → ℕ → List Value → List Value → Body
+body head status te cl = cond (no_body head status) Absent (by_coding te cl)

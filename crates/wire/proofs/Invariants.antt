@@ -2,12 +2,13 @@ from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Rattle.wire.crate.given use
-    chunked-trailer-given, put-given, serialize-given, is_token-given, is_field_value-given, is_request_target-given, parse_size-given, size_suffix_ok-given
+    chunked-trailer-given, framing-te_value-given, framing-te_lines-given, framing-cl_value-given, framing-cl_lines-given, put-given, serialize-given, is_token-given, is_field_value-given, is_request_target-given, parse_size-given, size_suffix_ok-given
 from Rattle.wire.specs use
     valid_fields, lines, request_line, accepts, line_size, scan, token, token_tail, field_bytes, target, target_tail
 from Rattle.wire.specs.Chunked use trailer, name_tail
-from Rattle.wire.types use Start
-from RattleGenerated.Prelude use [], length, true, ◌≡◌, ◌++◌, ◌∷◌
+from Rattle.wire.types use Start, TeGap, NoCoding, ClGap
+from Rattle.wire.specs.Framing use te_scan, te_lines, cl_scan, cl_lines
+from RattleGenerated.Prelude use None, [], length, true, ◌≡◌, ◌++◌, ◌∷◌
 
 abbrev pub parse_size {𝓁} : parse_size-given {𝓁, _}
 parse_size = record {
@@ -55,4 +56,25 @@ abbrev pub chunked-trailer {𝓁} : chunked-trailer-given {𝓁, _}
 chunked-trailer = record {
   name = λ now. trailer now.line.now ≡ name_tail now.rest.now;
   name-measure = λ now. length now.rest;
+}
+
+-- Each list scan equals the scan of what is left from the current state.
+abbrev pub framing-te_value {𝓁} : framing-te_value-given {𝓁, _}
+framing-te_value = record {
+  loop-b = λ now. te_scan now.args.state now.value.now ≡ te_scan now.state now.b-iterator;
+}
+
+abbrev pub framing-te_lines {𝓁} : framing-te_lines-given {𝓁, _}
+framing-te_lines = record {
+  loop-value = λ now. te_lines (TeGap NoCoding) now.codings.now ≡ te_lines now.state now.value-iterator;
+}
+
+abbrev pub framing-cl_value {𝓁} : framing-cl_value-given {𝓁, _}
+framing-cl_value = record {
+  loop-b = λ now. cl_scan now.args.state now.value.now ≡ cl_scan now.state now.b-iterator;
+}
+
+abbrev pub framing-cl_lines {𝓁} : framing-cl_lines-given {𝓁, _}
+framing-cl_lines = record {
+  loop-value = λ now. cl_lines (ClGap None) now.lengths.now ≡ cl_lines now.state now.value-iterator;
 }

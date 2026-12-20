@@ -1,0 +1,278 @@
+//! Where a response's body ends: RFC 9112 §6.3, as a client applies it.
+//! The caller passes each Transfer-Encoding and Content-Length field line
+//! value separately; matching the field names is the caller's job.
+
+use super::is_token_byte;
+ghost { use Rattle.wire.specs.Framing as framing };
+
+#[derive(Drop)]
+pub enum Body {
+    /// Rule 1: a response to HEAD, or a 1xx, 204 or 304 response.
+    Absent,
+    /// Rule 6: exactly this many bytes.
+    Sized(u64),
+    /// Rule 4: chunked is the only transfer coding.
+    Chunks,
+    /// Rules 4 and 8: the body runs until the server closes the connection.
+    UntilClose,
+    /// Rule 5: an unparsable or conflicting length, or a malformed coding list.
+    Rejected,
+    /// Rule 4: chunked over other codings, which net does not decode.
+    Unsupported,
+}
+
+// The transfer codings seen so far, summarized by what decides the framing.
+#[derive(Drop)]
+enum Codings {
+    NoCoding,
+    OnlyChunked,
+    ChunkedLast,
+    OtherLast,
+}
+
+// Scanning a Transfer-Encoding list. A name records how much of "chunked"
+// it has matched; 8 means it can no longer be chunked.
+#[derive(Drop)]
+enum Te {
+    TeGap(Codings),
+    TeName(Codings, u8),
+    TeAfter(Codings, bool),
+    TeBad,
+}
+
+// Scanning a Content-Length list. The option is the value every earlier
+// element agreed on.
+#[derive(Drop)]
+enum Cl {
+    ClGap(Option<u64>),
+    ClDigits(Option<u64>, u64),
+    ClAfter(Option<u64>, u64),
+    ClBad,
+}
+
+#[total]
+fn lower(b: u8) -> u8
+    ensures { result ≡ framing.lower b }
+{
+    if b'A' <= b && b <= b'Z' { b + 32 } else { b }
+}
+
+#[total]
+fn word(k: u8) -> u8
+    ensures { result ≡ framing.word k }
+{
+    if k == 0 {
+        b'c'
+    } else if k == 1 {
+        b'h'
+    } else if k == 2 {
+        b'u'
+    } else if k == 3 {
+        b'n'
+    } else if k == 4 {
+        b'k'
+    } else if k == 5 {
+        b'e'
+    } else {
+        b'd'
+    }
+}
+
+#[total]
+fn next_match(k: u8, b: u8) -> u8
+    ensures { result ≡ framing.next_match k b }
+{
+    if k < 7 && lower(b) == word(k) { k + 1 } else { 8 }
+}
+
+#[total]
+fn coded(seen: Codings, chunked: bool) -> Codings
+    ensures { result ≡ framing.coded seen chunked }
+{
+    match seen {
+        Codings::NoCoding => if chunked { Codings::OnlyChunked } else { Codings::OtherLast },
+        _ => if chunked { Codings::ChunkedLast } else { Codings::OtherLast },
+    }
+}
+
+#[total]
+fn te_byte(state: Te, b: u8) -> Te
+    ensures { result ≡ framing.te_byte state b }
+{
+    let space = b == b' ' || b == b'\t';
+    match state {
+        Te::TeGap(seen) => {
+            if space || b == b',' { return Te::TeGap(seen); }
+            if is_token_byte(b) { return Te::TeName(seen, next_match(0, b)); }
+            Te::TeBad
+        }
+        Te::TeName(seen, k) => {
+            if is_token_byte(b) { return Te::TeName(seen, next_match(k, b)); }
+            if space { return Te::TeAfter(seen, k == 7); }
+            if b == b',' { return Te::TeGap(coded(seen, k == 7)); }
+            Te::TeBad
+        }
+        Te::TeAfter(seen, chunked) => {
+            if space { return Te::TeAfter(seen, chunked); }
+            if b == b',' { return Te::TeGap(coded(seen, chunked)); }
+            Te::TeBad
+        }
+        Te::TeBad => Te::TeBad,
+    }
+}
+
+#[total]
+fn te_end(state: Te) -> Te
+    ensures { result ≡ framing.te_end state }
+{
+    match state {
+        Te::TeName(seen, k) => Te::TeGap(coded(seen, k == 7)),
+        Te::TeAfter(seen, chunked) => Te::TeGap(coded(seen, chunked)),
+        other => other,
+    }
+}
+
+#[total]
+fn te_value(mut state: Te, value: &[u8]) -> Te
+    ensures { result ≡ framing.te_end (framing.te_scan state value.now) }
+{
+    for &b in value {
+        state = te_byte(state, b);
+    }
+    te_end(state)
+}
+
+#[total]
+fn te_lines(codings: &[&[u8]]) -> Te
+    ensures { result ≡ framing.te_lines (types.TeGap types.NoCoding) codings.now }
+{
+    let mut state = Te::TeGap(Codings::NoCoding);
+    for &value in codings {
+        state = te_value(state, value);
+    }
+    state
+}
+
+#[total]
+fn te_body(state: Te) -> Body
+    ensures { result ≡ framing.te_body state }
+{
+    match state {
+        Te::TeGap(Codings::OnlyChunked) => Body::Chunks,
+        Te::TeGap(Codings::ChunkedLast) => Body::Unsupported,
+        Te::TeGap(Codings::OtherLast) => Body::UntilClose,
+        _ => Body::Rejected,
+    }
+}
+
+#[total]
+fn agree(seen: Option<u64>, n: u64) -> Cl
+    ensures { result ≡ framing.agree seen n }
+{
+    match seen {
+        None => Cl::ClGap(Some(n)),
+        Some(m) => if m == n { Cl::ClGap(Some(m)) } else { Cl::ClBad },
+    }
+}
+
+#[total]
+fn cl_byte(state: Cl, b: u8) -> Cl
+    ensures { result ≡ framing.cl_byte state b }
+{
+    let space = b == b' ' || b == b'\t';
+    let digit = b'0' <= b && b <= b'9';
+    match state {
+        Cl::ClGap(seen) => {
+            if space || b == b',' { return Cl::ClGap(seen); }
+            if digit { return Cl::ClDigits(seen, (b - b'0') as u64); }
+            Cl::ClBad
+        }
+        Cl::ClDigits(seen, n) => {
+            if digit {
+                // Below the cap, one more digit keeps the value under 2^60.
+                if n < 115_292_150_460_684_697 {
+                    return Cl::ClDigits(seen, n * 10 + (b - b'0') as u64);
+                }
+                return Cl::ClBad;
+            }
+            if space { return Cl::ClAfter(seen, n); }
+            if b == b',' { return agree(seen, n); }
+            Cl::ClBad
+        }
+        Cl::ClAfter(seen, n) => {
+            if space { return Cl::ClAfter(seen, n); }
+            if b == b',' { return agree(seen, n); }
+            Cl::ClBad
+        }
+        Cl::ClBad => Cl::ClBad,
+    }
+}
+
+#[total]
+fn cl_end(state: Cl) -> Cl
+    ensures { result ≡ framing.cl_end state }
+{
+    match state {
+        Cl::ClDigits(seen, n) => agree(seen, n),
+        Cl::ClAfter(seen, n) => agree(seen, n),
+        other => other,
+    }
+}
+
+#[total]
+fn cl_value(mut state: Cl, value: &[u8]) -> Cl
+    ensures { result ≡ framing.cl_end (framing.cl_scan state value.now) }
+{
+    for &b in value {
+        state = cl_byte(state, b);
+    }
+    cl_end(state)
+}
+
+#[total]
+fn cl_lines(lengths: &[&[u8]]) -> Cl
+    ensures { result ≡ framing.cl_lines (types.ClGap None) lengths.now }
+{
+    let mut state = Cl::ClGap(None);
+    for &value in lengths {
+        state = cl_value(state, value);
+    }
+    state
+}
+
+#[total]
+fn cl_body(state: Cl) -> Body
+    ensures { result ≡ framing.cl_body state }
+{
+    match state {
+        Cl::ClGap(Some(n)) => Body::Sized(n),
+        _ => Body::Rejected,
+    }
+}
+
+#[total]
+fn decide(head: bool, status: u16, codings: &[&[u8]], lengths: &[&[u8]]) -> Body
+    ensures { result ≡ framing.body head status codings.now lengths.now }
+{
+    if head || status < 200 || status == 204 || status == 304 {
+        return Body::Absent;
+    }
+    if !codings.is_empty() {
+        return te_body(te_lines(codings));
+    }
+    if lengths.is_empty() {
+        return Body::UntilClose;
+    }
+    cl_body(cl_lines(lengths))
+}
+
+/// The framing of a response to a request that was (`head`) or wasn't a
+/// HEAD. `codings` and `lengths` are the values of every Transfer-Encoding
+/// and Content-Length field line, in order.
+#[total]
+pub fn body_length(head: bool, status: u16, codings: &[&[u8]], lengths: &[&[u8]]) -> Body
+    ensures exact { result ≡ framing.body head status codings.now lengths.now }
+    ensures overrides { (n : ℕ) → result ≡ types.Sized n → codings.now ≡ [] }
+{
+    decide(head, status, codings, lengths)
+}
