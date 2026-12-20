@@ -4,6 +4,7 @@ use crate::Limits;
 use crate::headers::bad_data;
 use crate::response::ResponseHead;
 use std::io::{self, BufRead, Read};
+use wire::body::{self, Reader};
 use wire::chunked::{self, Decoder};
 use wire::framing::{self, Body};
 
@@ -41,17 +42,20 @@ impl Framing {
 
 enum State {
     Done,
-    Length { remaining: u64 },
-    /// The proved decoder in `wire::chunked`, which decides every byte of a
-    /// chunked body and never consumes past its final CRLF.
-    Chunked(Decoder),
-    UntilClose,
+    /// The proved reader in `wire::body`, which decides every byte of the
+    /// body in all three framings and never consumes past its end.
+    Reading(Reader),
     /// A malformed or truncated body. Every later read reports it again.
     Failed(io::ErrorKind, &'static str),
 }
 
 /// Reads a body to its end, and no further. A body cut short is an
 /// `UnexpectedEof` error, which `net` reports as curl's "partial file".
+///
+/// This is plumbing: it offers `wire::body::step` what the stream has
+/// buffered, at most as much as `buf` holds, copies out the payload the
+/// step reports and consumes what it consumed. Which bytes are body is
+/// decided by the proved step alone.
 pub struct BodyReader<R: BufRead> {
     inner: R,
     state: State,
@@ -61,10 +65,10 @@ pub struct BodyReader<R: BufRead> {
 impl<R: BufRead> BodyReader<R> {
     pub fn new(inner: R, framing: Framing, limits: Limits) -> BodyReader<R> {
         let state = match framing {
-            Framing::Empty | Framing::Length(0) => State::Done,
-            Framing::Length(n) => State::Length { remaining: n },
-            Framing::Chunked => State::Chunked(chunked::start()),
-            Framing::UntilClose => State::UntilClose,
+            Framing::Empty => State::Done,
+            Framing::Length(n) => State::Reading(Reader::Fixed(n)),
+            Framing::Chunked => State::Reading(Reader::InChunks(chunked::start())),
+            Framing::UntilClose => State::Reading(Reader::ToEof),
         };
         BodyReader { inner, state, limits }
     }
@@ -77,42 +81,36 @@ impl<R: BufRead> BodyReader<R> {
         self.inner
     }
 
-    /// Reads the bytes of the data that is left, up to `want`.
-    fn read_some(&mut self, buf: &mut [u8], remaining: u64) -> io::Result<usize> {
-        let want = if (buf.len() as u64) < remaining { buf.len() } else { remaining as usize };
-        let n = self.inner.read(&mut buf[..want])?;
-        if n == 0 && want > 0 {
-            return Err(self.fail(io::ErrorKind::UnexpectedEof, TRUNCATED));
+    /// One step: returns how many payload bytes went into `buf`, which may
+    /// be zero while a chunked body's size line, CRLF or trailers are read.
+    fn read_step(&mut self, reader: Reader, buf: &mut [u8]) -> io::Result<usize> {
+        if body::complete(&reader, false) {
+            return Ok(0);
         }
-        Ok(n)
-    }
-
-    /// Feeds the decoder what the stream has buffered, and copies out any
-    /// payload. Returns how many payload bytes went into `buf`, which may be
-    /// zero while the decoder reads a size line, a CRLF or trailers.
-    fn read_chunked(&mut self, decoder: Decoder, buf: &mut [u8]) -> io::Result<usize> {
         let available = match self.inner.fill_buf() {
             Ok(a) => a,
             Err(e) => {
-                // Keep the decoder, so an interrupted read can be retried.
-                self.state = State::Chunked(decoder);
+                // Keep the reader, so an interrupted read can be retried.
+                self.state = State::Reading(reader);
                 return Err(e);
             }
         };
         if available.is_empty() {
+            if body::complete(&reader, true) {
+                return Ok(0);
+            }
             return Err(self.fail(io::ErrorKind::UnexpectedEof, TRUNCATED));
         }
-        // The decoder's payload is a prefix of what it is offered, so offer
-        // no more than `buf` can hold.
+        // The payload is a prefix of what the step is offered, so offer no
+        // more than `buf` can hold.
         let offered = if available.len() < buf.len() { available.len() } else { buf.len() };
-        let (next, consumed, payload) = chunked::step(decoder, &available[..offered], self.limits.max_line_bytes);
+        let (next, consumed, payload) = body::step(reader, &available[..offered], self.limits.max_line_bytes);
         buf[..payload].copy_from_slice(&available[..payload]);
         self.inner.consume(consumed);
         match next {
-            Decoder::Done => self.state = State::Done,
-            Decoder::Malformed => return Err(self.fail(io::ErrorKind::InvalidData, "malformed chunked body")),
-            Decoder::TooLong => return Err(self.fail(io::ErrorKind::InvalidData, "chunk line is too long")),
-            other => self.state = State::Chunked(other),
+            Reader::InChunks(Decoder::Malformed) => return Err(self.fail(io::ErrorKind::InvalidData, "malformed chunked body")),
+            Reader::InChunks(Decoder::TooLong) => return Err(self.fail(io::ErrorKind::InvalidData, "chunk line is too long")),
+            other => self.state = if body::complete(&other, false) { State::Done } else { State::Reading(other) },
         }
         Ok(payload)
     }
@@ -135,23 +133,12 @@ impl<R: BufRead> Read for BodyReader<R> {
                     self.state = State::Failed(kind, message);
                     return Err(io::Error::new(kind, message));
                 }
-                State::UntilClose => {
-                    self.state = State::UntilClose;
-                    return self.inner.read(buf);
-                }
-                State::Length { remaining } => {
-                    self.state = State::Length { remaining };
-                    let n = self.read_some(buf, remaining)?;
-                    let left = remaining - n as u64;
-                    self.state = if left == 0 { State::Done } else { State::Length { remaining: left } };
-                    return Ok(n);
-                }
-                // The decoder consumes at least one byte of nonempty input
-                // in every active state (its `progress` clause), so this
-                // loop ends.
-                State::Chunked(decoder) => {
-                    let n = self.read_chunked(decoder, buf)?;
-                    if n > 0 {
+                // Every active state consumes input when offered some (for
+                // chunked, the decoder's `progress` clause), and a length or
+                // until-close body gives payload for it, so this loop ends.
+                State::Reading(reader) => {
+                    let n = self.read_step(reader, buf)?;
+                    if n > 0 || matches!(self.state, State::Done) {
                         return Ok(n);
                     }
                 }
@@ -200,6 +187,36 @@ mod tests {
     fn length() {
         assert_eq!(read_all(b"helloEXTRA", Framing::Length(5)).unwrap(), b"hello".to_vec());
         assert!(read_all(b"hel", Framing::Length(5)).is_err());
+        assert_eq!(read_all(b"EXTRA", Framing::Length(0)).unwrap(), b"".to_vec());
+        assert_eq!(read_all(b"EXTRA", Framing::Empty).unwrap(), b"".to_vec());
+    }
+
+    #[test]
+    fn until_close() {
+        assert_eq!(read_all(b"all of it", Framing::UntilClose).unwrap(), b"all of it".to_vec());
+        assert_eq!(read_all(b"", Framing::UntilClose).unwrap(), b"".to_vec());
+    }
+
+    #[test]
+    fn length_any_buffering() {
+        for size in 1..4 {
+            let input = std::io::BufReader::with_capacity(1, &b"helloEXTRA"[..]);
+            let mut reader = BodyReader::new(input, Framing::Length(5), Limits::default());
+            let mut out = Vec::new();
+            let mut buf = vec![0u8; size];
+            loop {
+                let n = reader.read(&mut buf).unwrap();
+                if n == 0 {
+                    break;
+                }
+                out.extend_from_slice(&buf[..n]);
+            }
+            assert!(reader.is_done());
+            assert_eq!(out, b"hello".to_vec());
+            let mut rest = Vec::new();
+            reader.into_inner().read_to_end(&mut rest).unwrap();
+            assert_eq!(rest, b"EXTRA".to_vec());
+        }
     }
 
     #[test]
