@@ -64,7 +64,7 @@ fn run(settings: &Settings) -> Result<(), Error> {
     dialer.io_timeout = settings.max_time;
 
     let connector = Layered { dialer: Box::new(dialer), tls: tls_backend() };
-    let decoders = Decoders::new();
+    let decoders = Decoders::standard();
     if settings.options.compressed && decoders.is_empty() {
         return Err(Error::new(ErrorKind::BadArgument, "--compressed: this build has no content decoders yet".to_string()));
     }

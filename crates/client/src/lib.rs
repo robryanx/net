@@ -64,6 +64,7 @@ pub enum ErrorKind {
     TooManyRedirects,
     Send,
     Recv,
+    BadContentEncoding,
 }
 
 impl ErrorKind {
@@ -79,6 +80,7 @@ impl ErrorKind {
             ErrorKind::Write => 23,
             ErrorKind::Read => 26,
             ErrorKind::Timeout => 28,
+            ErrorKind::BadContentEncoding => 61,
             ErrorKind::BadArgument => 43,
             ErrorKind::Tls => 35,
             ErrorKind::TooManyRedirects => 47,
@@ -247,7 +249,14 @@ impl Client {
         let body = if options.compressed {
             self.decoders
                 .decode(head.headers.get("Content-Encoding"), raw_body, false)
-                .map_err(Error::receiving)?
+                .map_err(|e| match e.kind() {
+                    // The decoders report a stream that doesn't decode as
+                    // InvalidData; a body cut short is still a partial file.
+                    io::ErrorKind::InvalidData => {
+                        Error::new(ErrorKind::BadContentEncoding, format!("Error while processing content unencoding: {e}"))
+                    }
+                    _ => Error::receiving(e),
+                })?
         } else {
             raw_body
         };
