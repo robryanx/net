@@ -1,0 +1,9 @@
+{
+  "name": "Vg",
+  "mounts": {
+    "native": "../../antt/lib/native",
+    "std": "../../antt/lib"
+  },
+  "native-extensions": ["nat"],
+  "axioms": ["Prim.Axiom.ac", "Prim.Axiom.lem", "Vg.Base.Choice.eps"]
+}

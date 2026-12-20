@@ -1,0 +1,30 @@
+from Vg.Base.Data use ℕ
+from Vg.Base.Explicit use ≡ᵖ_intro
+from Vg.Base.Nat use Nat-add, Nat-mul, Nat-pow
+from Vg.Init.Core use Nat-add-zero
+from Vg.Init.Data.Cast use Nat-cast, inst_nat_cast_nat
+from Vg.Init.Data.Nat.Basic use Nat-add-mul, Nat-add_assoc, Nat-add_comm, Nat-mul-add, Nat-mul-one, Nat-mul-zero, Nat-mul_assoc, Nat-mul_comm, Nat-one-mul, Nat-zero-mul
+from Vg.Init.Grind.Ring.Basic use CommSemiring
+from Vg.Init.Prelude use inst_add_nat, inst_h_pow, inst_mul_nat, inst_nat_pow_nat, inst_of_nat_nat, inst_pow_nat, inst_s_mul_of_mul
+
+abbrev pub inst_comm_semiring_nat : CommSemiring {0} ℕ
+inst_comm_semiring_nat =
+  let s1 = Nat-cast {0} {R = ℕ} ⦃i1 = inst_nat_cast_nat⦄ in
+  record { to_semiring = record { to_add = inst_add_nat; to_mul = inst_mul_nat; nat_cast = inst_nat_cast_nat; of_nat = inst_of_nat_nat;
+  nsmul = inst_s_mul_of_mul {0} {α = ℕ} ⦃i1 = inst_mul_nat⦄; npow = inst_h_pow {0, 0} {α = ℕ} {β = ℕ}
+  ⦃i1 = inst_pow_nat {0} {α = ℕ} ⦃i1 = inst_nat_pow_nat⦄⦄; add_zero = λ a. ≡ᵖ_intro {0} ℕ (Nat-add
+  a 0) a (Nat-add-zero a); add_comm = λ a b. ≡ᵖ_intro {0} ℕ (Nat-add a b) (Nat-add b a) (Nat-add_comm a b);
+  add_assoc = λ a b c. ≡ᵖ_intro {0} ℕ (Nat-add (Nat-add a b) c) (Nat-add a (Nat-add b c)) (Nat-add_assoc
+  a b c); mul_assoc = λ a b c. ≡ᵖ_intro {0} ℕ (Nat-mul (Nat-mul a b) c) (Nat-mul a (Nat-mul b c)) (Nat-mul_assoc
+  a b c); mul_one = λ a. ≡ᵖ_intro {0} ℕ (Nat-mul a 1) a (Nat-mul-one a); one_mul = λ a. ≡ᵖ_intro {0}
+  ℕ (Nat-mul 1 a) a (Nat-one-mul a); left_distrib = λ a b c. ≡ᵖ_intro {0} ℕ (Nat-mul a (Nat-add b c)) (Nat-add
+  (Nat-mul a b) (Nat-mul a c)) (Nat-mul-add a b c); right_distrib = λ a b c. ≡ᵖ_intro {0} ℕ (Nat-mul (Nat-add
+  a b) c) (Nat-add (Nat-mul a c) (Nat-mul b c)) (Nat-add-mul a b c); zero_mul = λ a. ≡ᵖ_intro {0} ℕ (Nat-mul
+  0 a) 0 (Nat-zero-mul a); mul_zero = λ a. ≡ᵖ_intro {0} ℕ (Nat-mul a 0) 0 (Nat-mul-zero a); pow_zero = λ x. ≡ᵖ_intro {0}
+  ℕ (Nat-pow x 0) 1 (λ _. Nat-pow x 0); pow_succ = λ x x1.
+  let s2 : ℕ = Nat-pow x (Nat-add x1 1) in
+  ≡ᵖ_intro {0} ℕ s2 (Nat-mul (Nat-pow x x1) x) (λ _. s2); of_nat_succ = λ x.
+  let s2 : ℕ = Nat-add x 1 in
+  ≡ᵖ_intro {0} ℕ s2 s2 (λ _. s2); of_nat_eq_nat_cast = λ n. ≡ᵖ_intro {0} ℕ n (s1 n) (λ _. n); nsmul_eq_nat_cast_mul = λ n a. ≡ᵖ_intro {0}
+  ℕ (Nat-mul n a) (Nat-mul (s1 n) a) (λ _. Nat-mul n a) }; mul_comm = λ a b. ≡ᵖ_intro {0} ℕ (Nat-mul a
+  b) (Nat-mul b a) (Nat-mul_comm a b) }

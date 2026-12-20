@@ -1,0 +1,107 @@
+from Vg.Base.Cases use heq-any
+from Vg.Base.Data use Bool, false, ℕ
+from Vg.Base.Explicit use El-coded', Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from Vg.Base.Iter use Coded
+from Vg.Base.Logic use HEqᵖ
+from Vg.Base.Nat use Nat-ble
+from Vg.Base.Notation use ◌<◌
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Data.Cast use Nat-cast
+from Vg.Mathlib.Algebra.CharZero.Defs use CharZero
+from Vg.Mathlib.Algebra.Order.Monoid.Defs use IsOrderedAddMonoid-to_add_left_mono
+from Vg.Mathlib.Algebra.Order.Ring.Defs use IsOrderedRing
+from Vg.Mathlib.Algebra.Ring.Defs use NonAssocSemiring-to_add_comm_monoid_with_one, Semiring, Semiring-to_non_assoc_semiring
+from Vg.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne
+from Vg.Mathlib.Data.Nat.Cast.Order.Basic use Nat-cast-lt
+from Vg.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder
+from Vg.Mathlib.Tactic.NormNum.Basic use ble-eq_false
+from Vg.Mathlib.Tactic.NormNum.Result use IsNat, IsNat-enc, IsNat-mk, IsNatᵖ
+from std.Path use ◌≡◌
+
+abbrev pub IsNat-lt_true-match_1_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Semiring {ℓu_1}
+    α) →
+    let s1 : AddMonoidWithOne {ℓu_1} α = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = α} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+    {α = α} ⦃self = i1⦄⦄).to_add_monoid_with_one in
+    let s2 = IsNatᵖ {ℓu_1} {α = α} ⦃i1 = s1⦄ in
+    let s3 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+    let s4 = IsNat-enc {ℓu_1} {α = α} ⦃i1 = s1⦄ in
+    (motive : (x1 : α) → (x2 : α) → (x3 : ℕ) → (x''1 : ℕ) → El (s2 x1 x3) → El (s2 x2 x''1) →
+    El (Eqᵖ {0} Bool (Nat-ble x''1 x3) false) → Ω) → (x : α) → (x' : α) → (x'' : ℕ) → (x''' : ℕ) →
+    let s5 : Bool = Nat-ble x''' x'' in
+    (x'''' : IsNat {ℓu_1} {α = α} ⦃i1 = s1⦄ x x'') → (x''''' : IsNat {ℓu_1} {α = α} ⦃i1 = s1⦄
+    x' x''') →
+    let s6 : El (s2 x' x''') = s4 x' x''' x''''' in
+    (x'''''' : ◌≡◌ {0} {A = Bool} s5 false) →
+    let s7 : El (Eqᵖ {0} Bool s5 false) = ≡ᵖ_intro {0} Bool s5 false x'''''' in
+    (h_1 : (n : ℕ) →
+    let s8 : α = s3 n in
+    (x1 : ℕ) →
+    let s9 : α = s3 x1 in
+    (h : ◌≡◌ {0} {A = Bool} (Nat-ble x1 n) false) → El (motive s8 s9 n x1 (s4 s8 n (IsNat-mk {ℓu_1} {α = α}
+    ⦃i1 = s1⦄ {a = s8} {n = n} (≡ᵖ_intro {ℓu_1} α s8 s8 (λ _. s8)))) (s4 s9 x1 (IsNat-mk {ℓu_1} {α = α}
+    ⦃i1 = s1⦄ {a = s9} {n = x1} (≡ᵖ_intro {ℓu_1} α s9 s9 (λ _. s9)))) (≡ᵖ_intro {0} Bool (Nat-ble
+    x1 n) false h))) → El (motive x x' x'' x''' (s4 x x'' x'''') s6 s7)
+IsNat-lt_true-match_1_1 = λ α. λ cα. λ i1.
+  let s1 : AddMonoidWithOne {ℓu_1} α = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = α} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+  {α = α} ⦃self = i1⦄⦄).to_add_monoid_with_one in
+  let s2 = IsNatᵖ {ℓu_1} {α = α} ⦃i1 = s1⦄ in
+  let s3 = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  let s4 = IsNat-enc {ℓu_1} {α = α} ⦃i1 = s1⦄ in
+  λ motive. λ x. λ x'. λ x''. λ x'''.
+  let s5 : Bool = Nat-ble x''' x'' in
+  λ x''''. λ x'''''.
+  let s6 : El (s2 x' x''') = s4 x' x''' x''''' in
+  λ x''''''.
+  let s7 : El (Eqᵖ {0} Bool s5 false) = ≡ᵖ_intro {0} Bool s5 false x'''''' in
+  λ h_1.
+  let s8 = λ (x1 : α) (n : ℕ). IsNat-mk {ℓu_1} {α = α} ⦃i1 = s1⦄ {a = x1} {n = n} in
+  let s9 : Ω = Eqᵖ {ℓu_1} α x x in
+  let s10 = El s9 in
+  let s11 : s10 = ≡ᵖ_intro {ℓu_1} α x x (λ _. x) in
+  let s12 : Ω = Eqᵖ {ℓu_1} α x' x' in
+  let s13 = El s12 in
+  let s14 : s13 = ≡ᵖ_intro {ℓu_1} α x' x' (λ _. x') in
+  let s15 : α = s3 x'' in
+  let s16 : Ω = Eqᵖ {ℓu_1} α x s15 in
+  let s17 : α = s3 x''' in
+  let s18 : Ω = Eqᵖ {ℓu_1} α x' s17 in
+  let h : El (HEqᵖ {0} {α = El s16} ⦃c = El-coded' s16⦄ x''''.out {β = s10} ⦃d = El-coded' s9⦄ s11) = heq-any
+  s16 x''''.out s9 s11 in (coe 1 0 (i.
+  let s19 = ≡ᵖ_elim {ℓu_1} α cα x s15 x''''.out i in
+  let s20 = Eqᵖ {ℓu_1} α s19 s15 in
+  let s21 = Eqᵖ {ℓu_1} α s19 s19 in
+  (out' : ◌≡◌ {ℓu_1} {A = α} s19 s15) →
+  let s22 = ≡ᵖ_intro {ℓu_1} α s19 s15 out' in
+  El (HEqᵖ {0} {α = El s20} ⦃c = El-coded' s20⦄ s22 {β = El s21} ⦃d = El-coded' s21⦄ (≡ᵖ_intro {ℓu_1}
+  α s19 s19 (λ _. s19))) → El (motive s19 x' x'' x''' (s4 s19 x'' (s8 s19 x'' s22)) s6 s7)) (λ _ _.
+  let h1 : El (HEqᵖ {0} {α = El s18} ⦃c = El-coded' s18⦄ x'''''.out {β = s13} ⦃d = El-coded' s12⦄ s14) = heq-any
+  s18 x'''''.out s12 s14 in (coe 1 0 (i.
+  let s19 = ≡ᵖ_elim {ℓu_1} α cα x' s17 x'''''.out i in
+  let s20 = Eqᵖ {ℓu_1} α s19 s17 in
+  let s21 = Eqᵖ {ℓu_1} α s19 s19 in
+  (out' : ◌≡◌ {ℓu_1} {A = α} s19 s17) →
+  let s22 = ≡ᵖ_intro {ℓu_1} α s19 s17 out' in
+  El (HEqᵖ {0} {α = El s20} ⦃c = El-coded' s20⦄ s22 {β = El s21} ⦃d = El-coded' s21⦄ (≡ᵖ_intro {ℓu_1}
+  α s19 s19 (λ _. s19))) → El (motive s15 s19 x'' x''' (s4 s15 x'' (s8 s15 x'' (≡ᵖ_intro {ℓu_1} α s15
+  s15 (λ _. s15)))) (s4 s19 x''' (s8 s19 x''' s22)) s7)) (λ _ _. h_1 x'' x''' x'''''')) (≡ᵖ_elim {ℓu_1}
+  α cα x' s17 x'''''.out) h1)) (≡ᵖ_elim {ℓu_1} α cα x s15 x''''.out) h
+
+abbrev pub IsNat-lt_true {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Semiring {ℓu_1}
+    α) →
+    let s1 : AddMonoidWithOne {ℓu_1} α = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = α} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+    {α = α} ⦃self = i1⦄⦄).to_add_monoid_with_one in
+    (i2 : PartialOrder {ℓu_1} α) →
+    let s2 : Preorder {ℓu_1} α = i2.to_preorder in
+    (i3 : IsOrderedRing {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (i4 : CharZero {ℓu_1} α ⦃i1 = s1⦄) →
+    (a : α) → (b : α) → (a' : ℕ) → (b' : ℕ) → (a'' : IsNat {ℓu_1} {α = α} ⦃i1 = s1⦄ a a') →
+    (a''' : IsNat {ℓu_1} {α = α} ⦃i1 = s1⦄ b b') → (a'''' : ◌≡◌ {0} {A = Bool} (Nat-ble b' a') false) →
+    ◌<◌ {ℓu_1} {α = α} ⦃i = s2.to_lt⦄ a b
+IsNat-lt_true = λ α. λ cα. λ i1.
+  let s1 : AddMonoidWithOne {ℓu_1} α = (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu_1} {α = α} ⦃self = Semiring-to_non_assoc_semiring {ℓu_1}
+  {α = α} ⦃self = i1⦄⦄).to_add_monoid_with_one in
+  λ i2.
+  let s2 : Preorder {ℓu_1} α = i2.to_preorder in
+  λ i3. λ i4. λ a. λ b. λ a'. λ b'. λ a''. λ a'''. λ a''''. record { out = IsNat-lt_true-match_1_1 {ℓu_1}
+  α cα i1 (λ x x1 _ _ _ _ _. s2.to_lt.lt x x1) a b a' b' a'' a''' a'''' (λ x x1 h. ((Nat-cast-lt {ℓu_1} α
+  cα s1 i2 (IsOrderedAddMonoid-to_add_left_mono {ℓu_1} α i1.to_add_comm_monoid s2 i3.to_is_ordered_add_monoid)
+  i3.to_zero_le_one_class i4 x x1).1 ((ble-eq_false x1 x).0 h)).out) }

@@ -1,0 +1,7 @@
+from Vg.Base.Notation use OfNat, One, Zero
+
+abbrev pub Zero-of_of_nat0 {ℓu_1} : {α : Type ℓu_1} ⦃i1 : OfNat {ℓu_1} α 0⦄ → Zero {ℓu_1} α
+Zero-of_of_nat0 {α} ⦃i1⦄ = record { zero = i1.of_nat }
+
+abbrev pub One-of_of_nat1 {ℓu_1} : {α : Type ℓu_1} ⦃i1 : OfNat {ℓu_1} α 1⦄ → One {ℓu_1} α
+One-of_of_nat1 {α} ⦃i1⦄ = record { one = i1.of_nat }

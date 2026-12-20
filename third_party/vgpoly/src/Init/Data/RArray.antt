@@ -1,0 +1,16 @@
+from Vg.Base.Data use false, true, ℕ
+from Vg.Base.Nat use Nat-ble
+
+pub data RArray {ℓu} (α : Type ℓu) : Type ℓu where
+  RArray-leaf-con : α → RArray α
+  RArray-branch-con : ℕ → RArray α → RArray α → RArray α
+
+abbrev pub RArray-rec {ℓu_1 ℓu} : {α : Type ℓu} {motive : RArray {ℓu} α → Type ℓu_1} (leaf : (a : α) →
+    motive (RArray-leaf-con a)) (branch : (a : ℕ) → (a1 : RArray {ℓu} α) → (t : RArray {ℓu} α) → motive
+    a1 → motive t → motive (RArray-branch-con a a1 t)) (t : RArray {ℓu} α) → motive t
+RArray-rec {α} {motive} leaf branch t = elim t as (λ t1. motive t1) [ RArray-leaf-con a ↦ leaf a | RArray-branch-con a (a1 → a_ih) (a2 → a_ih1) ↦ branch
+  a a1 a2 a_ih a_ih1 ]
+
+abbrev pub RArray-get {ℓu} : {α : Type ℓu} (a : RArray {ℓu} α) (n : ℕ) → α
+RArray-get {α} a n = elim a as (λ _. α) [ RArray-leaf-con a1 ↦ a1 | RArray-branch-con a1 (_ → a_ih) (_ → a2) ↦ elim (Nat-ble
+  a1 n) as (λ _. α) [ false ↦ a_ih | true ↦ a2 ] ]

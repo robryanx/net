@@ -1,0 +1,49 @@
+from Vg.Base.Data use ℕ
+from Vg.Base.Explicit use ≡ᵖ_intro
+from Vg.Base.Nat use Nat-add, Nat-mul
+from Vg.Init.Data.Function use injective_id
+from Vg.Init.Data.Nat.Basic use Nat-left_distrib, Nat-right_distrib
+from Vg.Init.Prelude use inst_add_nat, inst_mul_nat
+from Vg.Mathlib.Algebra.CharZero.Defs use CharZero, CharZero-mk
+from Vg.Mathlib.Algebra.Group.Nat.Defs use Nat-inst_add_comm_monoid, Nat-inst_add_monoid, Nat-inst_monoid, Nat-inst_mul_one_class, Nat-inst_one, Nat-inst_semigroup
+from Vg.Mathlib.Algebra.GroupWithZero.Nat use Nat-inst_mul_zero_class, Nat-inst_mul_zero_one_class
+from Vg.Mathlib.Algebra.Ring.Defs use Distrib, NonAssocSemiring, NonUnitalNonAssocSemiring, NonUnitalSemiring, Semiring
+from Vg.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne
+
+abbrev pub Nat-inst_distrib : Distrib {0} ℕ
+Nat-inst_distrib = record { to_mul = inst_mul_nat; to_add = inst_add_nat; left_distrib = λ a b c. ≡ᵖ_intro {0}
+  ℕ (Nat-mul a (Nat-add b c)) (Nat-add (Nat-mul a b) (Nat-mul a c)) (Nat-left_distrib a b c); right_distrib = λ a b c. ≡ᵖ_intro {0}
+  ℕ (Nat-mul (Nat-add a b) c) (Nat-add (Nat-mul a c) (Nat-mul b c)) (Nat-right_distrib a b c) }
+
+abbrev pub Nat-inst_non_unital_non_assoc_semiring : NonUnitalNonAssocSemiring {0} ℕ
+Nat-inst_non_unital_non_assoc_semiring = record { to_add_comm_monoid = Nat-inst_add_comm_monoid; to_mul = inst_mul_nat;
+  left_distrib = (Nat-inst_distrib).left_distrib; right_distrib = (Nat-inst_distrib).right_distrib; zero_mul = (Nat-inst_mul_zero_class).zero_mul;
+  mul_zero = (Nat-inst_mul_zero_class).mul_zero }
+
+abbrev pub Nat-inst_non_unital_semiring : NonUnitalSemiring {0} ℕ
+Nat-inst_non_unital_semiring = record { to_non_unital_non_assoc_semiring = Nat-inst_non_unital_non_assoc_semiring;
+  mul_assoc = (Nat-inst_semigroup).mul_assoc }
+
+abbrev pub Nat-inst_add_monoid_with_one : AddMonoidWithOne {0} ℕ
+Nat-inst_add_monoid_with_one = record { to_nat_cast = record { nat_cast = λ n. n }; to_add_monoid = Nat-inst_add_monoid;
+  to_one = Nat-inst_one; nat_cast_zero = ≡ᵖ_intro {0} ℕ 0 0 (λ _. 0); nat_cast_succ = λ x. ≡ᵖ_intro {0}
+  ℕ (Nat-add x 1) (Nat-add x 1) (λ _. Nat-add x 1) }
+
+abbrev pub Nat-inst_non_assoc_semiring : NonAssocSemiring {0} ℕ
+Nat-inst_non_assoc_semiring =
+  let s1 = (Nat-inst_mul_zero_one_class).to_mul_one_class in
+  record { to_non_unital_non_assoc_semiring = Nat-inst_non_unital_non_assoc_semiring; to_one = (Nat-inst_mul_one_class).to_one;
+  one_mul = s1.one_mul; mul_one = s1.mul_one; to_nat_cast = (Nat-inst_add_monoid_with_one).to_nat_cast; nat_cast_zero = (Nat-inst_add_monoid_with_one).nat_cast_zero;
+  nat_cast_succ = (Nat-inst_add_monoid_with_one).nat_cast_succ }
+
+abbrev pub Nat-inst_semiring : Semiring {0} ℕ
+Nat-inst_semiring = record { to_add_comm_monoid = Nat-inst_add_comm_monoid; to_monoid = record { to_one = (Nat-inst_mul_one_class).to_one;
+  to_mul = inst_mul_nat; mul_assoc = (Nat-inst_non_unital_semiring).mul_assoc; one_mul = (Nat-inst_non_assoc_semiring).one_mul;
+  mul_one = (Nat-inst_non_assoc_semiring).mul_one; to_n_pow = (Nat-inst_monoid).to_n_pow; npow_zero = (Nat-inst_monoid).npow_zero;
+  npow_succ = (Nat-inst_monoid).npow_succ }; zero_mul = (Nat-inst_non_unital_non_assoc_semiring).zero_mul; mul_zero = (Nat-inst_non_unital_non_assoc_semiring).mul_zero;
+  left_distrib = (Nat-inst_non_unital_non_assoc_semiring).left_distrib; right_distrib = (Nat-inst_non_unital_non_assoc_semiring).right_distrib;
+  to_nat_cast = (Nat-inst_add_monoid_with_one).to_nat_cast; nat_cast_zero = (Nat-inst_non_assoc_semiring).nat_cast_zero;
+  nat_cast_succ = (Nat-inst_non_assoc_semiring).nat_cast_succ }
+
+abbrev pub Nat-inst_char_zero : CharZero {0} ℕ ⦃i1 = Nat-inst_add_monoid_with_one⦄
+Nat-inst_char_zero = CharZero-mk {0} {R = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ (injective_id {0} ℕ)

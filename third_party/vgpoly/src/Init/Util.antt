@@ -1,0 +1,20 @@
+from Vg.Base.Data use ℕ
+from Vg.Init.Data.Repr use Nat-repr
+from Vg.Init.Data.String.Bootstrap use String-append
+from Vg.Init.Prelude use Char, Char-of_nat, Inhabited, List-cons-con, List-nil-con, String, String-of_list, panic
+
+abbrev pub mk_panic_message_with_decl : (modName declName : String) (line col : ℕ) (msg : String) → String
+mk_panic_message_with_decl modName declName line col msg =
+  let s1 : Char = Char-of_nat 32 in
+  let s2 : String = String-of_list (List-cons-con (Char-of_nat 58) List-nil-con) in
+  String-append (String-append (String-append (String-append (String-append (String-append (String-append (String-append
+  (String-append (String-of_list (List-cons-con (Char-of_nat 80) (List-cons-con (Char-of_nat 65) (List-cons-con
+  (Char-of_nat 78) (List-cons-con (Char-of_nat 73) (List-cons-con (Char-of_nat 67) (List-cons-con s1 (List-cons-con
+  (Char-of_nat 97) (List-cons-con (Char-of_nat 116) (List-cons-con s1 List-nil-con)))))))))) declName) (String-of_list
+  (List-cons-con s1 List-nil-con))) modName) s2) (Nat-repr line)) s2) (Nat-repr col)) (String-of_list (List-cons-con
+  (Char-of_nat 58) (List-cons-con s1 List-nil-con)))) msg
+
+abbrev pub panic_with_pos_with_decl {ℓu} : {α : Type ℓu} ⦃i1 : Inhabited {ℓu} α⦄ (modName declName : String)
+    (line col : ℕ) (msg : String) → α
+panic_with_pos_with_decl {α} ⦃i1⦄ modName declName line col msg = panic {ℓu} {α = α} ⦃i1 = i1⦄ (mk_panic_message_with_decl
+  modName declName line col msg)

@@ -1,0 +1,173 @@
+from Vg.Base.Data use ℕ
+from Vg.Base.Explicit use Eqᵖ, ≡ᵖ_elim
+from Vg.Base.Iter use Coded
+from Vg.Base.Lemmas use Eq-symm
+from Vg.Base.Nat use Nat-add
+from Vg.Base.Notation use Add, Mul, NatCast, One
+from Vg.Base.Prop use El
+from Vg.Init.Data.Cast use Nat-cast
+from Vg.Mathlib.Algebra.Group.Monoid use AddCommMonoid, Monoid, one-mul
+from Vg.Mathlib.Algebra.GroupWithZero.Defs use MulZeroClass, MulZeroOneClass
+from Vg.Mathlib.Data.Nat.Cast.Defs use AddCommMonoidWithOne, one-add-one-eq_two
+from std.Path use ◌≡◌
+
+pub record Distrib {ℓu_1} (R : Type ℓu_1) : Type ℓu_1 where
+  pub to_mul : Mul {ℓu_1} R
+  pub to_add : Add {ℓu_1} R
+  pub left_distrib : (a : R) → (b : R) → (c : R) → El (Eqᵖ {ℓu_1} R (to_mul.mul a (to_add.add b c)) (to_add.add
+      (to_mul.mul a b) (to_mul.mul a c)))
+  pub right_distrib : (a : R) → (b : R) → (c : R) → El (Eqᵖ {ℓu_1} R (to_mul.mul (to_add.add a b) c) (to_add.add
+      (to_mul.mul a c) (to_mul.mul b c)))
+
+pub record Semiring {ℓu} (α : Type ℓu) : Type ℓu where
+  pub to_add_comm_monoid : AddCommMonoid {ℓu} α
+  pub to_monoid : Monoid {ℓu} α
+  pub zero_mul : (a : α) → El (Eqᵖ {ℓu} α (to_monoid.to_mul.mul to_add_comm_monoid.to_add_monoid.to_zero.zero
+      a) to_add_comm_monoid.to_add_monoid.to_zero.zero)
+  pub mul_zero : (a : α) → El (Eqᵖ {ℓu} α (to_monoid.to_mul.mul a to_add_comm_monoid.to_add_monoid.to_zero.zero)
+      to_add_comm_monoid.to_add_monoid.to_zero.zero)
+  pub left_distrib : (a : α) → (b : α) → (c : α) → El (Eqᵖ {ℓu} α (to_monoid.to_mul.mul a (to_add_comm_monoid.to_add_monoid.to_add.add
+      b c)) (to_add_comm_monoid.to_add_monoid.to_add.add (to_monoid.to_mul.mul a b) (to_monoid.to_mul.mul a c)))
+  pub right_distrib : (a : α) → (b : α) → (c : α) → El (Eqᵖ {ℓu} α (to_monoid.to_mul.mul (to_add_comm_monoid.to_add_monoid.to_add.add
+      a b) c) (to_add_comm_monoid.to_add_monoid.to_add.add (to_monoid.to_mul.mul a c) (to_monoid.to_mul.mul b c)))
+  pub to_nat_cast : NatCast {ℓu} α
+  pub nat_cast_zero : El (Eqᵖ {ℓu} α (to_nat_cast.nat_cast 0) to_add_comm_monoid.to_add_monoid.to_zero.zero)
+  pub nat_cast_succ : (n : ℕ) → El (Eqᵖ {ℓu} α (to_nat_cast.nat_cast (Nat-add n 1)) (to_add_comm_monoid.to_add_monoid.to_add.add
+      (to_nat_cast.nat_cast n) to_monoid.to_one.one))
+
+pub record NonUnitalNonAssocSemiring {ℓu} (α : Type ℓu) : Type ℓu where
+  pub to_add_comm_monoid : AddCommMonoid {ℓu} α
+  pub to_mul : Mul {ℓu} α
+  pub left_distrib : (a : α) → (b : α) → (c : α) → El (Eqᵖ {ℓu} α (to_mul.mul a (to_add_comm_monoid.to_add_monoid.to_add.add
+      b c)) (to_add_comm_monoid.to_add_monoid.to_add.add (to_mul.mul a b) (to_mul.mul a c)))
+  pub right_distrib : (a : α) → (b : α) → (c : α) → El (Eqᵖ {ℓu} α (to_mul.mul (to_add_comm_monoid.to_add_monoid.to_add.add
+      a b) c) (to_add_comm_monoid.to_add_monoid.to_add.add (to_mul.mul a c) (to_mul.mul b c)))
+  pub zero_mul : (a : α) → El (Eqᵖ {ℓu} α (to_mul.mul to_add_comm_monoid.to_add_monoid.to_zero.zero a) to_add_comm_monoid.to_add_monoid.to_zero.zero)
+  pub mul_zero : (a : α) → El (Eqᵖ {ℓu} α (to_mul.mul a to_add_comm_monoid.to_add_monoid.to_zero.zero) to_add_comm_monoid.to_add_monoid.to_zero.zero)
+
+pub record NonAssocSemiring {ℓu} (α : Type ℓu) : Type ℓu where
+  pub to_non_unital_non_assoc_semiring : NonUnitalNonAssocSemiring {ℓu} α
+  pub to_one : One {ℓu} α
+  pub one_mul : (a : α) → El (Eqᵖ {ℓu} α (to_non_unital_non_assoc_semiring.to_mul.mul to_one.one a) a)
+  pub mul_one : (a : α) → El (Eqᵖ {ℓu} α (to_non_unital_non_assoc_semiring.to_mul.mul a to_one.one) a)
+  pub to_nat_cast : NatCast {ℓu} α
+  pub nat_cast_zero : El (Eqᵖ {ℓu} α (to_nat_cast.nat_cast 0) to_non_unital_non_assoc_semiring.to_add_comm_monoid.to_add_monoid.to_zero.zero)
+  pub nat_cast_succ : (n : ℕ) → El (Eqᵖ {ℓu} α (to_nat_cast.nat_cast (Nat-add n 1)) (to_non_unital_non_assoc_semiring.to_add_comm_monoid.to_add_monoid.to_add.add
+      (to_nat_cast.nat_cast n) to_one.one))
+
+abbrev pub NonAssocSemiring-to_add_comm_monoid_with_one {ℓu} : {α : Type ℓu} ⦃self : NonAssocSemiring {ℓu}
+    α⦄ → AddCommMonoidWithOne {ℓu} α
+NonAssocSemiring-to_add_comm_monoid_with_one {α} ⦃self⦄ =
+  let s1 : AddCommMonoid {ℓu} α = self.to_non_unital_non_assoc_semiring.to_add_comm_monoid in
+  record { to_add_monoid_with_one = record { to_nat_cast = self.to_nat_cast; to_add_monoid = s1.to_add_monoid; to_one = self.to_one;
+  nat_cast_zero = self.nat_cast_zero; nat_cast_succ = self.nat_cast_succ }; add_comm = s1.add_comm }
+
+pub record LeftDistribClass {ℓu_1} (R : Type ℓu_1) ⦃i1 : Mul {ℓu_1} R⦄ ⦃i2 : Add {ℓu_1} R⦄ : Type ℓu_1 where
+  pub left_distrib : (a : R) → (b : R) → (c : R) → El (Eqᵖ {ℓu_1} R (i1.mul a (i2.add b c)) (i2.add (i1.mul
+      a b) (i1.mul a c)))
+
+abbrev pub LeftDistribClass-mk {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Mul {ℓu_1} R⦄ ⦃i2 : Add {ℓu_1} R⦄
+    (left_distrib' : (a : R) → (b : R) → (c : R) → El (Eqᵖ {ℓu_1} R (i1.mul a (i2.add b c)) (i2.add (i1.mul
+    a b) (i1.mul a c)))) → LeftDistribClass {ℓu_1} R ⦃i1 = i1⦄ ⦃i2 = i2⦄
+LeftDistribClass-mk {R} ⦃i1⦄ ⦃i2⦄ left_distrib' = record { left_distrib = left_distrib' }
+
+abbrev pub NonUnitalNonAssocSemiring-to_mul_zero_class {ℓu} : {α : Type ℓu} ⦃self : NonUnitalNonAssocSemiring {ℓu}
+    α⦄ → MulZeroClass {ℓu} α
+NonUnitalNonAssocSemiring-to_mul_zero_class {α} ⦃self⦄ = record { to_mul = self.to_mul; to_zero = self.to_add_comm_monoid.to_add_monoid.to_zero;
+  zero_mul = self.zero_mul; mul_zero = self.mul_zero }
+
+pub record NonUnitalSemiring {ℓu} (α : Type ℓu) : Type ℓu where
+  pub to_non_unital_non_assoc_semiring : NonUnitalNonAssocSemiring {ℓu} α
+  pub mul_assoc : (a : α) → (b : α) → (c : α) → El (Eqᵖ {ℓu} α (to_non_unital_non_assoc_semiring.to_mul.mul
+      (to_non_unital_non_assoc_semiring.to_mul.mul a b) c) (to_non_unital_non_assoc_semiring.to_mul.mul a (to_non_unital_non_assoc_semiring.to_mul.mul
+      b c)))
+
+abbrev pub NonUnitalNonAssocSemiring-to_distrib {ℓu} : {α : Type ℓu} ⦃self : NonUnitalNonAssocSemiring {ℓu}
+    α⦄ → Distrib {ℓu} α
+NonUnitalNonAssocSemiring-to_distrib {α} ⦃self⦄ = record { to_mul = self.to_mul; to_add = self.to_add_comm_monoid.to_add_monoid.to_add;
+  left_distrib = self.left_distrib; right_distrib = self.right_distrib }
+
+pub record RightDistribClass {ℓu_1} (R : Type ℓu_1) ⦃i1 : Mul {ℓu_1} R⦄ ⦃i2 : Add {ℓu_1} R⦄ : Type ℓu_1 where
+  pub right_distrib : (a : R) → (b : R) → (c : R) → El (Eqᵖ {ℓu_1} R (i1.mul (i2.add a b) c) (i2.add (i1.mul
+      a c) (i1.mul b c)))
+
+abbrev pub RightDistribClass-mk {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Mul {ℓu_1} R⦄ ⦃i2 : Add {ℓu_1} R⦄
+    (right_distrib' : (a : R) → (b : R) → (c : R) → El (Eqᵖ {ℓu_1} R (i1.mul (i2.add a b) c) (i2.add (i1.mul
+    a c) (i1.mul b c)))) → RightDistribClass {ℓu_1} R ⦃i1 = i1⦄ ⦃i2 = i2⦄
+RightDistribClass-mk {R} ⦃i1⦄ ⦃i2⦄ right_distrib' = record { right_distrib = right_distrib' }
+
+abbrev pub right_distrib {ℓv} : (R : Type ℓv) (cR : Coded {ℓv} R) (i1 : Mul {ℓv} R) (i2 : Add {ℓv} R)
+    (i3 : RightDistribClass {ℓv} R ⦃i1 = i1⦄ ⦃i2 = i2⦄) (a b c : R) → ◌≡◌ {ℓv} {A = R} (i1.mul
+    (i2.add a b) c) (i2.add (i1.mul a c) (i1.mul b c))
+right_distrib R cR i1 i2 i3 a b c = ≡ᵖ_elim {ℓv} R cR (i1.mul (i2.add a b) c) (i2.add (i1.mul a c) (i1.mul
+  b c)) (i3.right_distrib a b c)
+
+abbrev pub Distrib-RightDistribClass {ℓu_1} : (R : Type ℓu_1) (i1 : Distrib {ℓu_1} R) → RightDistribClass {ℓu_1}
+    R ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_add⦄
+Distrib-RightDistribClass R i1 = RightDistribClass-mk {ℓu_1} {R = R} ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_add⦄
+  i1.right_distrib
+
+abbrev pub NonAssocSemiring-to_mul_zero_one_class {ℓu} : {α : Type ℓu} ⦃self : NonAssocSemiring {ℓu} α⦄ →
+    MulZeroOneClass {ℓu} α
+NonAssocSemiring-to_mul_zero_one_class {α} ⦃self⦄ =
+  let s1 : NonUnitalNonAssocSemiring {ℓu} α = self.to_non_unital_non_assoc_semiring in
+  record { to_mul_one_class = record { to_one = self.to_one; to_mul = s1.to_mul; one_mul = self.one_mul; mul_one = self.mul_one };
+  to_zero = s1.to_add_comm_monoid.to_add_monoid.to_zero; zero_mul = s1.zero_mul; mul_zero = s1.mul_zero }
+
+abbrev pub two_mul {ℓu} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (i1 : NonAssocSemiring {ℓu} α) →
+    let s1 : NonUnitalNonAssocSemiring {ℓu} α = i1.to_non_unital_non_assoc_semiring in
+    let s2 : Mul {ℓu} α = s1.to_mul in
+    let s3 : α → α → α = s2.mul in
+    let s4 : α = Nat-cast {ℓu} {R = α} ⦃i1 = i1.to_nat_cast⦄ 2 in
+    let s5 : Add {ℓu} α = s1.to_add_comm_monoid.to_add_monoid.to_add in
+    let s6 : α → α → α = s5.add in
+    (n : α) →
+    let s7 : α = s6 n n in
+    ◌≡◌ {ℓu} {A = α} (s3 s4 n) s7
+two_mul = λ α. λ cα. λ i1.
+  let s1 : NonUnitalNonAssocSemiring {ℓu} α = i1.to_non_unital_non_assoc_semiring in
+  let s2 : Mul {ℓu} α = s1.to_mul in
+  let s3 : α → α → α = s2.mul in
+  let s4 : α = Nat-cast {ℓu} {R = α} ⦃i1 = i1.to_nat_cast⦄ 2 in
+  let s5 : Add {ℓu} α = s1.to_add_comm_monoid.to_add_monoid.to_add in
+  let s6 : α → α → α = s5.add in
+  λ n.
+  let s7 : α = s6 n n in
+  let s8 : α = i1.to_one.one in
+  let s9 : α = s6 s8 s8 in
+  coe 1 0 (i. ◌≡◌ {ℓu} {A = α} (s3 (Eq-symm {ℓu} {α = α} {a = s9} {b = s4} (one-add-one-eq_two {ℓu}
+  α cα (NonAssocSemiring-to_add_comm_monoid_with_one {ℓu} {α = α} ⦃self = i1⦄).to_add_monoid_with_one)
+  i) n) s7) (coe 0 1 (i. ◌≡◌ {ℓu} {A = α} (s3 s9 n) ((coe 1 0 (i2.
+  let s10 = one-mul {ℓu} α cα (NonAssocSemiring-to_mul_zero_one_class {ℓu} {α = α} ⦃self = i1⦄).to_mul_one_class
+  n i2 in
+  ◌≡◌ {ℓu} {A = α} (s6 s10 s10) s7) (λ _. s7)) i)) (right_distrib {ℓu} α cα s2 s5 (Distrib-RightDistribClass {ℓu}
+  α (NonUnitalNonAssocSemiring-to_distrib {ℓu} {α = α} ⦃self = s1⦄)) s8 s8 n))
+
+abbrev pub left_distrib {ℓv} : (R : Type ℓv) (cR : Coded {ℓv} R) (i1 : Mul {ℓv} R) (i2 : Add {ℓv} R) (i3 : LeftDistribClass {ℓv}
+    R ⦃i1 = i1⦄ ⦃i2 = i2⦄) (a b c : R) → ◌≡◌ {ℓv} {A = R} (i1.mul a (i2.add b c)) (i2.add (i1.mul
+    a b) (i1.mul a c))
+left_distrib R cR i1 i2 i3 a b c = ≡ᵖ_elim {ℓv} R cR (i1.mul a (i2.add b c)) (i2.add (i1.mul a b) (i1.mul
+  a c)) (i3.left_distrib a b c)
+
+abbrev pub mul-add {ℓv} : (R : Type ℓv) (cR : Coded {ℓv} R) (i1 : Mul {ℓv} R) (i2 : Add {ℓv} R) (i3 : LeftDistribClass {ℓv}
+    R ⦃i1 = i1⦄ ⦃i2 = i2⦄) (a b c : R) → ◌≡◌ {ℓv} {A = R} (i1.mul a (i2.add b c)) (i2.add (i1.mul
+    a b) (i1.mul a c))
+mul-add R cR i1 i2 i3 a b c = left_distrib {ℓv} R cR i1 i2 i3 a b c
+
+abbrev pub Distrib-LeftDistribClass {ℓu_1} : (R : Type ℓu_1) (i1 : Distrib {ℓu_1} R) → LeftDistribClass {ℓu_1}
+    R ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_add⦄
+Distrib-LeftDistribClass R i1 = LeftDistribClass-mk {ℓu_1} {R = R} ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_add⦄ i1.left_distrib
+
+abbrev pub Semiring-to_non_assoc_semiring {ℓu} : {α : Type ℓu} ⦃self : Semiring {ℓu} α⦄ → NonAssocSemiring {ℓu}
+    α
+Semiring-to_non_assoc_semiring {α} ⦃self⦄ =
+  let s1 : Monoid {ℓu} α = self.to_monoid in
+  record { to_non_unital_non_assoc_semiring = record { to_add_comm_monoid = self.to_add_comm_monoid; to_mul = s1.to_mul;
+  left_distrib = self.left_distrib; right_distrib = self.right_distrib; zero_mul = self.zero_mul; mul_zero = self.mul_zero };
+  to_one = s1.to_one; one_mul = s1.one_mul; mul_one = s1.mul_one; to_nat_cast = self.to_nat_cast; nat_cast_zero = self.nat_cast_zero;
+  nat_cast_succ = self.nat_cast_succ }
+
+abbrev pub inst_mul_zero_class_of_semiring {ℓu} : {α : Type ℓu} ⦃i1 : Semiring {ℓu} α⦄ → MulZeroClass {ℓu}
+    α
+inst_mul_zero_class_of_semiring {α} ⦃i1⦄ = NonUnitalNonAssocSemiring-to_mul_zero_class {ℓu} {α = α} ⦃self = (Semiring-to_non_assoc_semiring {ℓu}
+  {α = α} ⦃self = i1⦄).to_non_unital_non_assoc_semiring⦄

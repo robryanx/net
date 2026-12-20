@@ -1,0 +1,57 @@
+from Vg.Base.Classes use LE-mk, LT-mk
+from Vg.Base.Data use ℕ, ℕ_coded
+from Vg.Base.Explicit use Andᵖ, Eqᵖ, Existsᵖ, Notᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from Vg.Base.Logic use ◌≢ᵖ◌
+from Vg.Base.Notation use ◌<◌, ◌≤◌
+from Vg.Base.Prop use Ω
+from Vg.Base.Short use ∃ᵖ_of
+from Vg.Init.Data.Nat.Basic use Nat-inst_max, Nat-le_total, Nat-lt_iff_le_and_not_ge, Nat-zero-ne-one
+from Vg.Init.Data.Ord.Basic use Ordering', compare_of_less_and_eq, inst_ord_nat
+from Vg.Init.Prelude use DecidableRel, Nat-Leᵖ, Nat-Ltᵖ, Nat-dec_le, Nat-dec_lt, Nat-le_antisymm, Nat-le_refl, Nat-le_trans, infer_instance, inst_decidable_eq_nat, inst_le_nat, inst_lt_nat, inst_min_nat, ite
+from Vg.Mathlib.Basic.Nontrivial.Defs use Nontrivial, Nontrivial-mk
+from Vg.Mathlib.Order.Defs.LinearOrder use LinearOrder
+from Vg.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub Nat-inst_nontrivial : Nontrivial {0} ℕ
+Nat-inst_nontrivial = Nontrivial-mk {0} {α = ℕ} (∃ᵖ_of {0} ℕ (λ y. Existsᵖ {0} ℕ (◌≢ᵖ◌ {0}
+  {A = ℕ} y)) 0 (∃ᵖ_of {0} ℕ (◌≢ᵖ◌ {0} {A = ℕ} 0) 1 (¬ᵖ_intro (Eqᵖ {0} ℕ 0 1) (λ x. Nat-zero-ne-one
+  (≡ᵖ_elim {0} ℕ ℕ_coded 0 1 x)))))
+
+abbrev pub Nat-inst_linear_order : LinearOrder {0} ℕ
+Nat-inst_linear_order =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  let s2 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  let s3 = DecidableRel {0, 0} {α = ℕ} {β = ℕ} in
+  let s4 = infer_instance {0} {α = s3 (LE-mk {0} {α = ℕ} Nat-Leᵖ).le} ⦃i = Nat-dec_le⦄ in
+  record { to_partial_order = record { to_preorder = record { to_le = record { le = Nat-Leᵖ }; to_lt = record {
+  lt = Nat-Ltᵖ }; le_refl = Nat-le_refl; le_trans = let a : (n : ℕ) → (m : ℕ) → (k : ℕ) → s1 n m →
+  s1 m k → s1 n k = λ n m k. Nat-le_trans n m k in a; lt_iff_le_not_ge = λ k b.
+  let s5 : Ω = s2 k b in
+  let s6 : Ω = s2 b k in
+  let s7 : Ω = Notᵖ s6 in
+  let s8 = (let a : (n : ℕ) → (m : ℕ) → ◌↔◌ {0, 0} (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ n
+  m) ((s1 n m) × (s1 m n → ⊥)) = λ n m. Nat-lt_iff_le_and_not_ge n m in a) k b in
+  ↔ᵖ_intro ((inst_lt_nat).lt k b) (Andᵖ s5 s7) (λ x.
+  let s9 = s8.0 (record { out = x }) in
+  ∧ᵖ_intro s5 s7 s9.0.out (¬ᵖ_intro s6 (λ x1. s9.1 (record { out = x1 })))) (λ x. (s8.1 (record { out = ∧ᵖ_left
+  s5 s7 x }, λ x1. ¬ᵖ_elim s6 (∧ᵖ_right s5 s7 x) x1.out)).out) }; le_antisymm = λ b b1 a a1. ≡ᵖ_intro {0}
+  ℕ b b1 ((let a2 : (n : ℕ) → (m : ℕ) → s1 n m → s1 m n → ◌≡◌ {0} {A = ℕ} n m = λ n m. Nat-le_antisymm
+  n m in a2) b b1 a a1) }; to_min = inst_min_nat; to_max = Nat-inst_max; to_ord = inst_ord_nat; le_total = λ n m. ∨ᵖ_intro {0, 0}
+  (s2 n m) (s2 m n) (s1 n m) (s1 m n) (λ h₁. h₁.out) (λ h₂. h₂.out) (Nat-le_total n m); to_decidable_le = Nat-dec_le;
+  to_decidable_eq = inst_decidable_eq_nat; to_decidable_lt = Nat-dec_lt; min_def = λ a b.
+  let s5 : ℕ = (inst_min_nat).min a b in
+  ≡ᵖ_intro {0} ℕ s5 (ite {0} {α = ℕ} (Nat-Leᵖ a b) ⦃h = s4 a b⦄ a b) (λ _. s5); max_def = λ a b.
+  let s5 : ℕ = (Nat-inst_max).max a b in
+  ≡ᵖ_intro {0} ℕ s5 (ite {0} {α = ℕ} (Nat-Leᵖ a b) ⦃h = s4 a b⦄ b a) (λ _. s5); compare_eq_compare_of_less_and_eq = λ a b.
+  let s5 : Ordering' = (inst_ord_nat).compare a b in
+  ≡ᵖ_intro {0} Ordering' s5 (compare_of_less_and_eq {0} {α = ℕ} a b ⦃i1 = record { lt = Nat-Ltᵖ }⦄
+  ⦃i2 = infer_instance {0} {α = s3 (LT-mk {0} {α = ℕ} Nat-Ltᵖ).lt} ⦃i = Nat-dec_lt⦄ a b⦄ ⦃i3 = inst_decidable_eq_nat⦄)
+  (λ _. s5) }
+
+abbrev pub Nat-inst_preorder : Preorder {0} ℕ
+Nat-inst_preorder = (Nat-inst_linear_order).to_partial_order.to_preorder
+
+abbrev pub Nat-inst_partial_order : PartialOrder {0} ℕ
+Nat-inst_partial_order = (Nat-inst_linear_order).to_partial_order

@@ -1,0 +1,60 @@
+from Vg.Base.Iter use Coded
+from Vg.Mathlib.Algebra.GroupWithZero.Defs use MulZeroClass
+from Vg.Mathlib.Algebra.Order.GroupWithZero.Basic use MulPosStrictMono-to_mul_pos_mono, PosMulStrictMono-to_pos_mul_mono
+from Vg.Mathlib.Algebra.Order.GroupWithZero.Defs use MulPosMono, MulPosStrictMono, PosMulMono, PosMulStrictMono
+from Vg.Mathlib.Algebra.Order.Monoid.Defs use IsOrderedAddMonoid, IsOrderedCancelAddMonoid
+from Vg.Mathlib.Algebra.Order.ZeroLEOne use ZeroLEOneClass
+from Vg.Mathlib.Algebra.Ring.Defs use Semiring, inst_mul_zero_class_of_semiring
+from Vg.Mathlib.Basic.Nontrivial.Defs use Nontrivial
+from Vg.Mathlib.Order.Defs.PartialOrder use PartialOrder
+
+pub record IsStrictOrderedRing {ℓu_1} (R : Type ℓu_1) ⦃i1 : Semiring {ℓu_1} R⦄ ⦃i2 : PartialOrder {ℓu_1}
+    R⦄ : Type ℓu_1 where
+  pub to_is_ordered_cancel_add_monoid : IsOrderedCancelAddMonoid {ℓu_1} R ⦃i1 = i1.to_add_comm_monoid⦄ ⦃i2 = i2.to_preorder⦄
+  pub to_zero_le_one_class : ZeroLEOneClass {ℓu_1} R ⦃i1 = i1.to_add_comm_monoid.to_add_monoid.to_zero⦄ ⦃i2 = i1.to_monoid.to_one⦄
+      ⦃i3 = i2.to_preorder.to_le⦄
+  pub to_nontrivial : Nontrivial {ℓu_1} R
+  pub to_pos_mul_strict_mono : PosMulStrictMono {ℓu_1} R ⦃i1 = i1.to_monoid.to_mul⦄ ⦃i2 = i1.to_add_comm_monoid.to_add_monoid.to_zero⦄
+      ⦃i3 = i2.to_preorder⦄
+  pub to_mul_pos_strict_mono : MulPosStrictMono {ℓu_1} R ⦃i1 = i1.to_monoid.to_mul⦄ ⦃i2 = i1.to_add_comm_monoid.to_add_monoid.to_zero⦄
+      ⦃i3 = i2.to_preorder⦄
+
+abbrev pub IsStrictOrderedRing-mk {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Semiring {ℓu_1} R⦄ ⦃i2 : PartialOrder {ℓu_1}
+    R⦄ ⦃toIsOrderedCancelAddMonoid : IsOrderedCancelAddMonoid {ℓu_1} R ⦃i1 = i1.to_add_comm_monoid⦄ ⦃i2 = i2.to_preorder⦄⦄
+    ⦃toZeroLEOneClass : ZeroLEOneClass {ℓu_1} R ⦃i1 = i1.to_add_comm_monoid.to_add_monoid.to_zero⦄ ⦃i2 = i1.to_monoid.to_one⦄
+    ⦃i3 = i2.to_preorder.to_le⦄⦄ ⦃toNontrivial : Nontrivial {ℓu_1} R⦄ ⦃toPosMulStrictMono : PosMulStrictMono {ℓu_1}
+    R ⦃i1 = i1.to_monoid.to_mul⦄ ⦃i2 = i1.to_add_comm_monoid.to_add_monoid.to_zero⦄ ⦃i3 = i2.to_preorder⦄⦄
+    ⦃toMulPosStrictMono : MulPosStrictMono {ℓu_1} R ⦃i1 = i1.to_monoid.to_mul⦄ ⦃i2 = i1.to_add_comm_monoid.to_add_monoid.to_zero⦄
+    ⦃i3 = i2.to_preorder⦄⦄ → IsStrictOrderedRing {ℓu_1} R ⦃i1 = i1⦄ ⦃i2 = i2⦄
+IsStrictOrderedRing-mk {R} ⦃i1⦄ ⦃i2⦄ ⦃toIsOrderedCancelAddMonoid⦄ ⦃toZeroLEOneClass⦄ ⦃toNontrivial⦄ ⦃toPosMulStrictMono⦄ ⦃toMulPosStrictMono⦄ = record {
+  to_is_ordered_cancel_add_monoid = toIsOrderedCancelAddMonoid; to_zero_le_one_class = toZeroLEOneClass; to_nontrivial = toNontrivial;
+  to_pos_mul_strict_mono = toPosMulStrictMono; to_mul_pos_strict_mono = toMulPosStrictMono }
+
+pub record IsOrderedRing {ℓu_1} (R : Type ℓu_1) ⦃i1 : Semiring {ℓu_1} R⦄ ⦃i2 : PartialOrder {ℓu_1}
+    R⦄ : Type ℓu_1 where
+  pub to_is_ordered_add_monoid : IsOrderedAddMonoid {ℓu_1} R ⦃i1 = i1.to_add_comm_monoid⦄ ⦃i2 = i2.to_preorder⦄
+  pub to_zero_le_one_class : ZeroLEOneClass {ℓu_1} R ⦃i1 = i1.to_add_comm_monoid.to_add_monoid.to_zero⦄ ⦃i2 = i1.to_monoid.to_one⦄
+      ⦃i3 = i2.to_preorder.to_le⦄
+  pub to_pos_mul_mono : PosMulMono {ℓu_1} R ⦃i1 = i1.to_monoid.to_mul⦄ ⦃i2 = i1.to_add_comm_monoid.to_add_monoid.to_zero⦄
+      ⦃i3 = i2.to_preorder⦄
+  pub to_mul_pos_mono : MulPosMono {ℓu_1} R ⦃i1 = i1.to_monoid.to_mul⦄ ⦃i2 = i1.to_add_comm_monoid.to_add_monoid.to_zero⦄
+      ⦃i3 = i2.to_preorder⦄
+
+abbrev pub IsOrderedRing-mk {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Semiring {ℓu_1} R⦄ ⦃i2 : PartialOrder {ℓu_1}
+    R⦄ ⦃toIsOrderedAddMonoid : IsOrderedAddMonoid {ℓu_1} R ⦃i1 = i1.to_add_comm_monoid⦄ ⦃i2 = i2.to_preorder⦄⦄
+    ⦃toZeroLEOneClass : ZeroLEOneClass {ℓu_1} R ⦃i1 = i1.to_add_comm_monoid.to_add_monoid.to_zero⦄ ⦃i2 = i1.to_monoid.to_one⦄
+    ⦃i3 = i2.to_preorder.to_le⦄⦄ ⦃toPosMulMono : PosMulMono {ℓu_1} R ⦃i1 = i1.to_monoid.to_mul⦄ ⦃i2 = i1.to_add_comm_monoid.to_add_monoid.to_zero⦄
+    ⦃i3 = i2.to_preorder⦄⦄ ⦃toMulPosMono : MulPosMono {ℓu_1} R ⦃i1 = i1.to_monoid.to_mul⦄ ⦃i2 = i1.to_add_comm_monoid.to_add_monoid.to_zero⦄
+    ⦃i3 = i2.to_preorder⦄⦄ → IsOrderedRing {ℓu_1} R ⦃i1 = i1⦄ ⦃i2 = i2⦄
+IsOrderedRing-mk {R} ⦃i1⦄ ⦃i2⦄ ⦃toIsOrderedAddMonoid⦄ ⦃toZeroLEOneClass⦄ ⦃toPosMulMono⦄ ⦃toMulPosMono⦄ = record {
+  to_is_ordered_add_monoid = toIsOrderedAddMonoid; to_zero_le_one_class = toZeroLEOneClass; to_pos_mul_mono = toPosMulMono;
+  to_mul_pos_mono = toMulPosMono }
+
+abbrev pub IsStrictOrderedRing-to_is_ordered_ring {ℓu} : (R : Type ℓu) → (cR : Coded {ℓu} R) → (i1 : Semiring {ℓu}
+    R) → (i2 : PartialOrder {ℓu} R) → (i3 : IsStrictOrderedRing {ℓu} R ⦃i1 = i1⦄ ⦃i2 = i2⦄) →
+    IsOrderedRing {ℓu} R ⦃i1 = i1⦄ ⦃i2 = i2⦄
+IsStrictOrderedRing-to_is_ordered_ring = λ R. λ cR. λ i1. λ i2. λ i3.
+  let s1 : MulZeroClass {ℓu} R = inst_mul_zero_class_of_semiring {ℓu} {α = R} ⦃i1 = i1⦄ in
+  IsOrderedRing-mk {ℓu} {R = R} ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃toIsOrderedAddMonoid = i3.to_is_ordered_cancel_add_monoid.to_is_ordered_add_monoid⦄
+  ⦃toZeroLEOneClass = i3.to_zero_le_one_class⦄ ⦃toPosMulMono = PosMulStrictMono-to_pos_mul_mono {ℓu} R cR
+  s1 i2 i3.to_pos_mul_strict_mono⦄ ⦃toMulPosMono = MulPosStrictMono-to_mul_pos_mono {ℓu} R cR s1 i2 i3.to_mul_pos_strict_mono⦄

@@ -1,0 +1,21 @@
+from Vg.Base.Data use ℕ, ℕ_coded
+from Vg.Base.Nat use Nat-add
+from Vg.Base.Notation use ◌≤◌
+from Vg.Init.Data.Nat.Basic use Nat-add-le-add_right, Nat-le_of_add-le-add_left
+from Vg.Init.Prelude use inst_le_nat
+from Vg.Mathlib.Algebra.Group.Nat.Defs use Nat-inst_add_comm_monoid
+from Vg.Mathlib.Algebra.Order.Monoid.Defs use IsOrderedAddMonoid-mk, IsOrderedAddMonoid-proof_1, IsOrderedCancelAddMonoid, IsOrderedCancelAddMonoid-mk, IsOrderedCancelAddMonoid-proof_1
+from Vg.Mathlib.Data.Nat.Basic use Nat-inst_preorder
+
+abbrev pub Nat-inst_is_ordered_cancel_add_monoid : IsOrderedCancelAddMonoid {0} ℕ ⦃i1 = Nat-inst_add_comm_monoid⦄
+    ⦃i2 = Nat-inst_preorder⦄
+Nat-inst_is_ordered_cancel_add_monoid =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  let s2 : (n : ℕ) → (m : ℕ) → s1 n m → (k : ℕ) → s1 (Nat-add n k) (Nat-add m k) = λ n m. Nat-add-le-add_right
+  n m in
+  let s3 : (n : ℕ) → (m : ℕ) → (k : ℕ) → s1 (Nat-add n m) (Nat-add n k) → s1 m k = λ n m k. Nat-le_of_add-le-add_left
+  n m k in
+  IsOrderedCancelAddMonoid-mk {0} {α = ℕ} ⦃i1 = Nat-inst_add_comm_monoid⦄ ⦃i2 = Nat-inst_preorder⦄ ⦃toIsOrderedAddMonoid = IsOrderedAddMonoid-mk {0}
+  {α = ℕ} ⦃i1 = Nat-inst_add_comm_monoid⦄ ⦃i2 = Nat-inst_preorder⦄ s2 (IsOrderedAddMonoid-proof_1 {0}
+  ℕ ℕ_coded Nat-inst_add_comm_monoid Nat-inst_preorder s2)⦄ s3 (IsOrderedCancelAddMonoid-proof_1 {0} ℕ ℕ_coded
+  Nat-inst_add_comm_monoid Nat-inst_preorder s3)

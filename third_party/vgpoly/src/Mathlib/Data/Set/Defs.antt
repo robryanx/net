@@ -1,0 +1,18 @@
+from Vg.Base.Explicit use Trueᵖ
+from Vg.Base.Notation use Membership
+from Vg.Base.Prop use Ω
+
+abbrev pub Set {ℓu} : (α : Type ℓu) → Type ℓu
+Set α = α → Ω
+
+abbrev pub Set-Memᵖ {ℓu} : {α : Type ℓu} (s : Set {ℓu} α) (a : α) → Ω
+Set-Memᵖ {α} s a = s a
+
+abbrev pub Set-inst_membership {ℓu} : {α : Type ℓu} → Membership {ℓu, ℓu} α (Set {ℓu} α)
+Set-inst_membership {α} = record { mem = Set-Memᵖ {ℓu} {α = α} }
+
+abbrev pub Set-of_pred {ℓu} : {α : Type ℓu} (p : α → Ω) → Set {ℓu} α
+Set-of_pred {α} p = p
+
+abbrev pub Set-univ {ℓu} : {α : Type ℓu} → Set {ℓu} α
+Set-univ {α} = Set-of_pred {ℓu} {α = α} (λ _. Trueᵖ)

@@ -1,0 +1,8 @@
+from Vg.Base.Data use ℕ
+from Vg.Base.Notation use NatCast
+
+abbrev pub inst_nat_cast_nat : NatCast {0} ℕ
+inst_nat_cast_nat = record { nat_cast = λ n. n }
+
+abbrev pub Nat-cast {ℓu} : {R : Type ℓu} ⦃i1 : NatCast {ℓu} R⦄ (a : ℕ) → R
+Nat-cast {R} ⦃i1⦄ a = i1.nat_cast a

@@ -1,0 +1,26 @@
+from Vg.Base.Data use ℕ
+from Vg.Base.Explicit use Eqᵖ, Prf-elim, Prf-intro
+from Vg.Base.Prop use El, Ω, ⟪◌⟫
+from Vg.Init.Data.Cast use Nat-cast
+from Vg.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne
+
+pub record IsNat {ℓu} {α : Type ℓu} ⦃i1 : AddMonoidWithOne {ℓu} α⦄ (a : α) (n : ℕ) : Type 0 where
+  pub out : El (Eqᵖ {ℓu} α a (Nat-cast {ℓu} {R = α} ⦃i1 = i1.to_nat_cast⦄ n))
+
+unfoldable pub IsNatᵖ {ℓu} : {α : Type ℓu} ⦃i1 : AddMonoidWithOne {ℓu} α⦄ (a : α) (n : ℕ) → Ω
+IsNatᵖ {α} ⦃i1⦄ a n = ⟪◌⟫ {0} (IsNat {ℓu} {α = α} ⦃i1 = i1⦄ a n)
+
+pub IsNat-enc {ℓu} : {α : Type ℓu} ⦃i1 : AddMonoidWithOne {ℓu} α⦄ (a : α) (n : ℕ) → IsNat {ℓu}
+    {α = α} ⦃i1 = i1⦄ a n → El (IsNatᵖ {ℓu} {α = α} ⦃i1 = i1⦄ a n)
+unfolding IsNatᵖ
+IsNat-enc {α} ⦃i1⦄ a n = Prf-intro {0} (IsNat {ℓu} {α = α} ⦃i1 = i1⦄ a n)
+
+pub IsNat-dec {ℓu} : {α : Type ℓu} ⦃i1 : AddMonoidWithOne {ℓu} α⦄ (a : α) (n : ℕ) → El (IsNatᵖ {ℓu}
+    {α = α} ⦃i1 = i1⦄ a n) → IsNat {ℓu} {α = α} ⦃i1 = i1⦄ a n
+unfolding IsNatᵖ
+IsNat-dec {α} ⦃i1⦄ a n = Prf-elim {0} (IsNat {ℓu} {α = α} ⦃i1 = i1⦄ a n) (λ h _ _. h)
+
+abbrev pub IsNat-mk {ℓu} : {α : Type ℓu} ⦃i1 : AddMonoidWithOne {ℓu} α⦄ {a : α} {n : ℕ} (out' : El
+    (Eqᵖ {ℓu} α a (Nat-cast {ℓu} {R = α} ⦃i1 = i1.to_nat_cast⦄ n))) → IsNat {ℓu} {α = α} ⦃i1 = i1⦄
+    a n
+IsNat-mk {α} ⦃i1⦄ {a} {n} out' = record { out = out' }

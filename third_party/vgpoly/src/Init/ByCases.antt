@@ -1,0 +1,29 @@
+from Vg.Base.Cases use by_cases
+from Vg.Base.Explicit use Falseᵖ, Notᵖ, ¬ᵖ_intro
+from Vg.Base.Iter use Coded
+from Vg.Base.Lemmas use eq_false, eq_true, of_eq_false
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Prelude use Decidable, dite', ite
+from Vg.Init.SimpLemmas use dite-eq_left_of_eq_true, dite-eq_right_of_eq_false
+from std.Path use ◌≡◌
+
+abbrev pub apply_dite {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    (cβ : Coded {ℓu_2} β) → (f : α → β) → (P : Ω) → (i1 : Decidable P) → (x : El P → α) →
+    (y : El (Notᵖ P) → α) →
+    let s1 = ◌≡◌ {ℓu_2} {A = β} (f (dite' {ℓu_1} {α = α} P ⦃h = i1⦄ x y)) (dite' {ℓu_2} {α = β}
+    P ⦃h = i1⦄ (λ h. f (x h)) (λ h. f (y h))) in
+    s1
+apply_dite = λ α. λ cα. λ β. λ cβ. λ f. λ P. λ i1. λ x. λ y.
+  let s1 = ◌≡◌ {ℓu_2} {A = β} (f (dite' {ℓu_1} {α = α} P ⦃h = i1⦄ x y)) (dite' {ℓu_2} {α = β}
+  P ⦃h = i1⦄ (λ h. f (x h)) (λ h. f (y h))) in
+  by_cases {0, ℓu_2} (El P) (λ x1 _ _. x1) s1 (λ h. coe 1 0 (i. ◌≡◌ {ℓu_2} {A = β} (f (dite-eq_left_of_eq_true {ℓu_1}
+  α cα P i1 x y (eq_true {p = P} h) i)) (dite-eq_left_of_eq_true {ℓu_2} β cβ P i1 (λ h1. f (x h1)) (λ h1. f
+  (y h1)) (eq_true {p = P} h) i)) (λ _. f (x h))) (λ h.
+  let s2 : ◌≡◌ {0} {A = Ω} P Falseᵖ = eq_false {p = P} h in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = β} (f (dite-eq_right_of_eq_false {ℓu_1} α cα P i1 x y s2 i)) (dite-eq_right_of_eq_false {ℓu_2}
+  β cβ P i1 (λ h1. f (x h1)) (λ h1. f (y h1)) s2 i)) (λ _. f (y (¬ᵖ_intro P (of_eq_false {p = P} s2)))))
+
+abbrev pub apply_ite {ℓu_1 ℓu_2} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (β : Type ℓu_2) (cβ : Coded {ℓu_2}
+    β) (f : α → β) (P : Ω) (i1 : Decidable P) (x y : α) → ◌≡◌ {ℓu_2} {A = β} (f (ite {ℓu_1}
+    {α = α} P ⦃h = i1⦄ x y)) (ite {ℓu_2} {α = β} P ⦃h = i1⦄ (f x) (f y))
+apply_ite α cα β cβ f P i1 x y = apply_dite {ℓu_1, ℓu_2} α cα β cβ f P i1 (λ _. x) (λ _. y)

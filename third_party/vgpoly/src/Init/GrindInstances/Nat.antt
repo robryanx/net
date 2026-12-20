@@ -1,0 +1,9 @@
+from Vg.Base.Data use ℕ
+from Vg.Base.Explicit use ≡ᵖ_intro
+from Vg.Init.Data.Nat.Basic use Nat-add_right_cancel
+from Vg.Init.Grind.Module.Basic use AddRightCancel, AddRightCancel-mk
+from Vg.Init.Prelude use inst_add_nat
+
+abbrev pub inst_add_right_cancel_nat : AddRightCancel {0} ℕ ⦃i1 = inst_add_nat⦄
+inst_add_right_cancel_nat = AddRightCancel-mk {0} {M = ℕ} ⦃i1 = inst_add_nat⦄ (λ x x1 x2 a. ≡ᵖ_intro {0}
+  ℕ x x1 (Nat-add_right_cancel x x2 x1 a))

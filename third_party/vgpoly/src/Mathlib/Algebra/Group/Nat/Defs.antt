@@ -1,0 +1,59 @@
+from Vg.Base.Data use suc, zero, ℕ, ℕ_coded
+from Vg.Base.Explicit use Eqᵖ, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from Vg.Base.Logic use Allᵖ
+from Vg.Base.Nat use Nat-add, Nat-mul, Nat-pow
+from Vg.Base.Notation use One
+from Vg.Base.Prop use El
+from Vg.Init.Core use Nat-add-zero
+from Vg.Init.Data.Nat.Basic use Nat-add_assoc, Nat-add_comm, Nat-add_left_cancel, Nat-mul-one, Nat-mul_assoc, Nat-mul_comm, Nat-one-mul, Nat-pow-zero, Nat-succ-mul, Nat-zero-add, Nat-zero-mul
+from Vg.Init.Data.Zero use One-of_of_nat1
+from Vg.Init.Prelude use inst_mul_nat, inst_of_nat_nat
+from Vg.Mathlib.Algebra.Group.Monoid use AddCancelCommMonoid, AddCommMonoid, AddMonoid, CommMonoid, Monoid, Monoid-to_semigroup, MulOneClass
+from Vg.Mathlib.Algebra.Group.Semigroup use IsLeftCancelAdd-mk, Semigroup
+from std.Path use ◌≡◌
+
+abbrev pub Nat-inst_add_cancel_comm_monoid : AddCancelCommMonoid {0} ℕ
+Nat-inst_add_cancel_comm_monoid = record { to_add_comm_monoid = record { to_add_monoid = record { to_zero = record {
+  zero = zero }; to_add = record { add = Nat-add }; add_assoc = λ a b c. ≡ᵖ_intro {0} ℕ (Nat-add (Nat-add
+  a b) c) (Nat-add a (Nat-add b c)) (Nat-add_assoc a b c); zero_add = λ a. ≡ᵖ_intro {0} ℕ (Nat-add 0 a) a
+  (Nat-zero-add a); add_zero = λ a. ≡ᵖ_intro {0} ℕ (Nat-add a 0) a (Nat-add-zero a); to_ns_mul = record {
+  nsmul = Nat-mul }; nsmul_zero = λ a. ≡ᵖ_intro {0} ℕ (Nat-mul 0 a) 0 (Nat-zero-mul a); nsmul_succ = λ a b. ≡ᵖ_intro {0}
+  ℕ (Nat-mul (suc a) b) (Nat-add (Nat-mul a b) b) (Nat-succ-mul a b) }; add_comm = λ a b. ≡ᵖ_intro {0} ℕ
+  (Nat-add a b) (Nat-add b a) (Nat-add_comm a b) }; to_is_left_cancel_add = IsLeftCancelAdd-mk {0} {G = ℕ} ⦃i1 = record {
+  add = Nat-add }⦄ (λ a. record { out = ∀ᵖ_intro {0} ℕ (λ m. Allᵖ {0} ℕ (λ k. Allᵖ {0} (El (Eqᵖ {0}
+  ℕ (Nat-add a m) (Nat-add a k))) (λ _. Eqᵖ {0} ℕ m k))) (λ m.
+  let s1 : ℕ = Nat-add a m in
+  ∀ᵖ_intro {0} ℕ (λ k. Allᵖ {0} (El (Eqᵖ {0} ℕ s1 (Nat-add a k))) (λ _. Eqᵖ {0} ℕ m k)) (λ k. ∀ᵖ_intro {0}
+  (El (Eqᵖ {0} ℕ s1 (Nat-add a k))) (λ _. Eqᵖ {0} ℕ m k) (λ a1. ≡ᵖ_intro {0} ℕ m k ((let a2 : (n : ℕ) →
+  (m1 : ℕ) → (k1 : ℕ) → ◌≡◌ {0} {A = ℕ} (Nat-add n m1) (Nat-add n k1) → ◌≡◌ {0} {A = ℕ}
+  m1 k1 = λ n m1 k1. Nat-add_left_cancel n m1 k1 in a2) a m k (≡ᵖ_elim {0} ℕ ℕ_coded s1 (Nat-add a k) a1))))) }) }
+
+abbrev pub Nat-inst_add_comm_monoid : AddCommMonoid {0} ℕ
+Nat-inst_add_comm_monoid = (Nat-inst_add_cancel_comm_monoid).to_add_comm_monoid
+
+abbrev pub Nat-inst_add_monoid : AddMonoid {0} ℕ
+Nat-inst_add_monoid = (Nat-inst_add_comm_monoid).to_add_monoid
+
+abbrev pub Nat-inst_mul_one_class : MulOneClass {0} ℕ
+Nat-inst_mul_one_class = record { to_one = One-of_of_nat1 {0} {α = ℕ} ⦃i1 = inst_of_nat_nat 1⦄; to_mul = inst_mul_nat;
+  one_mul = λ a. ≡ᵖ_intro {0} ℕ (Nat-mul 1 a) a (Nat-one-mul a); mul_one = λ a. ≡ᵖ_intro {0} ℕ (Nat-mul
+  a 1) a (Nat-mul-one a) }
+
+abbrev pub Nat-inst_one : One {0} ℕ
+Nat-inst_one = (Nat-inst_mul_one_class).to_one
+
+abbrev pub Nat-inst_comm_monoid : CommMonoid {0} ℕ
+Nat-inst_comm_monoid = record { to_monoid = record { to_one = record { one = suc zero }; to_mul = record { mul = Nat-mul };
+  mul_assoc = λ a b c. ≡ᵖ_intro {0} ℕ (Nat-mul (Nat-mul a b) c) (Nat-mul a (Nat-mul b c)) (Nat-mul_assoc
+  a b c); one_mul = λ a. ≡ᵖ_intro {0} ℕ (Nat-mul 1 a) a (Nat-one-mul a); mul_one = λ a. ≡ᵖ_intro {0}
+  ℕ (Nat-mul a 1) a (Nat-mul-one a); to_n_pow = record { npow = λ a b. Nat-pow b a }; npow_zero = λ a. ≡ᵖ_intro {0}
+  ℕ (Nat-pow a 0) 1 (Nat-pow-zero a); npow_succ = λ x x1.
+  let s1 : ℕ = Nat-pow x1 (Nat-add x 1) in
+  ≡ᵖ_intro {0} ℕ s1 s1 (λ _. s1) }; mul_comm = λ a b. ≡ᵖ_intro {0} ℕ (Nat-mul a b) (Nat-mul b a) (Nat-mul_comm
+  a b) }
+
+abbrev pub Nat-inst_monoid : Monoid {0} ℕ
+Nat-inst_monoid = (Nat-inst_comm_monoid).to_monoid
+
+abbrev pub Nat-inst_semigroup : Semigroup {0} ℕ
+Nat-inst_semigroup = Monoid-to_semigroup {0} {M = ℕ} ⦃self = Nat-inst_monoid⦄

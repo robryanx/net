@@ -1,0 +1,38 @@
+from Vg.Base.Data use Bool, true
+from Vg.Base.Explicit use Eqᵖ, ≡ᵖ_intro
+from Vg.Base.Iter use Coded
+from Vg.Base.Lemmas use Eq-symm
+from Vg.Base.Prop use El
+from Vg.Init.Core use LawfulBEq, ReflBEq, beq_iff_eq
+from Vg.Init.Prelude use BEq
+from std.Path use ◌≡◌
+
+pub record PartialEquivBEq {ℓu_1} (α : Type ℓu_1) ⦃i1 : BEq {ℓu_1} α⦄ : Type ℓu_1 where
+  pub symm : (a : α) → (b : α) → ◌≡◌ {0} {A = Bool} (i1.beq a b) true → El (Eqᵖ {0} Bool (i1.beq
+      b a) true)
+  pub trans : (a : α) → (b : α) → (c : α) → ◌≡◌ {0} {A = Bool} (i1.beq a b) true → ◌≡◌ {0}
+      {A = Bool} (i1.beq b c) true → El (Eqᵖ {0} Bool (i1.beq a c) true)
+
+abbrev pub PartialEquivBEq-mk {ℓu_1} : {α : Type ℓu_1} ⦃i1 : BEq {ℓu_1} α⦄ (symm : (a : α) → (b : α) →
+    ◌≡◌ {0} {A = Bool} (i1.beq a b) true → El (Eqᵖ {0} Bool (i1.beq b a) true)) (trans' : (a : α) →
+    (b : α) → (c : α) → ◌≡◌ {0} {A = Bool} (i1.beq a b) true → ◌≡◌ {0} {A = Bool} (i1.beq b
+    c) true → El (Eqᵖ {0} Bool (i1.beq a c) true)) → PartialEquivBEq {ℓu_1} α ⦃i1 = i1⦄
+PartialEquivBEq-mk {α} ⦃i1⦄ symm trans' = record { symm = symm; trans = trans' }
+
+pub record EquivBEq {ℓu_1} (α : Type ℓu_1) ⦃i1 : BEq {ℓu_1} α⦄ : Type ℓu_1 where
+  pub to_partial_equiv_b_eq : PartialEquivBEq {ℓu_1} α ⦃i1 = i1⦄
+  pub to_refl_b_eq : ReflBEq {ℓu_1} α ⦃i1 = i1⦄
+
+abbrev pub EquivBEq-mk {ℓu_1} : {α : Type ℓu_1} ⦃i1 : BEq {ℓu_1} α⦄ ⦃toPartialEquivBEq : PartialEquivBEq {ℓu_1}
+    α ⦃i1 = i1⦄⦄ ⦃toReflBEq : ReflBEq {ℓu_1} α ⦃i1 = i1⦄⦄ → EquivBEq {ℓu_1} α ⦃i1 = i1⦄
+EquivBEq-mk {α} ⦃i1⦄ ⦃toPartialEquivBEq⦄ ⦃toReflBEq⦄ = record { to_partial_equiv_b_eq = toPartialEquivBEq;
+  to_refl_b_eq = toReflBEq }
+
+abbrev pub inst_equiv_b_eq_of_lawful_b_eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : BEq {ℓu_1}
+    α) → (i2 : LawfulBEq {ℓu_1} α ⦃i1 = i1⦄) → EquivBEq {ℓu_1} α ⦃i1 = i1⦄
+inst_equiv_b_eq_of_lawful_b_eq = λ α. λ cα. λ i1. λ i2.
+  let s1 = λ (a : α) (b : α). beq_iff_eq {ℓu_1} α cα i1 i2 a b in
+  EquivBEq-mk {ℓu_1} {α = α} ⦃i1 = i1⦄ ⦃toPartialEquivBEq = PartialEquivBEq-mk {ℓu_1} {α = α} ⦃i1 = i1⦄
+  (λ a b h. ≡ᵖ_intro {0} Bool (i1.beq b a) true ((s1 b a).1 (Eq-symm {ℓu_1} {α = α} {a = a} {b = b} ((s1
+  a b).0 h)))) (λ a b c hab hbc. ≡ᵖ_intro {0} Bool (i1.beq a c) true ((s1 a c).1 (coe 0 1 (i. ◌≡◌ {ℓu_1}
+  {A = α} a ((s1 b c).0 hbc i)) ((s1 a b).0 hab))))⦄ ⦃toReflBEq = i2.to_refl_b_eq⦄

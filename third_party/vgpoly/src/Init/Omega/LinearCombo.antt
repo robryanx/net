@@ -1,0 +1,560 @@
+from Vg.Base.Cases use or_rec, path-prop
+from Vg.Base.Data use ℕ
+from Vg.Base.Explicit use Eqᵖ, ∀ᵖ_elim, ≡ᵖ_elim
+from Vg.Base.Int use ℤ, ℤ_coded
+from Vg.Base.Logic use Allᵖ
+from Vg.Base.Nat use Nat-add
+from Vg.Base.Paths use P-funext, P-sym
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Data.Int.Basic use Int-add, Int-add-nat, Int-add-nat_eq, Int-mul, Int-mul-nat, Int-mul-nat_eq, Int-neg, Int-sub, Int-sub-nat, Int-sub-nat_eq
+from Vg.Init.Data.Int.Lemmas use Int-add-sub_cancel, Int-add-zero, Int-add_assoc, Int-add_left_comm, Int-mul-add, Int-mul-zero, Int-mul_comm, Int-neg-add, Int-one-mul, Int-sub-zero, Int-zero-add
+from Vg.Init.Data.List.Basic use List-inst_membership
+from Vg.Init.Omega.Coeffs use Coeffs-IsZero, Coeffs-dot, Coeffs-dot_distrib_left, Coeffs-get, Coeffs-of_list, Coeffs-set, Coeffs-smul, Coeffs-sub-eq-add-neg
+from Vg.Init.Omega.IntList use IntList-add, IntList-add-nat, IntList-add-nat_eq, IntList-add-nil, IntList-dot, IntList-dot-nat, IntList-dot-nat_eq, IntList-dot-neg_left, IntList-dot-set_left, IntList-dot-smul_left, IntList-dot_of_left_zero, IntList-get, IntList-get_cons-succ, IntList-get_cons-zero, IntList-neg, IntList-smul, IntList-smul-nat, IntList-smul-nat_eq, IntList-sub, IntList-sub-nat, IntList-sub-nat_eq
+from Vg.Init.Prelude use List, List-cons-con, List-nil-con
+from std.Logic use ◌∨₁◌
+from std.Path use ◌≡◌
+
+pub record LinearCombo : Type 0 where
+  pub const : ℤ
+  pub coeffs : List {0} ℤ
+
+abbrev pub LinearCombo-mk : (const' : ℤ) (coeffs : List {0} ℤ) → LinearCombo
+LinearCombo-mk const' coeffs = record { const = const'; coeffs = coeffs }
+
+abbrev pub LinearCombo-eval : (lc : LinearCombo) (values : List {0} ℤ) → ℤ
+LinearCombo-eval lc values = Int-add lc.const (Coeffs-dot lc.coeffs values)
+
+abbrev pub LinearCombo-coordinate : (i : ℕ) → LinearCombo
+LinearCombo-coordinate i = record { const = ℤ.of_nat 0; coeffs = Coeffs-set List-nil-con i (ℤ.of_nat 1) }
+
+abbrev pub LinearCombo-coordinate-eval : (i : ℕ) →
+    let s1 : LinearCombo = LinearCombo-coordinate i in
+    (v : List {0} ℤ) → ◌≡◌ {0} {A = ℤ} (LinearCombo-eval s1 v) (Coeffs-get v i)
+LinearCombo-coordinate-eval = λ i.
+  let s1 : LinearCombo = LinearCombo-coordinate i in
+  λ v.
+  let s2 = ℤ.of_nat 0 in
+  let s3 = ℤ.of_nat 1 in
+  let s4 : ℤ = IntList-get v i in
+  let s5 : ℤ = Int-mul (Int-sub s3 (IntList-get List-nil-con i)) s4 in
+  coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} ((coe 0 1 (i2. ◌≡◌ {0} {A = ℤ} (Int-add s2 (Coeffs-dot s1.coeffs
+  v)) (Int-zero-add s4 i2)) (λ i2. Int-add s2 ((coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} (IntList-dot-set_left List-nil-con
+  v i s3 i3) s4) (coe 0 1 (i3. ◌≡◌ {0} {A = ℤ} (Int-add s2 s5) (Int-zero-add s4 i3)) (λ i3. Int-add s2
+  ((coe 0 1 (i4. ◌≡◌ {0} {A = ℤ} s5 (Int-one-mul s4 i4)) (λ i4. Int-mul (Int-sub-zero s3 i4) s4)) i3))))
+  i2))) i1) (Coeffs-get v i)) (λ _. s4)
+
+abbrev pub LinearCombo-coordinate-eval_3 : (a0 : ℤ) → (a1 : ℤ) → (a2 : ℤ) → (a3 : ℤ) → (t : List {0}
+    ℤ) →
+    let s1 : List {0} ℤ = Coeffs-of_list (List-cons-con a0 (List-cons-con a1 (List-cons-con a2 (List-cons-con
+    a3 t)))) in
+    ◌≡◌ {0} {A = ℤ} (LinearCombo-eval (LinearCombo-coordinate 3) s1) a3
+LinearCombo-coordinate-eval_3 = λ a0. λ a1. λ a2. λ a3. λ t.
+  let s1 : List {0} ℤ = Coeffs-of_list (List-cons-con a0 (List-cons-con a1 (List-cons-con a2 (List-cons-con a3
+  t)))) in
+  let s2 = λ (a0_1 : ℤ) (xs : List {0} ℤ) (i : ℕ). IntList-get_cons-succ a0_1 xs i in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (LinearCombo-coordinate-eval 3 s1 i1)
+  a3) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s2 a0 (List-cons-con a1 (List-cons-con a2 (List-cons-con a3 t))) 2
+  i1) a3) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s2 a1 (List-cons-con a2 (List-cons-con a3 t)) 1 i1) a3) (coe 0 1 (i1. ◌≡◌ {0}
+  {A = ℤ} (IntList-get (List-cons-con a2 (List-cons-con a3 t)) (Nat-add 0 1)) (IntList-get_cons-zero a3 t i1))
+  (s2 a2 (List-cons-con a3 t) 0))))) i) a3) (λ _. a3)
+
+abbrev pub LinearCombo-sub : (l₁ l₂ : LinearCombo) → LinearCombo
+LinearCombo-sub l₁ l₂ = record { const = Int-sub l₁.const l₂.const; coeffs = IntList-sub l₁.coeffs l₂.coeffs }
+
+abbrev pub LinearCombo-add : (l₁ l₂ : LinearCombo) → LinearCombo
+LinearCombo-add l₁ l₂ = record { const = Int-add l₁.const l₂.const; coeffs = IntList-add l₁.coeffs l₂.coeffs }
+
+abbrev pub LinearCombo-smul : (lc : LinearCombo) (i : ℤ) → LinearCombo
+LinearCombo-smul lc i = record { const = Int-mul i lc.const; coeffs = Coeffs-smul lc.coeffs i }
+
+abbrev pub LinearCombo-mul : (l₁ l₂ : LinearCombo) → LinearCombo
+LinearCombo-mul l₁ l₂ = LinearCombo-sub (LinearCombo-add (LinearCombo-smul l₁ l₂.const) (LinearCombo-smul
+  l₂ l₁.const)) (record { const = Int-mul l₁.const l₂.const; coeffs = List-nil-con })
+
+abbrev pub LinearCombo-mul-eval_of_const_right :
+    let s1 = List {0} ℤ in
+    (l₁ : LinearCombo) → (l₂ : LinearCombo) →
+    let s2 : LinearCombo = LinearCombo-mul l₁ l₂ in
+    (v : s1) →
+    let s3 : ℤ = LinearCombo-eval l₂ v in
+    (w : Coeffs-IsZero l₂.coeffs) → ◌≡◌ {0} {A = ℤ} (LinearCombo-eval s2 v) (Int-mul (LinearCombo-eval
+    l₁ v) s3)
+LinearCombo-mul-eval_of_const_right =
+  let s1 = List {0} ℤ in
+  λ l₁. λ l₂.
+  let s2 : LinearCombo = LinearCombo-mul l₁ l₂ in
+  λ v.
+  let s3 : ℤ = LinearCombo-eval l₂ v in
+  λ w.
+  let s4 = ℤ.of_nat 0 in
+  let s5 : s1 → ℤ → Ω = (List-inst_membership {0} {α = ℤ}).mem in
+  let s6 : ℤ = Int-mul l₁.const l₂.const in
+  let s7 : s1 = IntList-smul l₁.coeffs l₂.const in
+  let s8 : s1 = IntList-smul l₂.coeffs l₁.const in
+  let s9 : s1 = IntList-add s7 s8 in
+  let s10 : ℤ = Coeffs-dot l₂.coeffs v in
+  let s11 : ℤ = Int-mul l₂.const (IntList-dot l₁.coeffs v) in
+  let s12 : ℤ = Coeffs-dot l₁.coeffs v in
+  let s13 : ℤ = Int-add l₁.const s12 in
+  let s14 : ℤ = Int-mul l₂.const s12 in
+  let this : ◌≡◌ {0} {A = ℤ} s10 s4 = IntList-dot_of_left_zero l₂.coeffs v (λ x a. ≡ᵖ_elim {0} ℤ
+  ℤ_coded x s4 (∀ᵖ_elim {0} (El (s5 l₂.coeffs x)) (λ _. Eqᵖ {0} ℤ x s4) (∀ᵖ_elim {0} ℤ (λ x1. Allᵖ {0}
+  (El (s5 l₂.coeffs x1)) (λ _. Eqᵖ {0} ℤ x1 s4)) w.out x) a.out)) in coe 1 0 (i. ◌≡◌ {0} {A = ℤ}
+  (Int-add ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (Int-sub (LinearCombo-add (LinearCombo-smul l₁ l₂.const) (LinearCombo-smul
+  l₂ l₁.const)).const s6) (Int-add-sub_cancel s6 s6 i1)) (λ i1. Int-sub (Int-add (Int-mul_comm l₂.const l₁.const
+  i1) s6) s6)) i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} ((coe 0 1 (i2. ◌≡◌ {0} {A = ℤ} (Coeffs-dot s2.coeffs
+  v) (Coeffs-dot_distrib_left s7 s8 v i2)) (λ i2. Coeffs-dot ((coe 0 1 (i3. ◌≡◌ {0} {A = s1} (IntList-sub
+  s9 List-nil-con) (IntList-add-nil s9 i3)) (Coeffs-sub-eq-add-neg s9 List-nil-con)) i2) v)) i1) s11) (coe 0 1 (i1. ◌≡◌ {0}
+  {A = ℤ} (Int-add (Coeffs-dot s7 v) (Coeffs-dot s8 v)) (Int-add-zero s11 i1)) (λ i1. Int-add (IntList-dot-smul_left
+  l₁.coeffs v l₂.const i1) ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (IntList-dot-smul_left l₂.coeffs v l₁.const
+  i2) s4) (coe 0 1 (i2. ◌≡◌ {0} {A = ℤ} (Int-mul l₁.const (IntList-dot l₂.coeffs v)) (Int-mul-zero l₁.const
+  i2)) (λ i2. Int-mul l₁.const (this i2)))) i1)))) i)) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} ((coe 0 1 (i2. ◌≡◌ {0}
+  {A = ℤ} (Int-mul s13 s3) (Int-mul_comm s13 l₂.const i2)) (λ i2. Int-mul s13 ((coe 0 1 (i3. ◌≡◌ {0}
+  {A = ℤ} (Int-add l₂.const s10) (Int-add-zero l₂.const i3)) (λ i3. Int-add l₂.const (this i3))) i2)))
+  i1) (Int-add s6 s14)) (coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (Int-mul l₂.const s13) (Int-add (Int-mul_comm l₂.const
+  l₁.const i1) s14)) (Int-mul-add l₂.const l₁.const s12))) i)) (λ _. Int-add s6 s11)
+
+abbrev pub LinearCombo-mul-eval_of_const_left :
+    let s1 = List {0} ℤ in
+    (l₁ : LinearCombo) → (l₂ : LinearCombo) →
+    let s2 : LinearCombo = LinearCombo-mul l₁ l₂ in
+    (v : s1) →
+    let s3 : ℤ = LinearCombo-eval l₁ v in
+    (w : Coeffs-IsZero l₁.coeffs) → ◌≡◌ {0} {A = ℤ} (LinearCombo-eval s2 v) (Int-mul s3 (LinearCombo-eval
+    l₂ v))
+LinearCombo-mul-eval_of_const_left =
+  let s1 = List {0} ℤ in
+  λ l₁. λ l₂.
+  let s2 : LinearCombo = LinearCombo-mul l₁ l₂ in
+  λ v.
+  let s3 : ℤ = LinearCombo-eval l₁ v in
+  λ w.
+  let s4 = ℤ.of_nat 0 in
+  let s5 : s1 → ℤ → Ω = (List-inst_membership {0} {α = ℤ}).mem in
+  let s6 : ℤ = Int-mul l₁.const l₂.const in
+  let s7 : s1 = IntList-smul l₁.coeffs l₂.const in
+  let s8 : s1 = IntList-smul l₂.coeffs l₁.const in
+  let s9 : s1 = IntList-add s7 s8 in
+  let s10 : ℤ = Coeffs-dot l₁.coeffs v in
+  let s11 : ℤ = Int-mul l₁.const (IntList-dot l₂.coeffs v) in
+  let s12 : ℤ = Coeffs-dot l₂.coeffs v in
+  let s13 : ℤ = Int-add l₂.const s12 in
+  let this : ◌≡◌ {0} {A = ℤ} s10 s4 = IntList-dot_of_left_zero l₁.coeffs v (λ x a. ≡ᵖ_elim {0} ℤ
+  ℤ_coded x s4 (∀ᵖ_elim {0} (El (s5 l₁.coeffs x)) (λ _. Eqᵖ {0} ℤ x s4) (∀ᵖ_elim {0} ℤ (λ x1. Allᵖ {0}
+  (El (s5 l₁.coeffs x1)) (λ _. Eqᵖ {0} ℤ x1 s4)) w.out x) a.out)) in coe 1 0 (i. ◌≡◌ {0} {A = ℤ}
+  (Int-add ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (Int-sub (LinearCombo-add (LinearCombo-smul l₁ l₂.const) (LinearCombo-smul
+  l₂ l₁.const)).const s6) (Int-add-sub_cancel s6 s6 i1)) (λ i1. Int-sub (Int-add (Int-mul_comm l₂.const l₁.const
+  i1) s6) s6)) i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} ((coe 0 1 (i2. ◌≡◌ {0} {A = ℤ} (Coeffs-dot s2.coeffs
+  v) (Coeffs-dot_distrib_left s7 s8 v i2)) (λ i2. Coeffs-dot ((coe 0 1 (i3. ◌≡◌ {0} {A = s1} (IntList-sub
+  s9 List-nil-con) (IntList-add-nil s9 i3)) (Coeffs-sub-eq-add-neg s9 List-nil-con)) i2) v)) i1) s11) (coe 0 1 (i1. ◌≡◌ {0}
+  {A = ℤ} (Int-add (Coeffs-dot s7 v) (Coeffs-dot s8 v)) (Int-zero-add s11 i1)) (λ i1. Int-add ((coe 1 0 (i2. ◌≡◌ {0}
+  {A = ℤ} (IntList-dot-smul_left l₁.coeffs v l₂.const i2) s4) (coe 0 1 (i2. ◌≡◌ {0} {A = ℤ} (Int-mul
+  l₂.const (IntList-dot l₁.coeffs v)) (Int-mul-zero l₂.const i2)) (λ i2. Int-mul l₂.const (this i2))))
+  i1) (IntList-dot-smul_left l₂.coeffs v l₁.const i1)))) i)) ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (Int-mul
+  s3 s13) (Int-mul-add l₁.const l₂.const s12 i1)) (λ i1. Int-mul ((coe 0 1 (i2. ◌≡◌ {0} {A = ℤ} (Int-add
+  l₁.const s10) (Int-add-zero l₁.const i2)) (λ i2. Int-add l₁.const (this i2))) i1) s13)) i)) (λ _. Int-add
+  s6 s11)
+
+abbrev pub LinearCombo-mul-eval : (l₁ : LinearCombo) →
+    let s1 = Coeffs-IsZero l₁.coeffs in
+    (l₂ : LinearCombo) →
+    let s2 = Coeffs-IsZero l₂.coeffs in
+    (v : List {0} ℤ) →
+    let s3 : ℤ = LinearCombo-eval (LinearCombo-mul l₁ l₂) v in
+    let s4 : ℤ = Int-mul (LinearCombo-eval l₁ v) (LinearCombo-eval l₂ v) in
+    let s5 = ◌≡◌ {0} {A = ℤ} s3 s4 in
+    (w : ◌∨₁◌ {0, 0} s1 s2) → s5
+LinearCombo-mul-eval = λ l₁.
+  let s1 = Coeffs-IsZero l₁.coeffs in
+  λ l₂.
+  let s2 = Coeffs-IsZero l₂.coeffs in
+  λ v.
+  let s3 : ℤ = LinearCombo-eval (LinearCombo-mul l₁ l₂) v in
+  let s4 : ℤ = Int-mul (LinearCombo-eval l₁ v) (LinearCombo-eval l₂ v) in
+  let s5 = ◌≡◌ {0} {A = ℤ} s3 s4 in
+  λ w. or_rec {0, 0, 0} s1 s2 s5 (path-prop {0} ℤ ℤ_coded s3 s4) w (LinearCombo-mul-eval_of_const_left l₁
+  l₂ v) (LinearCombo-mul-eval_of_const_right l₁ l₂ v)
+
+abbrev pub LinearCombo-coordinate-eval_7 :
+    let s1 = List {0} ℤ in
+    (a0 : ℤ) → (a1 : ℤ) → (a2 : ℤ) → (a3 : ℤ) → (a4 : ℤ) → (a5 : ℤ) → (a6 : ℤ) → (a7 : ℤ) →
+    (t : s1) →
+    let s2 : s1 = List-cons-con a4 (List-cons-con a5 (List-cons-con a6 (List-cons-con a7 t))) in
+    let s3 : s1 = List-cons-con a3 s2 in
+    let s4 : s1 = List-cons-con a2 s3 in
+    let s5 : s1 = List-cons-con a1 s4 in
+    let s6 : s1 = Coeffs-of_list (List-cons-con a0 s5) in
+    ◌≡◌ {0} {A = ℤ} (LinearCombo-eval (LinearCombo-coordinate 7) s6) a7
+LinearCombo-coordinate-eval_7 =
+  let s1 = List {0} ℤ in
+  λ a0. λ a1. λ a2. λ a3. λ a4. λ a5. λ a6. λ a7. λ t.
+  let s2 : s1 = List-cons-con a4 (List-cons-con a5 (List-cons-con a6 (List-cons-con a7 t))) in
+  let s3 : s1 = List-cons-con a3 s2 in
+  let s4 : s1 = List-cons-con a2 s3 in
+  let s5 : s1 = List-cons-con a1 s4 in
+  let s6 : s1 = Coeffs-of_list (List-cons-con a0 s5) in
+  let s7 = λ (a0_1 : ℤ) (xs : s1) (i : ℕ). IntList-get_cons-succ a0_1 xs i in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (LinearCombo-coordinate-eval 7 s6 i1)
+  a7) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s7 a0 s5 6 i1) a7) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s7 a1 s4
+  5 i1) a7) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s7 a2 s3 4 i1) a7) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s7
+  a3 s2 3 i1) a7) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s7 a4 (List-cons-con a5 (List-cons-con a6 (List-cons-con
+  a7 t))) 2 i1) a7) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s7 a5 (List-cons-con a6 (List-cons-con a7 t)) 1 i1) a7)
+  (coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (IntList-get (List-cons-con a6 (List-cons-con a7 t)) (Nat-add 0 1)) (IntList-get_cons-zero
+  a7 t i1)) (s7 a6 (List-cons-con a7 t) 0))))))))) i) a7) (λ _. a7)
+
+abbrev pub LinearCombo-coordinate-eval_8 :
+    let s1 = List {0} ℤ in
+    (a0 : ℤ) → (a1 : ℤ) → (a2 : ℤ) → (a3 : ℤ) → (a4 : ℤ) → (a5 : ℤ) → (a6 : ℤ) → (a7 : ℤ) →
+    (a8 : ℤ) → (t : s1) →
+    let s2 : s1 = List-cons-con a5 (List-cons-con a6 (List-cons-con a7 (List-cons-con a8 t))) in
+    let s3 : s1 = List-cons-con a4 s2 in
+    let s4 : s1 = List-cons-con a3 s3 in
+    let s5 : s1 = List-cons-con a2 s4 in
+    let s6 : s1 = List-cons-con a1 s5 in
+    let s7 : s1 = Coeffs-of_list (List-cons-con a0 s6) in
+    ◌≡◌ {0} {A = ℤ} (LinearCombo-eval (LinearCombo-coordinate 8) s7) a8
+LinearCombo-coordinate-eval_8 =
+  let s1 = List {0} ℤ in
+  λ a0. λ a1. λ a2. λ a3. λ a4. λ a5. λ a6. λ a7. λ a8. λ t.
+  let s2 : s1 = List-cons-con a5 (List-cons-con a6 (List-cons-con a7 (List-cons-con a8 t))) in
+  let s3 : s1 = List-cons-con a4 s2 in
+  let s4 : s1 = List-cons-con a3 s3 in
+  let s5 : s1 = List-cons-con a2 s4 in
+  let s6 : s1 = List-cons-con a1 s5 in
+  let s7 : s1 = Coeffs-of_list (List-cons-con a0 s6) in
+  let s8 = λ (a0_1 : ℤ) (xs : s1) (i : ℕ). IntList-get_cons-succ a0_1 xs i in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (LinearCombo-coordinate-eval 8 s7 i1)
+  a8) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s8 a0 s6 7 i1) a8) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s8 a1 s5
+  6 i1) a8) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s8 a2 s4 5 i1) a8) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s8
+  a3 s3 4 i1) a8) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s8 a4 s2 3 i1) a8) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ}
+  (s8 a5 (List-cons-con a6 (List-cons-con a7 (List-cons-con a8 t))) 2 i1) a8) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ}
+  (s8 a6 (List-cons-con a7 (List-cons-con a8 t)) 1 i1) a8) (coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (IntList-get (List-cons-con
+  a7 (List-cons-con a8 t)) (Nat-add 0 1)) (IntList-get_cons-zero a8 t i1)) (s8 a7 (List-cons-con a8 t) 0))))))))))
+  i) a8) (λ _. a8)
+
+abbrev pub LinearCombo-coordinate-eval_1 : (a0 : ℤ) → (a1 : ℤ) → (t : List {0} ℤ) →
+    let s1 : List {0} ℤ = Coeffs-of_list (List-cons-con a0 (List-cons-con a1 t)) in
+    ◌≡◌ {0} {A = ℤ} (LinearCombo-eval (LinearCombo-coordinate 1) s1) a1
+LinearCombo-coordinate-eval_1 = λ a0. λ a1. λ t.
+  let s1 : List {0} ℤ = Coeffs-of_list (List-cons-con a0 (List-cons-con a1 t)) in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (LinearCombo-coordinate-eval 1 s1 i1)
+  a1) (coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (IntList-get (List-cons-con a0 (List-cons-con a1 t)) (Nat-add 0 1))
+  (IntList-get_cons-zero a1 t i1)) (IntList-get_cons-succ a0 (List-cons-con a1 t) 0))) i) a1) (λ _. a1)
+
+abbrev pub LinearCombo-coordinate-eval_6 :
+    let s1 = List {0} ℤ in
+    (a0 : ℤ) → (a1 : ℤ) → (a2 : ℤ) → (a3 : ℤ) → (a4 : ℤ) → (a5 : ℤ) → (a6 : ℤ) → (t : s1) →
+    let s2 : s1 = List-cons-con a3 (List-cons-con a4 (List-cons-con a5 (List-cons-con a6 t))) in
+    let s3 : s1 = List-cons-con a2 s2 in
+    let s4 : s1 = List-cons-con a1 s3 in
+    let s5 : s1 = Coeffs-of_list (List-cons-con a0 s4) in
+    ◌≡◌ {0} {A = ℤ} (LinearCombo-eval (LinearCombo-coordinate 6) s5) a6
+LinearCombo-coordinate-eval_6 =
+  let s1 = List {0} ℤ in
+  λ a0. λ a1. λ a2. λ a3. λ a4. λ a5. λ a6. λ t.
+  let s2 : s1 = List-cons-con a3 (List-cons-con a4 (List-cons-con a5 (List-cons-con a6 t))) in
+  let s3 : s1 = List-cons-con a2 s2 in
+  let s4 : s1 = List-cons-con a1 s3 in
+  let s5 : s1 = Coeffs-of_list (List-cons-con a0 s4) in
+  let s6 = λ (a0_1 : ℤ) (xs : s1) (i : ℕ). IntList-get_cons-succ a0_1 xs i in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (LinearCombo-coordinate-eval 6 s5 i1)
+  a6) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s6 a0 s4 5 i1) a6) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s6 a1 s3
+  4 i1) a6) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s6 a2 s2 3 i1) a6) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s6
+  a3 (List-cons-con a4 (List-cons-con a5 (List-cons-con a6 t))) 2 i1) a6) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ}
+  (s6 a4 (List-cons-con a5 (List-cons-con a6 t)) 1 i1) a6) (coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (IntList-get (List-cons-con
+  a5 (List-cons-con a6 t)) (Nat-add 0 1)) (IntList-get_cons-zero a6 t i1)) (s6 a5 (List-cons-con a6 t) 0))))))))
+  i) a6) (λ _. a6)
+
+abbrev pub LinearCombo-ext : (a : LinearCombo) → (b : LinearCombo) →
+    let s1 = ◌≡◌ {0} {A = List {0} ℤ} a.coeffs b.coeffs in
+    (w₁ : ◌≡◌ {0} {A = ℤ} a.const b.const) → (w₂ : s1) → ◌≡◌ {0} {A = LinearCombo} a b
+LinearCombo-ext = λ a. λ b.
+  let s1 = ◌≡◌ {0} {A = List {0} ℤ} a.coeffs b.coeffs in
+  λ w₁. λ w₂. (coe 1 0 (i.
+  let s2 = (let a1 : ◌≡◌ {0} {A = LinearCombo} a (record { const = a.const; coeffs = a.coeffs }) = λ _. a in a1)
+  i in
+  ◌≡◌ {0} {A = ℤ} s2.const b.const → ◌≡◌ {0} {A = List {0} ℤ} s2.coeffs b.coeffs → ◌≡◌ {0}
+  {A = LinearCombo} s2 b) (λ w₁1 w₂1. (coe 1 0 (i.
+  let s2 = (let a1 : ◌≡◌ {0} {A = LinearCombo} b (record { const = b.const; coeffs = b.coeffs }) = λ _. b in a1)
+  i in
+  ◌≡◌ {0} {A = ℤ} a.const s2.const → ◌≡◌ {0} {A = List {0} ℤ} a.coeffs s2.coeffs → ◌≡◌ {0}
+  {A = LinearCombo} (record { const = a.const; coeffs = a.coeffs }) s2) (λ w₁2 w₂2. (coe 0 1 (i. s1 → ◌≡◌ {0}
+  {A = LinearCombo} (record { const = a.const; coeffs = a.coeffs }) (record { const = w₁2 i; coeffs = b.coeffs }))
+  (λ w₂3 i. record { const = a.const; coeffs = w₂3 i })) w₂2)) w₁1 w₂1)) w₁ w₂
+
+abbrev pub LinearCombo-coordinate-eval_4 :
+    let s1 = List {0} ℤ in
+    (a0 : ℤ) → (a1 : ℤ) → (a2 : ℤ) → (a3 : ℤ) → (a4 : ℤ) → (t : s1) →
+    let s2 : s1 = List-cons-con a1 (List-cons-con a2 (List-cons-con a3 (List-cons-con a4 t))) in
+    let s3 : s1 = Coeffs-of_list (List-cons-con a0 s2) in
+    ◌≡◌ {0} {A = ℤ} (LinearCombo-eval (LinearCombo-coordinate 4) s3) a4
+LinearCombo-coordinate-eval_4 =
+  let s1 = List {0} ℤ in
+  λ a0. λ a1. λ a2. λ a3. λ a4. λ t.
+  let s2 : s1 = List-cons-con a1 (List-cons-con a2 (List-cons-con a3 (List-cons-con a4 t))) in
+  let s3 : s1 = Coeffs-of_list (List-cons-con a0 s2) in
+  let s4 = λ (a0_1 : ℤ) (xs : s1) (i : ℕ). IntList-get_cons-succ a0_1 xs i in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (LinearCombo-coordinate-eval 4 s3 i1)
+  a4) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s4 a0 s2 3 i1) a4) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s4 a1 (List-cons-con
+  a2 (List-cons-con a3 (List-cons-con a4 t))) 2 i1) a4) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s4 a2 (List-cons-con
+  a3 (List-cons-con a4 t)) 1 i1) a4) (coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (IntList-get (List-cons-con a3 (List-cons-con
+  a4 t)) (Nat-add 0 1)) (IntList-get_cons-zero a4 t i1)) (s4 a3 (List-cons-con a4 t) 0)))))) i) a4) (λ _. a4)
+
+abbrev pub LinearCombo-coordinate-eval_0 : (a0 : ℤ) → (t : List {0} ℤ) →
+    let s1 : List {0} ℤ = Coeffs-of_list (List-cons-con a0 t) in
+    let s2 : ℤ = LinearCombo-eval (LinearCombo-coordinate 0) s1 in
+    ◌≡◌ {0} {A = ℤ} s2 a0
+LinearCombo-coordinate-eval_0 = λ a0. λ t.
+  let s1 : List {0} ℤ = Coeffs-of_list (List-cons-con a0 t) in
+  let s2 : ℤ = LinearCombo-eval (LinearCombo-coordinate 0) s1 in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} s2 (IntList-get_cons-zero a0 t i1))
+  (LinearCombo-coordinate-eval 0 s1)) i) a0) (λ _. a0)
+
+abbrev pub LinearCombo-coordinate-eval_2 : (a0 : ℤ) → (a1 : ℤ) → (a2 : ℤ) → (t : List {0} ℤ) →
+    let s1 : List {0} ℤ = Coeffs-of_list (List-cons-con a0 (List-cons-con a1 (List-cons-con a2 t))) in
+    ◌≡◌ {0} {A = ℤ} (LinearCombo-eval (LinearCombo-coordinate 2) s1) a2
+LinearCombo-coordinate-eval_2 = λ a0. λ a1. λ a2. λ t.
+  let s1 : List {0} ℤ = Coeffs-of_list (List-cons-con a0 (List-cons-con a1 (List-cons-con a2 t))) in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (LinearCombo-coordinate-eval 2 s1 i1)
+  a2) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (IntList-get_cons-succ a0 (List-cons-con a1 (List-cons-con a2 t)) 1
+  i1) a2) (coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (IntList-get (List-cons-con a1 (List-cons-con a2 t)) (Nat-add 0
+  1)) (IntList-get_cons-zero a2 t i1)) (IntList-get_cons-succ a1 (List-cons-con a2 t) 0)))) i) a2) (λ _. a2)
+
+abbrev pub LinearCombo-coordinate-eval_5 :
+    let s1 = List {0} ℤ in
+    (a0 : ℤ) → (a1 : ℤ) → (a2 : ℤ) → (a3 : ℤ) → (a4 : ℤ) → (a5 : ℤ) → (t : s1) →
+    let s2 : s1 = List-cons-con a2 (List-cons-con a3 (List-cons-con a4 (List-cons-con a5 t))) in
+    let s3 : s1 = List-cons-con a1 s2 in
+    let s4 : s1 = Coeffs-of_list (List-cons-con a0 s3) in
+    ◌≡◌ {0} {A = ℤ} (LinearCombo-eval (LinearCombo-coordinate 5) s4) a5
+LinearCombo-coordinate-eval_5 =
+  let s1 = List {0} ℤ in
+  λ a0. λ a1. λ a2. λ a3. λ a4. λ a5. λ t.
+  let s2 : s1 = List-cons-con a2 (List-cons-con a3 (List-cons-con a4 (List-cons-con a5 t))) in
+  let s3 : s1 = List-cons-con a1 s2 in
+  let s4 : s1 = Coeffs-of_list (List-cons-con a0 s3) in
+  let s5 = λ (a0_1 : ℤ) (xs : s1) (i : ℕ). IntList-get_cons-succ a0_1 xs i in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (LinearCombo-coordinate-eval 5 s4 i1)
+  a5) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s5 a0 s3 4 i1) a5) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s5 a1 s2
+  3 i1) a5) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s5 a2 (List-cons-con a3 (List-cons-con a4 (List-cons-con a5 t)))
+  2 i1) a5) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s5 a3 (List-cons-con a4 (List-cons-con a5 t)) 1 i1) a5) (coe 0 1 (i1. ◌≡◌ {0}
+  {A = ℤ} (IntList-get (List-cons-con a4 (List-cons-con a5 t)) (Nat-add 0 1)) (IntList-get_cons-zero a5 t i1))
+  (s5 a4 (List-cons-con a5 t) 0))))))) i) a5) (λ _. a5)
+
+abbrev pub LinearCombo-neg : (lc : LinearCombo) → LinearCombo
+LinearCombo-neg lc = record { const = Int-neg lc.const; coeffs = IntList-neg lc.coeffs }
+
+abbrev pub LinearCombo-sub-eq-add-neg : (l₁ : LinearCombo) → (l₂ : LinearCombo) → ◌≡◌ {0} {A = LinearCombo}
+    (LinearCombo-sub l₁ l₂) (LinearCombo-add l₁ (LinearCombo-neg l₂))
+LinearCombo-sub-eq-add-neg = λ l₁. λ l₂.
+  let s1 : List {0} ℤ = IntList-add l₁.coeffs (IntList-neg l₂.coeffs) in
+  LinearCombo-ext (LinearCombo-sub (record { const = l₁.const; coeffs = l₁.coeffs }) (record { const = l₂.const;
+  coeffs = l₂.coeffs })) (LinearCombo-add (record { const = l₁.const; coeffs = l₁.coeffs }) (LinearCombo-neg
+  (record { const = l₂.const; coeffs = l₂.coeffs }))) (λ _. Int-add l₁.const (Int-neg l₂.const)) (coe 1 0 (i. ◌≡◌ {0}
+  {A = List {0} ℤ} (Coeffs-sub-eq-add-neg l₁.coeffs l₂.coeffs i) s1) (λ _. s1))
+
+abbrev pub LinearCombo-add-eval : (l₁ : LinearCombo) → (l₂ : LinearCombo) → (v : List {0} ℤ) → ◌≡◌ {0}
+    {A = ℤ} (LinearCombo-eval (LinearCombo-add l₁ l₂) v) (Int-add (LinearCombo-eval l₁ v) (LinearCombo-eval
+    l₂ v))
+LinearCombo-add-eval = λ l₁. λ l₂. λ v.
+  let s1 : ℤ = Coeffs-dot (IntList-add l₁.coeffs l₂.coeffs) v in
+  let s2 : ℤ = Coeffs-dot l₁.coeffs v in
+  let s3 : ℤ = Int-add l₁.const s2 in
+  let s4 : ℤ = Coeffs-dot l₂.coeffs v in
+  let s5 : ℤ = Int-add s2 s4 in
+  let s6 : ℤ = Int-add l₂.const s5 in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add_assoc l₁.const l₂.const s1 i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ}
+  (Int-add_left_comm s3 l₂.const s4 i1) (Int-add l₁.const s6)) (coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (Int-add
+  l₂.const (Int-add s3 s4)) (Int-add_left_comm l₂.const l₁.const s5 i1)) (λ i1. Int-add l₂.const (Int-add_assoc
+  l₁.const s2 s4 i1)))) i)) ((coe 1 0 (_. (a : ℤ) → (a1 : ℤ) → ◌≡◌ {0} {A = ℤ} a a1 → ◌≡◌ {0}
+  {A = ℤ} (Int-add l₁.const a) (Int-add l₁.const a1)) (λ _ _ e_a i. Int-add l₁.const (e_a i))) (Int-add
+  l₂.const s1) s6 ((coe 1 0 (_. (a : ℤ) → (a1 : ℤ) → ◌≡◌ {0} {A = ℤ} a a1 → ◌≡◌ {0} {A = ℤ}
+  (Int-add l₂.const a) (Int-add l₂.const a1)) (λ _ _ e_a i. Int-add l₂.const (e_a i))) s1 s5 (Coeffs-dot_distrib_left
+  l₁.coeffs l₂.coeffs v)))
+
+abbrev pub LinearCombo-neg-eval : (lc : LinearCombo) → (v : List {0} ℤ) → ◌≡◌ {0} {A = ℤ} (LinearCombo-eval
+    (LinearCombo-neg lc) v) (Int-neg (LinearCombo-eval lc v))
+LinearCombo-neg-eval = λ lc. λ v. coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add (Int-neg lc.const) (IntList-dot-neg_left
+  lc.coeffs v i)) (Int-neg-add lc.const (Coeffs-dot lc.coeffs v) i)) (λ _. Int-add (Int-neg lc.const) (Int-neg
+  (IntList-dot lc.coeffs v)))
+
+abbrev pub LinearCombo-sub-eval : (l₁ : LinearCombo) → (l₂ : LinearCombo) → (v : List {0} ℤ) →
+    let s1 : ℤ = LinearCombo-eval (LinearCombo-sub l₁ l₂) v in
+    let s2 : ℤ = LinearCombo-eval l₁ v in
+    let s3 : ℤ = LinearCombo-eval l₂ v in
+    ◌≡◌ {0} {A = ℤ} s1 (Int-sub s2 s3)
+LinearCombo-sub-eval = λ l₁. λ l₂. λ v.
+  let s1 : ℤ = LinearCombo-eval (LinearCombo-sub l₁ l₂) v in
+  let s2 : ℤ = LinearCombo-eval l₁ v in
+  let s3 : ℤ = LinearCombo-eval l₂ v in
+  let s4 : ℤ = Int-add s2 (Int-neg s3) in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} s1 (Int-add s2 (LinearCombo-neg-eval
+  l₂ v i1))) (coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} s1 (LinearCombo-add-eval l₁ (LinearCombo-neg l₂) v i1))
+  (λ i1. LinearCombo-eval (LinearCombo-sub-eq-add-neg l₁ l₂ i1) v))) i) s4) (λ _. s4)
+
+abbrev pub LinearCombo-coordinate-eval_9 :
+    let s1 = List {0} ℤ in
+    (a0 : ℤ) → (a1 : ℤ) → (a2 : ℤ) → (a3 : ℤ) → (a4 : ℤ) → (a5 : ℤ) → (a6 : ℤ) → (a7 : ℤ) →
+    (a8 : ℤ) → (a9 : ℤ) → (t : s1) →
+    let s2 : s1 = List-cons-con a6 (List-cons-con a7 (List-cons-con a8 (List-cons-con a9 t))) in
+    let s3 : s1 = List-cons-con a5 s2 in
+    let s4 : s1 = List-cons-con a4 s3 in
+    let s5 : s1 = List-cons-con a3 s4 in
+    let s6 : s1 = List-cons-con a2 s5 in
+    let s7 : s1 = List-cons-con a1 s6 in
+    let s8 : s1 = Coeffs-of_list (List-cons-con a0 s7) in
+    ◌≡◌ {0} {A = ℤ} (LinearCombo-eval (LinearCombo-coordinate 9) s8) a9
+LinearCombo-coordinate-eval_9 =
+  let s1 = List {0} ℤ in
+  λ a0. λ a1. λ a2. λ a3. λ a4. λ a5. λ a6. λ a7. λ a8. λ a9. λ t.
+  let s2 : s1 = List-cons-con a6 (List-cons-con a7 (List-cons-con a8 (List-cons-con a9 t))) in
+  let s3 : s1 = List-cons-con a5 s2 in
+  let s4 : s1 = List-cons-con a4 s3 in
+  let s5 : s1 = List-cons-con a3 s4 in
+  let s6 : s1 = List-cons-con a2 s5 in
+  let s7 : s1 = List-cons-con a1 s6 in
+  let s8 : s1 = Coeffs-of_list (List-cons-con a0 s7) in
+  let s9 = λ (a0_1 : ℤ) (xs : s1) (i : ℕ). IntList-get_cons-succ a0_1 xs i in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (LinearCombo-coordinate-eval 9 s8 i1)
+  a9) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s9 a0 s7 8 i1) a9) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s9 a1 s6
+  7 i1) a9) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s9 a2 s5 6 i1) a9) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s9
+  a3 s4 5 i1) a9) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s9 a4 s3 4 i1) a9) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ}
+  (s9 a5 s2 3 i1) a9) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s9 a6 (List-cons-con a7 (List-cons-con a8 (List-cons-con
+  a9 t))) 2 i1) a9) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (s9 a7 (List-cons-con a8 (List-cons-con a9 t)) 1 i1) a9)
+  (coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (IntList-get (List-cons-con a8 (List-cons-con a9 t)) (Nat-add 0 1)) (IntList-get_cons-zero
+  a9 t i1)) (s9 a8 (List-cons-con a9 t) 0))))))))))) i) a9) (λ _. a9)
+
+abbrev pub LinearCombo-eval-nat : (lc : LinearCombo) (values : List {0} ℤ) → ℤ
+LinearCombo-eval-nat lc values = Int-add-nat lc.const (IntList-dot-nat lc.coeffs values)
+
+abbrev pub LinearCombo-eval-nat_eq :
+    let s1 = List {0} ℤ → ℤ in
+    ◌≡◌ {0} {A = LinearCombo → s1} LinearCombo-eval LinearCombo-eval-nat
+LinearCombo-eval-nat_eq =
+  let s1 = List {0} ℤ → ℤ in
+  let s2 = List {0} ℤ → s1 in
+  P-funext {0, 0} LinearCombo (λ _. s1) (λ lc values. Int-add lc.const (Coeffs-dot lc.coeffs values)) (λ lc values. Int-add-nat
+  lc.const (IntList-dot-nat lc.coeffs values)) (λ lc. P-funext {0, 0} (List {0} ℤ) (λ _. ℤ) (λ values. Int-add
+  lc.const (Coeffs-dot lc.coeffs values)) (λ values. Int-add-nat lc.const (IntList-dot-nat lc.coeffs values)) (λ values.
+  let s3 : ℤ = Coeffs-dot lc.coeffs values in
+  let s4 : ℤ = IntList-dot-nat lc.coeffs values in
+  let a : ◌≡◌ {0} {A = ℤ} (Int-add lc.const s3) (Int-add-nat lc.const s4) = λ i.
+  let x : ℤ → ℤ → ℤ = Int-add-nat_eq i in
+  let x1 : ℤ = (let a1 : ◌≡◌ {0} {A = ℤ} s3 s4 = λ i1.
+  let x2 : s2 = P-sym {0} s2 IntList-dot-nat Coeffs-dot (P-sym {0} s2 Coeffs-dot IntList-dot-nat IntList-dot-nat_eq)
+  i1 in x2 lc.coeffs values in a1) i in x lc.const x1 in a))
+
+abbrev pub LinearCombo-sub-nat : (l₁ l₂ : LinearCombo) → LinearCombo
+LinearCombo-sub-nat l₁ l₂ = record { const = Int-sub-nat l₁.const l₂.const; coeffs = IntList-sub-nat l₁.coeffs
+  l₂.coeffs }
+
+abbrev pub LinearCombo-sub-nat_eq :
+    let s1 = LinearCombo → LinearCombo in
+    ◌≡◌ {0} {A = LinearCombo → s1} LinearCombo-sub LinearCombo-sub-nat
+LinearCombo-sub-nat_eq =
+  let s1 = LinearCombo → LinearCombo in
+  let s2 = List {0} ℤ in
+  P-funext {0, 0} LinearCombo (λ _. s1) (λ l₁ l₂. LinearCombo-mk (Int-sub l₁.const l₂.const) (IntList-sub
+  l₁.coeffs l₂.coeffs)) (λ l₁ l₂. LinearCombo-mk (Int-sub-nat l₁.const l₂.const) (IntList-sub-nat l₁.coeffs
+  l₂.coeffs)) (λ l₁. P-funext {0, 0} LinearCombo (λ _. LinearCombo) (λ l₂. LinearCombo-mk (Int-sub l₁.const
+  l₂.const) (IntList-sub l₁.coeffs l₂.coeffs)) (λ l₂. LinearCombo-mk (Int-sub-nat l₁.const l₂.const)
+  (IntList-sub-nat l₁.coeffs l₂.coeffs)) (λ l₂.
+  let s3 : ℤ = Int-sub l₁.const l₂.const in
+  let s4 : s2 = IntList-sub l₁.coeffs l₂.coeffs in
+  let s5 : ℤ = Int-sub-nat l₁.const l₂.const in
+  let s6 : s2 = IntList-sub-nat l₁.coeffs l₂.coeffs in
+  let a : ◌≡◌ {0} {A = LinearCombo} (LinearCombo-mk s3 s4) (LinearCombo-mk s5 s6) = λ i.
+  let x : ℤ = (let a1 : ◌≡◌ {0} {A = ℤ} s3 s5 = λ i1.
+  let x1 : ℤ → ℤ → ℤ = Int-sub-nat_eq i1 in x1 l₁.const l₂.const in a1) i in
+  let x1 : s2 = (let a1 : ◌≡◌ {0} {A = s2} s4 s6 = λ i1.
+  let x2 : s2 → s2 → s2 = IntList-sub-nat_eq i1 in x2 l₁.coeffs l₂.coeffs in a1) i in LinearCombo-mk x x1 in a))
+
+abbrev pub LinearCombo-add-nat : (l₁ l₂ : LinearCombo) → LinearCombo
+LinearCombo-add-nat l₁ l₂ = record { const = Int-add-nat l₁.const l₂.const; coeffs = IntList-add-nat l₁.coeffs
+  l₂.coeffs }
+
+abbrev pub LinearCombo-add-nat_eq :
+    let s1 = LinearCombo → LinearCombo in
+    ◌≡◌ {0} {A = LinearCombo → s1} LinearCombo-add LinearCombo-add-nat
+LinearCombo-add-nat_eq =
+  let s1 = LinearCombo → LinearCombo in
+  let s2 = List {0} ℤ in
+  P-funext {0, 0} LinearCombo (λ _. s1) (λ l₁ l₂. LinearCombo-mk (Int-add l₁.const l₂.const) (IntList-add
+  l₁.coeffs l₂.coeffs)) (λ l₁ l₂. LinearCombo-mk (Int-add-nat l₁.const l₂.const) (IntList-add-nat l₁.coeffs
+  l₂.coeffs)) (λ l₁. P-funext {0, 0} LinearCombo (λ _. LinearCombo) (λ l₂. LinearCombo-mk (Int-add l₁.const
+  l₂.const) (IntList-add l₁.coeffs l₂.coeffs)) (λ l₂. LinearCombo-mk (Int-add-nat l₁.const l₂.const)
+  (IntList-add-nat l₁.coeffs l₂.coeffs)) (λ l₂.
+  let s3 : ℤ = Int-add l₁.const l₂.const in
+  let s4 : s2 = IntList-add l₁.coeffs l₂.coeffs in
+  let s5 : ℤ = Int-add-nat l₁.const l₂.const in
+  let s6 : s2 = IntList-add-nat l₁.coeffs l₂.coeffs in
+  let a : ◌≡◌ {0} {A = LinearCombo} (LinearCombo-mk s3 s4) (LinearCombo-mk s5 s6) = λ i.
+  let x : ℤ = (let a1 : ◌≡◌ {0} {A = ℤ} s3 s5 = λ i1.
+  let x1 : ℤ → ℤ → ℤ = Int-add-nat_eq i1 in x1 l₁.const l₂.const in a1) i in
+  let x1 : s2 = (let a1 : ◌≡◌ {0} {A = s2} s4 s6 = λ i1.
+  let x2 : s2 → s2 → s2 = IntList-add-nat_eq i1 in x2 l₁.coeffs l₂.coeffs in a1) i in LinearCombo-mk x x1 in a))
+
+abbrev pub LinearCombo-smul-nat : (lc : LinearCombo) (i : ℤ) → LinearCombo
+LinearCombo-smul-nat lc i = record { const = Int-mul-nat i lc.const; coeffs = IntList-smul-nat lc.coeffs i }
+
+abbrev pub LinearCombo-mul-nat : (l₁ l₂ : LinearCombo) → LinearCombo
+LinearCombo-mul-nat l₁ l₂ = LinearCombo-sub-nat (LinearCombo-add-nat (LinearCombo-smul-nat l₁ l₂.const)
+  (LinearCombo-smul-nat l₂ l₁.const)) (record { const = Int-mul-nat l₁.const l₂.const; coeffs = List-nil-con })
+
+abbrev pub LinearCombo-smul-nat_eq : ◌≡◌ {0} {A = LinearCombo → ℤ → LinearCombo} LinearCombo-smul LinearCombo-smul-nat
+LinearCombo-smul-nat_eq =
+  let s1 = List {0} ℤ in
+  let s2 = s1 → ℤ → s1 in
+  P-funext {0, 0} LinearCombo (λ _. ℤ → LinearCombo) (λ lc i. LinearCombo-mk (Int-mul i lc.const) (Coeffs-smul
+  lc.coeffs i)) (λ lc i. LinearCombo-mk (Int-mul-nat i lc.const) (IntList-smul-nat lc.coeffs i)) (λ lc. P-funext {0, 0}
+  ℤ (λ _. LinearCombo) (λ i. LinearCombo-mk (Int-mul i lc.const) (Coeffs-smul lc.coeffs i)) (λ i. LinearCombo-mk
+  (Int-mul-nat i lc.const) (IntList-smul-nat lc.coeffs i)) (λ i.
+  let s3 : s1 = Coeffs-smul lc.coeffs i in
+  let s4 : ℤ = Int-mul-nat i lc.const in
+  let s5 : s1 = IntList-smul-nat lc.coeffs i in
+  let a : ◌≡◌ {0} {A = LinearCombo} (LinearCombo-mk (Int-mul i lc.const) s3) (LinearCombo-mk s4 s5) = λ i1.
+  let x : ℤ = (let a1 : ◌≡◌ {0} {A = ℤ} (Int-mul i lc.const) s4 = λ i2.
+  let x1 : ℤ → ℤ → ℤ = Int-mul-nat_eq i2 in x1 i lc.const in a1) i1 in
+  let x1 : s1 = (let a1 : ◌≡◌ {0} {A = s1} s3 s5 = λ i2.
+  let x2 : s2 = P-sym {0} s2 IntList-smul-nat Coeffs-smul (P-sym {0} s2 Coeffs-smul IntList-smul-nat IntList-smul-nat_eq)
+  i2 in x2 lc.coeffs i in a1) i1 in LinearCombo-mk x x1 in a))
+
+abbrev pub LinearCombo-mul-nat_eq :
+    let s1 = LinearCombo → LinearCombo in
+    let s2 = LinearCombo → s1 in
+    ◌≡◌ {0} {A = s2} LinearCombo-mul LinearCombo-mul-nat
+LinearCombo-mul-nat_eq =
+  let s1 = LinearCombo → LinearCombo in
+  let s2 = LinearCombo → s1 in
+  let s3 = LinearCombo → ℤ → LinearCombo in
+  P-funext {0, 0} LinearCombo (λ _. s1) (λ l₁ l₂. LinearCombo-sub (LinearCombo-add (LinearCombo-smul l₁
+  l₂.const) (LinearCombo-smul l₂ l₁.const)) (record { const = Int-mul l₁.const l₂.const; coeffs = List-nil-con }))
+  (λ l₁ l₂. LinearCombo-sub-nat (LinearCombo-add-nat (LinearCombo-smul-nat l₁ l₂.const) (LinearCombo-smul-nat
+  l₂ l₁.const)) (record { const = Int-mul-nat l₁.const l₂.const; coeffs = List-nil-con })) (λ l₁. P-funext {0, 0}
+  LinearCombo (λ _. LinearCombo) (λ l₂. LinearCombo-sub (LinearCombo-add (LinearCombo-smul l₁ l₂.const)
+  (LinearCombo-smul l₂ l₁.const)) (record { const = Int-mul l₁.const l₂.const; coeffs = List-nil-con }))
+  (λ l₂. LinearCombo-sub-nat (LinearCombo-add-nat (LinearCombo-smul-nat l₁ l₂.const) (LinearCombo-smul-nat
+  l₂ l₁.const)) (record { const = Int-mul-nat l₁.const l₂.const; coeffs = List-nil-con })) (λ l₂.
+  let s4 : LinearCombo = LinearCombo-smul l₁ l₂.const in
+  let s5 : LinearCombo = LinearCombo-smul l₂ l₁.const in
+  let s6 : LinearCombo = LinearCombo-add s4 s5 in
+  let s7 : ℤ = Int-mul l₁.const l₂.const in
+  let s8 : LinearCombo = LinearCombo-smul-nat l₁ l₂.const in
+  let s9 : LinearCombo = LinearCombo-smul-nat l₂ l₁.const in
+  let s10 : LinearCombo = LinearCombo-add-nat s8 s9 in
+  let s11 : ℤ = Int-mul-nat l₁.const l₂.const in
+  let a : ◌≡◌ {0} {A = LinearCombo} (LinearCombo-sub s6 (record { const = s7; coeffs = List-nil-con })) (LinearCombo-sub-nat
+  s10 (record { const = s11; coeffs = List-nil-con })) = λ i.
+  let x : s2 = LinearCombo-sub-nat_eq i in
+  let x1 : LinearCombo = (let a1 : ◌≡◌ {0} {A = LinearCombo} s6 s10 = λ i1.
+  let x2 : s2 = LinearCombo-add-nat_eq i1 in
+  let x3 : LinearCombo = (let a2 : ◌≡◌ {0} {A = LinearCombo} s4 s8 = λ i2.
+  let x4 : s3 = LinearCombo-smul-nat_eq i2 in x4 l₁ l₂.const in a2) i1 in
+  let x4 : LinearCombo = (let a2 : ◌≡◌ {0} {A = LinearCombo} s5 s9 = λ i2.
+  let x5 : s3 = LinearCombo-smul-nat_eq i2 in x5 l₂ l₁.const in a2) i1 in x2 x3 x4 in a1) i in
+  let x2 : LinearCombo = (let a1 : ◌≡◌ {0} {A = LinearCombo} (LinearCombo-mk s7 List-nil-con) (LinearCombo-mk
+  s11 List-nil-con) = λ i1.
+  let x3 : ℤ = (let a2 : ◌≡◌ {0} {A = ℤ} s7 s11 = λ i2.
+  let x4 : ℤ → ℤ → ℤ = Int-mul-nat_eq i2 in x4 l₁.const l₂.const in a2) i1 in LinearCombo-mk x3 List-nil-con in a1)
+  i in x x1 x2 in a))

@@ -1,0 +1,59 @@
+from Vg.Base.Explicit use Eqᵖ, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from Vg.Base.Iter use Coded
+from Vg.Base.Notation use ◌<◌, ◌≤◌
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Core use Or-symm
+from Vg.Init.Prelude use DecidableRel
+from Vg.Mathlib.Order.Defs.PartialOrder use Decidable-lt_or_eq_of_le, PartialOrder, Preorder, le_of_lt, lt_of_le_of_lt, lt_of_le_of_ne, lt_or_eq_of_le, ne_of_lt
+from std.Logic use ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub LT-Lt-le {ℓu_1} : (α : Type ℓu_1) (i1 : Preorder {ℓu_1} α) (a b : α) (hab : ◌<◌ {ℓu_1}
+    {α = α} ⦃i = i1.to_lt⦄ a b) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_le⦄ a b
+LT-Lt-le α i1 a b hab = le_of_lt {ℓu_1} α i1 a b hab
+
+abbrev pub LE-Le-trans_lt {ℓu_1} : (α : Type ℓu_1) (i1 : Preorder {ℓu_1} α) (a b c : α) (hab : ◌≤◌ {ℓu_1}
+    {α = α} ⦃i = i1.to_le⦄ a b) (hbc : ◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_lt⦄ b c) → ◌<◌ {ℓu_1}
+    {α = α} ⦃i = i1.to_lt⦄ a c
+LE-Le-trans_lt α i1 a b c hab hbc = lt_of_le_of_lt {ℓu_1} α i1 a b c hab hbc
+
+abbrev pub LT-Lt-ne {ℓu_1} : (α : Type ℓu_1) (i1 : Preorder {ℓu_1} α) (a b : α) (h : ◌<◌ {ℓu_1} {α = α}
+    ⦃i = i1.to_lt⦄ a b) → ◌≡◌ {ℓu_1} {A = α} a b → ⊥
+LT-Lt-ne α i1 a b h = ne_of_lt {ℓu_1} α i1 a b h
+
+abbrev pub eq_or_lt_of_le {ℓu_2} : (α : Type ℓu_2) → (cα : Coded {ℓu_2} α) → (i1 : PartialOrder {ℓu_2}
+    α) →
+    let s1 : Preorder {ℓu_2} α = i1.to_preorder in
+    (a : α) → (b : α) →
+    let s2 = ◌≡◌ {ℓu_2} {A = α} a b in
+    let s3 = ◌<◌ {ℓu_2} {α = α} ⦃i = s1.to_lt⦄ a b in
+    (h : ◌≤◌ {ℓu_2} {α = α} ⦃i = s1.to_le⦄ a b) → ◌∨₁◌ {ℓu_2, 0} s2 s3
+eq_or_lt_of_le = λ α. λ cα. λ i1.
+  let s1 : Preorder {ℓu_2} α = i1.to_preorder in
+  λ a. λ b.
+  let s2 = ◌≡◌ {ℓu_2} {A = α} a b in
+  let s3 = ◌<◌ {ℓu_2} {α = α} ⦃i = s1.to_lt⦄ a b in
+  λ h.
+  let s4 : Ω = Eqᵖ {ℓu_2} α a b in
+  let s5 : Ω = s1.to_lt.lt a b in
+  let s6 = El s4 in
+  let s7 = El s5 in
+  ∨ᵖ_elim {ℓu_2, 0} s4 s5 s2 s3 (≡ᵖ_elim {ℓu_2} α cα a b) (λ x. record { out = x }) (∨ᵖ_intro {0, 0}
+  s4 s5 s6 s7 (λ x. x) (λ x. x) (Or-symm s5 s4 (∨ᵖ_elim {0, 0} s5 s4 s7 s6 (λ x. x) (λ x. x) (∨ᵖ_intro {0, ℓu_2}
+  s5 s4 s3 s2 (λ x. x.out) (≡ᵖ_intro {ℓu_2} α a b) (lt_or_eq_of_le {ℓu_2} α cα i1 a b h)))))
+
+abbrev pub LE-Le-eq_or_lt {ℓu_2} : (α : Type ℓu_2) (cα : Coded {ℓu_2} α) (i1 : PartialOrder {ℓu_2} α)
+    (a b : α) (h : ◌≤◌ {ℓu_2} {α = α} ⦃i = i1.to_preorder.to_le⦄ a b) → ◌∨₁◌ {ℓu_2, 0}
+    (◌≡◌ {ℓu_2} {A = α} a b) (◌<◌ {ℓu_2} {α = α} ⦃i = i1.to_preorder.to_lt⦄ a b)
+LE-Le-eq_or_lt α cα i1 a b h = eq_or_lt_of_le {ℓu_2} α cα i1 a b h
+
+abbrev pub LE-Le-lt_of_ne {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : PartialOrder {ℓu_1} α)
+    (a b : α) (a' : ◌≤◌ {ℓu_1} {α = α} ⦃i = i1.to_preorder.to_le⦄ a b) (a'' : ◌≡◌ {ℓu_1}
+    {A = α} a b → ⊥) → ◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_preorder.to_lt⦄ a b
+LE-Le-lt_of_ne α cα i1 a b a' a'' = lt_of_le_of_ne {ℓu_1} α cα i1 a b a' a''
+
+abbrev pub LE-Le-lt_or_eq_dec {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (i1 : PartialOrder {ℓu_1}
+    α) (a b : α) (i2 : DecidableRel {ℓu_1, ℓu_1} {α = α} {β = α} i1.to_preorder.to_le.le) (hab : ◌≤◌ {ℓu_1}
+    {α = α} ⦃i = i1.to_preorder.to_le⦄ a b) → ◌∨₁◌ {0, ℓu_1} (◌<◌ {ℓu_1} {α = α} ⦃i = i1.to_preorder.to_lt⦄
+    a b) (◌≡◌ {ℓu_1} {A = α} a b)
+LE-Le-lt_or_eq_dec α cα i1 a b i2 hab = Decidable-lt_or_eq_of_le {ℓu_1} α cα i1 a b i2 hab

@@ -1,0 +1,9 @@
+from Vg.Base.Notation use Add
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Data.Function use Injectiveᵖ
+
+abbrev pub IsAddLeftRegularᵖ {ℓu_1} : {R : Type ℓu_1} ⦃i1 : Add {ℓu_1} R⦄ (c : R) → Ω
+IsAddLeftRegularᵖ {R} ⦃i1⦄ c = Injectiveᵖ {ℓu_1, ℓu_1} {α = R} {β = R} (i1.add c)
+
+pub record IsAddLeftRegular {ℓu_1} {R : Type ℓu_1} ⦃i1 : Add {ℓu_1} R⦄ (c : R) : Type 0 where
+  pub out : El (IsAddLeftRegularᵖ {ℓu_1} {R = R} ⦃i1 = i1⦄ c)

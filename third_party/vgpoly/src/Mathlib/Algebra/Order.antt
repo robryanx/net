@@ -1,0 +1,5 @@
+pub mod Group
+pub mod GroupWithZero
+pub mod Monoid
+pub mod Ring
+pub mod ZeroLEOne

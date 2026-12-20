@@ -1,0 +1,26 @@
+from Vg.Base.Data use suc, zero, ℕ
+from Vg.Base.Int use ℤ
+from Vg.Base.Nat use Nat-div
+from Vg.Base.Notation use Div
+from Vg.Init.Data.Cast use Nat-cast
+from Vg.Init.Data.Int.Basic use Int-nat_abs, Int-neg, Int-sub_nat_nat, inst_nat_cast_int
+from Vg.Init.Prelude use Nat-mod
+from std.Path use ◌≡◌
+
+abbrev pub Int-emod : (a a' : ℤ) → ℤ
+Int-emod a a' = elim a as (λ _. ℤ) [ ℤ.of_nat a1 ↦ ℤ.of_nat (Nat-mod a1 (Int-nat_abs a')) | ℤ.neg_succ a1 ↦ Int-sub_nat_nat
+  (Int-nat_abs a') (suc (Nat-mod a1 (Int-nat_abs a'))) ]
+
+abbrev pub Int-ediv : (a a' : ℤ) → ℤ
+Int-ediv a a' = elim a as (λ _. ℤ) [ ℤ.of_nat a1 ↦ elim a' as (λ _. ℤ) [ ℤ.of_nat a2 ↦ ℤ.of_nat
+  (Nat-div a1 a2) | ℤ.neg_succ a2 ↦ Int-neg (ℤ.of_nat (Nat-div a1 (suc a2))) ] | ℤ.neg_succ a1 ↦ elim a' as
+  (λ _. ℤ) [ ℤ.of_nat a2 ↦ elim a2 as (λ _. ℤ) [ zero ↦ ℤ.of_nat 0 | suc t ↦ ℤ.neg_succ (Nat-div
+  a1 (suc t)) ] | ℤ.neg_succ a2 ↦ ℤ.of_nat (suc (Nat-div a1 (suc a2))) ] ]
+
+abbrev pub Int-inst_div : Div {0} ℤ
+Int-inst_div = record { div = Int-ediv }
+
+abbrev pub Int-nat_cast-ediv : (m n : ℕ) → ◌≡◌ {0} {A = ℤ} (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+    (Nat-div m n)) (Int-ediv (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ m) (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+    n))
+Int-nat_cast-ediv m n = λ _. Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (Nat-div m n)

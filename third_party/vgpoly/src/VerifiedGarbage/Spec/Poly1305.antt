@@ -1,0 +1,5 @@
+from Vg.Base.Data use ℕ
+from Vg.Base.Nat use Nat-pow, Nat-sub
+
+abbrev pub VG-Spec-Poly1305-p : ℕ
+VG-Spec-Poly1305-p = Nat-sub (Nat-pow 2 130) 5

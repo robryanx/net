@@ -1,0 +1,105 @@
+from Vg.Base.Explicit use ∀ᵖ_intro
+from Vg.Base.Iter use Coded
+from Vg.Base.Logic use Allᵖ
+from Vg.Base.Notation use Add, ◌≤◌
+from Vg.Base.Prop use El, Ω
+from Vg.Mathlib.Algebra.Group.Monoid use AddCommMonoid, AddCommMonoid-to_add_comm_semigroup
+from Vg.Mathlib.Algebra.Group.Semigroup use AddCommMagma, AddCommSemigroup-to_add_comm_magma, add_comm
+from Vg.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use AddLeftMono, CovariantClass-enc, CovariantClass-mk
+from Vg.Mathlib.Order.Defs.PartialOrder use Preorder
+
+pub record IsOrderedAddMonoid {ℓu_2} (α : Type ℓu_2) ⦃i1 : AddCommMonoid {ℓu_2} α⦄ ⦃i2 : Preorder {ℓu_2}
+    α⦄ : Type ℓu_2 where
+  pub add_le_add_left : (a : α) → (b : α) → ◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_le⦄ a b → (c : α) →
+      ◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_le⦄ (i1.to_add_monoid.to_add.add a c) (i1.to_add_monoid.to_add.add
+      b c)
+  pub add_le_add_right : (a : α) → (b : α) → ◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_le⦄ a b → (c : α) →
+      ◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_le⦄ (i1.to_add_monoid.to_add.add c a) (i1.to_add_monoid.to_add.add
+      c b)
+
+abbrev pub IsOrderedAddMonoid-mk {ℓu_2} : {α : Type ℓu_2} ⦃i1 : AddCommMonoid {ℓu_2} α⦄ ⦃i2 : Preorder {ℓu_2}
+    α⦄ (add_le_add_left : (a : α) → (b : α) → ◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_le⦄ a b → (c : α) →
+    ◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_le⦄ (i1.to_add_monoid.to_add.add a c) (i1.to_add_monoid.to_add.add
+    b c)) (add_le_add_right : (a : α) → (b : α) → ◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_le⦄ a b →
+    (c : α) → ◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_le⦄ (i1.to_add_monoid.to_add.add c a) (i1.to_add_monoid.to_add.add
+    c b)) → IsOrderedAddMonoid {ℓu_2} α ⦃i1 = i1⦄ ⦃i2 = i2⦄
+IsOrderedAddMonoid-mk {α} ⦃i1⦄ ⦃i2⦄ add_le_add_left add_le_add_right = record { add_le_add_left = add_le_add_left;
+  add_le_add_right = add_le_add_right }
+
+pub record IsOrderedCancelAddMonoid {ℓu_2} (α : Type ℓu_2) ⦃i1 : AddCommMonoid {ℓu_2} α⦄ ⦃i2 : Preorder {ℓu_2}
+    α⦄ : Type ℓu_2 where
+  pub to_is_ordered_add_monoid : IsOrderedAddMonoid {ℓu_2} α ⦃i1 = i1⦄ ⦃i2 = i2⦄
+  pub le_of_add_le_add_left : (a : α) → (b : α) → (c : α) → ◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_le⦄
+      (i1.to_add_monoid.to_add.add a b) (i1.to_add_monoid.to_add.add a c) → ◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_le⦄
+      b c
+  pub le_of_add_le_add_right : (a : α) → (b : α) → (c : α) → ◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_le⦄
+      (i1.to_add_monoid.to_add.add b a) (i1.to_add_monoid.to_add.add c a) → ◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_le⦄
+      b c
+
+abbrev pub IsOrderedCancelAddMonoid-mk {ℓu_2} : {α : Type ℓu_2} ⦃i1 : AddCommMonoid {ℓu_2} α⦄ ⦃i2 : Preorder {ℓu_2}
+    α⦄ ⦃toIsOrderedAddMonoid : IsOrderedAddMonoid {ℓu_2} α ⦃i1 = i1⦄ ⦃i2 = i2⦄⦄ (le_of_add_le_add_left : (a : α) →
+    (b : α) → (c : α) → ◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_le⦄ (i1.to_add_monoid.to_add.add a b)
+    (i1.to_add_monoid.to_add.add a c) → ◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_le⦄ b c) (le_of_add_le_add_right : (a : α) →
+    (b : α) → (c : α) → ◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_le⦄ (i1.to_add_monoid.to_add.add b a)
+    (i1.to_add_monoid.to_add.add c a) → ◌≤◌ {ℓu_2} {α = α} ⦃i = i2.to_le⦄ b c) → IsOrderedCancelAddMonoid {ℓu_2}
+    α ⦃i1 = i1⦄ ⦃i2 = i2⦄
+IsOrderedCancelAddMonoid-mk {α} ⦃i1⦄ ⦃i2⦄ ⦃toIsOrderedAddMonoid⦄ le_of_add_le_add_left le_of_add_le_add_right = record {
+  to_is_ordered_add_monoid = toIsOrderedAddMonoid; le_of_add_le_add_left = le_of_add_le_add_left; le_of_add_le_add_right = le_of_add_le_add_right }
+
+abbrev pub IsOrderedCancelAddMonoid-proof_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddCommMonoid {ℓu_1}
+    α) →
+    let s1 : α → α → α = i1.to_add_monoid.to_add.add in
+    (i2 : Preorder {ℓu_1} α) →
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ in
+    (le_of_add_le_add_left : (a1 : α) → (a2 : α) → (b1 : α) → s2 (s1 a1 a2) (s1 a1 b1) → s2 a2 b1) →
+    (a : α) → (b : α) → (c : α) →
+    let s3 : α = s1 c a in
+    (h : s2 (s1 b a) s3) → s2 b c
+IsOrderedCancelAddMonoid-proof_1 = λ α. λ cα. λ i1.
+  let s1 : α → α → α = i1.to_add_monoid.to_add.add in
+  λ i2.
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ in
+  λ le_of_add_le_add_left. λ a. λ b. λ c.
+  let s3 : α = s1 c a in
+  λ h.
+  let s4 : AddCommMagma {ℓu_1} α = AddCommSemigroup-to_add_comm_magma {ℓu_1} {G = α} ⦃self = AddCommMonoid-to_add_comm_semigroup {ℓu_1}
+  {M = α} ⦃self = i1⦄⦄ in
+  le_of_add_le_add_left a b c (coe 0 1 (i. s2 (s1 a b) (add_comm {ℓu_1} α cα s4 c a i)) (coe 0 1 (i. s2 (add_comm {ℓu_1}
+  α cα s4 b a i) s3) h))
+
+abbrev pub IsOrderedAddMonoid-to_add_left_mono {ℓu_1} : (α : Type ℓu_1) → (i1 : AddCommMonoid {ℓu_1} α) →
+    let s1 : Add {ℓu_1} α = i1.to_add_monoid.to_add in
+    (i2 : Preorder {ℓu_1} α) → (i3 : IsOrderedAddMonoid {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → AddLeftMono {ℓu_1}
+    α ⦃i1 = s1⦄ ⦃i2 = i2.to_le⦄
+IsOrderedAddMonoid-to_add_left_mono = λ α. λ i1.
+  let s1 : Add {ℓu_1} α = i1.to_add_monoid.to_add in
+  λ i2. λ i3.
+  let s2 : α → α → α = s1.add in
+  let s3 : α → α → Ω = i2.to_le.le in
+  record { out = CovariantClass-enc {ℓu_1, ℓu_1} α α s2 s3 (CovariantClass-mk {ℓu_1, ℓu_1} {M = α} {N = α}
+  {μ = s2} {r = s3} (record { out = ∀ᵖ_intro {ℓu_1} α (λ m. Allᵖ {ℓu_1} α (λ a. Allᵖ {ℓu_1} α
+  (λ x. Allᵖ {0} (El (s3 a x)) (λ _. s3 (s2 m a) (s2 m x))))) (λ a. ∀ᵖ_intro {ℓu_1} α (λ x. Allᵖ {ℓu_1}
+  α (λ x1. Allᵖ {0} (El (s3 x x1)) (λ _. s3 (s2 a x) (s2 a x1)))) (λ x.
+  let s4 = s2 a x in
+  ∀ᵖ_intro {ℓu_1} α (λ x1. Allᵖ {0} (El (s3 x x1)) (λ _. s3 s4 (s2 a x1))) (λ x1. ∀ᵖ_intro {0} (El
+  (s3 x x1)) (λ _. s3 s4 (s2 a x1)) (λ bc. (i3.add_le_add_right x x1 (record { out = bc }) a).out)))) })) }
+
+abbrev pub IsOrderedAddMonoid-proof_1 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddCommMonoid {ℓu_1}
+    α) →
+    let s1 : α → α → α = i1.to_add_monoid.to_add.add in
+    (i2 : Preorder {ℓu_1} α) →
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ in
+    (add_le_add_left : (a1 : α) → (a2 : α) → s2 a1 a2 → (b1 : α) → s2 (s1 a1 b1) (s1 a2 b1)) → (a : α) →
+    (b : α) → (h : s2 a b) → (c : α) →
+    let s3 : α = s1 c b in
+    s2 (s1 c a) s3
+IsOrderedAddMonoid-proof_1 = λ α. λ cα. λ i1.
+  let s1 : α → α → α = i1.to_add_monoid.to_add.add in
+  λ i2.
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2.to_le⦄ in
+  λ add_le_add_left. λ a. λ b. λ h. λ c.
+  let s3 : α = s1 c b in
+  let s4 : AddCommMagma {ℓu_1} α = AddCommSemigroup-to_add_comm_magma {ℓu_1} {G = α} ⦃self = AddCommMonoid-to_add_comm_semigroup {ℓu_1}
+  {M = α} ⦃self = i1⦄⦄ in
+  coe 1 0 (i. s2 (add_comm {ℓu_1} α cα s4 c a i) s3) (coe 1 0 (i. s2 (s1 a c) (add_comm {ℓu_1} α cα s4 c
+  b i)) (add_le_add_left a b h c))

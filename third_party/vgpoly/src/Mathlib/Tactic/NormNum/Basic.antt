@@ -1,0 +1,113 @@
+from Vg.Base.Cases use heq-any
+from Vg.Base.Data use Bool, Bool-coded, false, suc, ℕ, ℕ_coded
+from Vg.Base.Explicit use El-coded', Eqᵖ, Iffᵖ, Notᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ≡ᵖ_elim, ≡ᵖ_intro
+from Vg.Base.Iter use Coded
+from Vg.Base.Lemmas use Eq-symm, Iff-rfl
+from Vg.Base.Logic use HEqᵖ
+from Vg.Base.Nat use Nat-add, Nat-ble
+from Vg.Base.Notation use ◌<◌
+from Vg.Base.Primitives use propext
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Data.Cast use Nat-cast
+from Vg.Init.Data.Nat.Basic use Nat-ble-eq, Nat-not_le
+from Vg.Init.Data.Nat.Lemmas use Nat-add_left_cancel_iff-simp_1
+from Vg.Init.Prelude use inst_le_nat, inst_lt_nat
+from Vg.Init.SimpLemmas use Bool-not_eq_true
+from Vg.Mathlib.Algebra.Ring.Nat use Nat-inst_add_monoid_with_one
+from Vg.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne, Nat-cast-add, Nat-cast-one
+from Vg.Mathlib.Tactic.NormNum.Result use IsNat, IsNat-dec, IsNat-enc, IsNat-mk, IsNatᵖ
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub IsNat_nat_succ-match_1_1 :
+    let s1 = Nat-cast {0} {R = ℕ} ⦃i1 = (Nat-inst_add_monoid_with_one).to_nat_cast⦄ in
+    let s2 = IsNat-enc {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ in
+    (motive : (x1 : ℕ) → (x2 : ℕ) → (x'1 : ℕ) → El (IsNatᵖ {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄
+    x1 x2) → El (Eqᵖ {0} ℕ (suc x2) x'1) → Ω) → (x : ℕ) → (x' : ℕ) → (x'' : ℕ) →
+    let s3 : Ω = Eqᵖ {0} ℕ (suc x') x'' in
+    let s4 = El s3 in
+    (x''' : IsNat {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ x x') → (x'''' : ◌≡◌ {0} {A = ℕ}
+    (suc x') x'') →
+    let s5 : s4 = ≡ᵖ_intro {0} ℕ (suc x') x'' x'''' in
+    (h_1 : (x1 : ℕ) →
+    let s6 : ℕ = s1 x1 in
+    El (motive s6 x1 (suc x1) (s2 s6 x1 (IsNat-mk {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ {a = s6}
+    {n = x1} (≡ᵖ_intro {0} ℕ s6 s6 (λ _. s6)))) (≡ᵖ_intro {0} ℕ (suc x1) (suc x1) (λ _. suc x1)))) →
+    El (motive x x' x'' (s2 x x' x''') s5)
+IsNat_nat_succ-match_1_1 =
+  let s1 = Nat-cast {0} {R = ℕ} ⦃i1 = (Nat-inst_add_monoid_with_one).to_nat_cast⦄ in
+  let s2 = IsNat-enc {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ in
+  λ motive. λ x. λ x'. λ x''.
+  let s3 : Ω = Eqᵖ {0} ℕ (suc x') x'' in
+  let s4 = El s3 in
+  λ x'''. λ x''''.
+  let s5 : s4 = ≡ᵖ_intro {0} ℕ (suc x') x'' x'''' in
+  λ h_1.
+  let s6 : Ω = Eqᵖ {0} ℕ x x in
+  let s7 = El s6 in
+  let s8 : s7 = ≡ᵖ_intro {0} ℕ x x (λ _. x) in
+  let s9 : ℕ = s1 x' in
+  let s10 : Ω = Eqᵖ {0} ℕ x s9 in
+  let s11 : Ω = Eqᵖ {0} ℕ (suc x') (suc x') in
+  let s12 = El s11 in
+  let s13 : Coded {0} s12 = El-coded' s11 in
+  let s14 : s12 = ≡ᵖ_intro {0} ℕ (suc x') (suc x') (λ _. suc x') in
+  let h : El (HEqᵖ {0} {α = El s10} ⦃c = El-coded' s10⦄ x'''.out {β = s7} ⦃d = El-coded' s6⦄ s8) = heq-any
+  s10 x'''.out s6 s8 in (coe 1 0 (i.
+  let s15 = ≡ᵖ_elim {0} ℕ ℕ_coded x s9 x'''.out i in
+  let s16 = Eqᵖ {0} ℕ s15 s9 in
+  let s17 = Eqᵖ {0} ℕ s15 s15 in
+  (out' : ◌≡◌ {0} {A = ℕ} s15 s9) →
+  let s18 = ≡ᵖ_intro {0} ℕ s15 s9 out' in
+  El (HEqᵖ {0} {α = El s16} ⦃c = El-coded' s16⦄ s18 {β = El s17} ⦃d = El-coded' s17⦄ (≡ᵖ_intro {0}
+  ℕ s15 s15 (λ _. s15))) → El (motive s15 x' x'' (s2 s15 x' (IsNat-mk {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄
+  {a = s15} {n = x'} s18)) s5)) (λ _ _.
+  let h1 : El (HEqᵖ {0} {α = s4} ⦃c = El-coded' s3⦄ s5 {β = s12} ⦃d = s13⦄ s14) = heq-any s3 s5 s11
+  s14 in (coe 0 1 (i.
+  let s15 = Eqᵖ {0} ℕ (suc x') (x'''' i) in
+  (x1 : ◌≡◌ {0} {A = ℕ} (suc x') (x'''' i)) →
+  let s16 = ≡ᵖ_intro {0} ℕ (suc x') (x'''' i) x1 in
+  El (HEqᵖ {0} {α = El s15} ⦃c = El-coded' s15⦄ s16 {β = s12} ⦃d = s13⦄ s14) → El (motive s9 x' (x''''
+  i) (s2 s9 x' (IsNat-mk {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ {a = s9} {n = x'} (≡ᵖ_intro {0}
+  ℕ s9 s9 (λ _. s9)))) s16)) (λ _ _. h_1 x')) x'''' h1)) (≡ᵖ_elim {0} ℕ ℕ_coded x s9 x'''.out) h
+
+abbrev pub IsNat-of_nat {ℓu} : (α : Type ℓu) → (i1 : AddMonoidWithOne {ℓu} α) → (a : α) → (n : ℕ) →
+    let s1 : α = Nat-cast {ℓu} {R = α} ⦃i1 = i1.to_nat_cast⦄ n in
+    (h : ◌≡◌ {ℓu} {A = α} s1 a) → IsNat {ℓu} {α = α} ⦃i1 = i1⦄ a n
+IsNat-of_nat = λ α. λ i1. λ a. λ n.
+  let s1 : α = Nat-cast {ℓu} {R = α} ⦃i1 = i1.to_nat_cast⦄ n in
+  λ h. IsNat-mk {ℓu} {α = α} ⦃i1 = i1⦄ {a = a} {n = n} (≡ᵖ_intro {ℓu} α a s1 (Eq-symm {ℓu} {α = α}
+  {a = s1} {b = a} h))
+
+abbrev pub IsNat_nat_succ :
+    let s1 = IsNat {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ in
+    (a : ℕ) → (a' : ℕ) → (c : ℕ) → (a'' : s1 a a') → (a''' : ◌≡◌ {0} {A = ℕ} (suc a') c) →
+    s1 (suc a) c
+IsNat_nat_succ =
+  let s1 = IsNat {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ in
+  λ a. λ a'. λ c. λ a''. λ a'''.
+  let s2 = Nat-cast {0} {R = ℕ} ⦃i1 = (Nat-inst_add_monoid_with_one).to_nat_cast⦄ in
+  IsNat-dec {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ (suc a) c (IsNat_nat_succ-match_1_1 (λ a1 _ c1 _ _. IsNatᵖ {0}
+  {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ (suc a1) c1) a a' c a'' a''' (λ a1.
+  let s3 : ℕ = suc (s2 a1) in
+  IsNat-enc {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄ s3 (suc a1) (IsNat-mk {0} {α = ℕ} ⦃i1 = Nat-inst_add_monoid_with_one⦄
+  {a = s3} {n = suc a1} (coe 1 0 (i. El (Eqᵖ {0} ℕ (Nat-add a1 1) ((coe 0 1 (i1. ◌≡◌ {0} {A = ℕ} (s2
+  (Nat-add a1 1)) (Nat-add a1 (Nat-cast-one {0} ℕ ℕ_coded Nat-inst_add_monoid_with_one i1))) (Nat-cast-add {0}
+  ℕ ℕ_coded Nat-inst_add_monoid_with_one a1 1)) i))) (coe 1 0 (i. El (Nat-add_left_cancel_iff-simp_1 1 1 a1
+  i)) (≡ᵖ_intro {0} ℕ 1 1 (λ _. 1)))))))
+
+abbrev pub ble-eq_false : (x : ℕ) → (y : ℕ) →
+    let s1 : Bool = Nat-ble x y in
+    ◌↔◌ {0, 0} (◌≡◌ {0} {A = Bool} s1 false) (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ y x)
+ble-eq_false = λ x. λ y.
+  let s1 : Bool = Nat-ble x y in
+  let s2 : Ω = Eqᵖ {0} Bool s1 false in
+  let s3 : Ω = (inst_lt_nat).lt y x in
+  let s4 : Ω = (inst_le_nat).le x y in
+  let s5 : Ω = Notᵖ s4 in
+  let s6 = coe 0 1 (i. El (Iffᵖ s2 (propext {a = s5} {b = s3} (λ x1. ((Nat-not_le x y).0 (λ x2. ¬ᵖ_elim s4
+  x1 x2.out)).out, λ x1. ¬ᵖ_intro s4 (λ x2. (Nat-not_le x y).1 (record { out = x1 }) (record { out = x2 })))
+  i))) (coe 0 1 (i. El (Iffᵖ (Bool-not_eq_true s1 i) s5)) (coe 1 0 (i. El (Iffᵖ (Notᵖ (Nat-ble-eq x y i))
+  s5)) (↔ᵖ_intro s5 s5 (Iff-rfl {a = s5}).0 (Iff-rfl {a = s5}).1))) in
+  (λ x1. record { out = ↔ᵖ_mp s2 s3 s6 (≡ᵖ_intro {0} Bool s1 false x1) }, λ x1. ≡ᵖ_elim {0} Bool Bool-coded
+  s1 false (↔ᵖ_mpr s2 s3 s6 x1.out))

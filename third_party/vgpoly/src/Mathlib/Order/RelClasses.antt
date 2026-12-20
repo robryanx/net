@@ -1,0 +1,14 @@
+from Vg.Base.Notation use ◌≤◌
+from Vg.Init.Core use Refl-mk, Std-Refl
+from Vg.Mathlib.Order.Defs.PartialOrder use Preorder, le_refl, le_trans
+from Vg.Mathlib.Order.Defs.Unbundled use IsTrans, IsTrans-mk
+
+abbrev pub inst_refl_le {ℓu} : (α : Type ℓu) (i1 : Preorder {ℓu} α) → Std-Refl {ℓu} {α = α} i1.to_le.le
+inst_refl_le α i1 = Refl-mk {ℓu} {α = α} {r = i1.to_le.le} (λ a. (le_refl {ℓu} α i1 a).out)
+
+abbrev pub inst_is_trans_le {ℓu} : (α : Type ℓu) → (i1 : Preorder {ℓu} α) → IsTrans {ℓu} α i1.to_le.le
+inst_is_trans_le = λ α. λ i1.
+  let s1 = ◌≤◌ {ℓu} {α = α} ⦃i = i1.to_le⦄ in
+  IsTrans-mk {ℓu} {α = α} {r = i1.to_le.le} (λ a b c a1 a2. ((let a3 : (a4 : α) → (b1 : α) → (c1 : α) →
+  s1 a4 b1 → s1 b1 c1 → s1 a4 c1 = λ a4 b1 c1. le_trans {ℓu} α i1 a4 b1 c1 in a3) a b c (record { out = a1 })
+  (record { out = a2 })).out)

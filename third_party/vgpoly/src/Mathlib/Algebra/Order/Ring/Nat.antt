@@ -1,0 +1,22 @@
+from Vg.Base.Data use ℕ
+from Vg.Base.Notation use Zero
+from Vg.Init.Data.Nat.Basic use Nat-mul-lt-mul_of_pos_left, Nat-mul-lt-mul_of_pos_right
+from Vg.Init.Prelude use inst_mul_nat
+from Vg.Mathlib.Algebra.Group.Nat.Defs use Nat-inst_add_comm_monoid
+from Vg.Mathlib.Algebra.Order.Group.Nat use Nat-inst_is_ordered_cancel_add_monoid
+from Vg.Mathlib.Algebra.Order.GroupWithZero.Defs use MulPosStrictMono-mk, PosMulStrictMono-mk
+from Vg.Mathlib.Algebra.Order.Ring.Defs use IsStrictOrderedRing, IsStrictOrderedRing-mk
+from Vg.Mathlib.Algebra.Order.ZeroLEOne use Nat-inst_zero_le_one_class
+from Vg.Mathlib.Algebra.Ring.Nat use Nat-inst_semiring
+from Vg.Mathlib.Data.Nat.Basic use Nat-inst_nontrivial, Nat-inst_partial_order
+from Vg.Mathlib.Order.Defs.PartialOrder use Preorder
+
+abbrev pub Nat-inst_is_strict_ordered_ring : IsStrictOrderedRing {0} ℕ ⦃i1 = Nat-inst_semiring⦄ ⦃i2 = Nat-inst_partial_order⦄
+Nat-inst_is_strict_ordered_ring =
+  let s1 : Zero {0} ℕ = (Nat-inst_add_comm_monoid).to_add_monoid.to_zero in
+  let s2 : Preorder {0} ℕ = (Nat-inst_partial_order).to_preorder in
+  IsStrictOrderedRing-mk {0} {R = ℕ} ⦃i1 = Nat-inst_semiring⦄ ⦃i2 = Nat-inst_partial_order⦄ ⦃toIsOrderedCancelAddMonoid = Nat-inst_is_ordered_cancel_add_monoid⦄
+  ⦃toZeroLEOneClass = Nat-inst_zero_le_one_class⦄ ⦃toNontrivial = Nat-inst_nontrivial⦄ ⦃toPosMulStrictMono = PosMulStrictMono-mk {0}
+  {α = ℕ} ⦃i1 = inst_mul_nat⦄ ⦃i2 = s1⦄ ⦃i3 = s2⦄ (λ x ha x1 x2 hbc. Nat-mul-lt-mul_of_pos_left
+  x1 x2 x hbc (record { out = ha.out }))⦄ ⦃toMulPosStrictMono = MulPosStrictMono-mk {0} {α = ℕ} ⦃i1 = inst_mul_nat⦄
+  ⦃i2 = s1⦄ ⦃i3 = s2⦄ (λ x ha x1 x2 hbc. Nat-mul-lt-mul_of_pos_right x1 x2 x hbc (record { out = ha.out }))⦄

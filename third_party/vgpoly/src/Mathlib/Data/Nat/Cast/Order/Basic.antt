@@ -1,0 +1,72 @@
+from Vg.Base.Data use ℕ, ℕ_coded
+from Vg.Base.Iter use Coded
+from Vg.Base.Notation use LE, Zero, ◌<◌, ◌≤◌
+from Vg.Init.Data.Cast use Nat-cast
+from Vg.Init.Prelude use inst_lt_nat
+from Vg.Mathlib.Algebra.CharZero.Defs use CharZero, Nat-cast_injective
+from Vg.Mathlib.Algebra.Group.Monoid use AddMonoid, AddMonoid-to_add_zero_class
+from Vg.Mathlib.Algebra.Order.Monoid.Unbundled.Basic use le-add_of_nonneg_right
+from Vg.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use AddLeftMono
+from Vg.Mathlib.Algebra.Order.ZeroLEOne use ZeroLEOneClass, zero-le-one
+from Vg.Mathlib.Data.Nat.Basic use Nat-inst_linear_order, Nat-inst_preorder
+from Vg.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne, Nat-cast-succ
+from Vg.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder
+from Vg.Mathlib.Order.Monotone.Basic use StrictMono-lt_iff_lt, monotone_nat_of_le-succ
+from Vg.Mathlib.Order.Monotone.Defs use Monotone, Monotone-StrictMono_of_injective, StrictMono
+from std.Logic use ◌↔◌
+
+abbrev pub Nat-mono_cast {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddMonoidWithOne {ℓu_1}
+    α) →
+    let s1 : AddMonoid {ℓu_1} α = i1.to_add_monoid in
+    let s2 : Zero {ℓu_1} α = s1.to_zero in
+    let s3 : ℕ → α = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+    (i2 : PartialOrder {ℓu_1} α) →
+    let s4 : Preorder {ℓu_1} α = i2.to_preorder in
+    let s5 : LE {ℓu_1} α = s4.to_le in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = s1.to_add⦄ ⦃i2 = s5⦄) → (i4 : ZeroLEOneClass {ℓu_1} α ⦃i1 = s2⦄
+    ⦃i2 = i1.to_one⦄ ⦃i3 = s5⦄) → Monotone {0, ℓu_1} {α = ℕ} {β = α} ⦃i1 = Nat-inst_preorder⦄
+    ⦃i2 = s4⦄ s3
+Nat-mono_cast = λ α. λ cα. λ i1.
+  let s1 : AddMonoid {ℓu_1} α = i1.to_add_monoid in
+  let s2 : Zero {ℓu_1} α = s1.to_zero in
+  let s3 : ℕ → α = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  λ i2.
+  let s4 : Preorder {ℓu_1} α = i2.to_preorder in
+  let s5 : LE {ℓu_1} α = s4.to_le in
+  λ i3. λ i4. monotone_nat_of_le-succ {ℓu_1} α s4 s3 (λ n.
+  let s6 : α = s3 n in
+  coe 1 0 (i. ◌≤◌ {ℓu_1} {α = α} ⦃i = s5⦄ s6 (Nat-cast-succ {ℓu_1} α cα i1 n i)) (le-add_of_nonneg_right {ℓu_1}
+  α cα s6 i1.to_one.one (AddMonoid-to_add_zero_class {ℓu_1} {M = α} ⦃self = s1⦄) s5 i3 (zero-le-one {ℓu_1}
+  α s2 i1.to_one s5 i4)))
+
+abbrev pub Nat-StrictMono-cast {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddMonoidWithOne {ℓu_1}
+    α) →
+    let s1 : ℕ → α = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+    (i2 : PartialOrder {ℓu_1} α) →
+    let s2 : Preorder {ℓu_1} α = i2.to_preorder in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1.to_add_monoid.to_add⦄ ⦃i2 = s2.to_le⦄) → (i4 : ZeroLEOneClass {ℓu_1}
+    α ⦃i1 = i1.to_add_monoid.to_zero⦄ ⦃i2 = i1.to_one⦄ ⦃i3 = s2.to_le⦄) → (i5 : CharZero {ℓu_1}
+    α ⦃i1 = i1⦄) → StrictMono {0, ℓu_1} {α = ℕ} {β = α} ⦃i1 = Nat-inst_preorder⦄ ⦃i2 = s2⦄
+    s1
+Nat-StrictMono-cast = λ α. λ cα. λ i1.
+  let s1 : ℕ → α = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  λ i2.
+  let s2 : Preorder {ℓu_1} α = i2.to_preorder in
+  λ i3. λ i4. λ i5. Monotone-StrictMono_of_injective {0, ℓu_1} ℕ ℕ_coded α cα Nat-inst_preorder i2 s1
+  (Nat-mono_cast {ℓu_1} α cα i1 i2 i3 i4) (Nat-cast_injective {ℓu_1} α i1 i5)
+
+abbrev pub Nat-cast-lt {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : AddMonoidWithOne {ℓu_1}
+    α) →
+    let s1 : ℕ → α = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+    (i2 : PartialOrder {ℓu_1} α) →
+    let s2 : Preorder {ℓu_1} α = i2.to_preorder in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1.to_add_monoid.to_add⦄ ⦃i2 = s2.to_le⦄) → (i4 : ZeroLEOneClass {ℓu_1}
+    α ⦃i1 = i1.to_add_monoid.to_zero⦄ ⦃i2 = i1.to_one⦄ ⦃i3 = s2.to_le⦄) → (i5 : CharZero {ℓu_1}
+    α ⦃i1 = i1⦄) → (m : ℕ) → (n : ℕ) → ◌↔◌ {0, 0} (◌<◌ {ℓu_1} {α = α} ⦃i = s2.to_lt⦄
+    (s1 m) (s1 n)) (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ m n)
+Nat-cast-lt = λ α. λ cα. λ i1.
+  let s1 : ℕ → α = Nat-cast {ℓu_1} {R = α} ⦃i1 = i1.to_nat_cast⦄ in
+  λ i2.
+  let s2 : Preorder {ℓu_1} α = i2.to_preorder in
+  λ i3. λ i4. λ i5. λ m. λ n. StrictMono-lt_iff_lt {0, ℓu_1} ℕ ℕ_coded α Nat-inst_linear_order s2 s1
+  (Nat-StrictMono-cast {ℓu_1} α cα i1 i2 i3 i4 i5) m n

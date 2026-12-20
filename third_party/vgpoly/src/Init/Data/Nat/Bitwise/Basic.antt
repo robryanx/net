@@ -1,0 +1,49 @@
+from Vg.Base.Data use Bool, false, true, ℕ
+from Vg.Base.Explicit use Eqᵖ, ¬ᵖ_elim, ≡ᵖ_intro
+from Vg.Base.Logic use ◌≢ᵖ◌
+from Vg.Base.Nat use Nat-add, Nat-beq, Nat-div, Nat-shift_right
+from Vg.Base.Notation use ◌<◌
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Core use InvImage, PSigma, PSigma-cases_on
+from Vg.Init.Data.Nat.Basic use Nat-zero-lt_of_ne-zero
+from Vg.Init.Data.Nat.Div.Basic use Nat-div-lt_self
+from Vg.Init.Prelude use Bool-and, Nat-lt-succ_self, Nat-mod, dite', inst_decidable_eq_bool, inst_decidable_eq_nat, inst_lt_nat
+from Vg.Init.WF use WellFounded-Nat-fix
+from std.Path use ◌≡◌
+
+abbrev pub Nat-bitwise_rec_lemma : (n : ℕ) (hNe : ◌≡◌ {0} {A = ℕ} n 0 → ⊥) → ◌<◌ {0} {α = ℕ}
+    ⦃i = inst_lt_nat⦄ (Nat-div n 2) n
+Nat-bitwise_rec_lemma n hNe = Nat-div-lt_self n 2 (Nat-zero-lt_of_ne-zero n hNe) (Nat-lt-succ_self 1)
+
+abbrev pub Nat-bitwise-unary-proof_1 : (n m : ℕ) (h : ◌≡◌ {0} {A = ℕ} n 0 → ⊥) → InvImage {0, 0}
+    {α = PSigma {0, 0} {α = ℕ} (λ _. ℕ)} {β = ℕ} (inst_lt_nat).lt (λ x. PSigma-cases_on {0, 0, 0} {α = ℕ}
+    {β = λ _. ℕ} {motive = λ _. ℕ} x (λ n1 _. n1)) (record { fst = Nat-div n 2; snd = Nat-div m 2 }) (record {
+    fst = n; snd = m })
+Nat-bitwise-unary-proof_1 n m h = record { out = (Nat-bitwise_rec_lemma n h).out }
+
+abbrev pub Nat-bitwise-unary : (f : Bool → Bool → Bool) (a : PSigma {0, 0} {α = ℕ} (λ _. ℕ)) → ℕ
+Nat-bitwise-unary f a = WellFounded-Nat-fix {0, 0} {α = PSigma {0, 0} {α = ℕ} (λ _. ℕ)} {motive = λ _. ℕ}
+  (λ x. x.fst) (λ a1 a2.
+  let s1 : Ω = Eqᵖ {0} ℕ a1.fst 0 in
+  let s2 : Bool = f (Nat-beq (Nat-mod a1.fst 2) 1) (Nat-beq (Nat-mod a1.snd 2) 1) in
+  dite' {0} {α = ℕ} s1 ⦃h = inst_decidable_eq_nat a1.fst 0⦄ (λ _. dite' {0} {α = ℕ} (Eqᵖ {0} Bool (f
+  false true) true) ⦃h = inst_decidable_eq_bool (f false true) true⦄ (λ _. a1.snd) (λ _. 0)) (λ h.
+  let s3 : ℕ = a2 (record { fst = Nat-div a1.fst 2; snd = Nat-div a1.snd 2 }) (Nat-bitwise-unary-proof_1 a1.fst
+  a1.snd (λ x. ¬ᵖ_elim s1 h (≡ᵖ_intro {0} ℕ a1.fst 0 x))).out in
+  let s4 : ℕ = Nat-add s3 s3 in
+  dite' {0} {α = ℕ} (Eqᵖ {0} ℕ a1.snd 0) ⦃h = inst_decidable_eq_nat a1.snd 0⦄ (λ _. dite' {0} {α = ℕ}
+  (Eqᵖ {0} Bool (f true false) true) ⦃h = inst_decidable_eq_bool (f true false) true⦄ (λ _. a1.fst) (λ _. 0))
+  (λ _. dite' {0} {α = ℕ} (Eqᵖ {0} Bool s2 true) ⦃h = inst_decidable_eq_bool s2 true⦄ (λ _. Nat-add s4
+  1) (λ _. s4)))) a
+
+unfoldable pub Nat-bitwise : (f : Bool → Bool → Bool) (n m : ℕ) → ℕ
+Nat-bitwise f n m = Nat-bitwise-unary f (record { fst = n; snd = m })
+
+abbrev pub Nat-land : (a a' : ℕ) → ℕ
+Nat-land a a' = Nat-bitwise Bool-and a a'
+
+abbrev pub Nat-HasNotBitᵖ : (m n : ℕ) → Ω
+Nat-HasNotBitᵖ m n = ◌≢ᵖ◌ {0} {A = ℕ} (Nat-land 1 (Nat-shift_right m n)) 1
+
+pub record Nat-HasNotBit (m n : ℕ) : Type 0 where
+  pub out : El (Nat-HasNotBitᵖ m n)

@@ -1,0 +1,207 @@
+from Vg.Base.Data use false, true, ℕ, ℕ_coded
+from Vg.Base.Explicit use Andᵖ, Eqᵖ, Falseᵖ, Iffᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from Vg.Base.Inductive use ind_nil, ind_tag, same_apart, same_refl
+from Vg.Base.Iter use Coded, V⁰
+from Vg.Base.Lemmas use Iff-symm
+from Vg.Base.Logic use Allᵖ
+from Vg.Base.Nat use Nat-ble, Nat-shift_right
+from Vg.Base.Notation use LT
+from Vg.Base.Primitives use propext
+from Vg.Base.Prop use El, Prf, Ω
+from Vg.Init.Core use decidable_of_decidable_of_iff, inst_decidable_iff
+from Vg.Init.Data.Nat.Bitwise.Basic use Nat-HasNotBitᵖ, Nat-bitwise, Nat-land
+from Vg.Init.Prelude use Decidable, Decidable-is_false, Decidable-is_true, DecidableEq, DecidablePred, Nat-dec_lt, Nat-ne_of_beq-eq_false, dite', inst_decidable_and, inst_decidable_eq_nat, inst_lt_nat, ite, of_decide-eq_true
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub data Ordering' : Type 0 where
+  Ordering-lt-con : Ordering'
+  Ordering-eq-con : Ordering'
+  Ordering-gt-con : Ordering'
+
+abbrev pub Ordering'-vcode : Ordering' → V⁰ {0}
+Ordering'-vcode = λ x. elim x as (λ _. V⁰ {0}) [ Ordering-lt-con ↦ ind_tag {0} 0 (ind_nil {0}) | Ordering-eq-con ↦ ind_tag {0}
+  1 (ind_nil {0}) | Ordering-gt-con ↦ ind_tag {0} 2 (ind_nil {0}) ]
+
+abbrev pub Ordering'-vinj : (x : Ordering') → (x1 : Ordering') → Prf {1} (◌≡◌ {1} {A = V⁰ {0}} (Ordering'-vcode
+    x) (Ordering'-vcode x1)) → Id {0} Ordering' x x1
+Ordering'-vinj = λ x. elim x as (λ x1. (x2 : Ordering') → Prf {1} (◌≡◌ {1} {A = V⁰ {0}} (Ordering'-vcode
+  x1) (Ordering'-vcode x2)) → Id {0} Ordering' x1 x2) [ Ordering-lt-con ↦ λ x1. elim x1 as (λ x2. Prf {1}
+  (◌≡◌ {1} {A = V⁰ {0}} (Ordering'-vcode Ordering-lt-con) (Ordering'-vcode x2)) → Id {0} Ordering' Ordering-lt-con
+  x2) [ Ordering-lt-con ↦ λ _. same_refl {0} Ordering' Ordering-lt-con | _ ↦ λ p. same_apart _ _ _ _ _ p tt ]
+  | Ordering-eq-con ↦ λ x1. elim x1 as (λ x2. Prf {1} (◌≡◌ {1} {A = V⁰ {0}} (Ordering'-vcode Ordering-eq-con)
+  (Ordering'-vcode x2)) → Id {0} Ordering' Ordering-eq-con x2) [ Ordering-eq-con ↦ λ _. same_refl {0} Ordering'
+  Ordering-eq-con | _ ↦ λ p. same_apart _ _ _ _ _ p tt ] | Ordering-gt-con ↦ λ x1. elim x1 as (λ x2. Prf {1}
+  (◌≡◌ {1} {A = V⁰ {0}} (Ordering'-vcode Ordering-gt-con) (Ordering'-vcode x2)) → Id {0} Ordering' Ordering-gt-con
+  x2) [ Ordering-gt-con ↦ λ _. same_refl {0} Ordering' Ordering-gt-con | _ ↦ λ p. same_apart _ _ _ _ _ p tt ] ]
+
+abbrev pub Ordering'-coded : Coded {0} Ordering'
+Ordering'-coded = record { code = Ordering'-vcode; inj = Ordering'-vinj }
+
+abbrev pub Ordering'-rec {ℓu} : {motive : Ordering' → Type ℓu} (lt' : motive Ordering-lt-con) (eq' : motive
+    Ordering-eq-con) (gt' : motive Ordering-gt-con) (t : Ordering') → motive t
+Ordering'-rec {motive} lt' eq' gt' t = elim t as (λ t1. motive t1) [ Ordering-lt-con ↦ lt' | Ordering-eq-con ↦ eq'
+  | Ordering-gt-con ↦ gt' ]
+
+abbrev pub Ordering'-cases_on {ℓu} : {motive : Ordering' → Type ℓu} (t : Ordering') (lt' : motive Ordering-lt-con)
+    (eq' : motive Ordering-eq-con) (gt' : motive Ordering-gt-con) → motive t
+Ordering'-cases_on {motive} t lt' eq' gt' = elim t as (λ t1. motive t1) [ Ordering-lt-con ↦ lt' | Ordering-eq-con ↦ eq'
+  | Ordering-gt-con ↦ gt' ]
+
+abbrev pub Ordering-forall : (p : Ordering' → Ω) → ◌↔◌ {0, 0} ((o : Ordering') → El (p o)) ((El (p
+    Ordering-lt-con)) × ((El (p Ordering-eq-con)) × El (p Ordering-gt-con)))
+Ordering-forall = λ p. (λ h. (h Ordering-lt-con, (h Ordering-eq-con, h Ordering-gt-con)), λ a o. Ordering'-cases_on {0}
+  {motive = λ o1. El (p o1)} o a.0 a.1.0 a.1.1)
+
+abbrev pub Ordering-inst_decidable_forall_of_decidable_pred : {p : Ordering' → Ω} ⦃i1 : DecidablePred {0} {α = Ordering'}
+    p⦄ → Decidable (Allᵖ {0} Ordering' (λ o. p o))
+Ordering-inst_decidable_forall_of_decidable_pred {p} ⦃i1⦄ =
+  let s1 : Ω = p Ordering-lt-con in
+  let s2 : Ω = p Ordering-eq-con in
+  let s3 : Ω = p Ordering-gt-con in
+  let s4 : Ω = Andᵖ s2 s3 in
+  let s5 = Andᵖ s1 s4 in
+  let s6 : Ω = Allᵖ {0} Ordering' p in
+  let s7 : ◌↔◌ {0, 0} (El s5) (El s6) = Iff-symm {a = s6} {b = s5} (λ x.
+  let s8 = (Ordering-forall p).0 (∀ᵖ_elim {0} Ordering' p x) in
+  let s9 = s8.1 in
+  ∧ᵖ_intro s1 s4 s8.0 (∧ᵖ_intro s2 s3 s9.0 s9.1), λ x.
+  let s8 = ∧ᵖ_right s1 s4 x in
+  ∀ᵖ_intro {0} Ordering' p ((Ordering-forall p).1 (∧ᵖ_left s1 s4 x, (∧ᵖ_left s2 s3 s8, ∧ᵖ_right
+  s2 s3 s8)))) in
+  decidable_of_decidable_of_iff {p = s5} {q = Allᵖ {0} Ordering' (λ o. p o)} ⦃dp = inst_decidable_and {p = s1}
+  {q = s4} ⦃dp = i1 Ordering-lt-con⦄ ⦃dq = inst_decidable_and {p = s2} {q = s3} ⦃dp = i1 Ordering-eq-con⦄
+  ⦃dq = i1 Ordering-gt-con⦄⦄⦄ (↔ᵖ_intro s5 s6 s7.0 s7.1)
+
+abbrev pub Ordering'-ctor_idx : (x : Ordering') → ℕ
+Ordering'-ctor_idx x = elim x as (λ _. ℕ) [ Ordering-lt-con ↦ 0 | Ordering-eq-con ↦ 1 | Ordering-gt-con ↦ 2 ]
+
+pub Ordering-then-sparse_cases_on_1-aux1 {ℓu} : El (Nat-HasNotBitᵖ 2 (Ordering'-ctor_idx Ordering-lt-con))
+unfolding Nat-bitwise
+Ordering-then-sparse_cases_on_1-aux1 = ¬ᵖ_intro (Eqᵖ {0} ℕ (Nat-land 1 (Nat-shift_right 2 0)) 1) (λ x. Nat-ne_of_beq-eq_false
+  (Nat-land 1 (Nat-shift_right 2 0)) 1 (λ _. false) (≡ᵖ_elim {0} ℕ ℕ_coded (Nat-land 1 (Nat-shift_right
+  2 0)) 1 x))
+
+pub Ordering-then-sparse_cases_on_1-aux2 {ℓu} : El (Nat-HasNotBitᵖ 2 (Ordering'-ctor_idx Ordering-gt-con))
+unfolding Nat-bitwise
+Ordering-then-sparse_cases_on_1-aux2 = ¬ᵖ_intro (Eqᵖ {0} ℕ (Nat-land 1 (Nat-shift_right 2 2)) 1) (λ x. Nat-ne_of_beq-eq_false
+  (Nat-land 1 (Nat-shift_right 2 2)) 1 (λ _. false) (≡ᵖ_elim {0} ℕ ℕ_coded (Nat-land 1 (Nat-shift_right
+  2 2)) 1 x))
+
+abbrev pub Ordering-then-sparse_cases_on_1 {ℓu} : {motive : Ordering' → Type ℓu} (t : Ordering') (eq' : motive
+    Ordering-eq-con) (else : El (Nat-HasNotBitᵖ 2 (Ordering'-ctor_idx t)) → motive t) → motive t
+Ordering-then-sparse_cases_on_1 {motive} t eq' else = (elim t as (λ t1. (El (Nat-HasNotBitᵖ 2 (Ordering'-ctor_idx
+  t1)) → motive t1) → motive t1) [ Ordering-lt-con ↦ λ else1. else1 (Ordering-then-sparse_cases_on_1-aux1 {ℓu})
+  | Ordering-eq-con ↦ λ _. eq' | Ordering-gt-con ↦ λ else1. else1 (Ordering-then-sparse_cases_on_1-aux2 {ℓu}) ])
+  else
+
+abbrev pub Ordering-then : (a b : Ordering') → Ordering'
+Ordering-then a b = Ordering-then-sparse_cases_on_1 {0} {motive = λ _. Ordering'} a b (λ _. a)
+
+pub record Ord {ℓu} (α : Type ℓu) : Type ℓu where
+  pub compare : α → α → Ordering'
+
+abbrev pub Ordering'-of_nat : (x : ℕ) → Ordering'
+Ordering'-of_nat x = elim (Nat-ble x 0) as (λ _. Ordering') [ false ↦ elim (Nat-ble x 1) as (λ _. Ordering')
+  [ false ↦ Ordering-gt-con | true ↦ Ordering-eq-con ] | true ↦ Ordering-lt-con ]
+
+abbrev pub Ordering'-of_nat_ctor_idx : (x : Ordering') → ◌≡◌ {0} {A = Ordering'} (Ordering'-of_nat (Ordering'-ctor_idx
+    x)) x
+Ordering'-of_nat_ctor_idx = λ x. Ordering'-cases_on {0} {motive = λ x1. ◌≡◌ {0} {A = Ordering'} (Ordering'-of_nat
+  (Ordering'-ctor_idx x1)) x1} x (λ _. Ordering-lt-con) (λ _. Ordering-eq-con) (λ _. Ordering-gt-con)
+
+abbrev pub inst_decidable_eq_ordering-proof_2 : (x : Ordering') →
+    let s1 : ℕ = Ordering'-ctor_idx x in
+    (y : Ordering') → (h : ◌≡◌ {0} {A = ℕ} s1 (Ordering'-ctor_idx y) → ⊥) → ◌≡◌ {0} {A = Ordering'}
+    x y → El Falseᵖ
+inst_decidable_eq_ordering-proof_2 = λ x.
+  let s1 : ℕ = Ordering'-ctor_idx x in
+  λ y. λ h. λ h1. ⊥ᵖ_intro ((coe 0 1 (i. (◌≡◌ {0} {A = ℕ} s1 (Ordering'-ctor_idx (h1 i)) → ⊥) →
+  ⊥) (λ h2. h2 (λ _. s1))) h)
+
+abbrev pub inst_decidable_eq_ordering : DecidableEq {0} Ordering'
+inst_decidable_eq_ordering = λ x y.
+  let s1 : ℕ = Ordering'-ctor_idx x in
+  let s2 : Ω = Eqᵖ {0} Ordering' x y in
+  let s3 : ℕ = Ordering'-ctor_idx y in
+  let s4 : Ω = Eqᵖ {0} ℕ s1 s3 in
+  let s5 : Ordering' = Ordering'-of_nat s3 in
+  dite' {0} {α = Decidable s2} s4 ⦃h = inst_decidable_eq_nat s1 s3⦄ (λ h. Decidable-is_true {p = s2} (coe 0 1 (i. El
+  (Eqᵖ {0} Ordering' x (Ordering'-of_nat_ctor_idx y i))) (coe 0 1 (i. El (Eqᵖ {0} Ordering' (Ordering'-of_nat_ctor_idx
+  x i) s5)) (≡ᵖ_intro {0} Ordering' (Ordering'-of_nat s1) s5 (λ i. Ordering'-of_nat (≡ᵖ_elim {0} ℕ ℕ_coded
+  s1 s3 h i)))))) (λ h. Decidable-is_false {p = s2} (λ h1. ⊥ᵖ_elim (inst_decidable_eq_ordering-proof_2 x y
+  (λ x1. ¬ᵖ_elim s4 h (≡ᵖ_intro {0} ℕ s1 s3 x1)) (≡ᵖ_elim {0} Ordering' Ordering'-coded x y h1))))
+
+abbrev pub Ordering-then_eq-eq : (o₁ : Ordering') → (o₂ : Ordering') →
+    let s1 : Ordering' = Ordering-then o₁ o₂ in
+    ◌↔◌ {0, 0} (◌≡◌ {0} {A = Ordering'} s1 Ordering-eq-con) ((◌≡◌ {0} {A = Ordering'} o₁ Ordering-eq-con) ×
+    ◌≡◌ {0} {A = Ordering'} o₂ Ordering-eq-con)
+Ordering-then_eq-eq = λ o₁. λ o₂.
+  let s1 : Ordering' = Ordering-then o₁ o₂ in
+  let s2 : Ordering' → Ω = λ o₁1. Allᵖ {0} Ordering' (λ o₂1. Iffᵖ (Eqᵖ {0} Ordering' (Ordering-then
+  o₁1 o₂1) Ordering-eq-con) (Andᵖ (Eqᵖ {0} Ordering' o₁1 Ordering-eq-con) (Eqᵖ {0} Ordering' o₂1 Ordering-eq-con))) in
+  let s3 : Ω = Eqᵖ {0} Ordering' o₁ Ordering-eq-con in
+  let s4 : Ω = Eqᵖ {0} Ordering' o₂ Ordering-eq-con in
+  let s5 : Ω = Eqᵖ {0} Ordering' s1 Ordering-eq-con in
+  let s6 : Ω = Andᵖ s3 s4 in
+  let s7 : El (Iffᵖ s5 s6) = ∀ᵖ_elim {0} Ordering' (λ o₂1. Iffᵖ (Eqᵖ {0} Ordering' (Ordering-then o₁
+  o₂1) Ordering-eq-con) (Andᵖ s3 (Eqᵖ {0} Ordering' o₂1 Ordering-eq-con))) (∀ᵖ_elim {0} Ordering' s2
+  (of_decide-eq_true (Allᵖ {0} Ordering' s2) (Ordering-inst_decidable_forall_of_decidable_pred {p = s2} ⦃i1 = λ o₁1.
+  let s8 : Ω = Eqᵖ {0} Ordering' o₁1 Ordering-eq-con in
+  Ordering-inst_decidable_forall_of_decidable_pred {p = λ o₂1. Iffᵖ (Eqᵖ {0} Ordering' (Ordering-then o₁1
+  o₂1) Ordering-eq-con) (Andᵖ s8 (Eqᵖ {0} Ordering' o₂1 Ordering-eq-con))} ⦃i1 = λ o₂1.
+  let s9 : Ω = Eqᵖ {0} Ordering' o₂1 Ordering-eq-con in
+  inst_decidable_iff {p = Eqᵖ {0} Ordering' (Ordering-then o₁1 o₂1) Ordering-eq-con} {q = Andᵖ s8 s9} ⦃dp = inst_decidable_eq_ordering
+  (Ordering-then o₁1 o₂1) Ordering-eq-con⦄ ⦃dq = inst_decidable_and {p = s8} {q = s9} ⦃dp = inst_decidable_eq_ordering
+  o₁1 Ordering-eq-con⦄ ⦃dq = inst_decidable_eq_ordering o₂1 Ordering-eq-con⦄⦄⦄⦄) (λ _. true)) o₁)
+  o₂ in
+  (λ x.
+  let s8 = ↔ᵖ_mp s5 s6 s7 (≡ᵖ_intro {0} Ordering' s1 Ordering-eq-con x) in
+  (≡ᵖ_elim {0} Ordering' Ordering'-coded o₁ Ordering-eq-con (∧ᵖ_left s3 s4 s8), ≡ᵖ_elim {0} Ordering'
+  Ordering'-coded o₂ Ordering-eq-con (∧ᵖ_right s3 s4 s8)), λ x. ≡ᵖ_elim {0} Ordering' Ordering'-coded
+  s1 Ordering-eq-con (↔ᵖ_mpr s5 s6 s7 (∧ᵖ_intro s3 s4 (≡ᵖ_intro {0} Ordering' o₁ Ordering-eq-con x.0)
+  (≡ᵖ_intro {0} Ordering' o₂ Ordering-eq-con x.1))))
+
+abbrev pub Ordering-then' : (a b : Ordering') → Ordering'
+Ordering-then' a b = elim a as (λ _. Ordering') [ Ordering-lt-con ↦ a | Ordering-eq-con ↦ b | Ordering-gt-con ↦ a ]
+
+abbrev pub Ordering-then'_eq_then : (a : Ordering') → (b : Ordering') →
+    let s1 = ◌≡◌ {0} {A = Ordering'} (Ordering-then' a b) (Ordering-then a b) in
+    s1
+Ordering-then'_eq_then = λ a. λ b.
+  let s1 = ◌≡◌ {0} {A = Ordering'} (Ordering-then' a b) (Ordering-then a b) in
+  Ordering'-cases_on {0} {motive = λ t. ◌≡◌ {0} {A = Ordering'} a t → s1} a (λ h. coe 1 0 (i. ◌≡◌ {0}
+  {A = Ordering'} (Ordering-then' (h i) b) (Ordering-then (h i) b)) (λ _. Ordering-lt-con)) (λ h. coe 1 0 (i. ◌≡◌ {0}
+  {A = Ordering'} (Ordering-then' (h i) b) (Ordering-then (h i) b)) (λ _. b)) (λ h. coe 1 0 (i. ◌≡◌ {0}
+  {A = Ordering'} (Ordering-then' (h i) b) (Ordering-then (h i) b)) (λ _. Ordering-gt-con)) (λ _. a)
+
+abbrev pub compare_of_less_and_eq {ℓu_1} : {α : Type ℓu_1} (x y : α) ⦃i1 : LT {ℓu_1} α⦄ ⦃i2 : Decidable
+    (i1.lt x y)⦄ ⦃i3 : DecidableEq {ℓu_1} α⦄ → Ordering'
+compare_of_less_and_eq {α} x y ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ = ite {0} {α = Ordering'} (i1.lt x y) ⦃h = i2⦄ Ordering-lt-con
+  (ite {0} {α = Ordering'} (Eqᵖ {ℓu_1} α x y) ⦃h = i3 x y⦄ Ordering-eq-con Ordering-gt-con)
+
+abbrev pub inst_ord_nat : Ord {0} ℕ
+inst_ord_nat = record { compare = λ x y. compare_of_less_and_eq {0} {α = ℕ} x y ⦃i1 = inst_lt_nat⦄ ⦃i2 = Nat-dec_lt
+  x y⦄ ⦃i3 = inst_decidable_eq_nat⦄ }
+
+abbrev pub Ordering-then_eq-eq-simp_1 : (o₁ : Ordering') →
+    let s1 : Ω = Eqᵖ {0} Ordering' o₁ Ordering-eq-con in
+    (o₂ : Ordering') →
+    let s2 : Ordering' = Ordering-then o₁ o₂ in
+    let s3 : Ω = Eqᵖ {0} Ordering' s2 Ordering-eq-con in
+    let s4 : Ω = Eqᵖ {0} Ordering' o₂ Ordering-eq-con in
+    let s5 : Ω = Andᵖ s1 s4 in
+    ◌≡◌ {0} {A = Ω} s3 s5
+Ordering-then_eq-eq-simp_1 = λ o₁.
+  let s1 : Ω = Eqᵖ {0} Ordering' o₁ Ordering-eq-con in
+  λ o₂.
+  let s2 : Ordering' = Ordering-then o₁ o₂ in
+  let s3 : Ω = Eqᵖ {0} Ordering' s2 Ordering-eq-con in
+  let s4 : Ω = Eqᵖ {0} Ordering' o₂ Ordering-eq-con in
+  let s5 : Ω = Andᵖ s1 s4 in
+  propext {a = s3} {b = s5} (λ x.
+  let s6 = (Ordering-then_eq-eq o₁ o₂).0 (≡ᵖ_elim {0} Ordering' Ordering'-coded s2 Ordering-eq-con x) in
+  ∧ᵖ_intro s1 s4 (≡ᵖ_intro {0} Ordering' o₁ Ordering-eq-con s6.0) (≡ᵖ_intro {0} Ordering' o₂ Ordering-eq-con
+  s6.1), λ x. ≡ᵖ_intro {0} Ordering' s2 Ordering-eq-con ((Ordering-then_eq-eq o₁ o₂).1 (≡ᵖ_elim {0}
+  Ordering' Ordering'-coded o₁ Ordering-eq-con (∧ᵖ_left s1 s4 x), ≡ᵖ_elim {0} Ordering' Ordering'-coded
+  o₂ Ordering-eq-con (∧ᵖ_right s1 s4 x))))

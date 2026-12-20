@@ -1,0 +1,28 @@
+from Vg.Base.Data use ℕ
+from Vg.Base.Notation use LE, One, Zero, ◌≤◌
+from Vg.Init.Data.Nat.Basic use Nat-le_of_lt, Nat-zero-lt-one
+from Vg.Init.Data.Zero use One-of_of_nat1, Zero-of_of_nat0
+from Vg.Init.Prelude use inst_le_nat, inst_of_nat_nat
+
+pub record ZeroLEOneClass {ℓu_2} (α : Type ℓu_2) ⦃i1 : Zero {ℓu_2} α⦄ ⦃i2 : One {ℓu_2} α⦄ ⦃i3 : LE {ℓu_2}
+    α⦄ : Type 0 where
+  pub zero_le_one : ◌≤◌ {ℓu_2} {α = α} ⦃i = i3⦄ i1.zero i2.one
+
+abbrev pub ZeroLEOneClass-mk {ℓu_2} : {α : Type ℓu_2} ⦃i1 : Zero {ℓu_2} α⦄ ⦃i2 : One {ℓu_2} α⦄
+    ⦃i3 : LE {ℓu_2} α⦄ (zero_le_one : ◌≤◌ {ℓu_2} {α = α} ⦃i = i3⦄ i1.zero i2.one) → ZeroLEOneClass {ℓu_2}
+    α ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄
+ZeroLEOneClass-mk {α} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ zero_le_one = record { zero_le_one = zero_le_one }
+
+abbrev pub Nat-inst_zero_le_one_class :
+    let s1 : Zero {0} ℕ = Zero-of_of_nat0 {0} {α = ℕ} ⦃i1 = inst_of_nat_nat 0⦄ in
+    let s2 : One {0} ℕ = One-of_of_nat1 {0} {α = ℕ} ⦃i1 = inst_of_nat_nat 1⦄ in
+    ZeroLEOneClass {0} ℕ ⦃i1 = s1⦄ ⦃i2 = s2⦄ ⦃i3 = inst_le_nat⦄
+Nat-inst_zero_le_one_class =
+  let s1 : Zero {0} ℕ = Zero-of_of_nat0 {0} {α = ℕ} ⦃i1 = inst_of_nat_nat 0⦄ in
+  let s2 : One {0} ℕ = One-of_of_nat1 {0} {α = ℕ} ⦃i1 = inst_of_nat_nat 1⦄ in
+  ZeroLEOneClass-mk {0} {α = ℕ} ⦃i1 = s1⦄ ⦃i2 = s2⦄ ⦃i3 = inst_le_nat⦄ (Nat-le_of_lt 0 1 Nat-zero-lt-one)
+
+abbrev pub zero-le-one {ℓu_1} : (α : Type ℓu_1) (i1 : Zero {ℓu_1} α) (i2 : One {ℓu_1} α) (i3 : LE {ℓu_1}
+    α) (i4 : ZeroLEOneClass {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄) → ◌≤◌ {ℓu_1} {α = α}
+    ⦃i = i3⦄ i1.zero i2.one
+zero-le-one α i1 i2 i3 i4 = i4.zero_le_one

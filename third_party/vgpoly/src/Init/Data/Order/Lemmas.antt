@@ -1,0 +1,18 @@
+from Vg.Base.Explicit use Trueᵖ, ⊤ᵖ_intro
+from Vg.Base.Lemmas use eq_true
+from Vg.Base.Notation use LE, ◌≤◌
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Core use Std-Refl
+from std.Path use ◌≡◌
+
+abbrev pub Std-le_refl-simp_1_1 {ℓu} : (α : Type ℓu) (r : α → α → Ω) (self : Std-Refl {ℓu} {α = α}
+    r) (a : α) → ◌≡◌ {0} {A = Ω} (r a a) Trueᵖ
+Std-le_refl-simp_1_1 α r self a = eq_true {p = r a a} (self.refl a)
+
+abbrev pub Std-le_refl {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : Std-Refl {ℓu} {α = α} i1.le) (a : α) →
+    ◌≤◌ {ℓu} {α = α} ⦃i = i1⦄ a a
+Std-le_refl α i1 i2 a = record { out = coe 1 0 (i. El (Std-le_refl-simp_1_1 {ℓu} α i1.le i2 a i)) ⊤ᵖ_intro }
+
+abbrev pub Std-le_refl-simp_1 {ℓu} : (α : Type ℓu) (i1 : LE {ℓu} α) (i2 : Std-Refl {ℓu} {α = α} i1.le)
+    (a : α) → ◌≡◌ {0} {A = Ω} (i1.le a a) Trueᵖ
+Std-le_refl-simp_1 α i1 i2 a = eq_true {p = i1.le a a} (Std-le_refl {ℓu} α i1 i2 a).out

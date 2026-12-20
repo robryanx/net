@@ -1,0 +1,126 @@
+from Vg.Base.Explicit use ∀ᵖ_intro
+from Vg.Base.Logic use Allᵖ
+from Vg.Base.Notation use Mul, Zero, ◌<◌, ◌≤◌
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Prelude use Subtype
+from Vg.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use CovariantClass, CovariantClass-mk
+from Vg.Mathlib.Order.Basic use LT-Lt-le
+from Vg.Mathlib.Order.Defs.PartialOrder use Preorder
+
+pub record PosMulMono {ℓu_1} (α : Type ℓu_1) ⦃i1 : Mul {ℓu_1} α⦄ ⦃i2 : Zero {ℓu_1} α⦄ ⦃i3 : Preorder {ℓu_1}
+    α⦄ : Type ℓu_1 where
+  pub mul_le_mul_of_nonneg_left : (a : α) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i3.to_le⦄ i2.zero a → (b : α) →
+      (c : α) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i3.to_le⦄ b c → ◌≤◌ {ℓu_1} {α = α} ⦃i = i3.to_le⦄
+      (i1.mul a b) (i1.mul a c)
+
+abbrev pub PosMulMono-mk {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Mul {ℓu_1} α⦄ ⦃i2 : Zero {ℓu_1} α⦄ ⦃i3 : Preorder {ℓu_1}
+    α⦄ (mul_le_mul_of_nonneg_left : (a : α) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i3.to_le⦄ i2.zero a →
+    (b : α) → (c : α) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i3.to_le⦄ b c → ◌≤◌ {ℓu_1} {α = α}
+    ⦃i = i3.to_le⦄ (i1.mul a b) (i1.mul a c)) → PosMulMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄
+PosMulMono-mk {α} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ mul_le_mul_of_nonneg_left = record { mul_le_mul_of_nonneg_left = mul_le_mul_of_nonneg_left }
+
+pub record PosMulStrictMono {ℓu_1} (α : Type ℓu_1) ⦃i1 : Mul {ℓu_1} α⦄ ⦃i2 : Zero {ℓu_1} α⦄ ⦃i3 : Preorder {ℓu_1}
+    α⦄ : Type ℓu_1 where
+  pub mul_lt_mul_of_pos_left : (a : α) → ◌<◌ {ℓu_1} {α = α} ⦃i = i3.to_lt⦄ i2.zero a → (b : α) →
+      (c : α) → ◌<◌ {ℓu_1} {α = α} ⦃i = i3.to_lt⦄ b c → ◌<◌ {ℓu_1} {α = α} ⦃i = i3.to_lt⦄
+      (i1.mul a b) (i1.mul a c)
+
+abbrev pub PosMulStrictMono-mk {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Mul {ℓu_1} α⦄ ⦃i2 : Zero {ℓu_1} α⦄
+    ⦃i3 : Preorder {ℓu_1} α⦄ (mul_lt_mul_of_pos_left : (a : α) → ◌<◌ {ℓu_1} {α = α} ⦃i = i3.to_lt⦄
+    i2.zero a → (b : α) → (c : α) → ◌<◌ {ℓu_1} {α = α} ⦃i = i3.to_lt⦄ b c → ◌<◌ {ℓu_1}
+    {α = α} ⦃i = i3.to_lt⦄ (i1.mul a b) (i1.mul a c)) → PosMulStrictMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄
+    ⦃i3 = i3⦄
+PosMulStrictMono-mk {α} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ mul_lt_mul_of_pos_left = record { mul_lt_mul_of_pos_left = mul_lt_mul_of_pos_left }
+
+abbrev pub PosMulStrictMono-to_CovariantClass_pos_mul-le {ℓu_1} : (α : Type ℓu_1) → (i1 : Mul {ℓu_1} α) →
+    (i2 : Zero {ℓu_1} α) → (i3 : Preorder {ℓu_1} α) →
+    let s1 : α → α → Ω = i3.to_lt.lt in
+    let s2 = Subtype {ℓu_1} {α = α} (s1 i2.zero) in
+    (i4 : PosMulStrictMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄) → CovariantClass {ℓu_1, ℓu_1}
+    s2 α (λ x. i1.mul x.val) s1
+PosMulStrictMono-to_CovariantClass_pos_mul-le = λ α. λ i1. λ i2. λ i3.
+  let s1 : α → α → Ω = i3.to_lt.lt in
+  let s2 = Subtype {ℓu_1} {α = α} (s1 i2.zero) in
+  λ i4. CovariantClass-mk {ℓu_1, ℓu_1} {M = s2} {N = α} {μ = λ x. i1.mul x.val} {r = s1} (record { out = ∀ᵖ_intro {ℓu_1}
+  s2 (λ x. Allᵖ {ℓu_1} α (λ n₁. Allᵖ {ℓu_1} α (λ n₁1. Allᵖ {0} (El (s1 n₁ n₁1)) (λ _. s1
+  (i1.mul x.val n₁) (i1.mul x.val n₁1))))) (λ a. ∀ᵖ_intro {ℓu_1} α (λ n₁. Allᵖ {ℓu_1} α (λ n₂. Allᵖ {0}
+  (El (s1 n₁ n₂)) (λ _. s1 (i1.mul a.val n₁) (i1.mul a.val n₂)))) (λ n₁. ∀ᵖ_intro {ℓu_1} α (λ n₂. Allᵖ {0}
+  (El (s1 n₁ n₂)) (λ _. s1 (i1.mul a.val n₁) (i1.mul a.val n₂))) (λ n₂. ∀ᵖ_intro {0} (El (s1 n₁
+  n₂)) (λ _. s1 (i1.mul a.val n₁) (i1.mul a.val n₂)) (λ a1. (i4.mul_lt_mul_of_pos_left a.val (record { out = a.property })
+  n₁ n₂ (record { out = a1 })).out)))) })
+
+pub record MulPosStrictMono {ℓu_1} (α : Type ℓu_1) ⦃i1 : Mul {ℓu_1} α⦄ ⦃i2 : Zero {ℓu_1} α⦄ ⦃i3 : Preorder {ℓu_1}
+    α⦄ : Type ℓu_1 where
+  pub mul_lt_mul_of_pos_right : (c : α) → ◌<◌ {ℓu_1} {α = α} ⦃i = i3.to_lt⦄ i2.zero c → (a : α) →
+      (b : α) → ◌<◌ {ℓu_1} {α = α} ⦃i = i3.to_lt⦄ a b → ◌<◌ {ℓu_1} {α = α} ⦃i = i3.to_lt⦄
+      (i1.mul a c) (i1.mul b c)
+
+abbrev pub MulPosStrictMono-mk {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Mul {ℓu_1} α⦄ ⦃i2 : Zero {ℓu_1} α⦄
+    ⦃i3 : Preorder {ℓu_1} α⦄ (mul_lt_mul_of_pos_right : (c : α) → ◌<◌ {ℓu_1} {α = α} ⦃i = i3.to_lt⦄
+    i2.zero c → (a : α) → (b : α) → ◌<◌ {ℓu_1} {α = α} ⦃i = i3.to_lt⦄ a b → ◌<◌ {ℓu_1}
+    {α = α} ⦃i = i3.to_lt⦄ (i1.mul a c) (i1.mul b c)) → MulPosStrictMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄
+    ⦃i3 = i3⦄
+MulPosStrictMono-mk {α} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ mul_lt_mul_of_pos_right = record { mul_lt_mul_of_pos_right = mul_lt_mul_of_pos_right }
+
+abbrev pub MulPosStrictMono-to_CovariantClass_pos_mul-le {ℓu_1} : (α : Type ℓu_1) → (i1 : Mul {ℓu_1} α) →
+    (i2 : Zero {ℓu_1} α) → (i3 : Preorder {ℓu_1} α) →
+    let s1 : α → α → Ω = i3.to_lt.lt in
+    let s2 = Subtype {ℓu_1} {α = α} (s1 i2.zero) in
+    (i4 : MulPosStrictMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄) → CovariantClass {ℓu_1, ℓu_1}
+    s2 α (λ x y. i1.mul y x.val) s1
+MulPosStrictMono-to_CovariantClass_pos_mul-le = λ α. λ i1. λ i2. λ i3.
+  let s1 : α → α → Ω = i3.to_lt.lt in
+  let s2 = Subtype {ℓu_1} {α = α} (s1 i2.zero) in
+  λ i4. CovariantClass-mk {ℓu_1, ℓu_1} {M = s2} {N = α} {μ = λ x y. i1.mul y x.val} {r = s1} (record { out = ∀ᵖ_intro {ℓu_1}
+  s2 (λ x. Allᵖ {ℓu_1} α (λ y. Allᵖ {ℓu_1} α (λ n₁. Allᵖ {0} (El (s1 y n₁)) (λ _. s1 (i1.mul
+  y x.val) (i1.mul n₁ x.val))))) (λ a. ∀ᵖ_intro {ℓu_1} α (λ n₁. Allᵖ {ℓu_1} α (λ n₂. Allᵖ {0}
+  (El (s1 n₁ n₂)) (λ _. s1 (i1.mul n₁ a.val) (i1.mul n₂ a.val)))) (λ n₁. ∀ᵖ_intro {ℓu_1} α (λ n₂. Allᵖ {0}
+  (El (s1 n₁ n₂)) (λ _. s1 (i1.mul n₁ a.val) (i1.mul n₂ a.val))) (λ n₂. ∀ᵖ_intro {0} (El (s1 n₁
+  n₂)) (λ _. s1 (i1.mul n₁ a.val) (i1.mul n₂ a.val)) (λ a1. (i4.mul_lt_mul_of_pos_right a.val (record {
+  out = a.property }) n₁ n₂ (record { out = a1 })).out)))) })
+
+pub record MulPosMono {ℓu_1} (α : Type ℓu_1) ⦃i1 : Mul {ℓu_1} α⦄ ⦃i2 : Zero {ℓu_1} α⦄ ⦃i3 : Preorder {ℓu_1}
+    α⦄ : Type ℓu_1 where
+  pub mul_le_mul_of_nonneg_right : (c : α) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i3.to_le⦄ i2.zero c → (a : α) →
+      (b : α) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i3.to_le⦄ a b → ◌≤◌ {ℓu_1} {α = α} ⦃i = i3.to_le⦄
+      (i1.mul a c) (i1.mul b c)
+
+abbrev pub MulPosMono-mk {ℓu_1} : {α : Type ℓu_1} ⦃i1 : Mul {ℓu_1} α⦄ ⦃i2 : Zero {ℓu_1} α⦄ ⦃i3 : Preorder {ℓu_1}
+    α⦄ (mul_le_mul_of_nonneg_right : (c : α) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i3.to_le⦄ i2.zero c →
+    (a : α) → (b : α) → ◌≤◌ {ℓu_1} {α = α} ⦃i = i3.to_le⦄ a b → ◌≤◌ {ℓu_1} {α = α}
+    ⦃i = i3.to_le⦄ (i1.mul a c) (i1.mul b c)) → MulPosMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄
+MulPosMono-mk {α} ⦃i1⦄ ⦃i2⦄ ⦃i3⦄ mul_le_mul_of_nonneg_right = record { mul_le_mul_of_nonneg_right = mul_le_mul_of_nonneg_right }
+
+abbrev pub MulPosMono-to_CovariantClass_pos_mul-le {ℓu_1} : (α : Type ℓu_1) → (i1 : Mul {ℓu_1} α) →
+    (i2 : Zero {ℓu_1} α) → (i3 : Preorder {ℓu_1} α) →
+    let s1 = Subtype {ℓu_1} {α = α} (i3.to_lt.lt i2.zero) in
+    let s2 : α → α → Ω = i3.to_le.le in
+    (i4 : MulPosMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄) → CovariantClass {ℓu_1, ℓu_1}
+    s1 α (λ x y. i1.mul y x.val) s2
+MulPosMono-to_CovariantClass_pos_mul-le = λ α. λ i1. λ i2. λ i3.
+  let s1 = Subtype {ℓu_1} {α = α} (i3.to_lt.lt i2.zero) in
+  let s2 : α → α → Ω = i3.to_le.le in
+  λ i4. CovariantClass-mk {ℓu_1, ℓu_1} {M = s1} {N = α} {μ = λ x y. i1.mul y x.val} {r = s2} (record { out = ∀ᵖ_intro {ℓu_1}
+  s1 (λ x. Allᵖ {ℓu_1} α (λ y. Allᵖ {ℓu_1} α (λ n₁. Allᵖ {0} (El (s2 y n₁)) (λ _. s2 (i1.mul
+  y x.val) (i1.mul n₁ x.val))))) (λ a. ∀ᵖ_intro {ℓu_1} α (λ n₁. Allᵖ {ℓu_1} α (λ n₂. Allᵖ {0}
+  (El (s2 n₁ n₂)) (λ _. s2 (i1.mul n₁ a.val) (i1.mul n₂ a.val)))) (λ n₁. ∀ᵖ_intro {ℓu_1} α (λ n₂. Allᵖ {0}
+  (El (s2 n₁ n₂)) (λ _. s2 (i1.mul n₁ a.val) (i1.mul n₂ a.val))) (λ n₂. ∀ᵖ_intro {0} (El (s2 n₁
+  n₂)) (λ _. s2 (i1.mul n₁ a.val) (i1.mul n₂ a.val)) (λ a1. (i4.mul_le_mul_of_nonneg_right a.val (LT-Lt-le {ℓu_1}
+  α i3 i2.zero a.val (record { out = a.property })) n₁ n₂ (record { out = a1 })).out)))) })
+
+abbrev pub PosMulMono-to_CovariantClass_pos_mul-le {ℓu_1} : (α : Type ℓu_1) → (i1 : Mul {ℓu_1} α) →
+    (i2 : Zero {ℓu_1} α) → (i3 : Preorder {ℓu_1} α) →
+    let s1 = Subtype {ℓu_1} {α = α} (i3.to_lt.lt i2.zero) in
+    let s2 : α → α → Ω = i3.to_le.le in
+    (i4 : PosMulMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄ ⦃i3 = i3⦄) → CovariantClass {ℓu_1, ℓu_1}
+    s1 α (λ x. i1.mul x.val) s2
+PosMulMono-to_CovariantClass_pos_mul-le = λ α. λ i1. λ i2. λ i3.
+  let s1 = Subtype {ℓu_1} {α = α} (i3.to_lt.lt i2.zero) in
+  let s2 : α → α → Ω = i3.to_le.le in
+  λ i4. CovariantClass-mk {ℓu_1, ℓu_1} {M = s1} {N = α} {μ = λ x. i1.mul x.val} {r = s2} (record { out = ∀ᵖ_intro {ℓu_1}
+  s1 (λ x. Allᵖ {ℓu_1} α (λ n₁. Allᵖ {ℓu_1} α (λ n₁1. Allᵖ {0} (El (s2 n₁ n₁1)) (λ _. s2
+  (i1.mul x.val n₁) (i1.mul x.val n₁1))))) (λ a. ∀ᵖ_intro {ℓu_1} α (λ n₁. Allᵖ {ℓu_1} α (λ n₂. Allᵖ {0}
+  (El (s2 n₁ n₂)) (λ _. s2 (i1.mul a.val n₁) (i1.mul a.val n₂)))) (λ n₁. ∀ᵖ_intro {ℓu_1} α (λ n₂. Allᵖ {0}
+  (El (s2 n₁ n₂)) (λ _. s2 (i1.mul a.val n₁) (i1.mul a.val n₂))) (λ n₂. ∀ᵖ_intro {0} (El (s2 n₁
+  n₂)) (λ _. s2 (i1.mul a.val n₁) (i1.mul a.val n₂)) (λ a1. (i4.mul_le_mul_of_nonneg_left a.val (LT-Lt-le {ℓu_1}
+  α i3 i2.zero a.val (record { out = a.property })) n₁ n₂ (record { out = a1 })).out)))) })

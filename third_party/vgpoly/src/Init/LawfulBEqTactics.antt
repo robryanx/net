@@ -1,0 +1,37 @@
+from Vg.Base.Data use Bool, Bool-coded, true
+from Vg.Base.Explicit use Andᵖ, Eqᵖ, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro
+from Vg.Base.Primitives use propext
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Core use ReflBEq
+from Vg.Init.Data.Bool use Bool-and_eq_true_iff
+from Vg.Init.Prelude use BEq, Bool-and, Function-comp
+from std.Path use ◌≡◌
+
+abbrev pub deriving_lawful_beq_helper_nd {ℓu_1} : (α : Type ℓu_1) → (x : α) → (y : α) →
+    let s1 = ◌≡◌ {ℓu_1} {A = α} x y in
+    (i1 : BEq {ℓu_1} α) →
+    let s2 = ◌≡◌ {0} {A = Bool} (i1.beq x y) true in
+    (i2 : ReflBEq {ℓu_1} α ⦃i1 = i1⦄) → (P : Ω) → (h : s2 → s1) → (k : s1 → El P) → (a : s2) →
+    El P
+deriving_lawful_beq_helper_nd = λ α. λ x. λ y.
+  let s1 = ◌≡◌ {ℓu_1} {A = α} x y in
+  λ i1.
+  let s2 = ◌≡◌ {0} {A = Bool} (i1.beq x y) true in
+  λ i2. λ P. λ h. λ k. λ a. Function-comp {0, ℓu_1, 0} {α = s2} {β = s1} {δ = El P} k h a
+
+abbrev pub and_true_curry : (a : Bool) → (b : Bool) →
+    let s1 : Bool = Bool-and a b in
+    (P : Ω) → (h : ◌≡◌ {0} {A = Bool} a true → ◌≡◌ {0} {A = Bool} b true → El P) → (a' : ◌≡◌ {0}
+    {A = Bool} s1 true) → El P
+and_true_curry = λ a. λ b.
+  let s1 : Bool = Bool-and a b in
+  λ P. λ h. λ a'.
+  let s2 : Ω = Eqᵖ {0} Bool a true in
+  let s3 : Ω = Eqᵖ {0} Bool b true in
+  (coe 1 0 (i. El (propext {a = Eqᵖ {0} Bool s1 true} {b = Andᵖ s2 s3} (λ x.
+  let s4 = (Bool-and_eq_true_iff a b).0 (≡ᵖ_elim {0} Bool Bool-coded s1 true x) in
+  ∧ᵖ_intro s2 s3 (≡ᵖ_intro {0} Bool a true s4.0) (≡ᵖ_intro {0} Bool b true s4.1), λ x. ≡ᵖ_intro {0}
+  Bool s1 true ((Bool-and_eq_true_iff a b).1 (≡ᵖ_elim {0} Bool Bool-coded a true (∧ᵖ_left s2 s3 x), ≡ᵖ_elim {0}
+  Bool Bool-coded b true (∧ᵖ_right s2 s3 x)))) i) → El P) (λ h'. h (≡ᵖ_elim {0} Bool Bool-coded a true
+  (∧ᵖ_left s2 s3 h')) (≡ᵖ_elim {0} Bool Bool-coded b true (∧ᵖ_right s2 s3 h')))) (≡ᵖ_intro {0} Bool
+  s1 true a')

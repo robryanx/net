@@ -1,0 +1,1144 @@
+from Vg.Base.Classes use Membership-mem
+from Vg.Base.Data use Bool, Bool-rec, false, suc, true, zero, ℕ, ℕ_coded
+from Vg.Base.Explicit use Andᵖ, Eqᵖ, Iffᵖ, Trueᵖ, Π_coded', ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro
+from Vg.Base.Int use ℤ, ℤ_coded
+from Vg.Base.Iter use Coded
+from Vg.Base.Lemmas use eq_self, eq_true
+from Vg.Base.Logic use Allᵖ
+from Vg.Base.Nat use Nat-add
+from Vg.Base.Notation use Membership, ◌∣◌
+from Vg.Base.Paths use P-funext
+from Vg.Base.Primitives use Eq-ndrec⁰, funext, propext
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Core use List-cons-inj_eq, inst_inhabited_true
+from Vg.Init.Data.Cast use Nat-cast
+from Vg.Init.Data.Int.Basic use Int-add, Int-add-nat, Int-add-nat_eq, Int-inst_decidable_eq, Int-inst_decidable_eq-nat, Int-inst_decidable_eq-nat_eq, Int-inst_dvd, Int-mul, Int-mul-nat, Int-mul-nat_eq, Int-nat_abs, Int-neg, Int-sub, Int-sub-nat, Int-sub-nat_eq, inst_nat_cast_int
+from Vg.Init.Data.Int.DivMod.Basic use Int-ediv, Int-emod
+from Vg.Init.Data.Int.DivMod.Bootstrap use Int-add-ediv_of_dvd_left, Int-add-emod, Int-dvd-mul_right, Int-dvd_of_emod-eq-zero, Int-dvd_trans, Int-emod-emod_of_dvd, Int-emod_self, Int-mul-ediv_assoc', Int-mul-emod_right, Int-of_nat-dvd, Int-of_nat-dvd_left, Int-zero-dvd-simp_1, Int-zero-ediv
+from Vg.Init.Data.Int.Lemmas use Int-add-mul, Int-add-zero, Int-add_assoc, Int-add_comm, Int-add_left_comm, Int-add_right_comm, Int-mul-add, Int-mul-zero, Int-mul_assoc, Int-neg-add, Int-neg-mul, Int-sub-add_cancel, Int-sub-mul, Int-sub-zero, Int-zero-add, Int-zero-mul, Int-zero-sub
+from Vg.Init.Data.Int.Order use Int-nat_abs-nat_cast
+from Vg.Init.Data.List.Basic use List-Mem-head, List-Mem-rec, List-Mem-tail, List-find?, List-foldr, List-inst_membership, List-map-cons, List-map-nil, List-zip_with, List-zip_with-nil_right, List-zip_with_all, List-zip_with_all-nil
+from Vg.Init.Data.Nat.Basic use Nat-rec_aux, Nat-zero-lt-succ-simp_1
+from Vg.Init.Data.Nat.Div.Basic use Nat-inst_dvd
+from Vg.Init.Data.Nat.Dvd use Nat-dvd-zero-simp_1, Nat-dvd_antisymm, Nat-dvd_trans
+from Vg.Init.Data.Nat.Gcd use Nat-dvd-gcd, Nat-gcd, Nat-gcd-dvd_left, Nat-gcd-dvd_right, Nat-gcd-nat, Nat-gcd-nat_eq
+from Vg.Init.GetElem use List-get?internal, List-inst_get_elem?nat_lt_length, List-inst_lawful_get_elem_nat_lt_length, get_elem?_pos
+from Vg.Init.Prelude use Decidable, HMul, List, List-cases_on, List-coded, List-cons-con, List-length, List-map, List-nil-con, List-rec, Nat-Below, Option, Option-get_d, Option-none-con, Option-some-con, PProd, PUnit-unit, id, inst_lt_nat, inst_nonempty_of_inhabited
+from Vg.Init.PropLemmas use forall_const-simp_1
+from Vg.Init.SimpLemmas use and_true, iff_self, implies_true, true_and
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub IntList-sum : (xs : List {0} ℤ) → ℤ
+IntList-sum xs = List-foldr {0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ Int-add (ℤ.of_nat 0) xs
+
+abbrev pub IntList-mul : (xs ys : List {0} ℤ) → List {0} ℤ
+IntList-mul xs ys = List-zip_with {0, 0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ} ⦃cγ = ℤ_coded⦄
+  Int-mul xs ys
+
+abbrev pub IntList-dot : (xs ys : List {0} ℤ) → ℤ
+IntList-dot xs ys = IntList-sum (IntList-mul xs ys)
+
+abbrev pub IntList-neg : (xs : List {0} ℤ) → List {0} ℤ
+IntList-neg xs = List-map {0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ Int-neg xs
+
+abbrev pub IntList-mul-nil_right : (xs : List {0} ℤ) → ◌≡◌ {0} {A = List {0} ℤ} (IntList-mul xs List-nil-con)
+    List-nil-con
+IntList-mul-nil_right xs = List-zip_with-nil_right {0, 0, 0} ℤ ℤ_coded ℤ ℤ_coded ℤ ℤ_coded xs Int-mul
+
+abbrev pub IntList-mul-neg_left :
+    let s1 = List {0} ℤ in
+    (xs : s1) → (ys : s1) → ◌≡◌ {0} {A = s1} (IntList-mul (IntList-neg xs) ys) (IntList-neg (IntList-mul
+    xs ys))
+IntList-mul-neg_left =
+  let s1 = List {0} ℤ in
+  λ xs. λ ys. List-rec {0, 0} {α = ℤ} {motive = λ xs1. (ys1 : s1) → ◌≡◌ {0} {A = s1} (IntList-mul
+  (IntList-neg xs1) ys1) (IntList-neg (IntList-mul xs1 ys1))} (λ _ _. List-nil-con) (λ x ys1 ih ys2.
+  let s2 : s1 = IntList-neg (List-cons-con x ys1) in
+  List-cases_on {0, 0} {α = ℤ} {motive = λ t. ◌≡◌ {0} {A = s1} ys2 t → ◌≡◌ {0} {A = s1} (IntList-mul
+  s2 ys2) (IntList-neg (IntList-mul (List-cons-con x ys1) ys2))} ys2 (λ h. coe 1 0 (i. ◌≡◌ {0} {A = s1} (IntList-mul
+  s2 (h i)) (IntList-neg (IntList-mul (List-cons-con x ys1) (h i)))) (coe 1 0 (i. ◌≡◌ {0} {A = s1} (IntList-mul-nil_right
+  (List-cons-con (Int-neg x) (IntList-neg ys1)) i) (IntList-neg (IntList-mul-nil_right (List-cons-con x ys1) i)))
+  (λ _. List-nil-con))) (λ y ys3 h.
+  let s3 : s1 = List-cons-con (Int-neg (Int-mul x y)) (IntList-neg (IntList-mul ys1 ys3)) in
+  coe 1 0 (i. ◌≡◌ {0} {A = s1} (IntList-mul s2 (h i)) (IntList-neg (IntList-mul (List-cons-con x ys1) (h i))))
+  (coe 1 0 (i. ◌≡◌ {0} {A = s1} (List-cons-con (Int-neg-mul x y i) (ih ys3 i)) s3) (λ _. s3))) (λ _. ys2))
+  xs ys
+
+abbrev pub IntList-sum-neg : (xs : List {0} ℤ) → ◌≡◌ {0} {A = ℤ} (IntList-sum (IntList-neg xs)) (Int-neg
+    (IntList-sum xs))
+IntList-sum-neg = λ xs. List-rec {0, 0} {α = ℤ} {motive = λ xs1. ◌≡◌ {0} {A = ℤ} (IntList-sum (IntList-neg
+  xs1)) (Int-neg (IntList-sum xs1))} (λ _. ℤ.of_nat 0) (λ x xs1 ih. coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add
+  (Int-neg x) (ih i)) (Int-neg-add x (IntList-sum xs1) i)) (λ _. Int-add (Int-neg x) (Int-neg (IntList-sum xs1))))
+  xs
+
+abbrev pub IntList-dot-neg_left : (xs : List {0} ℤ) → (ys : List {0} ℤ) → ◌≡◌ {0} {A = ℤ} (IntList-dot
+    (IntList-neg xs) ys) (Int-neg (IntList-dot xs ys))
+IntList-dot-neg_left = λ xs. λ ys.
+  let s1 : ℤ = Int-neg (IntList-sum (IntList-mul xs ys)) in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (IntList-sum (IntList-mul (IntList-neg
+  xs) ys)) (IntList-sum-neg (IntList-mul xs ys) i1)) (λ i1. IntList-sum (IntList-mul-neg_left xs ys i1))) i) s1)
+  (λ _. s1)
+
+abbrev pub IntList-set : (xs : List {0} ℤ) (i : ℕ) (y : ℤ) → List {0} ℤ
+IntList-set xs i y =
+  let s1 = List {0} ℤ in
+  let s2 = s1 → s1 in
+  let s3 : Coded {0} s1 = List-coded {0} {α = ℤ} ⦃cα = ℤ_coded⦄ in
+  let s4 = Π_coded' {0, 0} s1 (λ _. s1) s3 (λ _. s3) in
+  (elim i as (λ x. PProd {0, 0} s2 (Nat-Below {0} {motive = λ _. s2} ⦃cmotive = λ _. s4⦄ x)) [ zero ↦ record {
+  fst = λ xs1. (elim xs1 as (λ _. Nat-Below {0} {motive = λ _. s2} ⦃cmotive = λ _. s4⦄ zero → s1) [ List-nil-con ↦ λ _. List-cons-con
+  y List-nil-con | List-cons-con _ tail ↦ λ _. List-cons-con y tail ]) (PUnit-unit {0}); snd = PUnit-unit {0} }
+  | suc (x → n_ih) ↦ record { fst = λ xs1. (elim xs1 as (λ _. Nat-Below {0} {motive = λ _. s2} ⦃cmotive = λ _. s4⦄
+  (suc x) → s1) [ List-nil-con ↦ λ x1. List-cons-con (ℤ.of_nat 0) (x1.fst List-nil-con) | List-cons-con head tail ↦ λ x1. List-cons-con
+  head (x1.fst tail) ]) n_ih; snd = n_ih } ]).fst xs
+
+abbrev pub IntList-smul : (xs : List {0} ℤ) (i : ℤ) → List {0} ℤ
+IntList-smul xs i = List-map {0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ (Int-mul i) xs
+
+abbrev pub IntList-inst_h_mul_int : HMul {0, 0, 0} ℤ (List {0} ℤ) (List {0} ℤ)
+IntList-inst_h_mul_int = record { h_mul = λ i xs. IntList-smul xs i }
+
+abbrev pub IntList-mul-smul_left :
+    let s1 = List {0} ℤ in
+    (i : ℤ) → (xs : s1) → (ys : s1) → ◌≡◌ {0} {A = s1} (IntList-mul (IntList-smul xs i) ys) (IntList-smul
+    (IntList-mul xs ys) i)
+IntList-mul-smul_left =
+  let s1 = List {0} ℤ in
+  λ i. λ xs. λ ys. List-rec {0, 0} {α = ℤ} {motive = λ xs1. (ys1 : s1) → ◌≡◌ {0} {A = s1} (IntList-mul
+  (IntList-smul xs1 i) ys1) (IntList-smul (IntList-mul xs1 ys1) i)} (λ _ _. List-nil-con) (λ x ys1 ih ys2.
+  let s2 : s1 = IntList-smul (List-cons-con x ys1) i in
+  List-cases_on {0, 0} {α = ℤ} {motive = λ t. ◌≡◌ {0} {A = s1} ys2 t → ◌≡◌ {0} {A = s1} (IntList-mul
+  s2 ys2) (IntList-smul (IntList-mul (List-cons-con x ys1) ys2) i)} ys2 (λ h. coe 1 0 (i1. ◌≡◌ {0} {A = s1}
+  (IntList-mul s2 (h i1)) (IntList-smul (IntList-mul (List-cons-con x ys1) (h i1)) i)) (coe 1 0 (i1. ◌≡◌ {0}
+  {A = s1} (IntList-mul-nil_right (List-cons-con (Int-mul i x) (IntList-smul ys1 i)) i1) ((IntList-inst_h_mul_int).h_mul
+  i (IntList-mul-nil_right (List-cons-con x ys1) i1))) (λ _. List-nil-con))) (λ y ys3 h.
+  let s3 : s1 = List-cons-con (Int-mul i (Int-mul x y)) (IntList-smul (IntList-mul ys1 ys3) i) in
+  coe 1 0 (i1. ◌≡◌ {0} {A = s1} (IntList-mul s2 (h i1)) (IntList-smul (IntList-mul (List-cons-con x ys1) (h
+  i1)) i)) (coe 1 0 (i1. ◌≡◌ {0} {A = s1} (List-cons-con (Int-mul_assoc i x y i1) (ih ys3 i1)) s3) (λ _. s3)))
+  (λ _. ys2)) xs ys
+
+abbrev pub IntList-add : (xs ys : List {0} ℤ) → List {0} ℤ
+IntList-add xs ys = List-zip_with_all {0, 0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ} ⦃cγ = ℤ_coded⦄
+  (λ x y. Int-add (Option-get_d {0} {α = ℤ} x (ℤ.of_nat 0)) (Option-get_d {0} {α = ℤ} y (ℤ.of_nat 0)))
+  xs ys
+
+abbrev pub List-map-id {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = List {ℓu_1} α in
+    let s2 : α → α = id {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) → (l : s1) → ◌≡◌ {ℓu_1} {A = s1} (List-map {ℓu_1, ℓu_1} {α = α}
+    {β = α} ⦃cβ = cα⦄ s2 l) l
+List-map-id = λ α.
+  let s1 = List {ℓu_1} α in
+  let s2 : α → α = id {ℓu_1} {α = α} in
+  λ cα. λ l. List-rec {ℓu_1, ℓu_1} {α = α} {motive = λ l1. ◌≡◌ {ℓu_1} {A = s1} (List-map {ℓu_1, ℓu_1}
+  {α = α} {β = α} ⦃cβ = cα⦄ s2 l1) l1} (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} (List-map-nil {ℓu_1, ℓu_1}
+  α α cα s2 i) List-nil-con) (λ _. List-nil-con)) (λ head x tail_ih. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1}
+  ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = s1} (List-map {ℓu_1, ℓu_1} {α = α} {β = α} ⦃cβ = cα⦄ s2 (List-cons-con
+  head x)) (List-cons-con head (tail_ih i1))) (List-map-cons {ℓu_1, ℓu_1} α α cα s2 head x)) i) (List-cons-con
+  head x)) (λ _. List-cons-con head x)) l
+
+abbrev pub List-map-id' {ℓu_1} : (α : Type ℓu_1) (cα : Coded {ℓu_1} α) (l : List {ℓu_1} α) → ◌≡◌ {ℓu_1}
+    {A = List {ℓu_1} α} (List-map {ℓu_1, ℓu_1} {α = α} {β = α} ⦃cβ = cα⦄ (λ a. a) l) l
+List-map-id' α cα l = List-map-id {ℓu_1} α cα l
+
+abbrev pub IntList-mul_distrib_left :
+    let s1 = List {0} ℤ in
+    (xs : s1) → (ys : s1) → (zs : s1) → ◌≡◌ {0} {A = s1} (IntList-mul (IntList-add xs ys) zs) (IntList-add
+    (IntList-mul xs zs) (IntList-mul ys zs))
+IntList-mul_distrib_left =
+  let s1 = List {0} ℤ in
+  λ xs. λ ys. λ zs.
+  let s2 = Option {0} ℤ → Option {0} ℤ → ℤ in
+  let s3 = λ (f : s2) (ys1 : s1). List-zip_with_all-nil {0, 0, 0} ℤ ℤ ℤ_coded ℤ ℤ_coded f ys1 in
+  let s4 = Option-get_d {0} {α = ℤ} in
+  let s5 = ℤ.of_nat 0 in
+  let s6 : s2 = λ x y. Int-add (s4 x s5) (s4 y s5) in
+  let s7 = List-map {0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ in
+  let s8 = ℤ → ℤ in
+  let s9 : ℤ = s4 Option-none-con s5 in
+  let s10 : s8 = λ a. Int-add (s4 (Option-some-con a) s5) s9 in
+  let s11 : ◌≡◌ {0} {A = s1} (IntList-add List-nil-con List-nil-con) List-nil-con = coe 1 0 (i. ◌≡◌ {0}
+  {A = s1} (s3 s6 List-nil-con i) List-nil-con) (coe 0 1 (i. ◌≡◌ {0} {A = s1} (s7 s10 List-nil-con) (List-map-nil {0, 0}
+  ℤ ℤ ℤ_coded (λ a. a) i)) (λ i. s7 (funext {0, 0} {α = ℤ} {β = λ _. ℤ} {f = λ a. Int-add a s5}
+  {g = λ a. a} Int-add-zero i) List-nil-con)) in
+  let s12 = λ (xs1 : s1) (f : ℤ → s8). List-zip_with-nil_right {0, 0, 0} ℤ ℤ_coded ℤ ℤ_coded ℤ ℤ_coded
+  xs1 f in
+  let s13 : s8 = λ a. Int-add s9 (s4 (Option-some-con a) s5) in
+  let s14 = λ (f : s8) (a : ℤ) (zs1 : s1). List-map-cons {0, 0} ℤ ℤ ℤ_coded f a zs1 in
+  let s15 : s8 = Int-add s5 in
+  let s16 = List-map-id' {0} ℤ ℤ_coded in
+  let s17 = List-zip_with {0, 0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ} ⦃cγ = ℤ_coded⦄ in
+  let s18 = List-zip_with_all {0, 0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ} ⦃cγ = ℤ_coded⦄ in
+  List-rec {0, 0} {α = ℤ} {motive = λ xs1. (ys1 : s1) → (zs1 : s1) → ◌≡◌ {0} {A = s1} (IntList-mul
+  (IntList-add xs1 ys1) zs1) (IntList-add (IntList-mul xs1 zs1) (IntList-mul ys1 zs1))} (λ xs1 ys1.
+  let s19 : s1 = IntList-mul List-nil-con ys1 in
+  List-cases_on {0, 0} {α = ℤ} {motive = λ zs1. ◌≡◌ {0} {A = s1} xs1 zs1 → ◌≡◌ {0} {A = s1} (IntList-mul
+  (IntList-add List-nil-con xs1) ys1) (IntList-add s19 (IntList-mul xs1 ys1))} xs1 (λ h. coe 1 0 (i. ◌≡◌ {0}
+  {A = s1} (IntList-mul (IntList-add List-nil-con (h i)) ys1) (IntList-add s19 (IntList-mul (h i) ys1))) (coe 1 0 (i.
+  let s20 = s11 i in
+  ◌≡◌ {0} {A = s1} (IntList-mul s20 ys1) s20) (λ _. List-nil-con))) (λ head x h.
+  let s20 : s1 = IntList-add List-nil-con (List-cons-con head x) in
+  let s21 : s1 = List-cons-con head (s7 (λ a. a) x) in
+  let s22 : s1 = s7 s13 (List-cons-con head x) in
+  let s23 : ◌≡◌ {0} {A = s1} s22 s21 = coe 0 1 (i. ◌≡◌ {0} {A = s1} s22 (s14 (λ a. a) head x i)) (λ i. s7
+  (funext {0, 0} {α = ℤ} {β = λ _. ℤ} {f = s15} {g = λ a. a} Int-zero-add i) (List-cons-con head x)) in
+  coe 1 0 (i. ◌≡◌ {0} {A = s1} (IntList-mul (IntList-add List-nil-con (h i)) ys1) (IntList-add s19 (IntList-mul
+  (h i) ys1))) (List-cases_on {0, 0} {α = ℤ} {motive = λ x1. ◌≡◌ {0} {A = s1} ys1 x1 → ◌≡◌ {0}
+  {A = s1} (IntList-mul s20 ys1) (IntList-add s19 (IntList-mul (List-cons-con head x) ys1))} ys1 (λ h1. coe 1 0 (i. ◌≡◌ {0}
+  {A = s1} (IntList-mul s20 (h1 i)) (IntList-add (IntList-mul List-nil-con (h1 i)) (IntList-mul (List-cons-con head
+  x) (h1 i)))) (coe 1 0 (i. ◌≡◌ {0} {A = s1} ((coe 0 1 (i1. ◌≡◌ {0} {A = s1} (IntList-mul s20 List-nil-con)
+  (s12 s21 Int-mul i1)) (λ i1. IntList-mul (s23 i1) List-nil-con)) i) ((coe 1 0 (i1. ◌≡◌ {0} {A = s1} (IntList-add
+  (s12 List-nil-con Int-mul i1) (s12 (List-cons-con head x) Int-mul i1)) List-nil-con) s11) i)) (λ _. List-nil-con)))
+  (λ head1 x1 h1.
+  let s24 : ℤ = Int-mul head head1 in
+  let s25 : s1 = s17 Int-mul x x1 in
+  let s26 : s1 = List-cons-con s24 s25 in
+  let s27 : s1 = s7 s13 s26 in
+  coe 1 0 (i. ◌≡◌ {0} {A = s1} (IntList-mul s20 (h1 i)) (IntList-add (IntList-mul List-nil-con (h1 i)) (IntList-mul
+  (List-cons-con head x) (h1 i)))) (coe 1 0 (i. ◌≡◌ {0} {A = s1} (IntList-mul ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = s1} s22 (List-cons-con head (s16 x i1))) s23) i) (List-cons-con head1 x1)) ((coe 0 1 (i1. ◌≡◌ {0} {A = s1}
+  s27 (List-cons-con s24 (s16 s25 i1))) (coe 0 1 (i1. ◌≡◌ {0} {A = s1} s27 (s14 (λ a. a) s24 s25 i1)) (λ i1. s7
+  (funext {0, 0} {α = ℤ} {β = λ _. ℤ} {f = s15} {g = λ a. a} Int-zero-add i1) s26))) i)) (λ _. s26))) (λ _. ys1)))
+  (λ _. xs1)) (λ a ys1 ih₁ x x1.
+  let s19 : s1 = s7 s10 (List-cons-con a ys1) in
+  let s20 : s1 = IntList-mul (List-cons-con a ys1) x1 in
+  let s21 : s1 = s17 Int-mul (List-cons-con a ys1) x1 in
+  List-cases_on {0, 0} {α = ℤ} {motive = λ x2. ◌≡◌ {0} {A = s1} x x2 → ◌≡◌ {0} {A = s1} (IntList-mul
+  (IntList-add (List-cons-con a ys1) x) x1) (IntList-add s20 (IntList-mul x x1))} x (λ h. coe 1 0 (i. ◌≡◌ {0}
+  {A = s1} (IntList-mul (IntList-add (List-cons-con a ys1) (h i)) x1) (IntList-add s20 (IntList-mul (h i) x1)))
+  (coe 1 0 (i. ◌≡◌ {0} {A = s1} (IntList-mul ((coe 1 0 (i1. ◌≡◌ {0} {A = s1} (s3 s6 (List-cons-con a
+  ys1) i1) (List-cons-con a ys1)) (coe 0 1 (i1. ◌≡◌ {0} {A = s1} s19 (List-cons-con a (s16 ys1 i1))) (coe 0 1 (i1. ◌≡◌ {0}
+  {A = s1} s19 (s14 (λ a1. a1) a ys1 i1)) (λ i1. s7 (funext {0, 0} {α = ℤ} {β = λ _. ℤ} {f = λ a1. Int-add
+  a1 s5} {g = λ a1. a1} Int-add-zero i1) (List-cons-con a ys1))))) i) x1) ((coe 1 0 (i1. ◌≡◌ {0} {A = s1}
+  (s3 s6 s21 i1) s21) (coe 0 1 (i1. ◌≡◌ {0} {A = s1} (s7 s10 s21) (s16 s21 i1)) (λ i1. s7 (funext {0, 0}
+  {α = ℤ} {β = λ _. ℤ} {f = λ a1. Int-add a1 s5} {g = λ a1. a1} Int-add-zero i1) s21))) i)) (λ _. s21)))
+  (λ head x2 h.
+  let s22 : s1 = IntList-add (List-cons-con a ys1) (List-cons-con head x2) in
+  coe 1 0 (i. ◌≡◌ {0} {A = s1} (IntList-mul (IntList-add (List-cons-con a ys1) (h i)) x1) (IntList-add s20
+  (IntList-mul (h i) x1))) (List-cases_on {0, 0} {α = ℤ} {motive = λ x3. ◌≡◌ {0} {A = s1} x1 x3 → ◌≡◌ {0}
+  {A = s1} (IntList-mul s22 x1) (IntList-add s20 (IntList-mul (List-cons-con head x2) x1))} x1 (λ h1. coe 1 0 (i. ◌≡◌ {0}
+  {A = s1} (IntList-mul s22 (h1 i)) (IntList-add (IntList-mul (List-cons-con a ys1) (h1 i)) (IntList-mul (List-cons-con
+  head x2) (h1 i)))) (coe 1 0 (i. ◌≡◌ {0} {A = s1} (s12 (List-cons-con (Int-add a head) (s18 s6 ys1 x2)) Int-mul
+  i) ((coe 1 0 (i1. ◌≡◌ {0} {A = s1} (IntList-add (s12 (List-cons-con a ys1) Int-mul i1) (s12 (List-cons-con
+  head x2) Int-mul i1)) List-nil-con) s11) i)) (λ _. List-nil-con))) (λ head1 x3 h1.
+  let s23 : s1 = List-cons-con (Int-add (Int-mul a head1) (Int-mul head head1)) (s18 s6 (s17 Int-mul ys1 x3) (s17
+  Int-mul x2 x3)) in
+  coe 1 0 (i. ◌≡◌ {0} {A = s1} (IntList-mul s22 (h1 i)) (IntList-add (IntList-mul (List-cons-con a ys1) (h1
+  i)) (IntList-mul (List-cons-con head x2) (h1 i)))) (coe 1 0 (i. ◌≡◌ {0} {A = s1} (List-cons-con (Int-add-mul
+  a head head1 i) (ih₁ x2 x3 i)) s23) (λ _. s23))) (λ _. x1))) (λ _. x)) xs ys zs
+
+abbrev pub IntList-sum-add :
+    let s1 = List {0} ℤ in
+    (xs : s1) → (ys : s1) → ◌≡◌ {0} {A = ℤ} (IntList-sum (IntList-add xs ys)) (Int-add (IntList-sum
+    xs) (IntList-sum ys))
+IntList-sum-add =
+  let s1 = List {0} ℤ in
+  λ xs. λ ys.
+  let s2 = List-foldr {0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ in
+  let s3 = ℤ.of_nat 0 in
+  let s4 = List-map {0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ in
+  let s5 = Option-get_d {0} {α = ℤ} in
+  let s6 : ℤ = s5 Option-none-con s3 in
+  let s7 : Option {0} ℤ → Option {0} ℤ → ℤ = λ x y. Int-add (s5 x s3) (s5 y s3) in
+  List-rec {0, 0} {α = ℤ} {motive = λ xs1. (ys1 : s1) → ◌≡◌ {0} {A = ℤ} (IntList-sum (IntList-add
+  xs1 ys1)) (Int-add (IntList-sum xs1) (IntList-sum ys1))} (λ xs1.
+  let s8 : ℤ = s2 Int-add s3 xs1 in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (s2 Int-add s3 ((coe 0 1 (i1. ◌≡◌ {0} {A = s1} (s4 (λ b. Int-add s6
+  (s5 (Option-some-con b) s3)) xs1) (List-map-id' {0} ℤ ℤ_coded xs1 i1)) (λ i1. s4 (funext {0, 0} {α = ℤ}
+  {β = λ _. ℤ} {f = Int-add s3} {g = λ b. b} Int-zero-add i1) xs1)) i)) (Int-zero-add s8 i)) (λ _. s8)) (λ b ys1 ih ys2.
+  let s8 : ℤ = IntList-sum (List-cons-con b ys1) in
+  let s9 : s1 = s4 (λ b1. Int-add (s5 (Option-some-con b1) s3) s6) (List-cons-con b ys1) in
+  let s10 : ℤ = s2 Int-add s3 ys1 in
+  let s11 : ℤ = Int-add b s10 in
+  List-cases_on {0, 0} {α = ℤ} {motive = λ t. ◌≡◌ {0} {A = s1} ys2 t → ◌≡◌ {0} {A = ℤ} (IntList-sum
+  (IntList-add (List-cons-con b ys1) ys2)) (Int-add s8 (IntList-sum ys2))} ys2 (λ h. coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} (IntList-sum (IntList-add (List-cons-con b ys1) (h i))) (Int-add s8 (IntList-sum (h i)))) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} (s2 Int-add s3 ((coe 1 0 (i1. ◌≡◌ {0} {A = s1} (List-zip_with_all-nil {0, 0, 0} ℤ ℤ ℤ_coded
+  ℤ ℤ_coded s7 (List-cons-con b ys1) i1) (List-cons-con b ys1)) (coe 0 1 (i1. ◌≡◌ {0} {A = s1} s9 (List-cons-con
+  b (List-map-id' {0} ℤ ℤ_coded ys1 i1))) (coe 0 1 (i1. ◌≡◌ {0} {A = s1} s9 (List-map-cons {0, 0} ℤ
+  ℤ ℤ_coded (λ b1. b1) b ys1 i1)) (λ i1. s4 (funext {0, 0} {α = ℤ} {β = λ _. ℤ} {f = λ b1. Int-add
+  b1 s3} {g = λ b1. b1} Int-add-zero i1) (List-cons-con b ys1))))) i)) (Int-add-zero s11 i)) (λ _. s11))) (λ x ys3 h.
+  let s12 : ℤ = s2 Int-add s3 ys3 in
+  let s13 : ℤ = Int-add s10 s12 in
+  let s14 : ℤ = Int-add b (Int-add x s13) in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (IntList-sum (IntList-add (List-cons-con b ys1) (h i))) (Int-add s8 (IntList-sum
+  (h i)))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (Int-add (Int-add b x) (s2
+  Int-add s3 (List-zip_with_all {0, 0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ} ⦃cγ = ℤ_coded⦄
+  s7 ys1 ys3))) (Int-add_assoc b x s13 i1)) (λ i1. Int-add (Int-add b x) (ih ys3 i1))) i) ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℤ} (Int-add_left_comm s11 x s12 i1) s14) (coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (Int-add x (Int-add s11
+  s12)) (Int-add_left_comm x b s13 i1)) (λ i1. Int-add x (Int-add_assoc b s10 s12 i1)))) i)) (λ _. s14))) (λ _. ys2))
+  xs ys
+
+abbrev pub IntList-dot_distrib_left : (xs : List {0} ℤ) → (ys : List {0} ℤ) → (zs : List {0} ℤ) → ◌≡◌ {0}
+    {A = ℤ} (IntList-dot (IntList-add xs ys) zs) (Int-add (IntList-dot xs zs) (IntList-dot ys zs))
+IntList-dot_distrib_left = λ xs. λ ys. λ zs.
+  let s1 : ℤ = Int-add (IntList-sum (IntList-mul xs zs)) (IntList-sum (IntList-mul ys zs)) in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (IntList-sum (IntList-mul (IntList-add
+  xs ys) zs)) (IntList-sum-add (IntList-mul xs zs) (IntList-mul ys zs) i1)) (λ i1. IntList-sum (IntList-mul_distrib_left
+  xs ys zs i1))) i) s1) (λ _. s1)
+
+abbrev pub IntList-gcd : (xs : List {0} ℤ) → ℕ
+IntList-gcd xs = List-foldr {0, 0} {α = ℤ} {β = ℕ} ⦃cβ = ℕ_coded⦄ (λ x. Nat-gcd (Int-nat_abs x)) 0
+  xs
+
+abbrev pub IntList-gcd-dvd : (xs : List {0} ℤ) →
+    let s1 : ℕ = IntList-gcd xs in
+    let s2 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ s1 in
+    (a : ℤ) → (m : Membership-mem {0, 0} {α = ℤ} {γ = List {0} ℤ} ⦃i = List-inst_membership {0} {α = ℤ}⦄
+    xs a) → ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ s2 a
+IntList-gcd-dvd = λ xs.
+  let s1 : ℕ = IntList-gcd xs in
+  let s2 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ s1 in
+  λ a. λ m.
+  let s3 : ℕ = Int-nat_abs a in
+  record { out = coe 1 0 (i. El (propext {a = (Int-inst_dvd).dvd s2 a} {b = (Nat-inst_dvd).dvd s1 s3} (λ x. ((Int-of_nat-dvd_left
+  s1 a).0 (record { out = x })).out, λ x. ((Int-of_nat-dvd_left s1 a).1 (record { out = x })).out) i)) (List-Mem-rec {0}
+  {α = ℤ} {a = a} {motive = λ xs1 _. (Nat-inst_dvd).dvd (IntList-gcd xs1) s3} (λ xs1. (Nat-gcd-dvd_left s3
+  (IntList-gcd xs1)).out) (λ b as' _ ih.
+  let s4 : ℕ = IntList-gcd as' in
+  (Nat-dvd_trans (Nat-gcd (Int-nat_abs b) s4) s4 s3 (Nat-gcd-dvd_right (Int-nat_abs b) s4) (record { out = ih })).out)
+  {a' = xs} (record { out = m.out })) }
+
+abbrev pub List-mem-cons_self {ℓu_1} : (α : Type ℓu_1) (a : α) (l : List {ℓu_1} α) → Membership-mem {ℓu_1, ℓu_1}
+    {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ (List-cons-con a l) a
+List-mem-cons_self α a l = record { out = (List-Mem-head {ℓu_1} {α = α} {a = a} l).out }
+
+abbrev pub IntList-dvd-gcd-simp_1_2 {ℓu_1} : (α : Type ℓu_1) (a : α) (l : List {ℓu_1} α) → ◌≡◌ {0}
+    {A = Ω} ((List-inst_membership {ℓu_1} {α = α}).mem (List-cons-con a l) a) Trueᵖ
+IntList-dvd-gcd-simp_1_2 α a l = eq_true {p = (List-inst_membership {ℓu_1} {α = α}).mem (List-cons-con a l)
+  a} (List-mem-cons_self {ℓu_1} α a l).out
+
+abbrev pub List-mem-cons_of_mem {ℓu_1} : (α : Type ℓu_1) (y a : α) (l : List {ℓu_1} α) (a' : Membership-mem {ℓu_1, ℓu_1}
+    {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ l a) → Membership-mem {ℓu_1, ℓu_1}
+    {α = α} {γ = List {ℓu_1} α} ⦃i = List-inst_membership {ℓu_1} {α = α}⦄ (List-cons-con y l) a
+List-mem-cons_of_mem α y a l a' = record { out = (List-Mem-tail {ℓu_1} {α = α} {a = a} y {as' = l} (record {
+  out = a'.out })).out }
+
+abbrev pub IntList-dvd-gcd-simp_1_1 : (n : ℕ) → (z : ℤ) →
+    let s1 : Ω = (Int-inst_dvd).dvd (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n) z in
+    let s2 : Ω = (Nat-inst_dvd).dvd n (Int-nat_abs z) in
+    ◌≡◌ {0} {A = Ω} s1 s2
+IntList-dvd-gcd-simp_1_1 = λ n. λ z.
+  let s1 : Ω = (Int-inst_dvd).dvd (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n) z in
+  let s2 : Ω = (Nat-inst_dvd).dvd n (Int-nat_abs z) in
+  propext {a = s1} {b = s2} (λ x. ((Int-of_nat-dvd_left n z).0 (record { out = x })).out, λ x. ((Int-of_nat-dvd_left
+  n z).1 (record { out = x })).out)
+
+abbrev pub IntList-dvd-gcd :
+    let s1 = Membership-mem {0, 0} {α = ℤ} {γ = List {0} ℤ} ⦃i = List-inst_membership {0} {α = ℤ}⦄ in
+    let s2 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ in
+    (xs : List {0} ℤ) → (c : ℕ) → (w : (a : ℤ) → s1 xs a → ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄
+    (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ c) a) → s2 c (IntList-gcd xs)
+IntList-dvd-gcd =
+  let s1 = Membership-mem {0, 0} {α = ℤ} {γ = List {0} ℤ} ⦃i = List-inst_membership {0} {α = ℤ}⦄ in
+  let s2 = ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ in
+  λ xs. λ c. λ w. List-rec {0, 0} {α = ℤ} {motive = λ xs1. ((a : ℤ) → s1 xs1 a → s2 c (Int-nat_abs
+  a)) → s2 c (IntList-gcd xs1)} (λ _. record { out = coe 1 0 (i. El (Nat-dvd-zero-simp_1 c i)) ⊤ᵖ_intro })
+  (λ a xs1 ih w1. Nat-dvd-gcd c (Int-nat_abs a) (IntList-gcd xs1) (w1 a (record { out = coe 1 0 (i. El (IntList-dvd-gcd-simp_1_2 {0}
+  ℤ a xs1 i)) ⊤ᵖ_intro })) (ih (λ b m. w1 b (List-mem-cons_of_mem {0} ℤ a b xs1 m)))) xs (λ a x. record {
+  out = coe 0 1 (i. El (IntList-dvd-gcd-simp_1_1 c a i)) (w a x).out })
+
+abbrev pub IntList-gcd-eq_iff :
+    let s1 = List {0} ℤ in
+    let s2 : Membership {0, 0} ℤ s1 = List-inst_membership {0} {α = ℤ} in
+    let s3 = Membership-mem {0, 0} {α = ℤ} {γ = s1} ⦃i = s2⦄ in
+    let s4 = ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ in
+    let s5 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (xs : s1) →
+    let s6 : ℕ = IntList-gcd xs in
+    (g : ℕ) →
+    let s7 : ℤ = s5 g in
+    ◌↔◌ {0, 0} (◌≡◌ {0} {A = ℕ} s6 g) (((a : ℤ) → s3 xs a → s4 s7 a) × ((c : ℕ) → ((a : ℤ) →
+    s3 xs a → s4 (s5 c) a) → ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄ c g))
+IntList-gcd-eq_iff =
+  let s1 = List {0} ℤ in
+  let s2 : Membership {0, 0} ℤ s1 = List-inst_membership {0} {α = ℤ} in
+  let s3 = Membership-mem {0, 0} {α = ℤ} {γ = s1} ⦃i = s2⦄ in
+  let s4 = ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ in
+  let s5 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ xs.
+  let s6 : ℕ = IntList-gcd xs in
+  λ g.
+  let s7 : ℤ = s5 g in
+  let s8 : s1 → ℤ → Ω = s2.mem in
+  let s9 : ℤ → ℤ → Ω = (Int-inst_dvd).dvd in
+  let s10 : ℕ → ℕ → Ω = (Nat-inst_dvd).dvd in
+  let s11 : ℤ = s5 s6 in
+  let s12 : (a : ℤ) → s3 xs a → s4 s11 a = λ a. IntList-gcd-dvd xs a in
+  let s13 : Ω = Allᵖ {0} ℤ (λ a. Allᵖ {0} (El (s8 xs a)) (λ _. s9 s7 a)) in
+  let s14 : Ω = Allᵖ {0} ℕ (λ c. Allᵖ {0} (El (Allᵖ {0} ℤ (λ a. Allᵖ {0} (El (s8 xs a)) (λ _. s9
+  (s5 c) a)))) (λ _. s10 c g)) in
+  (λ h.
+  let s15 = Eq-ndrec⁰ {0} {α = ℕ} {a = s6} {motive = λ g1. Andᵖ (Allᵖ {0} ℤ (λ a. Allᵖ {0} (El (s8
+  xs a)) (λ _. s9 (s5 g1) a))) (Allᵖ {0} ℕ (λ c. Allᵖ {0} (El (Allᵖ {0} ℤ (λ a. Allᵖ {0} (El (s8
+  xs a)) (λ _. s9 (s5 c) a)))) (λ _. s10 c g1)))} (∧ᵖ_intro (Allᵖ {0} ℤ (λ a. Allᵖ {0} (El (s8 xs a))
+  (λ _. s9 s11 a))) (Allᵖ {0} ℕ (λ g1. Allᵖ {0} (El (Allᵖ {0} ℤ (λ a. Allᵖ {0} (El (s8 xs a)) (λ _. s9
+  (s5 g1) a)))) (λ _. s10 g1 s6))) (∀ᵖ_intro {0} ℤ (λ a. Allᵖ {0} (El (s8 xs a)) (λ _. s9 s11 a)) (λ a. ∀ᵖ_intro {0}
+  (El (s8 xs a)) (λ _. s9 s11 a) (λ a1. (s12 a (record { out = a1 })).out))) (∀ᵖ_intro {0} ℕ (λ g1. Allᵖ {0}
+  (El (Allᵖ {0} ℤ (λ a. Allᵖ {0} (El (s8 xs a)) (λ _. s9 (s5 g1) a)))) (λ _. s10 g1 s6)) (λ g1.
+  let s16 : ℤ = s5 g1 in
+  ∀ᵖ_intro {0} (El (Allᵖ {0} ℤ (λ a. Allᵖ {0} (El (s8 xs a)) (λ _. s9 s16 a)))) (λ _. s10 g1 s6) (λ a. (IntList-dvd-gcd
+  xs g1 (λ a1 a2. record { out = ∀ᵖ_elim {0} (El (s8 xs a1)) (λ _. s9 s16 a1) (∀ᵖ_elim {0} ℤ (λ a3. Allᵖ {0}
+  (El (s8 xs a3)) (λ _. s9 s16 a3)) a a1) a2.out })).out)))) {b = g} h in
+  (λ a a1. record { out = ∀ᵖ_elim {0} (El (s8 xs a)) (λ _. s9 s7 a) (∀ᵖ_elim {0} ℤ (λ a2. Allᵖ {0}
+  (El (s8 xs a2)) (λ _. s9 s7 a2)) (∧ᵖ_left s13 s14 s15) a) a1.out }, λ c a.
+  let s16 : ℤ = s5 c in
+  record { out = ∀ᵖ_elim {0} (El (Allᵖ {0} ℤ (λ a1. Allᵖ {0} (El (s8 xs a1)) (λ _. s9 s16 a1)))) (λ _. s10
+  c g) (∀ᵖ_elim {0} ℕ (λ c1. Allᵖ {0} (El (Allᵖ {0} ℤ (λ a1. Allᵖ {0} (El (s8 xs a1)) (λ _. s9
+  (s5 c1) a1)))) (λ _. s10 c1 g)) (∧ᵖ_right s13 s14 s15) c) (∀ᵖ_intro {0} ℤ (λ a1. Allᵖ {0} (El (s8
+  xs a1)) (λ _. s9 s16 a1)) (λ a1. ∀ᵖ_intro {0} (El (s8 xs a1)) (λ _. s9 s16 a1) (λ a2. (a a1 (record {
+  out = a2 })).out))) }), λ a. Nat-dvd_antisymm s6 g (a.1 s6 s12) (IntList-dvd-gcd xs g a.0))
+
+abbrev pub IntList-gcd-eq-zero-simp_1_1 :
+    let s1 : List {0} ℤ → ℤ → Ω = (List-inst_membership {0} {α = ℤ}).mem in
+    let s2 : ℤ → ℤ → Ω = (Int-inst_dvd).dvd in
+    let s3 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    let s4 : ℕ → ℕ → Ω = (Nat-inst_dvd).dvd in
+    (xs : List {0} ℤ) →
+    let s5 : ℕ = IntList-gcd xs in
+    (g : ℕ) →
+    let s6 : Ω = Eqᵖ {0} ℕ s5 g in
+    let s7 : ℤ = s3 g in
+    let s8 : Ω = Allᵖ {0} ℤ (λ a. Allᵖ {0} (El (s1 xs a)) (λ _. s2 s7 a)) in
+    let s9 : Ω = Allᵖ {0} ℕ (λ c. Allᵖ {0} (El (Allᵖ {0} ℤ (λ a. Allᵖ {0} (El (s1 xs a)) (λ _. s2
+    (s3 c) a)))) (λ _. s4 c g)) in
+    let s10 : Ω = Andᵖ s8 s9 in
+    ◌≡◌ {0} {A = Ω} s6 s10
+IntList-gcd-eq-zero-simp_1_1 =
+  let s1 : List {0} ℤ → ℤ → Ω = (List-inst_membership {0} {α = ℤ}).mem in
+  let s2 : ℤ → ℤ → Ω = (Int-inst_dvd).dvd in
+  let s3 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s4 : ℕ → ℕ → Ω = (Nat-inst_dvd).dvd in
+  λ xs.
+  let s5 : ℕ = IntList-gcd xs in
+  λ g.
+  let s6 : Ω = Eqᵖ {0} ℕ s5 g in
+  let s7 : ℤ = s3 g in
+  let s8 : Ω = Allᵖ {0} ℤ (λ a. Allᵖ {0} (El (s1 xs a)) (λ _. s2 s7 a)) in
+  let s9 : Ω = Allᵖ {0} ℕ (λ c. Allᵖ {0} (El (Allᵖ {0} ℤ (λ a. Allᵖ {0} (El (s1 xs a)) (λ _. s2
+  (s3 c) a)))) (λ _. s4 c g)) in
+  let s10 : Ω = Andᵖ s8 s9 in
+  propext {a = s6} {b = s10} (λ h.
+  let s11 = (IntList-gcd-eq_iff xs g).0 (≡ᵖ_elim {0} ℕ ℕ_coded s5 g h) in
+  ∧ᵖ_intro s8 s9 (∀ᵖ_intro {0} ℤ (λ a. Allᵖ {0} (El (s1 xs a)) (λ _. s2 s7 a)) (λ a. ∀ᵖ_intro {0}
+  (El (s1 xs a)) (λ _. s2 s7 a) (λ a1. (s11.0 a (record { out = a1 })).out))) (∀ᵖ_intro {0} ℕ (λ c. Allᵖ {0}
+  (El (Allᵖ {0} ℤ (λ a. Allᵖ {0} (El (s1 xs a)) (λ _. s2 (s3 c) a)))) (λ _. s4 c g)) (λ c.
+  let s12 : ℤ = s3 c in
+  ∀ᵖ_intro {0} (El (Allᵖ {0} ℤ (λ a. Allᵖ {0} (El (s1 xs a)) (λ _. s2 s12 a)))) (λ _. s4 c g) (λ a. (s11.1
+  c (λ a1 a2. record { out = ∀ᵖ_elim {0} (El (s1 xs a1)) (λ _. s2 s12 a1) (∀ᵖ_elim {0} ℤ (λ a3. Allᵖ {0}
+  (El (s1 xs a3)) (λ _. s2 s12 a3)) a a1) a2.out })).out))), λ x. ≡ᵖ_intro {0} ℕ s5 g ((IntList-gcd-eq_iff
+  xs g).1 (λ a a1. record { out = ∀ᵖ_elim {0} (El (s1 xs a)) (λ _. s2 s7 a) (∀ᵖ_elim {0} ℤ (λ a2. Allᵖ {0}
+  (El (s1 xs a2)) (λ _. s2 s7 a2)) (∧ᵖ_left s8 s9 x) a) a1.out }, λ c a.
+  let s11 : ℤ = s3 c in
+  record { out = ∀ᵖ_elim {0} (El (Allᵖ {0} ℤ (λ a1. Allᵖ {0} (El (s1 xs a1)) (λ _. s2 s11 a1)))) (λ _. s4
+  c g) (∀ᵖ_elim {0} ℕ (λ c1. Allᵖ {0} (El (Allᵖ {0} ℤ (λ a1. Allᵖ {0} (El (s1 xs a1)) (λ _. s2
+  (s3 c1) a1)))) (λ _. s4 c1 g)) (∧ᵖ_right s8 s9 x) c) (∀ᵖ_intro {0} ℤ (λ a1. Allᵖ {0} (El (s1 xs
+  a1)) (λ _. s2 s11 a1)) (λ a1. ∀ᵖ_intro {0} (El (s1 xs a1)) (λ _. s2 s11 a1) (λ a2. (a a1 (record { out = a2 })).out))) })))
+
+abbrev pub IntList-gcd-eq-zero :
+    let s1 = List {0} ℤ in
+    let s2 : Membership {0, 0} ℤ s1 = List-inst_membership {0} {α = ℤ} in
+    let s3 = ℤ.of_nat 0 in
+    (xs : s1) →
+    let s4 : ℕ = IntList-gcd xs in
+    ◌↔◌ {0, 0} (◌≡◌ {0} {A = ℕ} s4 0) ((x : ℤ) → Membership-mem {0, 0} {α = ℤ} {γ = s1} ⦃i = s2⦄
+    xs x → ◌≡◌ {0} {A = ℤ} x s3)
+IntList-gcd-eq-zero =
+  let s1 = List {0} ℤ in
+  let s2 : Membership {0, 0} ℤ s1 = List-inst_membership {0} {α = ℤ} in
+  let s3 = ℤ.of_nat 0 in
+  λ xs.
+  let s4 : ℕ = IntList-gcd xs in
+  let s5 : s1 → ℤ → Ω = s2.mem in
+  let s6 : ℤ → ℤ → Ω = (Int-inst_dvd).dvd in
+  let s7 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s8 : Ω = Eqᵖ {0} ℕ s4 0 in
+  let s9 : Ω = Allᵖ {0} ℤ (λ x. Allᵖ {0} (El (s5 xs x)) (λ _. Eqᵖ {0} ℤ x s3)) in
+  let s10 : Ω = Allᵖ {0} ℕ (λ c. Allᵖ {0} (El (Allᵖ {0} ℤ (λ a. Allᵖ {0} (El (s5 xs a)) (λ _. s6
+  (s7 c) a)))) (λ _. (Nat-inst_dvd).dvd c 0)) in
+  let s11 = coe 1 0 (i. El (Iffᵖ ((coe 1 0 (i1. ◌≡◌ {0} {A = Ω} (IntList-gcd-eq-zero-simp_1_1 xs 0 i1)
+  s9) (coe 0 1 (i1. ◌≡◌ {0} {A = Ω} (Andᵖ (Allᵖ {0} ℤ (λ x. Allᵖ {0} (El (s5 xs x)) (λ _. s6 (s7
+  0) x))) s10) (and_true s9 i1)) (λ i1. Andᵖ (Allᵖ {0} ℤ (λ a. Allᵖ {0} (El (s5 xs a)) (λ _. Int-zero-dvd-simp_1
+  a i1))) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s10 (implies_true {0} ℕ i2)) (λ i2. Allᵖ {0} ℕ (λ c.
+  let s12 = El (Allᵖ {0} ℤ (λ a. Allᵖ {0} (El (s5 xs a)) (λ _. s6 (s7 c) a))) in
+  (coe 0 1 (i3. ◌≡◌ {0} {A = Ω} (Allᵖ {0} s12 (λ _. (Nat-inst_dvd).dvd c 0)) (implies_true {0} s12 i3))
+  (λ i3. Allᵖ {0} s12 (λ _. Nat-dvd-zero-simp_1 c i3))) i2))) i1)))) i) s9)) (coe 1 0 (i. El (iff_self s9 i))
+  ⊤ᵖ_intro) in
+  (λ x x1 a. ≡ᵖ_elim {0} ℤ ℤ_coded x1 s3 (∀ᵖ_elim {0} (El (s5 xs x1)) (λ _. Eqᵖ {0} ℤ x1 s3) (∀ᵖ_elim {0}
+  ℤ (λ x2. Allᵖ {0} (El (s5 xs x2)) (λ _. Eqᵖ {0} ℤ x2 s3)) (↔ᵖ_mp s8 s9 s11 (≡ᵖ_intro {0} ℕ
+  s4 0 x)) x1) a.out), λ x. ≡ᵖ_elim {0} ℕ ℕ_coded s4 0 (↔ᵖ_mpr s8 s9 s11 (∀ᵖ_intro {0} ℤ (λ x1. Allᵖ {0}
+  (El (s5 xs x1)) (λ _. Eqᵖ {0} ℤ x1 s3)) (λ x1. ∀ᵖ_intro {0} (El (s5 xs x1)) (λ _. Eqᵖ {0} ℤ x1
+  s3) (λ a. ≡ᵖ_intro {0} ℤ x1 s3 (x x1 (record { out = a })))))))
+
+abbrev pub IntList-sub : (xs ys : List {0} ℤ) → List {0} ℤ
+IntList-sub xs ys = List-zip_with_all {0, 0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ} ⦃cγ = ℤ_coded⦄
+  (λ x y. Int-sub (Option-get_d {0} {α = ℤ} x (ℤ.of_nat 0)) (Option-get_d {0} {α = ℤ} y (ℤ.of_nat 0)))
+  xs ys
+
+abbrev pub IntList-sub-eq-add-neg :
+    let s1 = List {0} ℤ in
+    (xs : s1) → (ys : s1) → ◌≡◌ {0} {A = s1} (IntList-sub xs ys) (IntList-add xs (IntList-neg ys))
+IntList-sub-eq-add-neg =
+  let s1 = List {0} ℤ in
+  λ xs. λ ys.
+  let s2 = List-map {0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ in
+  let s3 = λ (f : ℤ → ℤ) (g : ℤ → ℤ). funext {0, 0} {α = ℤ} {β = λ _. ℤ} {f = f} {g = g} in
+  let s4 = ℤ.of_nat 0 in
+  let s5 = Option-get_d {0} {α = ℤ} in
+  let s6 : ℤ = s5 Option-none-con s4 in
+  let s7 : Option {0} ℤ → Option {0} ℤ → ℤ = λ x y. Int-add (s5 x s4) (s5 y s4) in
+  List-rec {0, 0} {α = ℤ} {motive = λ xs1. (ys1 : s1) → ◌≡◌ {0} {A = s1} (IntList-sub xs1 ys1) (IntList-add
+  xs1 (IntList-neg ys1))} (λ xs1.
+  let s8 : s1 = s2 Int-neg xs1 in
+  coe 1 0 (i. ◌≡◌ {0} {A = s1} (s2 (s3 (Int-sub s4) Int-neg Int-zero-sub i) xs1) ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = s1} (s2 (λ x. Int-add s6 (s5 (Option-some-con x) s4)) s8) (List-map-id' {0} ℤ ℤ_coded s8 i1)) (λ i1. s2
+  (s3 (Int-add s4) (λ x. x) Int-zero-add i1) s8)) i)) (λ _. s8)) (λ x ys1 ih x1.
+  let s8 : s1 = List-cons-con x (s2 (λ x2. x2) ys1) in
+  List-cases_on {0, 0} {α = ℤ} {motive = λ t. ◌≡◌ {0} {A = s1} x1 t → ◌≡◌ {0} {A = s1} (IntList-sub
+  (List-cons-con x ys1) x1) (IntList-add (List-cons-con x ys1) (IntList-neg x1))} x1 (λ h. coe 1 0 (i. ◌≡◌ {0}
+  {A = s1} (IntList-sub (List-cons-con x ys1) (h i)) (IntList-add (List-cons-con x ys1) (IntList-neg (h i)))) (coe 1 0 (i. ◌≡◌ {0}
+  {A = s1} ((coe 1 0 (i1. ◌≡◌ {0} {A = s1} (List-zip_with_all-nil {0, 0, 0} ℤ ℤ ℤ_coded ℤ ℤ_coded
+  (λ x2 y. Int-sub (s5 x2 s4) (s5 y s4)) (List-cons-con x ys1) i1) s8) (coe 0 1 (i1. ◌≡◌ {0} {A = s1} (s2
+  (λ x2. Int-sub (s5 (Option-some-con x2) s4) s6) (List-cons-con x ys1)) (List-map-cons {0, 0} ℤ ℤ ℤ_coded
+  (λ x2. x2) x ys1 i1)) (λ i1. s2 (s3 (λ x2. Int-sub x2 s4) (λ x2. x2) Int-sub-zero i1) (List-cons-con x ys1))))
+  i) ((coe 1 0 (i1. ◌≡◌ {0} {A = s1} (IntList-add (List-cons-con x ys1) (List-map-nil {0, 0} ℤ ℤ ℤ_coded
+  Int-neg i1)) s8) (coe 1 0 (i1. ◌≡◌ {0} {A = s1} (List-zip_with_all-nil {0, 0, 0} ℤ ℤ ℤ_coded ℤ ℤ_coded
+  s7 (List-cons-con x ys1) i1) s8) (coe 0 1 (i1. ◌≡◌ {0} {A = s1} (s2 (λ x2. Int-add (s5 (Option-some-con
+  x2) s4) s6) (List-cons-con x ys1)) (List-map-cons {0, 0} ℤ ℤ ℤ_coded (λ x2. x2) x ys1 i1)) (λ i1. s2 (s3
+  (λ x2. Int-add x2 s4) (λ x2. x2) Int-add-zero i1) (List-cons-con x ys1))))) i)) (λ _. s8))) (λ y ys2 h.
+  let s9 : ℤ = Int-add x (Int-neg y) in
+  coe 1 0 (i. ◌≡◌ {0} {A = s1} (IntList-sub (List-cons-con x ys1) (h i)) (IntList-add (List-cons-con x ys1)
+  (IntList-neg (h i)))) (coe 1 0 (i. ◌≡◌ {0} {A = s1} (List-cons-con s9 (ih ys2 i)) (IntList-add (List-cons-con
+  x ys1) (List-map-cons {0, 0} ℤ ℤ ℤ_coded Int-neg y ys2 i))) (λ _. List-cons-con s9 (List-zip_with_all {0, 0, 0}
+  {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ} ⦃cγ = ℤ_coded⦄ s7 ys1 (s2 Int-neg ys2))))) (λ _. x1))
+  xs ys
+
+abbrev pub IntList-dot-nil_right : (xs : List {0} ℤ) → ◌≡◌ {0} {A = ℤ} (IntList-dot xs List-nil-con)
+    (ℤ.of_nat 0)
+IntList-dot-nil_right xs = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (IntList-sum (IntList-mul-nil_right xs i)) (ℤ.of_nat
+  0)) (λ _. ℤ.of_nat 0)
+
+abbrev pub IntList-dot-cons-cons : (x : ℤ) (xs : List {0} ℤ) (y : ℤ) (ys : List {0} ℤ) → ◌≡◌ {0}
+    {A = ℤ} (IntList-dot (List-cons-con x xs) (List-cons-con y ys)) (Int-add (Int-mul x y) (IntList-dot xs ys))
+IntList-dot-cons-cons x xs y ys = λ _. IntList-dot (List-cons-con x xs) (List-cons-con y ys)
+
+abbrev pub IntList-dot_of_left_zero-simp_1_1 {ℓu_1} : (α : Type ℓu_1) (a : α) (l : List {ℓu_1} α) → ◌≡◌ {0}
+    {A = Ω} ((List-inst_membership {ℓu_1} {α = α}).mem (List-cons-con a l) a) Trueᵖ
+IntList-dot_of_left_zero-simp_1_1 α a l = eq_true {p = (List-inst_membership {ℓu_1} {α = α}).mem (List-cons-con
+  a l) a} (List-mem-cons_self {ℓu_1} α a l).out
+
+abbrev pub IntList-dot_of_left_zero :
+    let s1 = List {0} ℤ in
+    let s2 = Membership-mem {0, 0} {α = ℤ} {γ = s1} ⦃i = List-inst_membership {0} {α = ℤ}⦄ in
+    let s3 = ℤ.of_nat 0 in
+    (xs : s1) → (ys : s1) → (w : (x : ℤ) → s2 xs x → ◌≡◌ {0} {A = ℤ} x s3) → ◌≡◌ {0} {A = ℤ}
+    (IntList-dot xs ys) s3
+IntList-dot_of_left_zero =
+  let s1 = List {0} ℤ in
+  let s2 = Membership-mem {0, 0} {α = ℤ} {γ = s1} ⦃i = List-inst_membership {0} {α = ℤ}⦄ in
+  let s3 = ℤ.of_nat 0 in
+  λ xs. λ ys. λ w. List-rec {0, 0} {α = ℤ} {motive = λ xs1. (ys1 : s1) → ((x : ℤ) → s2 xs1 x → ◌≡◌ {0}
+  {A = ℤ} x s3) → ◌≡◌ {0} {A = ℤ} (IntList-dot xs1 ys1) s3} (λ _ _ _. s3) (λ x ys1 ih ys2 w1. List-cases_on {0, 0}
+  {α = ℤ} {motive = λ t. ◌≡◌ {0} {A = s1} ys2 t → ◌≡◌ {0} {A = ℤ} (IntList-dot (List-cons-con
+  x ys1) ys2) s3} ys2 (λ h. coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (IntList-dot (List-cons-con x ys1) (h i)) s3) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} (IntList-dot-nil_right (List-cons-con x ys1) i) s3) (λ _. s3))) (λ y x1 h.
+  let s4 : ℤ = Int-mul s3 y in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (IntList-dot (List-cons-con x ys1) (h i)) s3) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ}
+  (IntList-dot-cons-cons x ys1 y x1 i) s3) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add (Int-mul (w1 x (record {
+  out = coe 1 0 (i1. El (IntList-dot_of_left_zero-simp_1_1 {0} ℤ x ys1 i1)) ⊤ᵖ_intro }) i) y) (IntList-dot
+  ys1 x1)) s3) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add s4 (ih x1 (λ y1 m. w1 y1 (List-mem-cons_of_mem {0}
+  ℤ x y1 ys1 m)) i)) s3) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (Int-add
+  s4 s3) (Int-add-zero s3 i1)) (λ i1. Int-add (Int-zero-mul y i1) s3)) i) s3) (λ _. s3)))))) (λ _. ys2)) xs ys
+  w
+
+abbrev pub IntList-get : (xs : List {0} ℤ) (i : ℕ) → ℤ
+IntList-get xs i = Option-get_d {0} {α = ℤ} (List-get?internal {0} {α = ℤ} ⦃cα = ℤ_coded⦄ xs i) (ℤ.of_nat
+  0)
+
+abbrev pub IntList-get_cons-succ : (x : ℤ) (xs : List {0} ℤ) (i : ℕ) → ◌≡◌ {0} {A = ℤ} (IntList-get
+    (List-cons-con x xs) (Nat-add i 1)) (IntList-get xs i)
+IntList-get_cons-succ x xs i = λ _. Option-get_d {0} {α = ℤ} (List-get?internal {0} {α = ℤ} ⦃cα = ℤ_coded⦄
+  xs i) (ℤ.of_nat 0)
+
+abbrev pub IntList-gcd-cons-div_right : (x : ℤ) (xs : List {0} ℤ) → ◌∣◌ {0} {α = ℕ} ⦃i = Nat-inst_dvd⦄
+    (IntList-gcd (List-cons-con x xs)) (IntList-gcd xs)
+IntList-gcd-cons-div_right x xs = Nat-gcd-dvd_right (Int-nat_abs x) (List-foldr {0, 0} {α = ℤ} {β = ℕ} ⦃cβ = ℕ_coded⦄
+  (λ x1. Nat-gcd (Int-nat_abs x1)) 0 xs)
+
+abbrev pub IntList-gcd-cons-div_left-simp_1_2 : (n : ℕ) → (z : ℤ) →
+    let s1 : Ω = (Int-inst_dvd).dvd (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n) z in
+    let s2 : Ω = (Nat-inst_dvd).dvd n (Int-nat_abs z) in
+    ◌≡◌ {0} {A = Ω} s1 s2
+IntList-gcd-cons-div_left-simp_1_2 = λ n. λ z.
+  let s1 : Ω = (Int-inst_dvd).dvd (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n) z in
+  let s2 : Ω = (Nat-inst_dvd).dvd n (Int-nat_abs z) in
+  propext {a = s1} {b = s2} (λ x. ((Int-of_nat-dvd_left n z).0 (record { out = x })).out, λ x. ((Int-of_nat-dvd_left
+  n z).1 (record { out = x })).out)
+
+abbrev pub IntList-gcd-cons-div_left : (x : ℤ) → (xs : List {0} ℤ) → ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄
+    (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (IntList-gcd (List-cons-con x xs))) x
+IntList-gcd-cons-div_left = λ x. λ xs.
+  let s1 : ℕ = List-foldr {0, 0} {α = ℤ} {β = ℕ} ⦃cβ = ℕ_coded⦄ (λ x1. Nat-gcd (Int-nat_abs x1))
+  0 xs in
+  record { out = coe 1 0 (i. El (IntList-gcd-cons-div_left-simp_1_2 (Nat-gcd (Int-nat_abs x) s1) x i)) (Nat-gcd-dvd_left
+  (Int-nat_abs x) s1).out }
+
+abbrev pub IntList-dot-mod-gcd_left :
+    let s1 = List {0} ℤ in
+    let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    let s3 = ℤ.of_nat 0 in
+    (xs : s1) → (ys : s1) → ◌≡◌ {0} {A = ℤ} (Int-emod (IntList-dot xs ys) (s2 (IntList-gcd xs))) s3
+IntList-dot-mod-gcd_left =
+  let s1 = List {0} ℤ in
+  let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s3 = ℤ.of_nat 0 in
+  λ xs. λ ys. List-rec {0, 0} {α = ℤ} {motive = λ xs1. (ys1 : s1) → ◌≡◌ {0} {A = ℤ} (Int-emod (IntList-dot
+  xs1 ys1) (s2 (IntList-gcd xs1))) s3} (λ _. coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-emod_self s3 i) s3) (λ _. s3))
+  (λ x ys1 ih ys2.
+  let s4 : ℕ = IntList-gcd (List-cons-con x ys1) in
+  let s5 : ℤ = s2 s4 in
+  let s6 : ℕ = IntList-gcd ys1 in
+  let s7 : ℤ = s2 (Nat-gcd (Int-nat_abs x) s6) in
+  let s8 : ℤ = s2 s6 in
+  List-cases_on {0, 0} {α = ℤ} {motive = λ t. ◌≡◌ {0} {A = s1} ys2 t → ◌≡◌ {0} {A = ℤ} (Int-emod
+  (IntList-dot (List-cons-con x ys1) ys2) s5) s3} ys2 (λ h. coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-emod (IntList-dot
+  (List-cons-con x ys1) (h i)) s5) s3) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-emod (IntList-dot-nil_right (List-cons-con
+  x ys1) i) s7) s3) (λ _. s3))) (λ y ys3 h.
+  let s9 : ℤ = Int-mul x y in
+  let s10 : ℤ = Int-emod (Int-emod s9 x) s5 in
+  let s11 : ℤ = IntList-dot ys1 ys3 in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-emod (IntList-dot (List-cons-con x ys1) (h i)) s5) s3) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} (Int-emod (IntList-dot-cons-cons x ys1 y ys3 i) s5) s3) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add-emod
+  s9 s11 s5 i) s3) (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} (Int-emod (Int-add (Int-emod-emod_of_dvd s9 s5 x (IntList-gcd-cons-div_left
+  x ys1) i) (Int-emod s11 s5)) s5) s3) (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} (Int-emod (Int-add s10 (Int-emod-emod_of_dvd
+  s11 s5 s8 ((Int-of_nat-dvd s4 s6).1 (IntList-gcd-cons-div_right x ys1)) i)) s5) s3) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} (Int-emod ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (Int-add s10 (Int-emod (Int-emod s11 s8) s5)) (Int-add-zero
+  s3 i1)) (λ i1. Int-add (Int-emod (Int-mul-emod_right x y i1) s7) (Int-emod (ih ys3 i1) s7))) i) s7) s3) (λ _. s3)))))))
+  (λ _. ys2)) xs ys
+
+abbrev pub IntList-sdiv : (xs : List {0} ℤ) (g : ℤ) → List {0} ℤ
+IntList-sdiv xs g = List-map {0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ (λ x. Int-ediv x g) xs
+
+abbrev pub IntList-gcd-cons-div_right' :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (x : ℤ) → (xs : List {0} ℤ) →
+    let s2 : ℕ = IntList-gcd (List-cons-con x xs) in
+    let s3 : ℤ = s1 s2 in
+    let s4 : ℤ = s1 (IntList-gcd xs) in
+    ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ s3 s4
+IntList-gcd-cons-div_right' =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ x. λ xs.
+  let s2 : ℕ = IntList-gcd (List-cons-con x xs) in
+  let s3 : ℤ = s1 s2 in
+  let s4 : ℤ = s1 (IntList-gcd xs) in
+  record { out = coe 1 0 (i. El (propext {a = (Int-inst_dvd).dvd s3 s4} {b = (Nat-inst_dvd).dvd s2 (Int-nat_abs
+  s4)} (λ x1. ((Int-of_nat-dvd_left s2 s4).0 (record { out = x1 })).out, λ x1. ((Int-of_nat-dvd_left s2 s4).1
+  (record { out = x1 })).out) i)) (coe 1 0 (i. El ((Nat-inst_dvd).dvd s2 (Int-nat_abs-nat_cast (IntList-gcd xs)
+  i))) (IntList-gcd-cons-div_right x xs).out) }
+
+abbrev pub IntList-dot-sdiv_left :
+    let s1 = List {0} ℤ in
+    let s2 = ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ in
+    let s3 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (xs : s1) → (ys : s1) → (d : ℤ) → (h : s2 d (s3 (IntList-gcd xs))) → ◌≡◌ {0} {A = ℤ} (IntList-dot
+    (IntList-sdiv xs d) ys) (Int-ediv (IntList-dot xs ys) d)
+IntList-dot-sdiv_left =
+  let s1 = List {0} ℤ in
+  let s2 = ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ in
+  let s3 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ xs. λ ys. λ d. λ h.
+  let s4 = ℤ.of_nat 0 in
+  let s5 = λ (a : ℤ) (b : ℤ) (d1 : ℤ). Int-dvd_trans a b d1 in
+  List-rec {0, 0} {α = ℤ} {motive = λ xs1. (ys1 : s1) → s2 d (s3 (IntList-gcd xs1)) → ◌≡◌ {0} {A = ℤ}
+  (IntList-dot (IntList-sdiv xs1 d) ys1) (Int-ediv (IntList-dot xs1 ys1) d)} (λ _ _. coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s4 (Int-zero-ediv d i)) (λ _. s4)) (λ x ys1 ih ys2 h1.
+  let s6 : s1 = IntList-sdiv (List-cons-con x ys1) d in
+  let s7 : s1 = IntList-sdiv ys1 d in
+  let s8 : ℤ = s3 (IntList-gcd (List-cons-con x ys1)) in
+  let s9 : ℤ = s3 (IntList-gcd ys1) in
+  List-cases_on {0, 0} {α = ℤ} {motive = λ t. ◌≡◌ {0} {A = s1} ys2 t → ◌≡◌ {0} {A = ℤ} (IntList-dot
+  s6 ys2) (Int-ediv (IntList-dot (List-cons-con x ys1) ys2) d)} ys2 (λ h2. coe 1 0 (i. ◌≡◌ {0} {A = ℤ}
+  (IntList-dot s6 (h2 i)) (Int-ediv (IntList-dot (List-cons-con x ys1) (h2 i)) d)) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ}
+  (IntList-dot-nil_right (List-cons-con (Int-ediv x d) s7) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (Int-ediv (IntList-dot
+  (List-cons-con x ys1) List-nil-con) d) (Int-zero-ediv d i1)) (λ i1. Int-ediv (IntList-dot-nil_right (List-cons-con
+  x ys1) i1) d)) i)) (λ _. s4))) (λ y x1 h2.
+  let s10 : ℤ = Int-mul (Int-ediv x d) y in
+  let s11 : ℤ = Int-mul x y in
+  let s12 : ℤ = IntList-dot ys1 x1 in
+  let s13 : ℤ = Int-ediv s12 d in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (IntList-dot s6 (h2 i)) (Int-ediv (IntList-dot (List-cons-con x ys1) (h2 i))
+  d)) (let wx : s2 d x = s5 d s8 x h1 (IntList-gcd-cons-div_left x ys1) in coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add
+  s10 ((let a : (ys3 : s1) → ◌≡◌ {0} {A = ℤ} (IntList-dot s7 ys3) (Int-ediv (IntList-dot ys1 ys3) d) = λ ys3.
+  let s14 : ℤ = IntList-dot s7 ys3 in
+  let s15 : ℤ = Int-ediv (IntList-dot ys1 ys3) d in
+  let s16 : Ω = Eqᵖ {0} ℤ s14 s15 in
+  ≡ᵖ_elim {0} ℤ ℤ_coded s14 s15 (coe 0 1 (i1. El (forall_const-simp_1 {0} s16 (El Trueᵖ) (inst_nonempty_of_inhabited {0}
+  (El Trueᵖ) inst_inhabited_true) i1)) (∀ᵖ_intro {0} (El Trueᵖ) (λ _. s16) (λ x2. ≡ᵖ_intro {0} ℤ
+  s14 s15 (ih ys3 (record { out = coe 1 0 (i1. El (eq_true {p = (Int-inst_dvd).dvd d s9} (s5 d s8 s9 h1 (IntList-gcd-cons-div_right'
+  x ys1)).out i1)) x2 }))))) in a) x1 i)) ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (Int-ediv (Int-add s11 s12) d)
+  (Int-add (Int-mul-ediv_assoc' y x d wx i1) s13)) (Int-add-ediv_of_dvd_left s11 s12 d (s5 d x s11 wx (Int-dvd-mul_right
+  x y)))) i)) (λ _. Int-add s10 s13))) (λ _. ys2)) xs ys h
+
+abbrev pub IntList-leading : (xs : List {0} ℤ) → ℤ
+IntList-leading xs = Option-get_d {0} {α = ℤ} (List-find? {0} {α = ℤ} ⦃cα = ℤ_coded⦄ (λ x. elim (Int-inst_decidable_eq
+  x (ℤ.of_nat 0)).decide as (λ _. Bool) [ false ↦ true | true ↦ false ]) xs) (ℤ.of_nat 0)
+
+abbrev pub IntList-add-nil :
+    let s1 = List {0} ℤ in
+    (xs : s1) → ◌≡◌ {0} {A = s1} (IntList-add xs List-nil-con) xs
+IntList-add-nil =
+  let s1 = List {0} ℤ in
+  λ xs.
+  let s2 = Option-get_d {0} {α = ℤ} in
+  let s3 = ℤ.of_nat 0 in
+  let s4 = List-map {0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ in
+  coe 1 0 (i. ◌≡◌ {0} {A = s1} ((coe 1 0 (i1. ◌≡◌ {0} {A = s1} (List-zip_with_all-nil {0, 0, 0} ℤ
+  ℤ ℤ_coded ℤ ℤ_coded (λ x y. Int-add (s2 x s3) (s2 y s3)) xs i1) xs) (coe 0 1 (i1. ◌≡◌ {0} {A = s1}
+  (s4 (λ a. Int-add (s2 (Option-some-con a) s3) (s2 Option-none-con s3)) xs) (List-map-id' {0} ℤ ℤ_coded xs
+  i1)) (λ i1. s4 (funext {0, 0} {α = ℤ} {β = λ _. ℤ} {f = λ a. Int-add a s3} {g = λ a. a} Int-add-zero
+  i1) xs))) i) xs) (λ _. xs)
+
+abbrev pub IntList-sum-smul : (i : ℤ) → (xs : List {0} ℤ) → ◌≡◌ {0} {A = ℤ} (IntList-sum (IntList-smul
+    xs i)) (Int-mul i (IntList-sum xs))
+IntList-sum-smul = λ i. λ xs. List-rec {0, 0} {α = ℤ} {motive = λ xs1. ◌≡◌ {0} {A = ℤ} (IntList-sum
+  (IntList-smul xs1 i)) (Int-mul i (IntList-sum xs1))} (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (ℤ.of_nat 0) (Int-mul-zero
+  i i1)) (λ _. ℤ.of_nat 0)) (λ x xs1 ih. coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add (Int-mul i x) (ih i1))
+  (Int-mul-add i x (IntList-sum xs1) i1)) (λ _. Int-add (Int-mul i x) (Int-mul i (IntList-sum xs1)))) xs
+
+abbrev pub IntList-dot-smul_left : (xs : List {0} ℤ) → (ys : List {0} ℤ) → (i : ℤ) → ◌≡◌ {0} {A = ℤ}
+    (IntList-dot (IntList-smul xs i) ys) (Int-mul i (IntList-dot xs ys))
+IntList-dot-smul_left = λ xs. λ ys. λ i.
+  let s1 : ℤ = Int-mul i (IntList-sum (IntList-mul xs ys)) in
+  coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} ((coe 0 1 (i2. ◌≡◌ {0} {A = ℤ} (IntList-sum (IntList-mul (IntList-smul
+  xs i) ys)) (IntList-sum-smul i (IntList-mul xs ys) i2)) (λ i2. IntList-sum (IntList-mul-smul_left i xs ys i2)))
+  i1) s1) (λ _. s1)
+
+abbrev pub IntList-get_cons-zero : (x : ℤ) → (xs : List {0} ℤ) → ◌≡◌ {0} {A = ℤ} (IntList-get (List-cons-con
+    x xs) 0) x
+IntList-get_cons-zero = λ x. λ xs. coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Option-get_d {0} {α = ℤ} (get_elem?_pos {0, 0, 0}
+  (List {0} ℤ) ℕ ℤ ℤ_coded (λ as' i1. (inst_lt_nat).lt i1 (List-length {0} {α = ℤ} as')) (List-inst_get_elem?nat_lt_length {0}
+  {α = ℤ} ⦃cα = ℤ_coded⦄) (List-inst_lawful_get_elem_nat_lt_length {0} ℤ ℤ_coded) (List-cons-con x
+  xs) 0 (coe 1 0 (i1. El (Nat-zero-lt-succ-simp_1 (List-length {0} {α = ℤ} xs) i1)) ⊤ᵖ_intro) i) (ℤ.of_nat
+  0)) x) (λ _. x)
+
+abbrev pub IntList-cons-add-cons : (x : ℤ) → (xs : List {0} ℤ) → (y : ℤ) → (ys : List {0} ℤ) → ◌≡◌ {0}
+    {A = List {0} ℤ} (IntList-add (List-cons-con x xs) (List-cons-con y ys)) (List-cons-con (Int-add x y) (IntList-add
+    xs ys))
+IntList-cons-add-cons = λ x. λ xs. λ y. λ ys. λ _. List-cons-con (Int-add x y) (List-zip_with_all {0, 0, 0}
+  {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ} ⦃cγ = ℤ_coded⦄ (λ x1 y1. Int-add (Option-get_d {0}
+  {α = ℤ} x1 (ℤ.of_nat 0)) (Option-get_d {0} {α = ℤ} y1 (ℤ.of_nat 0))) xs ys)
+
+abbrev pub IntList-combo : (a : ℤ) (xs : List {0} ℤ) (b : ℤ) (ys : List {0} ℤ) → List {0} ℤ
+IntList-combo a xs b ys = List-zip_with_all {0, 0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ} ⦃cγ = ℤ_coded⦄
+  (λ x y. Int-add (Int-mul a (Option-get_d {0} {α = ℤ} x (ℤ.of_nat 0))) (Int-mul b (Option-get_d {0} {α = ℤ}
+  y (ℤ.of_nat 0)))) xs ys
+
+abbrev pub IntList-nil-add :
+    let s1 = List {0} ℤ in
+    (xs : s1) → ◌≡◌ {0} {A = s1} (IntList-add List-nil-con xs) xs
+IntList-nil-add =
+  let s1 = List {0} ℤ in
+  λ xs.
+  let s2 = List-map {0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ in
+  let s3 = ℤ.of_nat 0 in
+  coe 1 0 (i. ◌≡◌ {0} {A = s1} ((coe 0 1 (i1. ◌≡◌ {0} {A = s1} (s2 (λ b. Int-add (Option-get_d {0}
+  {α = ℤ} Option-none-con s3) (Option-get_d {0} {α = ℤ} (Option-some-con b) s3)) xs) (List-map-id' {0} ℤ
+  ℤ_coded xs i1)) (λ i1. s2 (funext {0, 0} {α = ℤ} {β = λ _. ℤ} {f = Int-add s3} {g = λ b. b} Int-zero-add
+  i1) xs)) i) xs) (λ _. xs)
+
+abbrev pub IntList-combo-eq-smul-add-smul :
+    let s1 = List {0} ℤ in
+    (a : ℤ) → (xs : s1) → (b : ℤ) → (ys : s1) → ◌≡◌ {0} {A = s1} (IntList-combo a xs b ys) (IntList-add
+    (IntList-smul xs a) (IntList-smul ys b))
+IntList-combo-eq-smul-add-smul =
+  let s1 = List {0} ℤ in
+  λ a. λ xs. λ b. λ ys.
+  let s2 = List-zip_with_all {0, 0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ} ⦃cγ = ℤ_coded⦄ in
+  let s3 = Option-get_d {0} {α = ℤ} in
+  let s4 = ℤ.of_nat 0 in
+  let s5 = List-map {0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ in
+  let s6 : ℤ = s3 Option-none-con s4 in
+  let s7 : Option {0} ℤ → Option {0} ℤ → ℤ = λ x y. Int-add (Int-mul a (s3 x s4)) (Int-mul b (s3 y s4)) in
+  let s8 : ℤ = Int-mul b s6 in
+  List-rec {0, 0} {α = ℤ} {motive = λ ys1. (ys2 : s1) → ◌≡◌ {0} {A = s1} (s2 s7 ys1 ys2) (IntList-add
+  (IntList-smul ys1 a) (IntList-smul ys2 b))} (λ ys1. coe 1 0 (i. ◌≡◌ {0} {A = s1} (s5 (λ b1.
+  let s9 : ℤ = Int-mul b b1 in
+  (coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (Int-add (Int-mul a s6) s9) (Int-zero-add s9 i1)) (λ i1. Int-add (Int-mul-zero
+  a i1) s9)) i) ys1) (IntList-nil-add (IntList-smul ys1 b) i)) (λ _. s5 (Int-mul b) ys1)) (λ x ys1 ih ys2.
+  let s9 : ℤ = Int-mul a x in
+  let s10 : s1 = IntList-smul (List-cons-con x ys1) a in
+  let s11 : s1 = s5 (Int-mul a) ys1 in
+  let s12 : s1 = List-cons-con s9 s11 in
+  let s13 : s1 = IntList-smul ys1 a in
+  let s14 : Ω = Eqᵖ {0} s1 s11 s13 in
+  let s15 : El (Andᵖ Trueᵖ s14) = coe 1 0 (i. El (true_and s14 i)) (≡ᵖ_intro {0} s1 s11 s13 (λ _. s11)) in
+  List-cases_on {0, 0} {α = ℤ} {motive = λ t. ◌≡◌ {0} {A = s1} ys2 t → ◌≡◌ {0} {A = s1} (s2 s7
+  (List-cons-con x ys1) ys2) (IntList-add s10 (IntList-smul ys2 b))} ys2 (λ h. coe 1 0 (i. ◌≡◌ {0} {A = s1}
+  (s2 s7 (List-cons-con x ys1) (h i)) (IntList-add s10 (IntList-smul (h i) b))) (coe 1 0 (i. ◌≡◌ {0} {A = s1}
+  ((coe 1 0 (i1. ◌≡◌ {0} {A = s1} (List-zip_with_all-nil {0, 0, 0} ℤ ℤ ℤ_coded ℤ ℤ_coded s7 (List-cons-con
+  x ys1) i1) s12) (coe 0 1 (i1. ◌≡◌ {0} {A = s1} (s5 (λ x1. Int-add (Int-mul a (s3 (Option-some-con x1) s4))
+  s8) (List-cons-con x ys1)) (List-map-cons {0, 0} ℤ ℤ ℤ_coded (Int-mul a) x ys1 i1)) (λ i1. s5 (λ a1.
+  let s16 : ℤ = Int-mul a a1 in
+  (coe 0 1 (i2. ◌≡◌ {0} {A = ℤ} (Int-add s16 s8) (Int-add-zero s16 i2)) (λ i2. Int-add s16 (Int-mul-zero
+  b i2))) i1) (List-cons-con x ys1)))) i) (IntList-add-nil (List-cons-con s9 s13) i)) (≡ᵖ_elim {0} s1 (List-coded {0}
+  {α = ℤ} ⦃cα = ℤ_coded⦄) s12 (List-cons-con s9 s13) (coe 1 0 (i. El (List-cons-inj_eq {0} ℤ ℤ_coded
+  s9 s11 s9 s13 i)) (∧ᵖ_intro (Eqᵖ {0} ℤ s9 s9) s14 (coe 1 0 (i. El (eq_self {0} {α = ℤ} s9 i)) (∧ᵖ_left
+  Trueᵖ s14 s15)) (∧ᵖ_right Trueᵖ s14 s15)))))) (λ x1 x2 h.
+  let s16 : ℤ = Int-add s9 (Int-mul b x1) in
+  coe 1 0 (i. ◌≡◌ {0} {A = s1} (s2 s7 (List-cons-con x ys1) (h i)) (IntList-add s10 (IntList-smul (h i) b)))
+  (coe 1 0 (i. ◌≡◌ {0} {A = s1} (List-cons-con s16 (ih x2 i)) (IntList-cons-add-cons s9 s13 (Int-mul b x1)
+  (IntList-smul x2 b) i)) (λ _. List-cons-con s16 (IntList-add s13 (IntList-smul x2 b))))) (λ _. ys2)) xs ys
+
+abbrev pub IntList-gcd-dvd-dot_left : (xs : List {0} ℤ) →
+    let s1 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (IntList-gcd xs) in
+    (ys : List {0} ℤ) → ◌∣◌ {0} {α = ℤ} ⦃i = Int-inst_dvd⦄ s1 (IntList-dot xs ys)
+IntList-gcd-dvd-dot_left = λ xs.
+  let s1 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (IntList-gcd xs) in
+  λ ys. Int-dvd_of_emod-eq-zero s1 (IntList-dot xs ys) (IntList-dot-mod-gcd_left xs ys)
+
+abbrev pub IntList-dot-eq-zero_of_left_eq-zero :
+    let s1 = List {0} ℤ in
+    let s2 = Membership-mem {0, 0} {α = ℤ} {γ = s1} ⦃i = List-inst_membership {0} {α = ℤ}⦄ in
+    let s3 = ℤ.of_nat 0 in
+    (xs : s1) → (ys : s1) → (h : (x : ℤ) → s2 xs x → ◌≡◌ {0} {A = ℤ} x s3) → ◌≡◌ {0} {A = ℤ}
+    (IntList-dot xs ys) s3
+IntList-dot-eq-zero_of_left_eq-zero =
+  let s1 = List {0} ℤ in
+  let s2 = Membership-mem {0, 0} {α = ℤ} {γ = s1} ⦃i = List-inst_membership {0} {α = ℤ}⦄ in
+  let s3 = ℤ.of_nat 0 in
+  λ xs. λ ys. λ h. List-rec {0, 0} {α = ℤ} {motive = λ xs1. (ys1 : s1) → ((x : ℤ) → s2 xs1 x → ◌≡◌ {0}
+  {A = ℤ} x s3) → ◌≡◌ {0} {A = ℤ} (IntList-dot xs1 ys1) s3} (λ xs1 _ _. IntList-dot List-nil-con xs1)
+  (λ x ys1 ih ys2 h1. List-cases_on {0, 0} {α = ℤ} {motive = λ t. ◌≡◌ {0} {A = s1} ys2 t → ◌≡◌ {0}
+  {A = ℤ} (IntList-dot (List-cons-con x ys1) ys2) s3} ys2 (λ h2 i. IntList-dot (List-cons-con x ys1) (h2 i))
+  (λ y x1 h2. coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (IntList-dot (List-cons-con x ys1) (h2 i)) s3) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} (IntList-dot-cons-cons x ys1 y x1 i) s3) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add (Int-mul (h1
+  x (List-mem-cons_self {0} ℤ x ys1) i) y) (IntList-dot ys1 x1)) s3) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add
+  (Int-mul s3 y) (ih x1 (λ y1 m. h1 y1 (List-mem-cons_of_mem {0} ℤ x y1 ys1 m)) i)) s3) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} (Int-add (Int-zero-mul y i) s3) s3) (Int-add-zero s3)))))) (λ _. ys2)) xs ys h
+
+abbrev pub IntList-dot-set_left :
+    let s1 = List {0} ℤ in
+    (xs : s1) → (ys : s1) → (i : ℕ) → (z : ℤ) → ◌≡◌ {0} {A = ℤ} (IntList-dot (IntList-set xs
+    i z) ys) (Int-add (IntList-dot xs ys) (Int-mul (Int-sub z (IntList-get xs i)) (IntList-get ys i)))
+IntList-dot-set_left =
+  let s1 = List {0} ℤ in
+  λ xs. λ ys. λ i. λ z.
+  let s2 : ℤ = IntList-get List-nil-con 0 in
+  let s3 = λ (xs1 : s1). IntList-dot-nil_right xs1 in
+  let s4 : ℤ = IntList-dot List-nil-con List-nil-con in
+  let s5 = ℤ.of_nat 0 in
+  let s6 = λ (x : ℤ) (ys1 : s1). IntList-get_cons-zero x ys1 in
+  let s7 = λ (x : ℤ) (ys1 : s1) (i1 : ℕ). IntList-get_cons-succ x ys1 i1 in
+  let s8 : s1 = IntList-set List-nil-con 0 z in
+  let s9 : ℤ = Int-sub z s2 in
+  List-rec {0, 0} {α = ℤ} {motive = λ xs1. (ys1 : s1) → (i1 : ℕ) → ◌≡◌ {0} {A = ℤ} (IntList-dot
+  (IntList-set xs1 i1 z) ys1) (Int-add (IntList-dot xs1 ys1) (Int-mul (Int-sub z (IntList-get xs1 i1)) (IntList-get
+  ys1 i1)))} (λ xs1 i1. Nat-rec_aux {0} {motive = λ i2. (ys1 : s1) → ◌≡◌ {0} {A = ℤ} (IntList-dot (IntList-set
+  List-nil-con i2 z) ys1) (Int-add (IntList-dot List-nil-con ys1) (Int-mul (Int-sub z (IntList-get List-nil-con
+  i2)) (IntList-get ys1 i2)))} (λ xs2. List-cases_on {0, 0} {α = ℤ} {motive = λ ys1. ◌≡◌ {0} {A = s1}
+  xs2 ys1 → ◌≡◌ {0} {A = ℤ} (IntList-dot s8 xs2) (Int-add (IntList-dot List-nil-con xs2) (Int-mul s9 (IntList-get
+  xs2 0)))} xs2 (λ h. coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (IntList-dot s8 (h i2)) (Int-add (IntList-dot List-nil-con
+  (h i2)) (Int-mul s9 (IntList-get (h i2) 0)))) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (s3 (List-cons-con z List-nil-con)
+  i2) ((coe 0 1 (i3. ◌≡◌ {0} {A = ℤ} (Int-add s4 (Int-mul s9 s2)) (Int-add-zero s5 i3)) (λ i3. Int-add
+  (s3 List-nil-con i3) ((coe 0 1 (i4. ◌≡◌ {0} {A = ℤ} (Int-mul s9 s5) (Int-mul-zero z i4)) (λ i4. Int-mul
+  (Int-sub-zero z i4) s5)) i3))) i2)) (λ _. s5))) (λ x tail h.
+  let s10 : ℤ = Int-mul z x in
+  coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (IntList-dot s8 (h i2)) (Int-add (IntList-dot List-nil-con (h i2)) (Int-mul
+  s9 (IntList-get (h i2) 0)))) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (Int-add-zero s10 i2) ((coe 0 1 (i3. ◌≡◌ {0}
+  {A = ℤ} (Int-add s5 (Int-mul s9 (IntList-get (List-cons-con x tail) 0))) (Int-zero-add s10 i3)) (λ i3. Int-add
+  s5 (Int-mul (Int-sub-zero z i3) (s6 x tail i3)))) i2)) (λ _. s10))) (λ _. xs2)) (λ i2 a tail.
+  let s10 : ℕ = Nat-add i2 1 in
+  let s11 : s1 = IntList-set List-nil-con s10 z in
+  let s12 : ℤ = IntList-get List-nil-con s10 in
+  let s13 : ℤ = Int-sub z s12 in
+  let s14 : s1 = IntList-set List-nil-con i2 z in
+  List-cases_on {0, 0} {α = ℤ} {motive = λ x. ◌≡◌ {0} {A = s1} tail x → ◌≡◌ {0} {A = ℤ} (IntList-dot
+  s11 tail) (Int-add (IntList-dot List-nil-con tail) (Int-mul s13 (IntList-get tail s10)))} tail (λ h. coe 1 0 (i3. ◌≡◌ {0}
+  {A = ℤ} (IntList-dot s11 (h i3)) (Int-add (IntList-dot List-nil-con (h i3)) (Int-mul s13 (IntList-get (h i3)
+  s10)))) (coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} (s3 (List-cons-con s5 s14) i3) ((coe 0 1 (i4. ◌≡◌ {0} {A = ℤ}
+  (Int-add s4 (Int-mul s13 s12)) (Int-add-zero s5 i4)) (λ i4. Int-add (s3 List-nil-con i4) ((coe 0 1 (i5. ◌≡◌ {0}
+  {A = ℤ} (Int-mul s13 s5) (Int-mul-zero z i5)) (λ i5. Int-mul (Int-sub-zero z i5) s5)) i4))) i3)) (λ _. s5)))
+  (λ x tail1 h.
+  let s15 : ℤ = Int-mul z (IntList-get tail1 i2) in
+  coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} (IntList-dot s11 (h i3)) (Int-add (IntList-dot List-nil-con (h i3)) (Int-mul
+  s13 (IntList-get (h i3) s10)))) (coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} ((coe 0 1 (i4. ◌≡◌ {0} {A = ℤ} (Int-add
+  (Int-mul s5 x) (IntList-dot s14 tail1)) (Int-zero-add s15 i4)) (λ i4. Int-add (Int-zero-mul x i4) ((let a1 : (ys1 : s1) →
+  ◌≡◌ {0} {A = ℤ} (IntList-dot s14 ys1) (Int-mul z (IntList-get ys1 i2)) = λ tail2.
+  let s16 : ℤ = IntList-get tail2 i2 in
+  coe 0 1 (i5. ◌≡◌ {0} {A = ℤ} (IntList-dot s14 tail2) ((coe 0 1 (i6. ◌≡◌ {0} {A = ℤ} (Int-add s5
+  (Int-mul (Int-sub z (IntList-get List-nil-con i2)) s16)) (Int-zero-add (Int-mul z s16) i6)) (λ i6. Int-add s5
+  (Int-mul (Int-sub-zero z i6) s16))) i5)) (a tail2) in a1) tail1 i4))) i3) ((coe 0 1 (i4. ◌≡◌ {0} {A = ℤ}
+  (Int-add s5 (Int-mul s13 (IntList-get (List-cons-con x tail1) s10))) (Int-zero-add s15 i4)) (λ i4. Int-add s5
+  (Int-mul (Int-sub-zero z i4) (s7 x tail1 i2 i4)))) i3)) (λ _. s15))) (λ _. tail)) i1 xs1) (λ x ys1 ih x1 i1.
+  let s10 : s1 = IntList-set (List-cons-con x ys1) 0 z in
+  let s11 : ℤ = Int-sub z (IntList-get (List-cons-con x ys1) 0) in
+  let s12 : ℤ = IntList-dot (List-cons-con x ys1) List-nil-con in
+  Nat-rec_aux {0} {motive = λ i2. (x2 : s1) → ◌≡◌ {0} {A = ℤ} (IntList-dot (IntList-set (List-cons-con
+  x ys1) i2 z) x2) (Int-add (IntList-dot (List-cons-con x ys1) x2) (Int-mul (Int-sub z (IntList-get (List-cons-con
+  x ys1) i2)) (IntList-get x2 i2)))} (λ tail. List-cases_on {0, 0} {α = ℤ} {motive = λ x2. ◌≡◌ {0} {A = s1}
+  tail x2 → ◌≡◌ {0} {A = ℤ} (IntList-dot s10 tail) (Int-add (IntList-dot (List-cons-con x ys1) tail) (Int-mul
+  s11 (IntList-get tail 0)))} tail (λ h. coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (IntList-dot s10 (h i2)) (Int-add
+  (IntList-dot (List-cons-con x ys1) (h i2)) (Int-mul s11 (IntList-get (h i2) 0)))) (coe 1 0 (i2. ◌≡◌ {0}
+  {A = ℤ} (s3 (List-cons-con z ys1) i2) ((coe 0 1 (i3. ◌≡◌ {0} {A = ℤ} (Int-add s12 (Int-mul s11 s2))
+  (Int-add-zero s5 i3)) (λ i3. Int-add (s3 (List-cons-con x ys1) i3) ((coe 0 1 (i4. ◌≡◌ {0} {A = ℤ} (Int-mul
+  s11 s5) (Int-mul-zero (Int-sub z x) i4)) (λ i4. Int-mul (Int-sub z (s6 x ys1 i4)) s5)) i3))) i2)) (λ _. s5)))
+  (λ x2 tail1 h.
+  let s13 : ℤ = Int-mul z x2 in
+  let s14 : ℤ = Int-mul x x2 in
+  let s15 : ℤ = Int-sub s13 s14 in
+  let s16 : ℤ = IntList-dot ys1 tail1 in
+  let s17 : ℤ = Int-add s13 s16 in
+  coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (IntList-dot s10 (h i2)) (Int-add (IntList-dot (List-cons-con x ys1) (h i2))
+  (Int-mul s11 (IntList-get (h i2) 0)))) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} s17 (Int-add (Int-add s14 s16) ((coe 0 1 (i3. ◌≡◌ {0}
+  {A = ℤ} (Int-mul s11 (IntList-get (List-cons-con x2 tail1) 0)) (Int-sub-mul z x x2 i3)) (λ i3. Int-mul (Int-sub
+  z (s6 x ys1 i3)) (s6 x2 tail1 i3))) i2))) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} s17 (Int-add_right_comm s14 s16
+  s15 i2)) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} s17 (Int-add (Int-add_comm s14 s15 i2) s16)) (coe 1 0 (i2. ◌≡◌ {0}
+  {A = ℤ} s17 (Int-add (Int-sub-add_cancel s13 s14 i2) s16)) (λ _. s17)))))) (λ _. tail)) (λ i2 _ tail.
+  let s13 : ℕ = Nat-add i2 1 in
+  let s14 : s1 = IntList-set (List-cons-con x ys1) s13 z in
+  let s15 : ℤ = Int-sub z (IntList-get (List-cons-con x ys1) s13) in
+  let s16 : ℤ = Int-sub z (IntList-get ys1 i2) in
+  List-cases_on {0, 0} {α = ℤ} {motive = λ x2. ◌≡◌ {0} {A = s1} tail x2 → ◌≡◌ {0} {A = ℤ} (IntList-dot
+  s14 tail) (Int-add (IntList-dot (List-cons-con x ys1) tail) (Int-mul s15 (IntList-get tail s13)))} tail (λ h. coe 1 0 (i3. ◌≡◌ {0}
+  {A = ℤ} (IntList-dot s14 (h i3)) (Int-add (IntList-dot (List-cons-con x ys1) (h i3)) (Int-mul s15 (IntList-get
+  (h i3) s13)))) (coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} (s3 (List-cons-con x (IntList-set ys1 i2 z)) i3) ((coe 0 1 (i4. ◌≡◌ {0}
+  {A = ℤ} (Int-add s12 (Int-mul s15 (IntList-get List-nil-con s13))) (Int-add-zero s5 i4)) (λ i4. Int-add (s3
+  (List-cons-con x ys1) i4) ((coe 0 1 (i5. ◌≡◌ {0} {A = ℤ} (Int-mul s15 s5) (Int-mul-zero s16 i5)) (λ i5. Int-mul
+  (Int-sub z (s7 x ys1 i2 i5)) s5)) i4))) i3)) (λ _. s5))) (λ x2 ys2 h.
+  let s17 : ℤ = Int-mul x x2 in
+  let s18 : ℤ = IntList-dot ys1 ys2 in
+  let s19 : ℤ = Int-add s17 s18 in
+  let s20 : ℤ = Int-mul s16 (IntList-get ys2 i2) in
+  coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} (IntList-dot s14 (h i3)) (Int-add (IntList-dot (List-cons-con x ys1) (h i3))
+  (Int-mul s15 (IntList-get (h i3) s13)))) (coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} (Int-add s17 (ih ys2 i2 i3)) ((coe 0 1 (i4. ◌≡◌ {0}
+  {A = ℤ} (Int-add s19 (Int-mul s15 (IntList-get (List-cons-con x2 ys2) s13))) (Int-add_assoc s17 s18 s20 i4))
+  (λ i4. Int-add s19 (Int-mul (Int-sub z (s7 x ys1 i2 i4)) (s7 x2 ys2 i2 i4)))) i3)) (λ _. Int-add s17 (Int-add
+  s18 s20)))) (λ _. tail)) i1 x1) xs ys i
+
+abbrev pub IntList-sum-nat : (xs : List {0} ℤ) → ℤ
+IntList-sum-nat xs = List-foldr {0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ Int-add-nat (ℤ.of_nat 0) xs
+
+abbrev pub IntList-mul-nat : (xs ys : List {0} ℤ) → List {0} ℤ
+IntList-mul-nat xs ys = List-zip_with {0, 0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ} ⦃cγ = ℤ_coded⦄
+  Int-mul-nat xs ys
+
+abbrev pub IntList-dot-nat : (xs ys : List {0} ℤ) → ℤ
+IntList-dot-nat xs ys = IntList-sum-nat (IntList-mul-nat xs ys)
+
+abbrev pub IntList-smul-nat : (xs : List {0} ℤ) (i : ℤ) → List {0} ℤ
+IntList-smul-nat xs i = List-map {0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ (Int-mul-nat i) xs
+
+abbrev pub IntList-add-nat : (xs ys : List {0} ℤ) → List {0} ℤ
+IntList-add-nat xs ys = List-zip_with_all {0, 0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ} ⦃cγ = ℤ_coded⦄
+  (λ x y. Int-add-nat (Option-get_d {0} {α = ℤ} x (ℤ.of_nat 0)) (Option-get_d {0} {α = ℤ} y (ℤ.of_nat
+  0))) xs ys
+
+abbrev pub IntList-gcd-nat : (xs : List {0} ℤ) → ℕ
+IntList-gcd-nat xs = List-foldr {0, 0} {α = ℤ} {β = ℕ} ⦃cβ = ℕ_coded⦄ (λ x. Nat-gcd-nat (Int-nat_abs
+  x)) 0 xs
+
+abbrev pub IntList-sub-nat : (xs ys : List {0} ℤ) → List {0} ℤ
+IntList-sub-nat xs ys = List-zip_with_all {0, 0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ} ⦃cγ = ℤ_coded⦄
+  (λ x y. Int-sub-nat (Option-get_d {0} {α = ℤ} x (ℤ.of_nat 0)) (Option-get_d {0} {α = ℤ} y (ℤ.of_nat
+  0))) xs ys
+
+abbrev pub IntList-leading-nat : (xs : List {0} ℤ) → ℤ
+IntList-leading-nat xs = Option-get_d {0} {α = ℤ} (List-find? {0} {α = ℤ} ⦃cα = ℤ_coded⦄ (λ x. elim (Int-inst_decidable_eq-nat
+  x (ℤ.of_nat 0)).decide as (λ _. Bool) [ false ↦ true | true ↦ false ]) xs) (ℤ.of_nat 0)
+
+abbrev pub IntList-combo-nat : (a : ℤ) (xs : List {0} ℤ) (b : ℤ) (ys : List {0} ℤ) → List {0} ℤ
+IntList-combo-nat a xs b ys = List-zip_with_all {0, 0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ}
+  ⦃cγ = ℤ_coded⦄ (λ x y. Int-add-nat (Int-mul-nat a (Option-get_d {0} {α = ℤ} x (ℤ.of_nat 0))) (Int-mul-nat
+  b (Option-get_d {0} {α = ℤ} y (ℤ.of_nat 0)))) xs ys
+
+abbrev pub IntList-combo-nat_eq :
+    let s1 = List {0} ℤ in
+    let s2 = s1 → s1 in
+    let s3 = ℤ → s2 in
+    let s4 = s1 → s3 in
+    ◌≡◌ {0} {A = ℤ → s4} IntList-combo IntList-combo-nat
+IntList-combo-nat_eq =
+  let s1 = List {0} ℤ in
+  let s2 = s1 → s1 in
+  let s3 = ℤ → s2 in
+  let s4 = s1 → s3 in
+  let s5 = List-zip_with_all {0, 0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ} ⦃cγ = ℤ_coded⦄ in
+  let s6 = Option {0} ℤ in
+  let s7 = s6 → ℤ in
+  let s8 = s6 → s7 in
+  let s9 = ℤ.of_nat 0 in
+  let s10 = ℤ → ℤ → ℤ in
+  P-funext {0, 0} ℤ (λ _. s4) (λ a xs b ys. s5 (λ x y. Int-add (Int-mul a (Option-get_d {0} {α = ℤ} x s9))
+  (Int-mul b (Option-get_d {0} {α = ℤ} y s9))) xs ys) (λ a xs b ys. s5 (λ x y. Int-add-nat (Int-mul-nat a (Option-get_d {0}
+  {α = ℤ} x s9)) (Int-mul-nat b (Option-get_d {0} {α = ℤ} y s9))) xs ys) (λ a. P-funext {0, 0} s1 (λ _. s3)
+  (λ xs b ys. s5 (λ x y. Int-add (Int-mul a (Option-get_d {0} {α = ℤ} x s9)) (Int-mul b (Option-get_d {0} {α = ℤ}
+  y s9))) xs ys) (λ xs b ys. s5 (λ x y. Int-add-nat (Int-mul-nat a (Option-get_d {0} {α = ℤ} x s9)) (Int-mul-nat
+  b (Option-get_d {0} {α = ℤ} y s9))) xs ys) (λ xs. P-funext {0, 0} ℤ (λ _. s2) (λ b ys. s5 (λ x y. Int-add
+  (Int-mul a (Option-get_d {0} {α = ℤ} x s9)) (Int-mul b (Option-get_d {0} {α = ℤ} y s9))) xs ys) (λ b ys. s5
+  (λ x y. Int-add-nat (Int-mul-nat a (Option-get_d {0} {α = ℤ} x s9)) (Int-mul-nat b (Option-get_d {0} {α = ℤ}
+  y s9))) xs ys) (λ b.
+  let s11 : s8 = λ x y. Int-add (Int-mul a (Option-get_d {0} {α = ℤ} x s9)) (Int-mul b (Option-get_d {0} {α = ℤ}
+  y s9)) in
+  let s12 : s8 = λ x y. Int-add-nat (Int-mul-nat a (Option-get_d {0} {α = ℤ} x s9)) (Int-mul-nat b (Option-get_d {0}
+  {α = ℤ} y s9)) in
+  P-funext {0, 0} s1 (λ _. s1) (λ ys. s5 s11 xs ys) (λ ys. s5 s12 xs ys) (λ ys. let a1 : ◌≡◌ {0} {A = s1}
+  (s5 s11 xs ys) (s5 s12 xs ys) = λ i.
+  let x : s8 = P-funext {0, 0} s6 (λ _. s7) s11 s12 (λ x1.
+  let s13 : ℤ = Option-get_d {0} {α = ℤ} x1 s9 in
+  let s14 : ℤ = Int-mul a s13 in
+  let s15 : ℤ = Int-mul-nat a s13 in
+  P-funext {0, 0} s6 (λ _. ℤ) (λ y. Int-add s14 (Int-mul b (Option-get_d {0} {α = ℤ} y s9))) (λ y. Int-add-nat
+  s15 (Int-mul-nat b (Option-get_d {0} {α = ℤ} y s9))) (λ y.
+  let s16 : ℤ = Option-get_d {0} {α = ℤ} y s9 in
+  let s17 : ℤ = Int-mul b s16 in
+  let s18 : ℤ = Int-mul-nat b s16 in
+  let a2 : ◌≡◌ {0} {A = ℤ} (Int-add s14 s17) (Int-add-nat s15 s18) = λ i1.
+  let x2 : s10 = Int-add-nat_eq i1 in
+  let x3 : ℤ = (let a3 : ◌≡◌ {0} {A = ℤ} s14 s15 = λ i2.
+  let x4 : s10 = Int-mul-nat_eq i2 in x4 a s13 in a3) i1 in
+  let x4 : ℤ = (let a3 : ◌≡◌ {0} {A = ℤ} s17 s18 = λ i2.
+  let x5 : s10 = Int-mul-nat_eq i2 in x5 b s16 in a3) i1 in x2 x3 x4 in a2)) i in s5 x xs ys in a1))))
+
+abbrev pub IntList-sum-nat_eq : ◌≡◌ {0} {A = List {0} ℤ → ℤ} IntList-sum IntList-sum-nat
+IntList-sum-nat_eq =
+  let s1 = List-foldr {0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ in
+  let s2 = ℤ.of_nat 0 in
+  P-funext {0, 0} (List {0} ℤ) (λ _. ℤ) (s1 Int-add s2) (s1 Int-add-nat s2) (λ xs. let a : ◌≡◌ {0} {A = ℤ}
+  (s1 Int-add s2 xs) (s1 Int-add-nat s2 xs) = λ i.
+  let x : ℤ → ℤ → ℤ = Int-add-nat_eq i in s1 x s2 xs in a)
+
+abbrev pub IntList-mul-nat_eq :
+    let s1 = List {0} ℤ in
+    let s2 = s1 → s1 in
+    ◌≡◌ {0} {A = s1 → s2} IntList-mul IntList-mul-nat
+IntList-mul-nat_eq =
+  let s1 = List {0} ℤ in
+  let s2 = s1 → s1 in
+  let s3 = List-zip_with {0, 0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ} ⦃cγ = ℤ_coded⦄ in
+  P-funext {0, 0} s1 (λ _. s2) (s3 Int-mul) (s3 Int-mul-nat) (λ xs. P-funext {0, 0} s1 (λ _. s1) (s3 Int-mul
+  xs) (s3 Int-mul-nat xs) (λ ys. let a : ◌≡◌ {0} {A = s1} (s3 Int-mul xs ys) (s3 Int-mul-nat xs ys) = λ i.
+  let x : ℤ → ℤ → ℤ = Int-mul-nat_eq i in s3 x xs ys in a))
+
+abbrev pub IntList-dot-nat_eq :
+    let s1 = List {0} ℤ in
+    let s2 = s1 → ℤ in
+    ◌≡◌ {0} {A = s1 → s2} IntList-dot IntList-dot-nat
+IntList-dot-nat_eq =
+  let s1 = List {0} ℤ in
+  let s2 = s1 → ℤ in
+  P-funext {0, 0} s1 (λ _. s2) (λ xs ys. IntList-sum (IntList-mul xs ys)) (λ xs ys. IntList-sum-nat (IntList-mul-nat
+  xs ys)) (λ xs. P-funext {0, 0} s1 (λ _. ℤ) (λ ys. IntList-sum (IntList-mul xs ys)) (λ ys. IntList-sum-nat
+  (IntList-mul-nat xs ys)) (λ ys.
+  let s3 : s1 = IntList-mul-nat xs ys in
+  let a : ◌≡◌ {0} {A = ℤ} (IntList-sum (IntList-mul xs ys)) (IntList-sum-nat s3) = λ i.
+  let x : s2 = IntList-sum-nat_eq i in
+  let x1 : s1 = (let a1 : ◌≡◌ {0} {A = s1} (IntList-mul xs ys) s3 = λ i1.
+  let x2 : s1 → s1 → s1 = IntList-mul-nat_eq i1 in x2 xs ys in a1) i in x x1 in a))
+
+abbrev pub IntList-add-nat_eq :
+    let s1 = List {0} ℤ in
+    let s2 = s1 → s1 in
+    ◌≡◌ {0} {A = s1 → s2} IntList-add IntList-add-nat
+IntList-add-nat_eq =
+  let s1 = List {0} ℤ in
+  let s2 = s1 → s1 in
+  let s3 = List-zip_with_all {0, 0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ} ⦃cγ = ℤ_coded⦄ in
+  let s4 = Option {0} ℤ in
+  let s5 = s4 → ℤ in
+  let s6 = s4 → s5 in
+  let s7 = ℤ.of_nat 0 in
+  let s8 : s6 = λ x y. Int-add (Option-get_d {0} {α = ℤ} x s7) (Option-get_d {0} {α = ℤ} y s7) in
+  let s9 : s6 = λ x y. Int-add-nat (Option-get_d {0} {α = ℤ} x s7) (Option-get_d {0} {α = ℤ} y s7) in
+  P-funext {0, 0} s1 (λ _. s2) (λ xs ys. s3 s8 xs ys) (λ xs ys. s3 s9 xs ys) (λ xs. P-funext {0, 0} s1 (λ _. s1)
+  (λ ys. s3 s8 xs ys) (λ ys. s3 s9 xs ys) (λ ys. let a : ◌≡◌ {0} {A = s1} (s3 s8 xs ys) (s3 s9 xs ys) = λ i.
+  let x : s6 = P-funext {0, 0} s4 (λ _. s5) s8 s9 (λ x1.
+  let s10 : ℤ = Option-get_d {0} {α = ℤ} x1 s7 in
+  P-funext {0, 0} s4 (λ _. ℤ) (λ y. Int-add s10 (Option-get_d {0} {α = ℤ} y s7)) (λ y. Int-add-nat s10 (Option-get_d {0}
+  {α = ℤ} y s7)) (λ y.
+  let s11 : ℤ = Option-get_d {0} {α = ℤ} y s7 in
+  let a1 : ◌≡◌ {0} {A = ℤ} (Int-add s10 s11) (Int-add-nat s10 s11) = λ i1.
+  let x2 : ℤ → ℤ → ℤ = Int-add-nat_eq i1 in x2 s10 s11 in a1)) i in s3 x xs ys in a))
+
+abbrev pub IntList-sub-nat_eq :
+    let s1 = List {0} ℤ in
+    let s2 = s1 → s1 in
+    ◌≡◌ {0} {A = s1 → s2} IntList-sub IntList-sub-nat
+IntList-sub-nat_eq =
+  let s1 = List {0} ℤ in
+  let s2 = s1 → s1 in
+  let s3 = List-zip_with_all {0, 0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ {γ = ℤ} ⦃cγ = ℤ_coded⦄ in
+  let s4 = Option {0} ℤ in
+  let s5 = s4 → ℤ in
+  let s6 = s4 → s5 in
+  let s7 = ℤ.of_nat 0 in
+  let s8 : s6 = λ x y. Int-sub (Option-get_d {0} {α = ℤ} x s7) (Option-get_d {0} {α = ℤ} y s7) in
+  let s9 : s6 = λ x y. Int-sub-nat (Option-get_d {0} {α = ℤ} x s7) (Option-get_d {0} {α = ℤ} y s7) in
+  P-funext {0, 0} s1 (λ _. s2) (λ xs ys. s3 s8 xs ys) (λ xs ys. s3 s9 xs ys) (λ xs. P-funext {0, 0} s1 (λ _. s1)
+  (λ ys. s3 s8 xs ys) (λ ys. s3 s9 xs ys) (λ ys. let a : ◌≡◌ {0} {A = s1} (s3 s8 xs ys) (s3 s9 xs ys) = λ i.
+  let x : s6 = P-funext {0, 0} s4 (λ _. s5) s8 s9 (λ x1.
+  let s10 : ℤ = Option-get_d {0} {α = ℤ} x1 s7 in
+  P-funext {0, 0} s4 (λ _. ℤ) (λ y. Int-sub s10 (Option-get_d {0} {α = ℤ} y s7)) (λ y. Int-sub-nat s10 (Option-get_d {0}
+  {α = ℤ} y s7)) (λ y.
+  let s11 : ℤ = Option-get_d {0} {α = ℤ} y s7 in
+  let a1 : ◌≡◌ {0} {A = ℤ} (Int-sub s10 s11) (Int-sub-nat s10 s11) = λ i1.
+  let x2 : ℤ → ℤ → ℤ = Int-sub-nat_eq i1 in x2 s10 s11 in a1)) i in s3 x xs ys in a))
+
+abbrev pub IntList-smul-nat_eq :
+    let s1 = List {0} ℤ in
+    let s2 = ℤ → s1 in
+    ◌≡◌ {0} {A = s1 → s2} IntList-smul IntList-smul-nat
+IntList-smul-nat_eq =
+  let s1 = List {0} ℤ in
+  let s2 = ℤ → s1 in
+  let s3 = List-map {0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ in
+  let s4 = ℤ → ℤ in
+  P-funext {0, 0} s1 (λ _. s2) (λ xs i. s3 (Int-mul i) xs) (λ xs i. s3 (Int-mul-nat i) xs) (λ xs. P-funext {0, 0}
+  ℤ (λ _. s1) (λ i. s3 (Int-mul i) xs) (λ i. s3 (Int-mul-nat i) xs) (λ i. let a : ◌≡◌ {0} {A = s1} (s3
+  (Int-mul i) xs) (s3 (Int-mul-nat i) xs) = λ i1.
+  let x : s4 = (let a1 : ◌≡◌ {0} {A = s4} (Int-mul i) (Int-mul-nat i) = λ i2.
+  let x1 : ℤ → s4 = Int-mul-nat_eq i2 in x1 i in a1) i1 in s3 x xs in a))
+
+abbrev pub IntList-gcd-nat_eq : ◌≡◌ {0} {A = List {0} ℤ → ℕ} IntList-gcd IntList-gcd-nat
+IntList-gcd-nat_eq =
+  let s1 = List-foldr {0, 0} {α = ℤ} {β = ℕ} ⦃cβ = ℕ_coded⦄ in
+  let s2 = ℕ → ℕ in
+  P-funext {0, 0} (List {0} ℤ) (λ _. ℕ) (λ xs. s1 (λ x. Nat-gcd (Int-nat_abs x)) 0 xs) (λ xs. s1 (λ x. Nat-gcd-nat
+  (Int-nat_abs x)) 0 xs) (λ xs. let a : ◌≡◌ {0} {A = ℕ} (s1 (λ x. Nat-gcd (Int-nat_abs x)) 0 xs) (s1 (λ x. Nat-gcd-nat
+  (Int-nat_abs x)) 0 xs) = λ i.
+  let x : ℤ → s2 = P-funext {0, 0} ℤ (λ _. s2) (λ x1. Nat-gcd (Int-nat_abs x1)) (λ x1. Nat-gcd-nat (Int-nat_abs
+  x1)) (λ x1.
+  let s3 : ℕ = Int-nat_abs x1 in
+  let a1 : ◌≡◌ {0} {A = s2} (Nat-gcd s3) (Nat-gcd-nat s3) = λ i1.
+  let x2 : ℕ → s2 = Nat-gcd-nat_eq i1 in x2 s3 in a1) i in s1 x 0 xs in a)
+
+abbrev pub IntList-leading-nat_eq : ◌≡◌ {0} {A = List {0} ℤ → ℤ} IntList-leading IntList-leading-nat
+IntList-leading-nat_eq =
+  let s1 = Option-get_d {0} {α = ℤ} in
+  let s2 = Option {0} ℤ in
+  let s3 = List-find? {0} {α = ℤ} ⦃cα = ℤ_coded⦄ in
+  let s4 = ℤ.of_nat 0 in
+  P-funext {0, 0} (List {0} ℤ) (λ _. ℤ) (λ xs. s1 (s3 (λ x. Bool-rec {0} {motive = λ _. Bool} true false
+  (Int-inst_decidable_eq x s4).decide) xs) s4) (λ xs. s1 (s3 (λ x. Bool-rec {0} {motive = λ _. Bool} true false
+  (Int-inst_decidable_eq-nat x s4).decide) xs) s4) (λ xs.
+  let s5 : s2 = s3 (λ x. Bool-rec {0} {motive = λ _. Bool} true false (Int-inst_decidable_eq x s4).decide) xs in
+  let s6 : s2 = s3 (λ x. Bool-rec {0} {motive = λ _. Bool} true false (Int-inst_decidable_eq-nat x s4).decide)
+  xs in
+  let a : ◌≡◌ {0} {A = ℤ} (s1 s5 s4) (s1 s6 s4) = λ i.
+  let x : s2 = (let a1 : ◌≡◌ {0} {A = s2} s5 s6 = λ i1.
+  let x1 : ℤ → Bool = P-funext {0, 0} ℤ (λ _. Bool) (λ x2. Bool-rec {0} {motive = λ _. Bool} true false
+  (Int-inst_decidable_eq x2 s4).decide) (λ x2. Bool-rec {0} {motive = λ _. Bool} true false (Int-inst_decidable_eq-nat
+  x2 s4).decide) (λ x2.
+  let s7 = Decidable (Eqᵖ {0} ℤ x2 s4) in
+  let s8 : s7 = Int-inst_decidable_eq x2 s4 in
+  let s9 : Bool = s8.decide in
+  let s10 : s7 = Int-inst_decidable_eq-nat x2 s4 in
+  let s11 : Bool = s10.decide in
+  let a2 : ◌≡◌ {0} {A = Bool} (Bool-rec {0} {motive = λ _. Bool} true false s9) (Bool-rec {0} {motive = λ _. Bool}
+  true false s11) = λ i2.
+  let x3 : Bool = (let a3 : ◌≡◌ {0} {A = Bool} s9 s11 = λ i3.
+  let x4 : s7 = (let a4 : ◌≡◌ {0} {A = s7} s8 s10 = λ i4.
+  let x5 : (x6 : ℤ) → (b : ℤ) → Decidable (Eqᵖ {0} ℤ x6 b) = Int-inst_decidable_eq-nat_eq i4 in x5 x2
+  s4 in a4) i3 in x4.decide in a3) i2 in Bool-rec {0} {motive = λ _. Bool} true false x3 in a2) i1 in s3 x1 xs in a1)
+  i in s1 x s4 in a)

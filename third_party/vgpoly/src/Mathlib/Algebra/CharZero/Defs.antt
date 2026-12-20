@@ -1,0 +1,15 @@
+from Vg.Base.Data use ℕ
+from Vg.Init.Data.Cast use Nat-cast
+from Vg.Init.Data.Function use Injective
+from Vg.Mathlib.Data.Nat.Cast.Defs use AddMonoidWithOne
+
+pub record CharZero {ℓu_1} (R : Type ℓu_1) ⦃i1 : AddMonoidWithOne {ℓu_1} R⦄ : Type 0 where
+  pub cast_injective : Injective {0, ℓu_1} {α = ℕ} {β = R} (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄)
+
+abbrev pub CharZero-mk {ℓu_1} : {R : Type ℓu_1} ⦃i1 : AddMonoidWithOne {ℓu_1} R⦄ (cast_injective : Injective {0, ℓu_1}
+    {α = ℕ} {β = R} (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄)) → CharZero {ℓu_1} R ⦃i1 = i1⦄
+CharZero-mk {R} ⦃i1⦄ cast_injective = record { cast_injective = cast_injective }
+
+abbrev pub Nat-cast_injective {ℓu_1} : (R : Type ℓu_1) (i1 : AddMonoidWithOne {ℓu_1} R) (i2 : CharZero {ℓu_1}
+    R ⦃i1 = i1⦄) → Injective {0, ℓu_1} {α = ℕ} {β = R} (Nat-cast {ℓu_1} {R = R} ⦃i1 = i1.to_nat_cast⦄)
+Nat-cast_injective R i1 i2 = i2.cast_injective

@@ -1,0 +1,1783 @@
+from Vg.Base.Cases use by_cases, ex_rec, heq-any, or-prop, or_rec, path-prop, void
+from Vg.Base.Classes use Int-of_nat
+from Vg.Base.Data use suc, ℕ, ℕ_coded
+from Vg.Base.Explicit use Andᵖ, El-coded', Eqᵖ, Existsᵖ, Falseᵖ, Iffᵖ, Notᵖ, Orᵖ, Trueᵖ, ¬ᵖ_elim, ¬ᵖ_intro, ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ∃ᵖ_elim, ∃ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_left, ∧ᵖ_right, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from Vg.Base.Int use ℤ, ℤ_coded
+from Vg.Base.Iter use Coded
+from Vg.Base.Lemmas use Eq-mp⁰, Eq-symm, Iff-rfl, Ne-symm, congr_arg, eq_false, eq_self, eq_true, no_confusion_of_nat
+from Vg.Base.Logic use Allᵖ, HEqᵖ, ◌≢ᵖ◌
+from Vg.Base.Nat use Nat-add, Nat-mul, Nat-pred
+from Vg.Base.Notation use ◌<◌, ◌≤◌, ◌≥ᵖ◌
+from Vg.Base.Primitives use And-intro, Exists-intro, HEq-refl, Or-inl, Or-inr, propext
+from Vg.Base.Prop use El, Ω
+from Vg.Base.Short use ∃ᵖ_of, ∨ᵖ_left, ∨ᵖ_right
+from Vg.Init.Core use Not-imp, ite-eq_left, ite-eq_right
+from Vg.Init.Data.Cast use Nat-cast
+from Vg.Init.Data.Int.Basic use Int-NonNeg, Int-NonNeg-cases_on, Int-NonNeg-mk, Int-NonNegᵖ, Int-add, Int-cases_on, Int-ctor_idx, Int-dec_le, Int-inst_le_int, Int-inst_lt_int, Int-inst_max, Int-inst_min, Int-mul, Int-nat_abs, Int-neg, Int-neg_of_nat, Int-of_nat-inj, Int-of_nat-zero, Int-sub, inst_nat_cast_int
+from Vg.Init.Data.Int.Lemmas use Int-add-neg_cancel_right, Int-add-zero, Int-add_assoc, Int-add_comm, Int-add_left_cancel, Int-add_left_comm, Int-add_left_neg, Int-add_right_neg, Int-mul-sub, Int-mul-zero, Int-mul_comm, Int-nat_cast-add, Int-nat_cast-succ, Int-neg-add, Int-neg-add_cancel_left, Int-neg-mul-eq-mul-neg, Int-neg-neg, Int-neg-zero, Int-sub-add_cancel, Int-sub-zero, Int-zero-add, Int-zero-mul, Ne-eq_1
+from Vg.Init.Data.Nat.Basic use Nat-Le-dest, Nat-Le-intro, Nat-add_comm, Nat-cases_aux_on, Nat-eq-zero_of_add-eq-zero_left, Nat-pos_iff_ne-zero, Nat-pos_of_ne-zero, Nat-succ-ne-zero, Nat-succ-pred-eq_of_pos
+from Vg.Init.Prelude use Decidable, Nat-cases_on, Nat-succ_pos, Or-resolve_right, PUnit, Unit-unit, inst_le_nat, inst_lt_nat, inst_trans_eq-⁰ˢˢ, inst_trans_eq_1-⁰ˢˢ, ite
+from Vg.Init.PropLemmas use Decidable-not_not, not_or_intro
+from Vg.Init.SimpLemmas use Or-imp_right, and_self, iff_false, implies_congr_ctx, ite-eq_left_of_eq_true, ite-eq_right_of_eq_false, not_true_eq_false, or_true, true_or
+from std.Logic use ◌↔◌, ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Int-eq-succ_of_zero-lt-match_1_1 :
+    let s1 = Int-add (ℤ.of_nat 0) (ℤ.of_nat 1) in
+    let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) →
+    let s3 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add s1 (s2 n)) a in
+    (motive : El (Existsᵖ {0} ℕ s3) → Ω) → (x : ∥◌∥₁ {0} ((n : ℕ) × ◌≡◌ {0} {A = ℤ}
+    (Int-add s1 (s2 n)) a)) →
+    let s4 = El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add s1 (s2 n)) a) (λ n x1. ≡ᵖ_intro {0}
+    ℤ (Int-add s1 (s2 n)) a x1) x)) in
+    (h_1 : (n : ℕ) →
+    let s5 : ℤ = s2 (Nat-add 1 n) in
+    (h : ◌≡◌ {0} {A = ℤ} s5 a) → El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ n1. El (Eqᵖ {0} ℤ (Int-add
+    s1 (s2 n1)) a)) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = s3} n (≡ᵖ_intro {0} ℤ s5 a h))))) →
+    s4
+Int-eq-succ_of_zero-lt-match_1_1 =
+  let s1 = Int-add (ℤ.of_nat 0) (ℤ.of_nat 1) in
+  let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a.
+  let s3 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add s1 (s2 n)) a in
+  λ motive. λ x.
+  let s4 = El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add s1 (s2 n)) a) (λ n x1. ≡ᵖ_intro {0}
+  ℤ (Int-add s1 (s2 n)) a x1) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n. ◌≡◌ {0} {A = ℤ} (Int-add s1 (s2 n)) a) s4 (λ x1 _ _. x1) x h_1
+
+abbrev pub Int-le_of_lt-match_1_1 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) → (b : ℤ) →
+    let s2 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add a (s1 (suc n))) b in
+    (motive : El (Existsᵖ {0} ℕ s2) → Ω) → (x : ∥◌∥₁ {0} ((n : ℕ) × ◌≡◌ {0} {A = ℤ}
+    (Int-add a (s1 (suc n))) b)) →
+    let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 (suc n))) b) (λ n x1. ≡ᵖ_intro {0}
+    ℤ (Int-add a (s1 (suc n))) b x1) x)) in
+    (h_1 : (w : ℕ) →
+    let s4 : ℤ = Int-add a (s1 (suc w)) in
+    (hn : ◌≡◌ {0} {A = ℤ} s4 b) → El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. El (Eqᵖ {0} ℤ (Int-add
+    a (s1 (suc n))) b)) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = s2} w (≡ᵖ_intro {0} ℤ s4 b hn))))) →
+    s3
+Int-le_of_lt-match_1_1 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. λ b.
+  let s2 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add a (s1 (suc n))) b in
+  λ motive. λ x.
+  let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 (suc n))) b) (λ n x1. ≡ᵖ_intro {0}
+  ℤ (Int-add a (s1 (suc n))) b x1) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 (suc n))) b) s3 (λ x1 _ _. x1) x h_1
+
+abbrev pub Int-Lt-dest-match_1_1 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) →
+    let s2 : ℤ = Int-add a (ℤ.of_nat 1) in
+    (b : ℤ) →
+    let s3 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add s2 (s1 n)) b in
+    (motive : El (Existsᵖ {0} ℕ s3) → Ω) → (x : ∥◌∥₁ {0} ((n : ℕ) × ◌≡◌ {0} {A = ℤ}
+    (Int-add s2 (s1 n)) b)) →
+    let s4 = El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add s2 (s1 n)) b) (λ n x1. ≡ᵖ_intro {0}
+    ℤ (Int-add s2 (s1 n)) b x1) x)) in
+    (h_1 : (n : ℕ) →
+    let s5 : ℤ = Int-add s2 (s1 n) in
+    (h : ◌≡◌ {0} {A = ℤ} s5 b) → El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ n1. El (Eqᵖ {0} ℤ (Int-add
+    s2 (s1 n1)) b)) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = s3} n (≡ᵖ_intro {0} ℤ s5 b h))))) →
+    s4
+Int-Lt-dest-match_1_1 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a.
+  let s2 : ℤ = Int-add a (ℤ.of_nat 1) in
+  λ b.
+  let s3 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add s2 (s1 n)) b in
+  λ motive. λ x.
+  let s4 = El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add s2 (s1 n)) b) (λ n x1. ≡ᵖ_intro {0}
+  ℤ (Int-add s2 (s1 n)) b x1) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n. ◌≡◌ {0} {A = ℤ} (Int-add s2 (s1 n)) b) s4 (λ x1 _ _. x1) x h_1
+
+abbrev pub Int-Le-dest-match_1_1 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) → (b : ℤ) →
+    let s2 : ℤ = Int-sub b a in
+    let s3 : ℕ → Ω = λ n. Eqᵖ {0} ℤ s2 (s1 n) in
+    (motive : El (Existsᵖ {0} ℕ s3) → Ω) → (x : ∥◌∥₁ {0} ((n : ℕ) × ◌≡◌ {0} {A = ℤ}
+    s2 (s1 n))) →
+    let s4 = El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ n. ◌≡◌ {0} {A = ℤ} s2 (s1 n)) (λ n x1. ≡ᵖ_intro {0}
+    ℤ s2 (s1 n) x1) x)) in
+    (h_1 : (n : ℕ) →
+    let s5 : ℤ = s1 n in
+    (h₁ : ◌≡◌ {0} {A = ℤ} s2 s5) → El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ n1. El (Eqᵖ {0} ℤ
+    s2 (s1 n1))) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = s3} n (≡ᵖ_intro {0} ℤ s2 s5 h₁))))) →
+    s4
+Int-Le-dest-match_1_1 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. λ b.
+  let s2 : ℤ = Int-sub b a in
+  let s3 : ℕ → Ω = λ n. Eqᵖ {0} ℤ s2 (s1 n) in
+  λ motive. λ x.
+  let s4 = El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ n. ◌≡◌ {0} {A = ℤ} s2 (s1 n)) (λ n x1. ≡ᵖ_intro {0}
+  ℤ s2 (s1 n) x1) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n. ◌≡◌ {0} {A = ℤ} s2 (s1 n)) s4 (λ x1 _ _. x1) x h_1
+
+abbrev pub Int-nonneg_def-match_1_1 : (motive : (a1 : ℤ) → El (Int-NonNegᵖ a1) → Ω) → (a : ℤ) → (x : Int-NonNeg
+    a) →
+    let s1 : Ω = motive a x.out in
+    (h_1 : (n : ℕ) → El (motive (ℤ.of_nat n) (Int-NonNeg-mk n).out)) → El s1
+Int-nonneg_def-match_1_1 = λ motive. λ a. λ x.
+  let s1 : Ω = motive a x.out in
+  λ h_1.
+  let s2 = El (Int-NonNegᵖ a) in
+  let s3 : Coded {0} s2 = El-coded' (Int-NonNegᵖ a) in
+  let s4 = El (HEqᵖ {0} {α = s2} ⦃c = s3⦄ x.out {β = s2} ⦃d = s3⦄ x.out) in
+  ∀ᵖ_elim {0} s4 (λ _. s1) (∀ᵖ_elim {0} (El (Eqᵖ {0} ℤ a a)) (λ _. Allᵖ {0} s4 (λ _. s1)) (Int-NonNeg-cases_on
+  (λ a1 x1. Allᵖ {0} (El (Eqᵖ {0} ℤ a a1)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s2} ⦃c = s3⦄ x.out
+  {β = El (Int-NonNegᵖ a1)} ⦃d = El-coded' (Int-NonNegᵖ a1)⦄ x1)) (λ _. s1))) a x (λ n.
+  let s5 = ℤ.of_nat n in
+  let s6 : Ω = Int-NonNegᵖ s5 in
+  let s7 = El s6 in
+  let s8 : Coded {0} s7 = El-coded' s6 in
+  let s9 = El (HEqᵖ {0} {α = s2} ⦃c = s3⦄ x.out {β = s7} ⦃d = s8⦄ (Int-NonNeg-mk n).out) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℤ a s5)) (λ _. Allᵖ {0} s9 (λ _. s1)) (λ h. ∀ᵖ_intro {0} s9 (λ _. s1)
+  ((coe 1 0 (i.
+  let s10 = ≡ᵖ_elim {0} ℤ ℤ_coded a s5 h i in
+  let s11 = Int-NonNegᵖ s10 in
+  (x1 : Int-NonNeg s10) → El (HEqᵖ {0} {α = El s11} ⦃c = El-coded' s11⦄ x1.out {β = s7} ⦃d = s8⦄ (Int-NonNeg-mk
+  n).out) → El (motive s10 x1.out)) (λ _ _. h_1 n)) x)))) (≡ᵖ_intro {0} ℤ a a (λ _. a))) (HEq-refl {0}
+  {α = s2} ⦃cα = s3⦄ x.out)
+
+abbrev pub Int-nonneg_def-match_1_3 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (motive : (a1 : ℤ) → El (Existsᵖ {0} ℕ (λ n. Eqᵖ {0} ℤ a1 (s1 n))) → Ω) → (a : ℤ) → (h : ∥◌∥₁ {0}
+    ((n : ℕ) × ◌≡◌ {0} {A = ℤ} a (s1 n))) →
+    let s2 = El (motive a (∃ᵖ_intro {0, 0} ℕ (λ n. Eqᵖ {0} ℤ a (s1 n)) (λ n. ◌≡◌ {0} {A = ℤ}
+    a (s1 n)) (λ n x. ≡ᵖ_intro {0} ℤ a (s1 n) x) h)) in
+    (h_1 : (n : ℕ) →
+    let s3 : ℤ = s1 n in
+    El (motive s3 (∃ᵖ_intro {0, 0} ℕ (λ n1. Eqᵖ {0} ℤ s3 (s1 n1)) (λ n1. El (Eqᵖ {0} ℤ s3 (s1 n1)))
+    (λ _ x. x) (Exists-intro {0} {α = ℕ} {p = λ n1. Eqᵖ {0} ℤ s3 (s1 n1)} n (≡ᵖ_intro {0} ℤ s3 s3
+    (λ _. s3)))))) → s2
+Int-nonneg_def-match_1_3 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ motive. λ a. λ h.
+  let s2 = El (motive a (∃ᵖ_intro {0, 0} ℕ (λ n. Eqᵖ {0} ℤ a (s1 n)) (λ n. ◌≡◌ {0} {A = ℤ} a
+  (s1 n)) (λ n x. ≡ᵖ_intro {0} ℤ a (s1 n) x) h)) in
+  λ h_1.
+  let s3 : Ω = Eqᵖ {0} ℤ a a in
+  let s4 = El s3 in
+  let s5 : s4 = ≡ᵖ_intro {0} ℤ a a (λ _. a) in
+  ex_rec {0, 0, 0} ℕ (λ n. ◌≡◌ {0} {A = ℤ} a (s1 n)) s2 (λ x _ _. x) h (λ w h1.
+  let s6 : ℤ = s1 w in
+  let s7 : Ω = Eqᵖ {0} ℤ a s6 in
+  let s8 = El s7 in
+  let s9 : s8 = ≡ᵖ_intro {0} ℤ a s6 h1 in
+  let h2 : El (HEqᵖ {0} {α = s8} ⦃c = El-coded' s7⦄ s9 {β = s4} ⦃d = El-coded' s3⦄ s5) = heq-any s7
+  s9 s3 s5 in (coe 1 0 (i.
+  let s10 = Eqᵖ {0} ℤ (h1 i) s6 in
+  let s11 = Eqᵖ {0} ℤ (h1 i) (h1 i) in
+  (h3 : ◌≡◌ {0} {A = ℤ} (h1 i) s6) →
+  let s12 = ≡ᵖ_intro {0} ℤ (h1 i) s6 h3 in
+  El (HEqᵖ {0} {α = El s10} ⦃c = El-coded' s10⦄ s12 {β = El s11} ⦃d = El-coded' s11⦄ (≡ᵖ_intro {0}
+  ℤ (h1 i) (h1 i) (λ _. h1 i))) → El (motive (h1 i) (∃ᵖ_of {0} ℕ (λ n. Eqᵖ {0} ℤ (h1 i) (s1 n))
+  w s12))) (λ _ _. h_1 w)) h1 h2)
+
+abbrev pub Int-nonneg_def :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) → ◌↔◌ {0, 0} (Int-NonNeg a) (∥◌∥₁ {0} ((n : ℕ) × ◌≡◌ {0} {A = ℤ} a (s1
+    n)))
+Int-nonneg_def =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. (λ x. ∃ᵖ_elim {0, 0} ℕ (λ n. Eqᵖ {0} ℤ a (s1 n)) (λ n. ◌≡◌ {0} {A = ℤ} a (s1 n)) (λ n. ≡ᵖ_elim {0}
+  ℤ ℤ_coded a (s1 n)) (Int-nonneg_def-match_1_1 (λ a1 _. Existsᵖ {0} ℕ (λ n. Eqᵖ {0} ℤ a1 (s1 n)))
+  a x (λ n.
+  let s2 = ℤ.of_nat n in
+  ∃ᵖ_of {0} ℕ (λ n1. Eqᵖ {0} ℤ s2 (s1 n1)) n (≡ᵖ_intro {0} ℤ s2 (s1 n) (λ _. s2)))), λ h. record {
+  out = Int-nonneg_def-match_1_3 (λ a1 _. Int-NonNegᵖ a1) a h (λ n. (Int-NonNeg-mk n).out) })
+
+abbrev pub Int-Le-dest_sub : (a b : ℤ) (h : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a b) → ∥◌∥₁ {0}
+    ((n : ℕ) × ◌≡◌ {0} {A = ℤ} (Int-sub b a) (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n))
+Int-Le-dest_sub a b h = (Int-nonneg_def (Int-sub b a)).0 (record { out = h.out })
+
+abbrev pub Int-Le-dest :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) → (b : ℤ) → (h : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a b) → ∥◌∥₁ {0}
+    ((n : ℕ) × ◌≡◌ {0} {A = ℤ} (Int-add a (s1 n)) b)
+Int-Le-dest =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. λ b. λ h.
+  let s2 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add a (s1 n)) b in
+  ∃ᵖ_elim {0, 0} ℕ s2 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 n)) b) (λ n. ≡ᵖ_elim {0} ℤ ℤ_coded
+  (Int-add a (s1 n)) b) (Int-Le-dest-match_1_1 a b (λ _. Existsᵖ {0} ℕ s2) (Int-Le-dest_sub a b h) (λ n h₁. ∃ᵖ_of {0}
+  ℕ s2 n (coe 0 1 (i. El (Eqᵖ {0} ℤ (Int-add a (h₁ i)) b)) (coe 1 0 (i. El (Eqᵖ {0} ℤ (Int-add_comm
+  a (Int-sub b a) i) b)) (coe 1 0 (i. El (Eqᵖ {0} ℤ ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add_assoc b
+  (Int-neg a) a i1) b) (coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (Int-add b (Int-add (Int-neg a) a)) (Int-add-zero b
+  i1)) (λ i1. Int-add b (Int-add_left_neg a i1)))) i) b)) (≡ᵖ_intro {0} ℤ b b (λ _. b)))))))
+
+abbrev pub Int-Lt-dest :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) → (b : ℤ) → (h : ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a b) → ∥◌∥₁ {0}
+    ((n : ℕ) × ◌≡◌ {0} {A = ℤ} (Int-add a (s1 (suc n))) b)
+Int-Lt-dest =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. λ b. λ h.
+  let s2 : ℤ = Int-add a (ℤ.of_nat 1) in
+  let s3 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add a (s1 (suc n))) b in
+  ∃ᵖ_elim {0, 0} ℕ s3 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 (suc n))) b) (λ n. ≡ᵖ_elim {0} ℤ
+  ℤ_coded (Int-add a (s1 (suc n))) b) (Int-Lt-dest-match_1_1 a b (λ _. Existsᵖ {0} ℕ s3) (Int-Le-dest s2
+  b (record { out = h.out })) (λ n h1.
+  let s4 : ℤ = s1 n in
+  ∃ᵖ_of {0} ℕ s3 n (coe 0 1 (i. El (Eqᵖ {0} ℤ (Int-add_left_comm s4 a (ℤ.of_nat 1) i) b)) (coe 0 1 (i. El
+  (Eqᵖ {0} ℤ (Int-add_comm s2 s4 i) b)) (≡ᵖ_intro {0} ℤ (Int-add s2 s4) b h1)))))
+
+abbrev pub Int-le_def : (a : ℤ) → (b : ℤ) → ◌↔◌ {0, 0} (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄
+    a b) (Int-NonNeg (Int-sub b a))
+Int-le_def = λ a. λ b.
+  let s1 : Ω = (Int-inst_le_int).le a b in
+  (λ x. record { out = (Iff-rfl {a = s1}).0 x.out }, λ x. record { out = (Iff-rfl {a = s1}).1 x.out })
+
+abbrev pub Int-Le-intro_sub-simp_1_1 : (a : ℤ) → (b : ℤ) →
+    let s1 : Ω = (Int-inst_le_int).le a b in
+    let s2 : Ω = Int-NonNegᵖ (Int-sub b a) in
+    ◌≡◌ {0} {A = Ω} s1 s2
+Int-Le-intro_sub-simp_1_1 = λ a. λ b.
+  let s1 : Ω = (Int-inst_le_int).le a b in
+  let s2 : Ω = Int-NonNegᵖ (Int-sub b a) in
+  propext {a = s1} {b = s2} (λ x. ((Int-le_def a b).0 (record { out = x })).out, λ x. ((Int-le_def a b).1 (record {
+  out = x })).out)
+
+abbrev pub Int-Le-intro_sub : (a b : ℤ) (n : ℕ) (h : ◌≡◌ {0} {A = ℤ} (Int-sub b a) (Nat-cast {0} {R = ℤ}
+    ⦃i1 = inst_nat_cast_int⦄ n)) → ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a b
+Int-Le-intro_sub a b n h = record { out = coe 1 0 (i. El (Int-Le-intro_sub-simp_1_1 a b i)) (coe 1 0 (i. El (Int-NonNegᵖ
+  (h i))) (Int-NonNeg-mk n).out) }
+
+abbrev pub Int-Le-intro : (a : ℤ) → (b : ℤ) → (n : ℕ) →
+    let s1 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n in
+    (h : ◌≡◌ {0} {A = ℤ} (Int-add a s1) b) → ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a b
+Int-Le-intro = λ a. λ b. λ n.
+  let s1 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n in
+  λ h. Int-Le-intro_sub a b n (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} (Int-sub (h i) a) s1) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} (Int-sub (Int-add_comm a s1 i) a) s1) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℤ} (Int-add_assoc s1 a (Int-neg a) i1) s1) (coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (Int-add s1 (Int-add a
+  (Int-neg a))) (Int-add-zero s1 i1)) (λ i1. Int-add s1 (Int-add_right_neg a i1)))) i) s1) (λ _. s1))))
+
+abbrev pub Int-le_of_lt : (a : ℤ) → (b : ℤ) → (h : ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a b) →
+    ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a b
+Int-le_of_lt = λ a. λ b. λ h. record { out = Int-le_of_lt-match_1_1 a b (λ _. (Int-inst_le_int).le a b) (Int-Lt-dest
+  a b h) (λ w hn. (Int-Le-intro a b (suc w) hn).out) }
+
+abbrev pub Int-lt_irrefl-match_1_1 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) →
+    let s2 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add a (s1 (suc n))) a in
+    (motive : El (Existsᵖ {0} ℕ s2) → Ω) → (x : ∥◌∥₁ {0} ((n : ℕ) × ◌≡◌ {0} {A = ℤ}
+    (Int-add a (s1 (suc n))) a)) →
+    let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 (suc n))) a) (λ n x1. ≡ᵖ_intro {0}
+    ℤ (Int-add a (s1 (suc n))) a x1) x)) in
+    (h_1 : (n : ℕ) →
+    let s4 : ℤ = Int-add a (s1 (suc n)) in
+    (hn : ◌≡◌ {0} {A = ℤ} s4 a) → El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n1. El (Eqᵖ {0} ℤ (Int-add
+    a (s1 (suc n1))) a)) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = s2} n (≡ᵖ_intro {0} ℤ s4 a hn))))) →
+    s3
+Int-lt_irrefl-match_1_1 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a.
+  let s2 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add a (s1 (suc n))) a in
+  λ motive. λ x.
+  let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 (suc n))) a) (λ n x1. ≡ᵖ_intro {0}
+  ℤ (Int-add a (s1 (suc n))) a x1) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 (suc n))) a) s3 (λ x1 _ _. x1) x h_1
+
+abbrev pub Int-lt_irrefl : (a : ℤ) → ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a a → ⊥
+Int-lt_irrefl = λ a. λ H'. ⊥ᵖ_elim (Int-lt_irrefl-match_1_1 a (λ _. Falseᵖ) (Int-Lt-dest a a H') (λ n hn. ⊥ᵖ_intro
+  (Nat-succ-ne-zero n (Int-of_nat-inj (suc n) 0 (Int-add_left_cancel a (ℤ.of_nat (suc n)) (ℤ.of_nat 0) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} (hn i) (Int-add a (ℤ.of_nat 0))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} a (Int-add-zero a i)) (λ _. a))))))))
+
+abbrev pub Int-ne_of_lt : (a b : ℤ) (h : ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a b) → ◌≡◌ {0}
+    {A = ℤ} a b → ⊥
+Int-ne_of_lt a b h = λ e. (coe 0 1 (i. ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a (e i) → ⊥) (Int-lt_irrefl
+  a)) h
+
+abbrev pub Int-lt_iff_le_and_ne-match_1_1 : (a b : ℤ) (motive : El (Andᵖ ((Int-inst_le_int).le a b) (◌≢ᵖ◌ {0}
+    {A = ℤ} a b)) → Ω) (x : (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a b) × (◌≡◌ {0} {A = ℤ}
+    a b → ⊥)) (h_1 : (aleb : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a b) → (aneb : ◌≡◌ {0}
+    {A = ℤ} a b → ⊥) → El (motive (∧ᵖ_intro ((Int-inst_le_int).le a b) (◌≢ᵖ◌ {0} {A = ℤ} a
+    b) (And-intro {a = (Int-inst_le_int).le a b} {b = ◌≢ᵖ◌ {0} {A = ℤ} a b} aleb.out (¬ᵖ_intro (Eqᵖ {0}
+    ℤ a b) (λ x1. aneb (≡ᵖ_elim {0} ℤ ℤ_coded a b x1)))).0 (And-intro {a = (Int-inst_le_int).le a b}
+    {b = ◌≢ᵖ◌ {0} {A = ℤ} a b} aleb.out (¬ᵖ_intro (Eqᵖ {0} ℤ a b) (λ x1. aneb (≡ᵖ_elim {0}
+    ℤ ℤ_coded a b x1)))).1))) → El (motive (∧ᵖ_intro ((Int-inst_le_int).le a b) (◌≢ᵖ◌ {0} {A = ℤ}
+    a b) x.0.out (¬ᵖ_intro (Eqᵖ {0} ℤ a b) (λ x1. x.1 (≡ᵖ_elim {0} ℤ ℤ_coded a b x1)))))
+Int-lt_iff_le_and_ne-match_1_1 a b motive x h_1 = h_1 x.0 x.1
+
+abbrev pub Int-lt_iff_le_and_ne-match_1_3 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) → (b : ℤ) →
+    let s2 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add a (s1 n)) b in
+    (motive : El (Existsᵖ {0} ℕ s2) → Ω) → (x : ∥◌∥₁ {0} ((n : ℕ) × ◌≡◌ {0} {A = ℤ}
+    (Int-add a (s1 n)) b)) →
+    let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 n)) b) (λ n x1. ≡ᵖ_intro {0}
+    ℤ (Int-add a (s1 n)) b x1) x)) in
+    (h_1 : (n : ℕ) →
+    let s4 : ℤ = Int-add a (s1 n) in
+    (hn : ◌≡◌ {0} {A = ℤ} s4 b) → El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n1. El (Eqᵖ {0} ℤ (Int-add
+    a (s1 n1)) b)) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = s2} n (≡ᵖ_intro {0} ℤ s4 b hn))))) →
+    s3
+Int-lt_iff_le_and_ne-match_1_3 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. λ b.
+  let s2 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add a (s1 n)) b in
+  λ motive. λ x.
+  let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 n)) b) (λ n x1. ≡ᵖ_intro {0}
+  ℤ (Int-add a (s1 n)) b x1) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 n)) b) s3 (λ x1 _ _. x1) x h_1
+
+abbrev pub Int-lt-add-succ :
+    let s1 = ℤ.of_nat 1 in
+    (a : ℤ) → (n : ℕ) →
+    let s2 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n in
+    let s3 : ℤ = Int-add a (Int-add s2 s1) in
+    ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a s3
+Int-lt-add-succ =
+  let s1 = ℤ.of_nat 1 in
+  λ a. λ n.
+  let s2 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n in
+  let s3 : ℤ = Int-add a (Int-add s2 s1) in
+  let s4 : ℤ = Int-add a s1 in
+  record { out = (Int-Le-intro s4 s3 n (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add_comm s4 s2 i) s3) (Int-add_left_comm
+  s2 a s1))).out }
+
+abbrev pub Int-Lt-intro : (a b : ℤ) (n : ℕ) (h : ◌≡◌ {0} {A = ℤ} (Int-add a (Int-add (Nat-cast {0} {R = ℤ}
+    ⦃i1 = inst_nat_cast_int⦄ n) (ℤ.of_nat 1))) b) → ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a b
+Int-Lt-intro a b n h = coe 0 1 (i. ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a (h i)) (Int-lt-add-succ a
+  n)
+
+abbrev pub Int-lt_iff_le_and_ne : (a : ℤ) → (b : ℤ) → ◌↔◌ {0, 0} (◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄
+    a b) ((◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a b) × (◌≡◌ {0} {A = ℤ} a b → ⊥))
+Int-lt_iff_le_and_ne = λ a. λ b.
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s2 : Ω = (Int-inst_lt_int).lt a b in
+  (λ h. (Int-le_of_lt a b h, Int-ne_of_lt a b h), λ x. record { out = Int-lt_iff_le_and_ne-match_1_1 a b (λ _. s2)
+  x (λ aleb aneb. Int-lt_iff_le_and_ne-match_1_3 a b (λ _. s2) (Int-Le-dest a b aleb) (λ n hn. (Int-Lt-intro
+  a b (Nat-pred n) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 (Nat-succ-pred-eq_of_pos n (Nat-pos_of_ne-zero
+  n (λ x1. Not-imp (Eqᵖ {0} ℕ n 0) (Eqᵖ {0} ℤ a b) (λ x2. aneb (≡ᵖ_elim {0} ℤ ℤ_coded a b x2))
+  (λ eq'. coe 0 1 (i1. El (Eqᵖ {0} ℤ a (hn i1))) (coe 1 0 (i1. El (Eqᵖ {0} ℤ a (Int-add a (s1 (≡ᵖ_elim {0}
+  ℕ ℕ_coded n 0 eq' i1))))) (coe 1 0 (i1. El (Eqᵖ {0} ℤ a (Int-add a (Int-of_nat-zero i1)))) (coe 1 0 (i1. El
+  (Eqᵖ {0} ℤ a (Int-add-zero a i1))) (≡ᵖ_intro {0} ℤ a a (λ _. a)))))) (≡ᵖ_intro {0} ℕ n 0 x1)))
+  i))) b) hn)).out)) })
+
+abbrev pub Int-add-le-add_left-match_1_1 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) → (b : ℤ) →
+    let s2 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add a (s1 n)) b in
+    (motive : El (Existsᵖ {0} ℕ s2) → Ω) → (x : ∥◌∥₁ {0} ((n : ℕ) × ◌≡◌ {0} {A = ℤ}
+    (Int-add a (s1 n)) b)) →
+    let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 n)) b) (λ n x1. ≡ᵖ_intro {0}
+    ℤ (Int-add a (s1 n)) b x1) x)) in
+    (h_1 : (n : ℕ) →
+    let s4 : ℤ = Int-add a (s1 n) in
+    (hn : ◌≡◌ {0} {A = ℤ} s4 b) → El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n1. El (Eqᵖ {0} ℤ (Int-add
+    a (s1 n1)) b)) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = s2} n (≡ᵖ_intro {0} ℤ s4 b hn))))) →
+    s3
+Int-add-le-add_left-match_1_1 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. λ b.
+  let s2 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add a (s1 n)) b in
+  λ motive. λ x.
+  let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 n)) b) (λ n x1. ≡ᵖ_intro {0}
+  ℤ (Int-add a (s1 n)) b x1) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 n)) b) s3 (λ x1 _ _. x1) x h_1
+
+abbrev pub Int-add-le-add_left :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → (h : s1 a b) → (c : ℤ) →
+    let s2 : ℤ = Int-add c a in
+    let s3 : ℤ = Int-add c b in
+    s1 s2 s3
+Int-add-le-add_left =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b. λ h. λ c.
+  let s2 : ℤ = Int-add c a in
+  let s3 : ℤ = Int-add c b in
+  record { out = Int-add-le-add_left-match_1_1 a b (λ _. (Int-inst_le_int).le s2 s3) (Int-Le-dest a b h) (λ n hn. (Int-Le-intro
+  s2 s3 n (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add_assoc c a (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+  n) i) s3) (λ i. Int-add c (hn i)))).out) }
+
+abbrev pub Int-add-lt-add_left :
+    let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+    (a : ℤ) → (b : ℤ) → (h : s1 a b) → (c : ℤ) → s1 (Int-add c a) (Int-add c b)
+Int-add-lt-add_left =
+  let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+  λ a. λ b. λ h. λ c. (Int-lt_iff_le_and_ne (Int-add c a) (Int-add c b)).1 (Int-add-le-add_left a b (Int-le_of_lt
+  a b h) c, λ heq. Int-lt_irrefl b (coe 0 1 (i. s1 (Int-add_left_cancel c a b heq i) b) h))
+
+abbrev pub Int-add-lt-add_right :
+    let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+    (a : ℤ) → (b : ℤ) → (h : s1 a b) → (c : ℤ) → s1 (Int-add a c) (Int-add b c)
+Int-add-lt-add_right =
+  let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+  λ a. λ b. λ h. λ c. coe 0 1 (i. s1 (Int-add_comm c a i) (Int-add b c)) (coe 0 1 (i. s1 (Int-add c a) (Int-add_comm
+  c b i)) (Int-add-lt-add_left a b h c))
+
+abbrev pub Int-sub_pos_of_lt :
+    let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+    (a : ℤ) → (b : ℤ) → (h : s1 b a) → s1 (ℤ.of_nat 0) (Int-sub a b)
+Int-sub_pos_of_lt =
+  let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+  λ a. λ b. λ h. coe 0 1 (i. s1 (Int-add_right_neg b i) (Int-add a (Int-neg b))) (Int-add-lt-add_right b a h
+  (Int-neg b))
+
+abbrev pub Int-le_trans-match_1_1 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (b : ℤ) → (c : ℤ) →
+    let s2 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add b (s1 n)) c in
+    (motive : El (Existsᵖ {0} ℕ s2) → Ω) → (x : ∥◌∥₁ {0} ((n : ℕ) × ◌≡◌ {0} {A = ℤ}
+    (Int-add b (s1 n)) c)) →
+    let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add b (s1 n)) c) (λ n x1. ≡ᵖ_intro {0}
+    ℤ (Int-add b (s1 n)) c x1) x)) in
+    (h_1 : (n : ℕ) →
+    let s4 : ℤ = Int-add b (s1 n) in
+    (hn : ◌≡◌ {0} {A = ℤ} s4 c) → El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n1. El (Eqᵖ {0} ℤ (Int-add
+    b (s1 n1)) c)) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = s2} n (≡ᵖ_intro {0} ℤ s4 c hn))))) →
+    s3
+Int-le_trans-match_1_1 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ b. λ c.
+  let s2 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add b (s1 n)) c in
+  λ motive. λ x.
+  let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add b (s1 n)) c) (λ n x1. ≡ᵖ_intro {0}
+  ℤ (Int-add b (s1 n)) c x1) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n. ◌≡◌ {0} {A = ℤ} (Int-add b (s1 n)) c) s3 (λ x1 _ _. x1) x h_1
+
+abbrev pub Int-nat_abs-neg_of_nat : (n : ℕ) →
+    let s1 = ◌≡◌ {0} {A = ℕ} (Int-nat_abs (Int-neg_of_nat n)) n in
+    s1
+Int-nat_abs-neg_of_nat = λ n.
+  let s1 = ◌≡◌ {0} {A = ℕ} (Int-nat_abs (Int-neg_of_nat n)) n in
+  Nat-cases_aux_on {0} {motive = λ a. ◌≡◌ {0} {A = ℕ} n a → s1} n (λ h. coe 1 0 (i. ◌≡◌ {0} {A = ℕ}
+  (Int-nat_abs (Int-neg_of_nat (h i))) (h i)) (λ _. Int-nat_abs (Int-neg_of_nat 0))) (λ a h. coe 1 0 (i. ◌≡◌ {0}
+  {A = ℕ} (Int-nat_abs (Int-neg_of_nat (h i))) (h i)) (λ _. Int-nat_abs (Int-neg_of_nat (Nat-add a 1)))) (λ _. n)
+
+abbrev pub Int-le-add_of_nonneg_right :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → (h : s1 (ℤ.of_nat 0) b) → s1 a (Int-add a b)
+Int-le-add_of_nonneg_right =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b. λ h. record { out = coe 0 1 (i. El (◌≥ᵖ◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ (Int-add
+  a b) (Int-add-zero a i))) (Int-add-le-add_left (ℤ.of_nat 0) b h a).out }
+
+abbrev pub Int-eq-of_nat_of_zero-le :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) → (h : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ (ℤ.of_nat 0) a) → ∥◌∥₁ {0}
+    ((n : ℕ) × ◌≡◌ {0} {A = ℤ} a (s1 n))
+Int-eq-of_nat_of_zero-le =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. λ h. coe 0 1 (i. ∥◌∥₁ {0} ((n : ℕ) × ◌≡◌ {0} {A = ℤ} (Int-sub-zero a i) (s1 n))) (Int-Le-dest_sub
+  (ℤ.of_nat 0) a h)
+
+abbrev pub Int-lt_iff_le_and_not_ge-match_1_3 : (a b : ℤ) (motive : El (Andᵖ ((Int-inst_le_int).le a b) (Notᵖ
+    ((Int-inst_le_int).le b a))) → Ω) (x : (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a b) × (◌≤◌ {0}
+    {α = ℤ} ⦃i = Int-inst_le_int⦄ b a → ⊥)) (h_1 : (h : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄
+    a b) → (h' : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ b a → ⊥) → El (motive (∧ᵖ_intro
+    ((Int-inst_le_int).le a b) (Notᵖ ((Int-inst_le_int).le b a)) (And-intro {a = (Int-inst_le_int).le a b} {b = Notᵖ
+    ((Int-inst_le_int).le b a)} h.out (¬ᵖ_intro ((Int-inst_le_int).le b a) (λ x1. h' (record { out = x1 })))).0
+    (And-intro {a = (Int-inst_le_int).le a b} {b = Notᵖ ((Int-inst_le_int).le b a)} h.out (¬ᵖ_intro ((Int-inst_le_int).le
+    b a) (λ x1. h' (record { out = x1 })))).1))) → El (motive (∧ᵖ_intro ((Int-inst_le_int).le a b) (Notᵖ
+    ((Int-inst_le_int).le b a)) x.0.out (¬ᵖ_intro ((Int-inst_le_int).le b a) (λ x1. x.1 (record { out = x1 })))))
+Int-lt_iff_le_and_not_ge-match_1_3 a b motive x h_1 = h_1 x.0 x.1
+
+abbrev pub Int-le_refl : (a : ℤ) → ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a a
+Int-le_refl a = Int-Le-intro a a 0 (Int-add-zero a)
+
+abbrev pub Int-le_antisymm-match_1_3 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) → (b : ℤ) →
+    let s2 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add b (s1 n)) a in
+    (motive : El (Existsᵖ {0} ℕ s2) → Ω) → (x : ∥◌∥₁ {0} ((n : ℕ) × ◌≡◌ {0} {A = ℤ}
+    (Int-add b (s1 n)) a)) →
+    let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add b (s1 n)) a) (λ n x1. ≡ᵖ_intro {0}
+    ℤ (Int-add b (s1 n)) a x1) x)) in
+    (h_1 : (m : ℕ) →
+    let s4 : ℤ = Int-add b (s1 m) in
+    (hm : ◌≡◌ {0} {A = ℤ} s4 a) → El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. El (Eqᵖ {0} ℤ (Int-add
+    b (s1 n)) a)) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = s2} m (≡ᵖ_intro {0} ℤ s4 a hm))))) → s3
+Int-le_antisymm-match_1_3 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. λ b.
+  let s2 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add b (s1 n)) a in
+  λ motive. λ x.
+  let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add b (s1 n)) a) (λ n x1. ≡ᵖ_intro {0}
+  ℤ (Int-add b (s1 n)) a x1) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n. ◌≡◌ {0} {A = ℤ} (Int-add b (s1 n)) a) s3 (λ x1 _ _. x1) x h_1
+
+abbrev pub Int-add-le-add_right :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → (h : s1 a b) → (c : ℤ) → s1 (Int-add a c) (Int-add b c)
+Int-add-le-add_right =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b. λ h. λ c. coe 0 1 (i. s1 (Int-add_comm c a i) (Int-add b c)) (coe 0 1 (i. s1 (Int-add c a) (Int-add_comm
+  c b i)) (Int-add-le-add_left a b h c))
+
+abbrev pub Int-sub_left_le_of_le-add :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → (c : ℤ) → (h : s1 a (Int-add b c)) → s1 (Int-sub a b) c
+Int-sub_left_le_of_le-add =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b. λ c. λ h.
+  let s2 : ℤ = Int-add a (Int-neg b) in
+  coe 0 1 (i. s1 s2 (Int-add-neg_cancel_right c b i)) (coe 0 1 (i. s1 s2 (Int-add (Int-add_comm b c i) (Int-neg
+  b))) (Int-add-le-add_right a (Int-add b c) h (Int-neg b)))
+
+abbrev pub Int-lt_iff_le_and_not_ge-match_1_1 : (a b : ℤ) (motive : El (Andᵖ ((Int-inst_le_int).le a b) (◌≢ᵖ◌ {0}
+    {A = ℤ} a b)) → Ω) (x : (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a b) × (◌≡◌ {0} {A = ℤ}
+    a b → ⊥)) (h_1 : (h : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a b) → (h' : ◌≡◌ {0} {A = ℤ}
+    a b → ⊥) → El (motive (∧ᵖ_intro ((Int-inst_le_int).le a b) (◌≢ᵖ◌ {0} {A = ℤ} a b) (And-intro
+    {a = (Int-inst_le_int).le a b} {b = ◌≢ᵖ◌ {0} {A = ℤ} a b} h.out (¬ᵖ_intro (Eqᵖ {0} ℤ a b) (λ x1. h'
+    (≡ᵖ_elim {0} ℤ ℤ_coded a b x1)))).0 (And-intro {a = (Int-inst_le_int).le a b} {b = ◌≢ᵖ◌ {0}
+    {A = ℤ} a b} h.out (¬ᵖ_intro (Eqᵖ {0} ℤ a b) (λ x1. h' (≡ᵖ_elim {0} ℤ ℤ_coded a b x1)))).1))) →
+    El (motive (∧ᵖ_intro ((Int-inst_le_int).le a b) (◌≢ᵖ◌ {0} {A = ℤ} a b) x.0.out (¬ᵖ_intro (Eqᵖ {0}
+    ℤ a b) (λ x1. x.1 (≡ᵖ_elim {0} ℤ ℤ_coded a b x1)))))
+Int-lt_iff_le_and_not_ge-match_1_1 a b motive x h_1 = h_1 x.0 x.1
+
+abbrev pub Int-le_antisymm-match_1_1 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) → (b : ℤ) →
+    let s2 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add a (s1 n)) b in
+    (motive : El (Existsᵖ {0} ℕ s2) → Ω) → (x : ∥◌∥₁ {0} ((n : ℕ) × ◌≡◌ {0} {A = ℤ}
+    (Int-add a (s1 n)) b)) →
+    let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 n)) b) (λ n x1. ≡ᵖ_intro {0}
+    ℤ (Int-add a (s1 n)) b x1) x)) in
+    (h_1 : (n : ℕ) →
+    let s4 : ℤ = Int-add a (s1 n) in
+    (hn : ◌≡◌ {0} {A = ℤ} s4 b) → El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n1. El (Eqᵖ {0} ℤ (Int-add
+    a (s1 n1)) b)) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = s2} n (≡ᵖ_intro {0} ℤ s4 b hn))))) →
+    s3
+Int-le_antisymm-match_1_1 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. λ b.
+  let s2 : ℕ → Ω = λ n. Eqᵖ {0} ℤ (Int-add a (s1 n)) b in
+  λ motive. λ x.
+  let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 n)) b) (λ n x1. ≡ᵖ_intro {0}
+  ℤ (Int-add a (s1 n)) b x1) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n. ◌≡◌ {0} {A = ℤ} (Int-add a (s1 n)) b) s3 (λ x1 _ _. x1) x h_1
+
+abbrev pub Int-le_antisymm :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → (h₁ : s1 a b) → (h₂ : s1 b a) → ◌≡◌ {0} {A = ℤ} a b
+Int-le_antisymm =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b. λ h₁. λ h₂.
+  let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  ≡ᵖ_elim {0} ℤ ℤ_coded a b (Int-le_antisymm-match_1_1 a b (λ _. Eqᵖ {0} ℤ a b) (Int-Le-dest a b h₁)
+  (λ n hn.
+  let s3 : ℤ = s2 n in
+  Int-le_antisymm-match_1_3 a b (λ _. Eqᵖ {0} ℤ a b) (Int-Le-dest b a h₂) (λ m hm.
+  let s4 : ℕ = Nat-add m n in
+  coe 0 1 (i. El (Eqᵖ {0} ℤ a (hn i))) (coe 1 0 (i. El (Eqᵖ {0} ℤ a (Int-add a (s2 (Nat-eq-zero_of_add-eq-zero_left
+  m n (Int-of_nat-inj s4 0 (Int-add_left_cancel b (ℤ.of_nat s4) (ℤ.of_nat 0) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ}
+  (Int-add b (s2 s4)) (Int-add-zero b i1)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add b (Int-nat_cast-add m
+  n i1)) b) (coe 0 1 (i1. ◌≡◌ {0} {A = ℤ} (Int-add_assoc b (s2 m) s3 i1) b) (coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℤ} (Int-add (hm i1) s3) b) hn)))))) i))))) (coe 1 0 (i. El (Eqᵖ {0} ℤ a (Int-add a (Int-of_nat-zero
+  i)))) (coe 1 0 (i. El (Eqᵖ {0} ℤ a (Int-add-zero a i))) (≡ᵖ_intro {0} ℤ a a (λ _. a))))))))
+
+abbrev pub Int-lt_iff_le_and_not_ge :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → ◌↔◌ {0, 0} (◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a b) ((s1 a b) ×
+    (s1 b a → ⊥))
+Int-lt_iff_le_and_not_ge =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b.
+  let s2 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s3 : Ω = s2 a b in
+  let s4 : Ω = s2 b a in
+  let s5 : Ω = Notᵖ s4 in
+  let s6 : Ω = (Int-inst_lt_int).lt a b in
+  let s7 : Ω = Andᵖ s3 s5 in
+  let s8 : Ω = ◌≢ᵖ◌ {0} {A = ℤ} a b in
+  let s9 : Ω = Andᵖ s3 s8 in
+  let s10 : Ω = Eqᵖ {0} ℤ a b in
+  let s11 = coe 1 0 (i. El (Iffᵖ (propext {a = s6} {b = s9} (λ x.
+  let s12 = (Int-lt_iff_le_and_ne a b).0 (record { out = x }) in
+  ∧ᵖ_intro s3 s8 s12.0.out (¬ᵖ_intro s10 (λ x1. s12.1 (≡ᵖ_elim {0} ℤ ℤ_coded a b x1))), λ x. ((Int-lt_iff_le_and_ne
+  a b).1 (record { out = ∧ᵖ_left s3 s8 x }, λ x1. ¬ᵖ_elim s10 (∧ᵖ_right s3 s8 x) (≡ᵖ_intro {0} ℤ
+  a b x1))).out) i) s7)) (↔ᵖ_intro s9 s7 (λ x. Int-lt_iff_le_and_not_ge-match_1_1 a b (λ _. s7) (record {
+  out = ∧ᵖ_left s3 s8 x }, λ x1. ¬ᵖ_elim s10 (∧ᵖ_right s3 s8 x) (≡ᵖ_intro {0} ℤ a b x1)) (λ h h'. ∧ᵖ_intro
+  s3 s5 h.out (¬ᵖ_intro s4 (Not-imp s4 s10 (λ x1. h' (≡ᵖ_elim {0} ℤ ℤ_coded a b x1)) (λ a1. ≡ᵖ_intro {0}
+  ℤ a b (Int-le_antisymm a b h (record { out = a1 }))))))) (λ x. Int-lt_iff_le_and_not_ge-match_1_3 a b (λ _. s9)
+  (record { out = ∧ᵖ_left s3 s5 x }, λ x1. ¬ᵖ_elim s4 (∧ᵖ_right s3 s5 x) x1.out) (λ h h'. ∧ᵖ_intro
+  s3 s8 h.out (¬ᵖ_intro s10 (Not-imp s10 s4 (λ x1. h' (record { out = x1 })) (λ h'1. coe 0 1 (i. El (s2 (≡ᵖ_elim {0}
+  ℤ ℤ_coded a b h'1 i) a)) (Int-le_refl a).out)))))) in
+  (λ x.
+  let s12 = ↔ᵖ_mp s6 s7 s11 x.out in
+  (record { out = ∧ᵖ_left s3 s5 s12 }, λ x1. ¬ᵖ_elim s4 (∧ᵖ_right s3 s5 s12) x1.out), λ x. record {
+  out = ↔ᵖ_mpr s6 s7 s11 (∧ᵖ_intro s3 s5 x.0.out (¬ᵖ_intro s4 (λ x1. x.1 (record { out = x1 })))) })
+
+abbrev pub Int-nonneg_or_nonneg_neg-match_1_1 : (motive : ℤ → Ω) (x : ℤ) (h_1 : (a : ℕ) → El (motive
+    (ℤ.of_nat a))) (h_2 : (a : ℕ) → El (motive (ℤ.neg_succ a))) → El (motive x)
+Int-nonneg_or_nonneg_neg-match_1_1 motive x h_1 h_2 = Int-cases_on {0} {motive = λ x1. El (motive x1)} x h_1 h_2
+
+abbrev pub Int-nonneg_or_nonneg_neg : (a : ℤ) →
+    let s1 = Int-NonNeg (Int-neg a) in
+    ◌∨₁◌ {0, 0} (Int-NonNeg a) s1
+Int-nonneg_or_nonneg_neg = λ a.
+  let s1 = Int-NonNeg (Int-neg a) in
+  ∨ᵖ_elim {0, 0} (Int-NonNegᵖ a) (Int-NonNegᵖ (Int-neg a)) (Int-NonNeg a) s1 (λ x. record { out = x })
+  (λ x. record { out = x }) (Int-nonneg_or_nonneg_neg-match_1_1 (λ a1. Orᵖ (Int-NonNegᵖ a1) (Int-NonNegᵖ
+  (Int-neg a1))) a (λ a1. ∨ᵖ_left (Int-NonNegᵖ (ℤ.of_nat a1)) (Int-NonNegᵖ (Int-neg (ℤ.of_nat a1)))
+  (Int-NonNeg-mk a1).out) (λ a1. ∨ᵖ_right (Int-NonNegᵖ (ℤ.neg_succ a1)) (Int-NonNegᵖ (Int-neg (ℤ.neg_succ
+  a1))) (Int-NonNeg-mk (suc a1)).out))
+
+abbrev pub Int-le_total :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) →
+    let s2 = s1 a b in
+    let s3 = s1 b a in
+    ◌∨₁◌ {0, 0} s2 s3
+Int-le_total =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b.
+  let s2 = s1 a b in
+  let s3 = s1 b a in
+  let s4 : Ω = (Int-inst_le_int).le a b in
+  let s5 : Ω = (Int-inst_le_int).le b a in
+  let s6 = El s4 in
+  let s7 : ℤ = Int-sub b a in
+  let s8 : ℤ = Int-neg s7 in
+  let s9 : Ω = Int-NonNegᵖ s8 in
+  let s10 : ℤ = Int-add a (Int-neg b) in
+  ∨ᵖ_elim {0, 0} s4 s5 s2 s3 (λ x. record { out = x }) (λ x. record { out = x }) (∨ᵖ_intro {0, 0} s4 s5
+  s6 (El s5) (λ x. x) (λ x. x) (Or-imp_right s9 s5 s4 (Eq-mp⁰ {α = s9} {β = Int-NonNegᵖ (Int-sub a b)} (λ i. Int-NonNegᵖ
+  ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (Int-neg-add b (Int-neg a) i2) s10)
+  (coe 0 1 (i2. ◌≡◌ {0} {A = ℤ} (Int-add (Int-neg b) (Int-neg (Int-neg a))) (Int-add_comm (Int-neg b) a
+  i2)) (λ i2. Int-add (Int-neg b) (Int-neg-neg a i2)))) i1) s10) (λ _. s10)) i))) (∨ᵖ_elim {0, 0} s4 s9 s6
+  (El s9) (λ x. x) (λ a1. a1) (∨ᵖ_intro {0, 0} (Int-NonNegᵖ s7) s9 (Int-NonNeg s7) (Int-NonNeg s8) (λ x. x.out)
+  (λ x. x.out) (Int-nonneg_or_nonneg_neg s7)))))
+
+abbrev pub Int-lt_of_not_ge :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) →
+    let s2 = s1 a b in
+    (h : s2 → ⊥) → ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ b a
+Int-lt_of_not_ge =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b.
+  let s2 = s1 a b in
+  λ h.
+  let s3 : Ω = (Int-inst_le_int).le b a in
+  let s4 : Ω = (Int-inst_le_int).le a b in
+  (Int-lt_iff_le_and_not_ge b a).1 (record { out = Or-resolve_right s3 s4 (∨ᵖ_elim {0, 0} s3 s4 (El s3) (El
+  s4) (λ x. x) (λ x. x) (∨ᵖ_intro {0, 0} s3 s4 (s1 b a) s2 (λ x. x.out) (λ x. x.out) (Int-le_total b a)))
+  (λ x. h (record { out = x })) }, h)
+
+abbrev pub Int-of_nat-le-match_1_1 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (m : ℕ) →
+    let s2 : ℤ = s1 m in
+    (n : ℕ) →
+    let s3 : ℤ = s1 n in
+    let s4 : ℕ → Ω = λ n1. Eqᵖ {0} ℤ (Int-add s2 (s1 n1)) s3 in
+    (motive : El (Existsᵖ {0} ℕ s4) → Ω) → (x : ∥◌∥₁ {0} ((n1 : ℕ) × ◌≡◌ {0} {A = ℤ}
+    (Int-add s2 (s1 n1)) s3)) →
+    let s5 = El (motive (∃ᵖ_intro {0, 0} ℕ s4 (λ n1. ◌≡◌ {0} {A = ℤ} (Int-add s2 (s1 n1)) s3) (λ n1 x1. ≡ᵖ_intro {0}
+    ℤ (Int-add s2 (s1 n1)) s3 x1) x)) in
+    (h_1 : (k : ℕ) →
+    let s6 : ℤ = Int-add s2 (s1 k) in
+    (hk : ◌≡◌ {0} {A = ℤ} s6 s3) → El (motive (∃ᵖ_intro {0, 0} ℕ s4 (λ n1. El (Eqᵖ {0} ℤ (Int-add
+    s2 (s1 n1)) s3)) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = s4} k (≡ᵖ_intro {0} ℤ s6 s3 hk))))) →
+    s5
+Int-of_nat-le-match_1_1 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ m.
+  let s2 : ℤ = s1 m in
+  λ n.
+  let s3 : ℤ = s1 n in
+  let s4 : ℕ → Ω = λ n1. Eqᵖ {0} ℤ (Int-add s2 (s1 n1)) s3 in
+  λ motive. λ x.
+  let s5 = El (motive (∃ᵖ_intro {0, 0} ℕ s4 (λ n1. ◌≡◌ {0} {A = ℤ} (Int-add s2 (s1 n1)) s3) (λ n1 x1. ≡ᵖ_intro {0}
+  ℤ (Int-add s2 (s1 n1)) s3 x1) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n1. ◌≡◌ {0} {A = ℤ} (Int-add s2 (s1 n1)) s3) s5 (λ x1 _ _. x1) x h_1
+
+abbrev pub Int-neg-le-neg :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → (h : s1 a b) → s1 (Int-neg b) (Int-neg a)
+Int-neg-le-neg =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b. λ h.
+  let s2 : ℤ = Int-add (Int-neg a) b in
+  coe 0 1 (i. s1 (Int-zero-add (Int-neg b) i) (Int-neg a)) (coe 0 1 (i. s1 (Int-add (ℤ.of_nat 0) (Int-neg b))
+  (Int-add-neg_cancel_right (Int-neg a) b i)) (Int-add-le-add_right (ℤ.of_nat 0) s2 (coe 0 1 (i. s1 (Int-add_left_neg
+  a i) s2) (Int-add-le-add_left a b h (Int-neg a))) (Int-neg b)))
+
+abbrev pub Int-neg_nonneg_of_nonpos : (a : ℤ) (h : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a (ℤ.of_nat
+    0)) → ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ (ℤ.of_nat 0) (Int-neg a)
+Int-neg_nonneg_of_nonpos a h = coe 0 1 (i. ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ (Int-neg-zero i) (Int-neg
+  a)) (Int-neg-le-neg a (ℤ.of_nat 0) h)
+
+abbrev pub Int-le_refl-simp_1 : (a : ℤ) → ◌≡◌ {0} {A = Ω} ((Int-inst_le_int).le a a) Trueᵖ
+Int-le_refl-simp_1 a = eq_true {p = (Int-inst_le_int).le a a} (Int-le_refl a).out
+
+abbrev pub Int-mul_pos-match_1_1 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    let s2 = ℤ.of_nat 1 in
+    (a : ℤ) →
+    let s3 : ℕ → Ω = λ n. Eqᵖ {0} ℤ a (Int-add (s1 n) s2) in
+    (motive : El (Existsᵖ {0} ℕ s3) → Ω) → (x : ∥◌∥₁ {0} ((n : ℕ) × ◌≡◌ {0} {A = ℤ}
+    a (Int-add (s1 n) s2))) →
+    let s4 = El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ n. ◌≡◌ {0} {A = ℤ} a (Int-add (s1 n) s2)) (λ n x1. ≡ᵖ_intro {0}
+    ℤ a (Int-add (s1 n) s2) x1) x)) in
+    (h_1 : (n : ℕ) →
+    let s5 : ℤ = Int-add (s1 n) s2 in
+    (hn : ◌≡◌ {0} {A = ℤ} a s5) → El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ n1. El (Eqᵖ {0} ℤ a (Int-add
+    (s1 n1) s2))) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = s3} n (≡ᵖ_intro {0} ℤ a s5 hn))))) → s4
+Int-mul_pos-match_1_1 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s2 = ℤ.of_nat 1 in
+  λ a.
+  let s3 : ℕ → Ω = λ n. Eqᵖ {0} ℤ a (Int-add (s1 n) s2) in
+  λ motive. λ x.
+  let s4 = El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ n. ◌≡◌ {0} {A = ℤ} a (Int-add (s1 n) s2)) (λ n x1. ≡ᵖ_intro {0}
+  ℤ a (Int-add (s1 n) s2) x1) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n. ◌≡◌ {0} {A = ℤ} a (Int-add (s1 n) s2)) s4 (λ x1 _ _. x1) x h_1
+
+abbrev pub Int-eq-succ_of_zero-lt :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    let s2 = ℤ.of_nat 1 in
+    (a : ℤ) → (h : ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ (ℤ.of_nat 0) a) → ∥◌∥₁ {0} ((n : ℕ) ×
+    ◌≡◌ {0} {A = ℤ} a (Int-add (s1 n) s2))
+Int-eq-succ_of_zero-lt =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s2 = ℤ.of_nat 1 in
+  λ a. λ h.
+  let s3 : ℕ → Ω = λ n. Eqᵖ {0} ℤ a (Int-add (s1 n) s2) in
+  ∃ᵖ_elim {0, 0} ℕ s3 (λ n. ◌≡◌ {0} {A = ℤ} a (Int-add (s1 n) s2)) (λ n. ≡ᵖ_elim {0} ℤ ℤ_coded
+  a (Int-add (s1 n) s2)) (Int-eq-succ_of_zero-lt-match_1_1 a (λ _. Existsᵖ {0} ℕ s3) (Int-Le-dest (Int-add
+  (ℤ.of_nat 0) s2) a (record { out = h.out })) (λ n h1.
+  let s4 : ℤ = s1 (Nat-add n 1) in
+  ∃ᵖ_of {0} ℕ s3 n (≡ᵖ_intro {0} ℤ a s4 (Eq-symm {0} {α = ℤ} {a = s4} {b = a} (coe 0 1 (i. ◌≡◌ {0}
+  {A = ℤ} (s1 (Nat-add_comm 1 n i)) a) h1)))))
+
+abbrev pub Int-lt_iff_add-one-le : (a : ℤ) → (b : ℤ) → ◌↔◌ {0, 0} (◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄
+    a b) (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ (Int-add a (ℤ.of_nat 1)) b)
+Int-lt_iff_add-one-le = λ a. λ b.
+  let s1 : Ω = (Int-inst_lt_int).lt a b in
+  (λ x. record { out = (Iff-rfl {a = s1}).0 x.out }, λ x. record { out = (Iff-rfl {a = s1}).1 x.out })
+
+abbrev pub Int-of_nat-le-match_1_3 : (m : ℕ) → (n : ℕ) → (motive : El (Existsᵖ {0} ℕ (λ k. Eqᵖ {0}
+    ℕ (Nat-add m k) n)) → Ω) → (x : ∥◌∥₁ {0} ((k : ℕ) × ◌≡◌ {0} {A = ℕ} (Nat-add m k)
+    n)) →
+    let s1 = El (motive (∃ᵖ_intro {0, 0} ℕ (λ k. Eqᵖ {0} ℕ (Nat-add m k) n) (λ k. ◌≡◌ {0} {A = ℕ}
+    (Nat-add m k) n) (λ k x1. ≡ᵖ_intro {0} ℕ (Nat-add m k) n x1) x)) in
+    (h_1 : (k : ℕ) → (hk : ◌≡◌ {0} {A = ℕ} (Nat-add m k) n) → El (motive (∃ᵖ_intro {0, 0} ℕ
+    (λ k1. Eqᵖ {0} ℕ (Nat-add m k1) n) (λ k1. El (Eqᵖ {0} ℕ (Nat-add m k1) n)) (λ _ x1. x1) (Exists-intro {0}
+    {α = ℕ} {p = λ k1. Eqᵖ {0} ℕ (Nat-add m k1) n} k (≡ᵖ_intro {0} ℕ (Nat-add m k) n hk))))) → s1
+Int-of_nat-le-match_1_3 = λ m. λ n. λ motive. λ x.
+  let s1 = El (motive (∃ᵖ_intro {0, 0} ℕ (λ k. Eqᵖ {0} ℕ (Nat-add m k) n) (λ k. ◌≡◌ {0} {A = ℕ}
+  (Nat-add m k) n) (λ k x1. ≡ᵖ_intro {0} ℕ (Nat-add m k) n x1) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ k. ◌≡◌ {0} {A = ℕ} (Nat-add m k) n) s1 (λ x1 _ _. x1) x h_1
+
+abbrev pub Int-of_nat-le :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (m : ℕ) →
+    let s2 : ℤ = s1 m in
+    (n : ℕ) →
+    let s3 : ℤ = s1 n in
+    ◌↔◌ {0, 0} (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ s2 s3) (◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄
+    m n)
+Int-of_nat-le =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ m.
+  let s2 : ℤ = s1 m in
+  λ n.
+  let s3 : ℤ = s1 n in
+  (λ h. record { out = Int-of_nat-le-match_1_1 m n (λ _. (inst_le_nat).le m n) (Int-Le-dest s2 s3 h) (λ k hk. (Nat-Le-intro
+  m n k (Int-of_nat-inj (Nat-add m k) n (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} (s1 (Nat-add m k)) (hk i)) (Int-nat_cast-add
+  m k)))).out) }, λ h. record { out = Int-of_nat-le-match_1_3 m n (λ _. (Int-inst_le_int).le s2 s3) (Nat-Le-dest
+  m n h) (λ k hk. (Int-Le-intro s2 s3 k (λ i. s1 (hk i))).out) })
+
+abbrev pub Int-of_nat-lt :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (n : ℕ) →
+    let s2 : ℤ = s1 n in
+    (m : ℕ) →
+    let s3 : ℤ = s1 m in
+    ◌↔◌ {0, 0} (◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ s2 s3) (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+    n m)
+Int-of_nat-lt =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ n.
+  let s2 : ℤ = s1 n in
+  λ m.
+  let s3 : ℤ = s1 m in
+  let s4 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s5 : Ω = (Int-inst_lt_int).lt s2 s3 in
+  let s6 : Ω = (inst_lt_nat).lt n m in
+  let s7 : Ω = (inst_le_nat).le (suc n) m in
+  let s8 = coe 1 0 (i. El (Iffᵖ (propext {a = s5} {b = s4 (Int-add s2 (ℤ.of_nat 1)) s3} (λ x. ((Int-lt_iff_add-one-le
+  s2 s3).0 (record { out = x })).out, λ x. ((Int-lt_iff_add-one-le s2 s3).1 (record { out = x })).out) i) s6))
+  (coe 0 1 (i. El (Iffᵖ (s4 (Int-nat_cast-succ n i) s3) s6)) (coe 1 0 (i. El (Iffᵖ (propext {a = s4 (s1 (suc
+  n)) s3} {b = s7} (λ x. ((Int-of_nat-le (suc n) m).0 (record { out = x })).out, λ x. ((Int-of_nat-le (suc n)
+  m).1 (record { out = x })).out) i) s6)) (↔ᵖ_intro s7 s7 (Iff-rfl {a = s7}).0 (Iff-rfl {a = s7}).1))) in
+  (λ x. record { out = ↔ᵖ_mp s5 s6 s8 x.out }, λ x. record { out = ↔ᵖ_mpr s5 s6 s8 x.out })
+
+abbrev pub Int-of_nat-succ_pos : (n : ℕ) → ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ (ℤ.of_nat 0) (Nat-cast {0}
+    {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (suc n))
+Int-of_nat-succ_pos n = (Int-of_nat-lt 0 (suc n)).1 (Nat-succ_pos n)
+
+abbrev pub Int-mul_pos :
+    let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+    let s2 = ℤ.of_nat 0 in
+    (a : ℤ) → (b : ℤ) → (ha : s1 s2 a) → (hb : s1 s2 b) → s1 s2 (Int-mul a b)
+Int-mul_pos =
+  let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+  let s2 = ℤ.of_nat 0 in
+  λ a. λ b. λ ha. λ hb.
+  let s3 : ℤ → ℤ → Ω = (Int-inst_lt_int).lt in
+  let s4 : Ω = s3 s2 (Int-mul a b) in
+  record { out = Int-mul_pos-match_1_1 a (λ _. s4) (Int-eq-succ_of_zero-lt a ha) (λ n hn. Int-mul_pos-match_1_1
+  b (λ _. s4) (Int-eq-succ_of_zero-lt b hb) (λ m hm. coe 1 0 (i. El (s3 s2 (Int-mul (hn i) b))) (coe 1 0 (i. El
+  (s3 s2 (Int-mul (Int-add (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n) (ℤ.of_nat 1)) (hm i)))) (Int-of_nat-succ_pos
+  (Nat-add (Nat-mul (Nat-add n 1) m) n)).out))) }
+
+abbrev pub Int-lt_of_sub_pos :
+    let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+    let s2 = ℤ.of_nat 0 in
+    (a : ℤ) → (b : ℤ) → (h : s1 s2 (Int-sub a b)) → s1 b a
+Int-lt_of_sub_pos =
+  let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+  let s2 = ℤ.of_nat 0 in
+  λ a. λ b. λ h. coe 0 1 (i. s1 (Int-zero-add b i) a) (coe 0 1 (i. s1 (Int-add s2 b) (Int-sub-add_cancel a b
+  i)) (Int-add-lt-add_right s2 (Int-sub a b) h b))
+
+abbrev pub Int-mul-lt-mul_of_pos_left :
+    let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+    (a : ℤ) → (b : ℤ) → (c : ℤ) → (h₁ : s1 a b) → (h₂ : s1 (ℤ.of_nat 0) c) → s1 (Int-mul c
+    a) (Int-mul c b)
+Int-mul-lt-mul_of_pos_left =
+  let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+  λ a. λ b. λ c. λ h₁. λ h₂. Int-lt_of_sub_pos (Int-mul c b) (Int-mul c a) (coe 0 1 (i. s1 (ℤ.of_nat
+  0) (Int-mul-sub c b a i)) (Int-mul_pos c (Int-sub b a) h₂ (Int-sub_pos_of_lt b a h₁)))
+
+abbrev pub Int-mul-le-mul_of_nonneg_left :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    let s2 = ℤ.of_nat 0 in
+    (a : ℤ) → (b : ℤ) → (c : ℤ) →
+    let s3 : ℤ = Int-mul c a in
+    let s4 : ℤ = Int-mul c b in
+    let s5 = s1 s3 s4 in
+    (h₁ : s1 a b) → (h₂ : s1 s2 c) → s5
+Int-mul-le-mul_of_nonneg_left =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s2 = ℤ.of_nat 0 in
+  λ a. λ b. λ c.
+  let s3 : ℤ = Int-mul c a in
+  let s4 : ℤ = Int-mul c b in
+  let s5 = s1 s3 s4 in
+  λ h₁. λ h₂.
+  let s6 = Int-le_antisymm c s2 in
+  by_cases {0, 0} (s1 b a) (λ x _ _. x) s5 (λ hba. coe 1 0 (i. s1 s3 (Int-mul c (Int-le_antisymm b a hba h₁
+  i))) (Int-le_refl s3)) (λ hba. by_cases {0, 0} (s1 c s2) (λ x _ _. x) s5 (λ hc0. coe 1 0 (i. s1 ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = ℤ} s3 (Int-zero-mul a i1)) (λ i1. Int-mul (s6 hc0 h₂ i1) a)) i) ((coe 0 1 (i1. ◌≡◌ {0} {A = ℤ}
+  s4 (Int-zero-mul b i1)) (λ i1. Int-mul (s6 hc0 h₂ i1) b)) i)) (record { out = coe 1 0 (i. El (Int-le_refl-simp_1
+  s2 i)) ⊤ᵖ_intro })) (λ hc0. Int-le_of_lt s3 s4 (Int-mul-lt-mul_of_pos_left a b c ((Int-lt_iff_le_and_not_ge
+  a b).1 (h₁, hba)) ((Int-lt_iff_le_and_not_ge s2 c).1 (h₂, hc0)))))
+
+abbrev pub Int-mul-le-mul_of_nonneg_right :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → (c : ℤ) → (h₁ : s1 a b) → (h₂ : s1 (ℤ.of_nat 0) c) → s1 (Int-mul a
+    c) (Int-mul b c)
+Int-mul-le-mul_of_nonneg_right =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b. λ c. λ h₁. λ h₂. coe 1 0 (i. s1 (Int-mul_comm a c i) (Int-mul b c)) (coe 1 0 (i. s1 (Int-mul
+  c a) (Int-mul_comm b c i)) (Int-mul-le-mul_of_nonneg_left a b c h₁ h₂))
+
+abbrev pub Int-le_of_neg-le-neg :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → (h : s1 (Int-neg b) (Int-neg a)) → s1 a b
+Int-le_of_neg-le-neg =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b. λ h. coe 0 1 (i. s1 (Int-neg-neg a i) (Int-neg-neg b i)) (Int-neg-le-neg (Int-neg b) (Int-neg a)
+  h)
+
+abbrev pub Int-mul-le-mul_of_nonpos_right :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → (c : ℤ) →
+    let s2 : ℤ = Int-mul b c in
+    (h : s1 b a) → (hc : s1 c (ℤ.of_nat 0)) → s1 (Int-mul a c) s2
+Int-mul-le-mul_of_nonpos_right =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b. λ c.
+  let s2 : ℤ = Int-mul b c in
+  λ h. λ hc. Int-le_of_neg-le-neg (Int-mul a c) s2 (coe 1 0 (i. s1 (Int-neg s2) (Int-neg-mul-eq-mul-neg a c i))
+  (coe 1 0 (i. s1 (Int-neg-mul-eq-mul-neg b c i) (Int-mul a (Int-neg c))) (Int-mul-le-mul_of_nonneg_right b a (Int-neg
+  c) h (Int-neg_nonneg_of_nonpos c hc))))
+
+abbrev pub Int-mul-le-mul_of_nonpos_left :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → (c : ℤ) → (ha : s1 a (ℤ.of_nat 0)) → (h : s1 c b) → s1 (Int-mul a b) (Int-mul
+    a c)
+Int-mul-le-mul_of_nonpos_left =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b. λ c. λ ha. λ h. coe 1 0 (i. s1 (Int-mul_comm a b i) (Int-mul a c)) (coe 1 0 (i. s1 (Int-mul b a)
+  (Int-mul_comm a c i)) (Int-mul-le-mul_of_nonpos_right b c a h ha))
+
+abbrev pub Int-not_le_of_gt : (a b : ℤ) (h : ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ b a) → ◌≤◌ {0}
+    {α = ℤ} ⦃i = Int-inst_le_int⦄ a b → ⊥
+Int-not_le_of_gt a b h = ((Int-lt_iff_le_and_not_ge b a).0 h).1
+
+abbrev pub Int-not_le : (a b : ℤ) → ◌↔◌ {0, 0} (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a b →
+    ⊥) (◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ b a)
+Int-not_le a b = (Int-lt_of_not_ge a b, Int-not_le_of_gt a b)
+
+abbrev pub Int-lt_trichotomy :
+    let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+    (a : ℤ) → (b : ℤ) →
+    let s2 = s1 a b in
+    let s3 = ◌≡◌ {0} {A = ℤ} a b in
+    let s4 = s1 b a in
+    let s5 = ◌∨₁◌ {0, 0} s3 s4 in
+    let s6 = ◌∨₁◌ {0, 0} s2 s5 in
+    s6
+Int-lt_trichotomy =
+  let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+  λ a. λ b.
+  let s2 = s1 a b in
+  let s3 = ◌≡◌ {0} {A = ℤ} a b in
+  let s4 = s1 b a in
+  let s5 = ◌∨₁◌ {0, 0} s3 s4 in
+  let s6 = ◌∨₁◌ {0, 0} s2 s5 in
+  let s7 : Ω = (Int-inst_lt_int).lt a b in
+  let s8 : Ω = Eqᵖ {0} ℤ a b in
+  let s9 : Ω = (Int-inst_lt_int).lt b a in
+  let s10 : Ω = Orᵖ s8 s9 in
+  let s11 = ≡ᵖ_elim {0} ℤ ℤ_coded a b in
+  let s12 = El s7 in
+  let s13 = El s10 in
+  by_cases {0, 0} s3 (path-prop {0} ℤ ℤ_coded a b) s6 (λ eq'. ∨ᵖ_elim {0, 0} s7 s10 s2 s5 (λ x. record {
+  out = x }) (λ x. ∨ᵖ_elim {0, 0} s8 s9 s3 s4 s11 (λ x1. record { out = x1 }) x) (∨ᵖ_intro {0, 0} s7 s10
+  s12 s13 (λ x. x) (λ x. x) (Or-inr {a = s7} {b = s10} (∨ᵖ_left s8 s9 (≡ᵖ_intro {0} ℤ a b eq'))))) (λ eq'. by_cases {0, 0}
+  (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a b) (λ x _ _. x) s6 (λ le. ∨ᵖ_elim {0, 0} s7 s10 s2
+  s5 (λ x. record { out = x }) (λ x. ∨ᵖ_elim {0, 0} s8 s9 s3 s4 s11 (λ x1. record { out = x1 }) x) (∨ᵖ_intro {0, 0}
+  s7 s10 s12 s13 (λ x. x) (λ x. x) (Or-inl {a = s7} {b = s10} ((Int-lt_iff_le_and_ne a b).1 (le, eq')).out)))
+  (λ le. ∨ᵖ_elim {0, 0} s7 s10 s2 s5 (λ x. record { out = x }) (λ x. ∨ᵖ_elim {0, 0} s8 s9 s3 s4 s11 (λ x1. record {
+  out = x1 }) x) (∨ᵖ_intro {0, 0} s7 s10 s12 s13 (λ x. x) (λ x. x) (Or-inr {a = s7} {b = s10} (∨ᵖ_right
+  s8 s9 ((Int-not_le a b).0 le).out)))))
+
+abbrev pub Int-ne_of_gt : (a b : ℤ) (h : ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ b a) → ◌≡◌ {0}
+    {A = ℤ} a b → ⊥
+Int-ne_of_gt a b h = Ne-symm {0} {α = ℤ} {a = b} {b = a} (Int-ne_of_lt b a h)
+
+abbrev pub Int-ne_iff_lt_or_gt :
+    let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+    (a : ℤ) → (b : ℤ) →
+    let s2 = ◌≡◌ {0} {A = ℤ} a b in
+    let s3 = s2 → ⊥ in
+    let s4 = s1 a b in
+    let s5 = s1 b a in
+    let s6 = ◌∨₁◌ {0, 0} s4 s5 in
+    ◌↔◌ {0, 0} s3 s6
+Int-ne_iff_lt_or_gt =
+  let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+  λ a. λ b.
+  let s2 = ◌≡◌ {0} {A = ℤ} a b in
+  let s3 = s2 → ⊥ in
+  let s4 = s1 a b in
+  let s5 = s1 b a in
+  let s6 = ◌∨₁◌ {0, 0} s4 s5 in
+  let s7 = or-prop {0, 0} s4 s5 in
+  let s8 : Ω = (Int-inst_lt_int).lt a b in
+  let s9 : Ω = (Int-inst_lt_int).lt b a in
+  let s10 = El s8 in
+  let s11 = El s9 in
+  (λ h. or_rec {0, 0, 0} s4 (◌∨₁◌ {0, 0} s2 s5) s6 s7 (Int-lt_trichotomy a b) (λ h1. ∨ᵖ_elim {0, 0}
+  s8 s9 s4 s5 (λ x. record { out = x }) (λ x. record { out = x }) (∨ᵖ_intro {0, 0} s8 s9 s10 s11 (λ x. x)
+  (λ x. x) (Or-inl {a = s8} {b = s9} h1.out))) (λ h1. or_rec {0, 0, 0} s2 s5 s6 s7 h1 (λ h2. void {0} s6 (⊥ᵖ_elim
+  (coe 0 1 (i. El (not_true_eq_false i)) (∀ᵖ_intro {0} (El Trueᵖ) (λ _. Falseᵖ) (λ x. ⊥ᵖ_intro ((coe 0 1 (i. ◌≡◌ {0}
+  {A = ℤ} (h2 i) b → ⊥) h) (≡ᵖ_elim {0} ℤ ℤ_coded b b (coe 1 0 (i. El (eq_self {0} {α = ℤ} b i))
+  x)))))))) (λ h2. ∨ᵖ_elim {0, 0} s8 s9 s4 s5 (λ x. record { out = x }) (λ x. record { out = x }) (∨ᵖ_intro {0, 0}
+  s8 s9 s10 s11 (λ x. x) (λ x. x) (Or-inr {a = s8} {b = s9} h2.out)))), λ h. or_rec {0, 0, 0} s4 s5 s3 (λ x _ _. x)
+  h (Int-ne_of_lt a b) (Int-ne_of_gt a b))
+
+abbrev pub Int-nat_abs-eq-match_1_1 : (motive : ℤ → Ω) (x : ℤ) (h_1 : (a : ℕ) → El (motive (ℤ.of_nat
+    a))) (h_2 : (a : ℕ) → El (motive (ℤ.neg_succ a))) → El (motive x)
+Int-nat_abs-eq-match_1_1 motive x h_1 h_2 = Int-cases_on {0} {motive = λ x1. El (motive x1)} x h_1 h_2
+
+abbrev pub Int-nat_abs-eq :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) →
+    let s2 : ℤ = s1 (Int-nat_abs a) in
+    let s3 = ◌≡◌ {0} {A = ℤ} a s2 in
+    let s4 : ℤ = Int-neg s2 in
+    let s5 = ◌≡◌ {0} {A = ℤ} a s4 in
+    ◌∨₁◌ {0, 0} s3 s5
+Int-nat_abs-eq =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a.
+  let s2 : ℤ = s1 (Int-nat_abs a) in
+  let s3 = ◌≡◌ {0} {A = ℤ} a s2 in
+  let s4 : ℤ = Int-neg s2 in
+  let s5 = ◌≡◌ {0} {A = ℤ} a s4 in
+  ∨ᵖ_elim {0, 0} (Eqᵖ {0} ℤ a s2) (Eqᵖ {0} ℤ a s4) s3 s5 (≡ᵖ_elim {0} ℤ ℤ_coded a s2) (≡ᵖ_elim {0}
+  ℤ ℤ_coded a s4) (Int-nat_abs-eq-match_1_1 (λ a1.
+  let s6 : ℤ = s1 (Int-nat_abs a1) in
+  Orᵖ (Eqᵖ {0} ℤ a1 s6) (Eqᵖ {0} ℤ a1 (Int-neg s6))) a (λ a1.
+  let s6 = ℤ.of_nat a1 in
+  let s7 : ℤ = s1 (Int-nat_abs s6) in
+  ∨ᵖ_left (Eqᵖ {0} ℤ s6 s7) (Eqᵖ {0} ℤ s6 (Int-neg s7)) (≡ᵖ_intro {0} ℤ s6 s7 (λ _. s6))) (λ a1.
+  let s6 = ℤ.neg_succ a1 in
+  let s7 : ℤ = s1 (Int-nat_abs s6) in
+  let s8 : ℤ = Int-neg s7 in
+  ∨ᵖ_right (Eqᵖ {0} ℤ s6 s7) (Eqᵖ {0} ℤ s6 s8) (≡ᵖ_intro {0} ℤ s6 s8 (λ _. s6))))
+
+abbrev pub Int-le_of_add-le-add_left :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → (c : ℤ) → (h : s1 (Int-add a b) (Int-add a c)) → s1 b c
+Int-le_of_add-le-add_left =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b. λ c. λ h. coe 0 1 (i. s1 (Int-neg-add_cancel_left a b i) (Int-neg-add_cancel_left a c i)) (Int-add-le-add_left
+  (Int-add a b) (Int-add a c) h (Int-neg a))
+
+abbrev pub Int-le_of_add-le-add_right :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → (c : ℤ) → (h : s1 (Int-add a b) (Int-add c b)) → s1 a c
+Int-le_of_add-le-add_right =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b. λ c. λ h. Int-le_of_add-le-add_left b a c (coe 1 0 (i. s1 (Int-add_comm b a i) (Int-add b c)) (coe 1 0 (i. s1
+  (Int-add a b) (Int-add_comm b c i)) h))
+
+abbrev pub Int-add-le-add_iff_right : (a b c : ℤ) → ◌↔◌ {0, 0} (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄
+    (Int-add a c) (Int-add b c)) (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a b)
+Int-add-le-add_iff_right a b c = (Int-le_of_add-le-add_right a c b, λ x. Int-add-le-add_right a b x c)
+
+abbrev pub Int-not_lt : (a : ℤ) → (b : ℤ) → ◌↔◌ {0, 0} (◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄
+    a b → ⊥) (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ b a)
+Int-not_lt = λ a. λ b.
+  let s1 : Ω = (Int-inst_lt_int).lt a b in
+  let s2 : Ω = Notᵖ s1 in
+  let s3 : Ω = (Int-inst_le_int).le b a in
+  let s4 : Ω = Notᵖ s3 in
+  let s5 = El s3 in
+  let s6 : ◌↔◌ {0, 0} ((s5 → ⊥) → ⊥) s5 = Decidable-not_not s3 (Int-dec_le b a) in
+  let s7 = coe 0 1 (i. El (Iffᵖ (Notᵖ (propext {a = s4} {b = s1} (λ x. ((Int-not_le b a).0 (λ x1. ¬ᵖ_elim
+  s3 x x1.out)).out, λ x. ¬ᵖ_intro s3 (λ x1. (Int-not_le b a).1 (record { out = x }) (record { out = x1 })))
+  i)) s3)) (coe 1 0 (i. El (Iffᵖ (propext {a = Notᵖ s4} {b = s3} (λ x. s6.0 (λ x1. ¬ᵖ_elim s4 x (¬ᵖ_intro
+  s3 x1)), λ x. ¬ᵖ_intro s4 (λ x1. s6.1 x (¬ᵖ_elim s3 x1))) i) s3)) (↔ᵖ_intro s3 s3 (Iff-rfl {a = s3}).0
+  (Iff-rfl {a = s3}).1)) in
+  (λ x. record { out = ↔ᵖ_mp s2 s3 s7 (¬ᵖ_intro s1 (λ x1. x (record { out = x1 }))) }, λ x x1. ¬ᵖ_elim
+  s1 (↔ᵖ_mpr s2 s3 s7 x.out) x1.out)
+
+abbrev pub Int-neg-lt-neg :
+    let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+    (a : ℤ) → (b : ℤ) → (h : s1 a b) → s1 (Int-neg b) (Int-neg a)
+Int-neg-lt-neg =
+  let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+  λ a. λ b. λ h.
+  let s2 : ℤ = Int-add (Int-neg a) b in
+  coe 0 1 (i. s1 (Int-zero-add (Int-neg b) i) (Int-neg a)) (coe 0 1 (i. s1 (Int-add (ℤ.of_nat 0) (Int-neg b))
+  (Int-add-neg_cancel_right (Int-neg a) b i)) (Int-add-lt-add_right (ℤ.of_nat 0) s2 (coe 0 1 (i. s1 (Int-add_left_neg
+  a i) s2) (Int-add-lt-add_left a b h (Int-neg a))) (Int-neg b)))
+
+abbrev pub Int-neg_pos_of_neg : (a : ℤ) (h : ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a (ℤ.of_nat 0)) →
+    ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ (ℤ.of_nat 0) (Int-neg a)
+Int-neg_pos_of_neg a h = coe 0 1 (i. ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ (Int-neg-zero i) (Int-neg
+  a)) (Int-neg-lt-neg a (ℤ.of_nat 0) h)
+
+abbrev pub Int-nat_abs_of_nonneg-match_1_1 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    let s2 = ℤ.of_nat 0 in
+    let s3 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (motive : (a1 : ℤ) → El (Existsᵖ {0} ℕ (λ n. Eqᵖ {0} ℤ a1 (s1 n))) → El ((Int-inst_le_int).le
+    s2 a1) → Ω) → (a : ℤ) → (x : ∥◌∥₁ {0} ((n : ℕ) × ◌≡◌ {0} {A = ℤ} a (s1 n))) →
+    (H' : s3 s2 a) →
+    let s4 = El (motive a (∃ᵖ_intro {0, 0} ℕ (λ n. Eqᵖ {0} ℤ a (s1 n)) (λ n. ◌≡◌ {0} {A = ℤ}
+    a (s1 n)) (λ n x1. ≡ᵖ_intro {0} ℤ a (s1 n) x1) x) H'.out) in
+    (h_1 : (n : ℕ) →
+    let s5 : ℤ = s1 n in
+    (H'1 : s3 s2 s5) → El (motive s5 (∃ᵖ_intro {0, 0} ℕ (λ n1. Eqᵖ {0} ℤ s5 (s1 n1)) (λ n1. El (Eqᵖ {0}
+    ℤ s5 (s1 n1))) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = λ n1. Eqᵖ {0} ℤ s5 (s1 n1)} n (≡ᵖ_intro {0}
+    ℤ s5 s5 (λ _. s5)))) H'1.out)) → s4
+Int-nat_abs_of_nonneg-match_1_1 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s2 = ℤ.of_nat 0 in
+  let s3 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ motive. λ a. λ x. λ H'.
+  let s4 = El (motive a (∃ᵖ_intro {0, 0} ℕ (λ n. Eqᵖ {0} ℤ a (s1 n)) (λ n. ◌≡◌ {0} {A = ℤ} a
+  (s1 n)) (λ n x1. ≡ᵖ_intro {0} ℤ a (s1 n) x1) x) H'.out) in
+  λ h_1.
+  let s5 : Ω = Eqᵖ {0} ℤ a a in
+  let s6 = El s5 in
+  let s7 : s6 = ≡ᵖ_intro {0} ℤ a a (λ _. a) in
+  ex_rec {0, 0, 0} ℕ (λ n. ◌≡◌ {0} {A = ℤ} a (s1 n)) s4 (λ x1 _ _. x1) x (λ w h.
+  let s8 : ℤ = s1 w in
+  let s9 : Ω = Eqᵖ {0} ℤ a s8 in
+  let s10 = El s9 in
+  let s11 : s10 = ≡ᵖ_intro {0} ℤ a s8 h in
+  let h1 : El (HEqᵖ {0} {α = s10} ⦃c = El-coded' s9⦄ s11 {β = s6} ⦃d = El-coded' s5⦄ s7) = heq-any s9
+  s11 s5 s7 in (coe 1 0 (i.
+  let s12 = Eqᵖ {0} ℤ (h i) s8 in
+  let s13 = Eqᵖ {0} ℤ (h i) (h i) in
+  (H'1 : s3 s2 (h i)) → (h2 : ◌≡◌ {0} {A = ℤ} (h i) s8) →
+  let s14 = ≡ᵖ_intro {0} ℤ (h i) s8 h2 in
+  El (HEqᵖ {0} {α = El s12} ⦃c = El-coded' s12⦄ s14 {β = El s13} ⦃d = El-coded' s13⦄ (≡ᵖ_intro {0}
+  ℤ (h i) (h i) (λ _. h i))) → El (motive (h i) (∃ᵖ_of {0} ℕ (λ n. Eqᵖ {0} ℤ (h i) (s1 n)) w s14)
+  H'1.out)) (λ H'1 _ _. h_1 w H'1)) H' h h1)
+
+abbrev pub Int-nat_abs_of_nonneg :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) →
+    let s2 : ℤ = s1 (Int-nat_abs a) in
+    (H' : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ (ℤ.of_nat 0) a) → ◌≡◌ {0} {A = ℤ} s2 a
+Int-nat_abs_of_nonneg =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a.
+  let s2 : ℤ = s1 (Int-nat_abs a) in
+  λ H'. ≡ᵖ_elim {0} ℤ ℤ_coded s2 a (Int-nat_abs_of_nonneg-match_1_1 (λ a1 _ _. Eqᵖ {0} ℤ (s1 (Int-nat_abs
+  a1)) a1) a (Int-eq-of_nat_of_zero-le a H') H' (λ w _.
+  let s3 : ℤ = s1 w in
+  let s4 : ℤ = s1 (Int-nat_abs s3) in
+  ≡ᵖ_intro {0} ℤ s4 s3 (λ _. s4)))
+
+abbrev pub Int-nat_abs-neg-match_1_1 : (motive : ℤ → Ω) (x : ℤ) (h_1 : PUnit {0} → El (motive (ℤ.of_nat
+    0))) (h_2 : (n : ℕ) → El (motive (ℤ.of_nat (suc n)))) (h_3 : (n : ℕ) → El (motive (ℤ.neg_succ n))) →
+    El (motive x)
+Int-nat_abs-neg-match_1_1 motive x h_1 h_2 h_3 = Int-cases_on {0} {motive = λ x1. El (motive x1)} x (λ a. Nat-cases_on {0}
+  {motive = λ n. El (motive (ℤ.of_nat n))} a (h_1 Unit-unit) h_2) h_3
+
+abbrev pub Int-nat_abs-neg : (a : ℤ) →
+    let s1 : ℕ = Int-nat_abs (Int-neg a) in
+    ◌≡◌ {0} {A = ℕ} s1 (Int-nat_abs a)
+Int-nat_abs-neg = λ a.
+  let s1 : ℕ = Int-nat_abs (Int-neg a) in
+  let s2 : ℕ = Int-nat_abs (Int-neg (ℤ.of_nat 0)) in
+  ≡ᵖ_elim {0} ℕ ℕ_coded s1 (Int-nat_abs a) (Int-nat_abs-neg-match_1_1 (λ a1. Eqᵖ {0} ℕ (Int-nat_abs
+  (Int-neg a1)) (Int-nat_abs a1)) a (λ _. ≡ᵖ_intro {0} ℕ s2 (Int-nat_abs (ℤ.of_nat 0)) (λ _. s2)) (λ n. ≡ᵖ_intro {0}
+  ℕ (Int-nat_abs (Int-neg (ℤ.of_nat (suc n)))) (Int-nat_abs (ℤ.of_nat (suc n))) (λ _. Int-nat_abs (Int-neg
+  (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ (suc n))))) (λ n.
+  let s3 : ℕ = Int-nat_abs (Int-neg (ℤ.neg_succ n)) in
+  ≡ᵖ_intro {0} ℕ s3 (Int-nat_abs (ℤ.neg_succ n)) (λ _. s3)))
+
+abbrev pub Int-of_nat-nat_abs_of_nonpos :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) → (H' : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a (ℤ.of_nat 0)) → ◌≡◌ {0} {A = ℤ}
+    (s1 (Int-nat_abs a)) (Int-neg a)
+Int-of_nat-nat_abs_of_nonpos =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a. λ H'. coe 0 1 (i. ◌≡◌ {0} {A = ℤ} (s1 (Int-nat_abs-neg a i)) (Int-neg a)) (Int-nat_abs_of_nonneg
+  (Int-neg a) (Int-neg_nonneg_of_nonpos a H'))
+
+abbrev pub Int-eq_iff_le_and_ge-match_1_1 : (x y : ℤ) (motive : El (Andᵖ ((Int-inst_le_int).le x y) ((Int-inst_le_int).le
+    y x)) → Ω) (h : (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ x y) × ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄
+    y x) (h_1 : (h₁ : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ x y) → (h₂ : ◌≤◌ {0} {α = ℤ}
+    ⦃i = Int-inst_le_int⦄ y x) → El (motive (∧ᵖ_intro ((Int-inst_le_int).le x y) ((Int-inst_le_int).le
+    y x) (And-intro {a = (Int-inst_le_int).le x y} {b = (Int-inst_le_int).le y x} h₁.out h₂.out).0 (And-intro
+    {a = (Int-inst_le_int).le x y} {b = (Int-inst_le_int).le y x} h₁.out h₂.out).1))) → El (motive (∧ᵖ_intro
+    ((Int-inst_le_int).le x y) ((Int-inst_le_int).le y x) h.0.out h.1.out))
+Int-eq_iff_le_and_ge-match_1_1 x y motive h h_1 = h_1 h.0 h.1
+
+abbrev pub Int-eq_iff_le_and_ge :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (x : ℤ) → (y : ℤ) → ◌↔◌ {0, 0} (◌≡◌ {0} {A = ℤ} x y) ((s1 x y) × s1 y x)
+Int-eq_iff_le_and_ge =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ x. λ y.
+  let s2 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s3 : Ω = s2 x y in
+  let s4 : Ω = s2 y x in
+  let s5 : Ω = Eqᵖ {0} ℤ x y in
+  let s6 = El s5 in
+  let s7 : Ω = Andᵖ s3 s4 in
+  (λ a.
+  let s8 = ∀ᵖ_elim {0} s6 (λ _. s7) (coe 1 0 (i. El (implies_congr_ctx s5 s5 s7 Trueᵖ (λ _. s5) (λ a1. coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s7 (and_self Trueᵖ i1)) (λ i1. Andᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s3 (Int-le_refl-simp_1
+  y i2)) (λ i2. s2 (≡ᵖ_elim {0} ℤ ℤ_coded x y a1 i2) y)) i1) ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s4 (Int-le_refl-simp_1
+  y i2)) (λ i2. s2 y (≡ᵖ_elim {0} ℤ ℤ_coded x y a1 i2))) i1))) i)) (∀ᵖ_intro {0} s6 (λ _. Trueᵖ)
+  (λ _. ⊤ᵖ_intro))) (≡ᵖ_intro {0} ℤ x y a) in
+  (record { out = ∧ᵖ_left s3 s4 s8 }, record { out = ∧ᵖ_right s3 s4 s8 }), λ h. ≡ᵖ_elim {0} ℤ ℤ_coded
+  x y (Int-eq_iff_le_and_ge-match_1_1 x y (λ _. s5) h (λ h₁ h₂. ≡ᵖ_intro {0} ℤ x y (Int-le_antisymm
+  x y h₁ h₂))))
+
+abbrev pub Int-nat_abs-eq-zero-match_1_1 : (motive : (a1 : ℤ) → El (Eqᵖ {0} ℕ (Int-nat_abs a1) 0) → Ω) →
+    (a : ℤ) → (H' : ◌≡◌ {0} {A = ℕ} (Int-nat_abs a) 0) → (h_1 : (a1 : ℕ) →
+    let s1 : ℕ = Int-nat_abs (ℤ.of_nat a1) in
+    (H'1 : ◌≡◌ {0} {A = ℕ} s1 0) → El (motive (ℤ.of_nat a1) (≡ᵖ_intro {0} ℕ s1 0 H'1))) → (h_2 : (a1 : ℕ) →
+    let s1 : ℕ = Int-nat_abs (ℤ.neg_succ a1) in
+    (H'1 : ◌≡◌ {0} {A = ℕ} s1 0) → El (motive (ℤ.neg_succ a1) (≡ᵖ_intro {0} ℕ s1 0 H'1))) →
+    El (motive a (≡ᵖ_intro {0} ℕ (Int-nat_abs a) 0 H'))
+Int-nat_abs-eq-zero-match_1_1 = λ motive. λ a. λ H'. λ h_1. λ h_2. Int-cases_on {0} {motive = λ a1. (H'1 : ◌≡◌ {0}
+  {A = ℕ} (Int-nat_abs a1) 0) → El (motive a1 (≡ᵖ_intro {0} ℕ (Int-nat_abs a1) 0 H'1))} a h_1 h_2 H'
+
+abbrev pub Int-nat_abs-eq-zero :
+    let s1 = ℤ.of_nat 0 in
+    (a : ℤ) → ◌↔◌ {0, 0} (◌≡◌ {0} {A = ℕ} (Int-nat_abs a) 0) (◌≡◌ {0} {A = ℤ} a s1)
+Int-nat_abs-eq-zero =
+  let s1 = ℤ.of_nat 0 in
+  λ a. (λ H'. ≡ᵖ_elim {0} ℤ ℤ_coded a s1 (Int-nat_abs-eq-zero-match_1_1 (λ a1 _. Eqᵖ {0} ℤ a1 s1)
+  a H' (λ a1 H'1. ≡ᵖ_intro {0} ℤ (ℤ.of_nat a1) s1 (congr_arg {0, 0} {α = ℕ} {β = ℤ} {a₁ = a1} {a₂ = 0}
+  Int-of_nat H'1)) (λ a1 H'1. void {0} (El (Eqᵖ {0} ℤ (ℤ.neg_succ a1) s1)) (Nat-succ-ne-zero a1 H'1))), λ e i. Int-nat_abs
+  (e i))
+
+abbrev pub Int-nat_abs_pos :
+    let s1 = ℤ.of_nat 0 in
+    (a : ℤ) →
+    let s2 : ℕ = Int-nat_abs a in
+    ◌↔◌ {0, 0} (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ 0 s2) (◌≡◌ {0} {A = ℤ} a s1 → ⊥)
+Int-nat_abs_pos =
+  let s1 = ℤ.of_nat 0 in
+  λ a.
+  let s2 : ℕ = Int-nat_abs a in
+  let s3 : Ω = Eqᵖ {0} ℤ a s1 in
+  let s4 : Ω = (inst_lt_nat).lt 0 s2 in
+  let s5 : Ω = ◌≢ᵖ◌ {0} {A = ℤ} a s1 in
+  let s6 : Ω = Eqᵖ {0} ℕ s2 0 in
+  let s7 : Ω = Notᵖ s3 in
+  let s8 = coe 1 0 (i. El (Iffᵖ (propext {a = s4} {b = ◌≢ᵖ◌ {0} {A = ℕ} s2 0} (λ x. ¬ᵖ_intro s6
+  (λ x1. (Nat-pos_iff_ne-zero s2).0 (record { out = x }) (≡ᵖ_elim {0} ℕ ℕ_coded s2 0 x1)), λ x. ((Nat-pos_iff_ne-zero
+  s2).1 (λ x1. ¬ᵖ_elim s6 x (≡ᵖ_intro {0} ℕ s2 0 x1))).out) i) s5)) (coe 1 0 (i. El (Iffᵖ (Ne-eq_1 {0}
+  ℕ s2 0 i) s5)) (coe 1 0 (i. El (Iffᵖ (Notᵖ (propext {a = s6} {b = s3} (λ x. ≡ᵖ_intro {0} ℤ a s1 ((Int-nat_abs-eq-zero
+  a).0 (≡ᵖ_elim {0} ℕ ℕ_coded s2 0 x)), λ x. ≡ᵖ_intro {0} ℕ s2 0 ((Int-nat_abs-eq-zero a).1 (≡ᵖ_elim {0}
+  ℤ ℤ_coded a s1 x))) i)) s5)) (↔ᵖ_intro s7 s7 (Iff-rfl {a = s7}).0 (Iff-rfl {a = s7}).1))) in
+  (λ x x1. ¬ᵖ_elim s3 (↔ᵖ_mp s4 s5 s8 x.out) (≡ᵖ_intro {0} ℤ a s1 x1), λ x. record { out = ↔ᵖ_mpr
+  s4 s5 s8 (¬ᵖ_intro s3 (λ x1. x (≡ᵖ_elim {0} ℤ ℤ_coded a s1 x1))) })
+
+abbrev pub Int-neg-lt-neg_iff :
+    let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+    (a : ℤ) → (b : ℤ) → ◌↔◌ {0, 0} (s1 (Int-neg a) (Int-neg b)) (s1 b a)
+Int-neg-lt-neg_iff =
+  let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+  λ a. λ b. (λ h. coe 0 1 (i. s1 (Int-neg-neg b i) (Int-neg-neg a i)) (Int-neg-lt-neg (Int-neg a) (Int-neg b)
+  h), Int-neg-lt-neg b a)
+
+abbrev pub Int-neg-lt-zero_iff :
+    let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+    let s2 = ℤ.of_nat 0 in
+    (a : ℤ) →
+    let s3 = s1 s2 a in
+    ◌↔◌ {0, 0} (s1 (Int-neg a) s2) s3
+Int-neg-lt-zero_iff =
+  let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+  let s2 = ℤ.of_nat 0 in
+  λ a.
+  let s3 = s1 s2 a in
+  let s4 : ℤ = Int-neg s2 in
+  let s5 : ℤ → ℤ → Ω = (Int-inst_lt_int).lt in
+  let s6 : Ω = s5 (Int-neg a) s4 in
+  let s7 : Ω = s5 s4 a in
+  let s8 : Ω = s5 s2 a in
+  let s9 : ◌↔◌ {0, 0} (s1 (Int-neg a) s4) s3 = Int-neg-lt-neg_iff a s2 in
+  let s10 = coe 1 0 (i. El (Iffᵖ (propext {a = s6} {b = s8} (λ x. (s9.0 (record { out = x })).out, λ x. (s9.1
+  (record { out = x })).out) i) s7)) (coe 1 0 (i. El (Iffᵖ s8 (s5 (Int-neg-zero i) a))) (↔ᵖ_intro s8 s8 (Iff-rfl
+  {a = s8}).0 (Iff-rfl {a = s8}).1)) in
+  coe 0 1 (i. ◌↔◌ {0, 0} (s1 (Int-neg a) (Int-neg-zero i)) (s1 (Int-neg-zero i) a)) (λ x. record { out = ↔ᵖ_mp
+  s6 s7 s10 x.out }, λ x. record { out = ↔ᵖ_mpr s6 s7 s10 x.out })
+
+abbrev pub Int-neg-neg_of_pos : (a : ℤ) (h : ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ (ℤ.of_nat 0) a) →
+    ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ (Int-neg a) (ℤ.of_nat 0)
+Int-neg-neg_of_pos a h = (Int-neg-lt-zero_iff a).1 h
+
+abbrev pub Int-sub-lt_self :
+    let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+    let s2 = ℤ.of_nat 0 in
+    (a : ℤ) → (b : ℤ) → (h : s1 s2 b) → s1 (Int-sub a b) a
+Int-sub-lt_self =
+  let s1 = ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ in
+  let s2 = ℤ.of_nat 0 in
+  λ a. λ b. λ h.
+  let s3 : ℤ = Int-add a s2 in
+  let s4 : ℤ = Int-add a (Int-neg b) in
+  record { out = (inst_trans_eq_1-⁰ˢˢ {0, 0} {α = ℤ} {β = ℤ} ⦃cβ = ℤ_coded⦄ (Int-inst_lt_int).lt).trans
+  s4 s3 a ((inst_trans_eq-⁰ˢˢ {0, 0} {α = ℤ} ⦃cα = ℤ_coded⦄ {γ = ℤ} (Int-inst_lt_int).lt).trans
+  s4 s4 s3 (≡ᵖ_intro {0} ℤ s4 s4 (λ _. s4)) (Int-add-lt-add_left (Int-neg b) s2 (Int-neg-neg_of_pos b h)
+  a).out) (≡ᵖ_intro {0} ℤ s3 a (Int-add-zero a)) }
+
+abbrev pub Int-nat_cast_nonneg : (n : ℕ) → ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ (ℤ.of_nat 0)
+    (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n)
+Int-nat_cast_nonneg n = record { out = (Int-NonNeg-mk (Nat-add n 0)).out }
+
+abbrev pub Int-nat_cast_nonneg-simp_1 : (n : ℕ) → ◌≡◌ {0} {A = Ω} ((Int-inst_le_int).le (ℤ.of_nat 0)
+    (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n)) Trueᵖ
+Int-nat_cast_nonneg-simp_1 n = eq_true {p = (Int-inst_le_int).le (ℤ.of_nat 0) (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+  n)} (Int-nat_cast_nonneg n).out
+
+abbrev pub Int-le_trans :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → (c : ℤ) → (h₁ : s1 a b) → (h₂ : s1 b c) → s1 a c
+Int-le_trans =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b. λ c. λ h₁. λ h₂.
+  let s2 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s3 : Ω = (Int-inst_le_int).le a c in
+  record { out = Int-le_trans-match_1_1 a b (λ _. s3) (Int-Le-dest a b h₁) (λ n hn. Int-le_trans-match_1_1 b
+  c (λ _. s3) (Int-Le-dest b c h₂) (λ m hm.
+  let s4 : ℤ = Int-add a (s2 (Nat-add n m)) in
+  let s5 : ℤ = s2 m in
+  (Int-Le-intro a c (Nat-add n m) (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s4 (hm i)) (coe 0 1 (i. ◌≡◌ {0} {A = ℤ}
+  s4 (Int-add (hn i) s5)) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s4 (Int-add_assoc a (s2 n) s5 i)) (λ i. Int-add
+  a (Int-nat_cast-add n m i)))))).out)) }
+
+abbrev pub Int-lt_of_lt_of_le : (a b c : ℤ) (h₁ : ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a b) (h₂ : ◌≤◌ {0}
+    {α = ℤ} ⦃i = Int-inst_le_int⦄ b c) → ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a c
+Int-lt_of_lt_of_le a b c h₁ h₂ = (Int-not_le c a).0 (λ h. (Int-not_le b a).1 h₁ (Int-le_trans b c a h₂
+  h))
+
+abbrev pub Int-eq-nat_abs_of_nonneg-match_1_1 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) →
+    let s2 : ℕ → Ω = λ n. Eqᵖ {0} ℤ a (s1 n) in
+    (motive : El (Existsᵖ {0} ℕ s2) → Ω) → (x : ∥◌∥₁ {0} ((n : ℕ) × ◌≡◌ {0} {A = ℤ}
+    a (s1 n))) →
+    let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. ◌≡◌ {0} {A = ℤ} a (s1 n)) (λ n x1. ≡ᵖ_intro {0}
+    ℤ a (s1 n) x1) x)) in
+    (h_1 : (n : ℕ) →
+    let s4 : ℤ = s1 n in
+    (e : ◌≡◌ {0} {A = ℤ} a s4) → El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n1. El (Eqᵖ {0} ℤ a (s1
+    n1))) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = s2} n (≡ᵖ_intro {0} ℤ a s4 e))))) → s3
+Int-eq-nat_abs_of_nonneg-match_1_1 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a.
+  let s2 : ℕ → Ω = λ n. Eqᵖ {0} ℤ a (s1 n) in
+  λ motive. λ x.
+  let s3 = El (motive (∃ᵖ_intro {0, 0} ℕ s2 (λ n. ◌≡◌ {0} {A = ℤ} a (s1 n)) (λ n x1. ≡ᵖ_intro {0}
+  ℤ a (s1 n) x1) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n. ◌≡◌ {0} {A = ℤ} a (s1 n)) s3 (λ x1 _ _. x1) x h_1
+
+abbrev pub Int-mul_nonpos_of_nonneg_of_nonpos :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    let s2 = ℤ.of_nat 0 in
+    (a : ℤ) → (b : ℤ) → (ha : s1 s2 a) → (hb : s1 b s2) → s1 (Int-mul a b) s2
+Int-mul_nonpos_of_nonneg_of_nonpos =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s2 = ℤ.of_nat 0 in
+  λ a. λ b. λ ha. λ hb. coe 0 1 (i. s1 (Int-mul a b) (Int-mul-zero a i)) (Int-mul-le-mul_of_nonneg_left b s2
+  a hb ha)
+
+abbrev pub Int-max_def : (n m : ℤ) → ◌≡◌ {0} {A = ℤ} ((Int-inst_max).max n m) (ite {0} {α = ℤ} ((Int-inst_le_int).le
+    n m) ⦃h = Int-dec_le n m⦄ m n)
+Int-max_def n m = λ _. (Int-inst_max).max n m
+
+abbrev pub Int-le-max_left :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → s1 a ((Int-inst_max).max a b)
+Int-le-max_left =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b.
+  let s2 : Ω = (Int-inst_le_int).le a b in
+  let s3 : Decidable s2 = Int-dec_le a b in
+  coe 1 0 (i. s1 a (Int-max_def a b i)) (by_cases {0, 0} (s1 a b) (λ x _ _. x) (s1 a (ite {0} {α = ℤ} s2 ⦃h = s3⦄
+  b a)) (λ h. coe 1 0 (i. s1 a (ite-eq_left {0} s2 s3 h.out ℤ ℤ_coded b a i)) h) (λ h. coe 1 0 (i. s1 a (ite-eq_right {0}
+  s2 s3 (λ x. h (record { out = x })) ℤ ℤ_coded b a i)) (record { out = coe 1 0 (i. El (Int-le_refl-simp_1
+  a i)) ⊤ᵖ_intro })))
+
+abbrev pub Int-not_le-simp_1 : (a : ℤ) → (b : ℤ) →
+    let s1 : Ω = (Int-inst_le_int).le a b in
+    let s2 : Ω = Notᵖ s1 in
+    let s3 : Ω = (Int-inst_lt_int).lt b a in
+    ◌≡◌ {0} {A = Ω} s2 s3
+Int-not_le-simp_1 = λ a. λ b.
+  let s1 : Ω = (Int-inst_le_int).le a b in
+  let s2 : Ω = Notᵖ s1 in
+  let s3 : Ω = (Int-inst_lt_int).lt b a in
+  propext {a = s2} {b = s3} (λ x. ((Int-not_le a b).0 (λ x1. ¬ᵖ_elim s1 x x1.out)).out, λ x. ¬ᵖ_intro s1
+  (λ x1. (Int-not_le a b).1 (record { out = x }) (record { out = x1 })))
+
+abbrev pub Int-add-one-le_of_lt : (a b : ℤ) (H' : ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ a b) → ◌≤◌ {0}
+    {α = ℤ} ⦃i = Int-inst_le_int⦄ (Int-add a (ℤ.of_nat 1)) b
+Int-add-one-le_of_lt a b H' = record { out = H'.out }
+
+abbrev pub Int-eq-nat_abs_of_nonneg :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (a : ℤ) →
+    let s2 : ℤ = s1 (Int-nat_abs a) in
+    (h : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ (ℤ.of_nat 0) a) → ◌≡◌ {0} {A = ℤ} a s2
+Int-eq-nat_abs_of_nonneg =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ a.
+  let s2 : ℤ = s1 (Int-nat_abs a) in
+  λ h. ≡ᵖ_elim {0} ℤ ℤ_coded a s2 (Int-eq-nat_abs_of_nonneg-match_1_1 a (λ _. Eqᵖ {0} ℤ a s2) (Int-eq-of_nat_of_zero-le
+  a h) (λ n e.
+  let s3 : ℤ = s1 n in
+  coe 1 0 (i. El (Eqᵖ {0} ℤ (e i) (s1 (Int-nat_abs (e i))))) (≡ᵖ_intro {0} ℤ s3 (s1 (Int-nat_abs s3))
+  (λ _. s3))))
+
+abbrev pub Int-neg-lt-zero_iff-simp_1 : (a : ℤ) →
+    let s1 : Ω = (Int-inst_lt_int).lt (Int-neg a) (ℤ.of_nat 0) in
+    let s2 : Ω = (Int-inst_lt_int).lt (ℤ.of_nat 0) a in
+    ◌≡◌ {0} {A = Ω} s1 s2
+Int-neg-lt-zero_iff-simp_1 = λ a.
+  let s1 : Ω = (Int-inst_lt_int).lt (Int-neg a) (ℤ.of_nat 0) in
+  let s2 : Ω = (Int-inst_lt_int).lt (ℤ.of_nat 0) a in
+  propext {a = s1} {b = s2} (λ x. ((Int-neg-lt-zero_iff a).0 (record { out = x })).out, λ a1. ((Int-neg-lt-zero_iff
+  a).1 (record { out = a1 })).out)
+
+abbrev pub Int-neg-le-neg_iff :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → ◌↔◌ {0, 0} (s1 (Int-neg a) (Int-neg b)) (s1 b a)
+Int-neg-le-neg_iff =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b. (λ h. coe 0 1 (i. s1 (Int-neg-neg b i) (Int-neg-neg a i)) (Int-neg-le-neg (Int-neg a) (Int-neg b)
+  h), Int-neg-le-neg b a)
+
+abbrev pub Int-neg-le-neg_iff-simp_1 : (a : ℤ) → (b : ℤ) →
+    let s1 : Ω = (Int-inst_le_int).le (Int-neg a) (Int-neg b) in
+    let s2 : Ω = (Int-inst_le_int).le b a in
+    ◌≡◌ {0} {A = Ω} s1 s2
+Int-neg-le-neg_iff-simp_1 = λ a. λ b.
+  let s1 : Ω = (Int-inst_le_int).le (Int-neg a) (Int-neg b) in
+  let s2 : Ω = (Int-inst_le_int).le b a in
+  propext {a = s1} {b = s2} (λ x. ((Int-neg-le-neg_iff a b).0 (record { out = x })).out, λ h. ((Int-neg-le-neg_iff
+  a b).1 (record { out = h })).out)
+
+abbrev pub Int-sub_nonneg_of_le :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → (h : s1 b a) → s1 (ℤ.of_nat 0) (Int-sub a b)
+Int-sub_nonneg_of_le =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b. λ h. coe 0 1 (i. s1 (Int-add_right_neg b i) (Int-add a (Int-neg b))) (Int-add-le-add_right b a h
+  (Int-neg b))
+
+abbrev pub Int-neg_succ-lt-zero-match_1_3 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (n : ℕ) →
+    let s2 = ℤ.neg_succ n in
+    let s3 : ℕ → Ω = λ n1. Eqᵖ {0} ℤ s2 (s1 n1) in
+    (motive : El (Existsᵖ {0} ℕ s3) → Ω) → (x : ∥◌∥₁ {0} ((n1 : ℕ) × ◌≡◌ {0} {A = ℤ}
+    s2 (s1 n1))) →
+    let s4 = El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ n1. ◌≡◌ {0} {A = ℤ} s2 (s1 n1)) (λ n1 x1. ≡ᵖ_intro {0}
+    ℤ s2 (s1 n1) x1) x)) in
+    (h_1 : (w : ℕ) →
+    let s5 : ℤ = s1 w in
+    (h : ◌≡◌ {0} {A = ℤ} s2 s5) → El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ n1. El (Eqᵖ {0} ℤ s2
+    (s1 n1))) (λ _ x1. x1) (Exists-intro {0} {α = ℕ} {p = s3} w (≡ᵖ_intro {0} ℤ s2 s5 h))))) → s4
+Int-neg_succ-lt-zero-match_1_3 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ n.
+  let s2 = ℤ.neg_succ n in
+  let s3 : ℕ → Ω = λ n1. Eqᵖ {0} ℤ s2 (s1 n1) in
+  λ motive. λ x.
+  let s4 = El (motive (∃ᵖ_intro {0, 0} ℕ s3 (λ n1. ◌≡◌ {0} {A = ℤ} s2 (s1 n1)) (λ n1 x1. ≡ᵖ_intro {0}
+  ℤ s2 (s1 n1) x1) x)) in
+  λ h_1. ex_rec {0, 0, 0} ℕ (λ n1. ◌≡◌ {0} {A = ℤ} s2 (s1 n1)) s4 (λ x1 _ _. x1) x h_1
+
+abbrev pub Int-max_comm : (a : ℤ) → (b : ℤ) →
+    let s1 = ◌≡◌ {0} {A = ℤ} ((Int-inst_max).max a b) ((Int-inst_max).max b a) in
+    s1
+Int-max_comm = λ a. λ b.
+  let s1 = ◌≡◌ {0} {A = ℤ} ((Int-inst_max).max a b) ((Int-inst_max).max b a) in
+  let s2 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s3 = s2 a b in
+  let s4 = s2 b a in
+  let s5 : Ω = (Int-inst_le_int).le a b in
+  let s6 = ite-eq_left_of_eq_true {0} ℤ ℤ_coded s5 (Int-dec_le a b) in
+  let s7 : Ω = (Int-inst_le_int).le b a in
+  let s8 = ite-eq_left_of_eq_true {0} ℤ ℤ_coded s7 (Int-dec_le b a) in
+  let s9 = eq_true {p = s7} in
+  let s10 = ite-eq_right_of_eq_false {0} ℤ ℤ_coded s7 (Int-dec_le b a) in
+  let s11 = eq_false {p = s7} in
+  let s12 = ite-eq_right_of_eq_false {0} ℤ ℤ_coded s5 (Int-dec_le a b) in
+  by_cases {0, 0} s3 (λ x _ _. x) s1 (λ h₁.
+  let s13 = eq_true {p = s5} h₁.out in
+  by_cases {0, 0} s4 (λ x _ _. x) s1 (λ h₂. coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (s6 b a s13 i) (s8 a b (s9 h₂.out)
+  i)) (Int-le_antisymm b a h₂ h₁)) (λ h₂. coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (s6 b a s13 i) (s10 a b (s11
+  (λ x. h₂ (record { out = x }))) i)) (λ _. b))) (λ h₁.
+  let s13 = eq_false {p = s5} (λ x. h₁ (record { out = x })) in
+  by_cases {0, 0} s4 (λ x _ _. x) s1 (λ h₂. coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (s12 b a s13 i) (s8 a b (s9
+  h₂.out) i)) (λ _. a)) (λ h₂. coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (s12 b a s13 i) (s10 a b (s11 (λ x. h₂
+  (record { out = x }))) i)) (void {0} (◌≡◌ {0} {A = ℤ} a b) (not_or_intro s5 s7 (λ x. h₁ (record { out = x }))
+  (λ x. h₂ (record { out = x })) (∨ᵖ_elim {0, 0} s5 s7 (El s5) (El s7) (λ x. x) (λ x. x) (∨ᵖ_intro {0, 0}
+  s5 s7 s3 s4 (λ h₁1. h₁1.out) (λ x. x.out) (Int-le_total a b)))))))
+
+abbrev pub Int-le-max_right : (a b : ℤ) → ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ b ((Int-inst_max).max
+    a b)
+Int-le-max_right a b = coe 0 1 (i. ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ b (Int-max_comm b a i)) (Int-le-max_left
+  b a)
+
+abbrev pub Int-max-le-match_1_1 : (a b c : ℤ) (motive : El (Andᵖ ((Int-inst_le_int).le a c) ((Int-inst_le_int).le
+    b c)) → Ω) (x : (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a c) × ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄
+    b c) (h_1 : (h₁ : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a c) → (h₂ : ◌≤◌ {0} {α = ℤ}
+    ⦃i = Int-inst_le_int⦄ b c) → El (motive (∧ᵖ_intro ((Int-inst_le_int).le a c) ((Int-inst_le_int).le
+    b c) (And-intro {a = (Int-inst_le_int).le a c} {b = (Int-inst_le_int).le b c} h₁.out h₂.out).0 (And-intro
+    {a = (Int-inst_le_int).le a c} {b = (Int-inst_le_int).le b c} h₁.out h₂.out).1))) → El (motive (∧ᵖ_intro
+    ((Int-inst_le_int).le a c) ((Int-inst_le_int).le b c) x.0.out x.1.out))
+Int-max-le-match_1_1 a b c motive x h_1 = h_1 x.0 x.1
+
+abbrev pub Int-max-le :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) →
+    let s2 : ℤ = (Int-inst_max).max a b in
+    (c : ℤ) → ◌↔◌ {0, 0} (s1 s2 c) ((s1 a c) × s1 b c)
+Int-max-le =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b.
+  let s2 : ℤ = (Int-inst_max).max a b in
+  λ c.
+  let s3 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s4 : Ω = s3 a b in
+  let s5 : Decidable s4 = Int-dec_le a b in
+  (λ h. (Int-le_trans a s2 c (Int-le-max_left a b) h, Int-le_trans b s2 c (Int-le-max_right a b) h), λ x. record {
+  out = Int-max-le-match_1_1 a b c (λ _. s3 s2 c) x (λ h₁ h₂. coe 1 0 (i. El (s3 (Int-max_def a b i) c)) (by_cases {0, 0}
+  (s1 a b) (λ x1 _ _. x1) (El (s3 (ite {0} {α = ℤ} s4 ⦃h = s5⦄ b a) c)) (λ h. coe 1 0 (i. El (s3 (ite-eq_left {0}
+  s4 s5 h.out ℤ ℤ_coded b a i) c)) h₂.out) (λ h. coe 1 0 (i. El (s3 (ite-eq_right {0} s4 s5 (λ x1. h (record {
+  out = x1 })) ℤ ℤ_coded b a i) c)) h₁.out))) })
+
+abbrev pub Int-eq-neg-nat_abs_of_nonpos : (a : ℤ) → (h : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄
+    a (ℤ.of_nat 0)) → ◌≡◌ {0} {A = ℤ} a (Int-neg (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+    (Int-nat_abs a)))
+Int-eq-neg-nat_abs_of_nonpos = λ a. λ h. coe 1 0 (i. ◌≡◌ {0} {A = ℤ} a (Int-neg (Int-of_nat-nat_abs_of_nonpos
+  a h i))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} a (Int-neg-neg a i)) (λ _. a))
+
+abbrev pub Int-neg_succ-lt-zero-match_1_1 : (n : ℕ) →
+    let s1 = ℤ.neg_succ n in
+    (w : ℕ) →
+    let s2 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ w in
+    (motive : El (Eqᵖ {0} ℤ s1 s2) → Ω) → (h : ◌≡◌ {0} {A = ℤ} s1 s2) →
+    let s3 = El (motive (≡ᵖ_intro {0} ℤ s1 s2 h)) in
+    s3
+Int-neg_succ-lt-zero-match_1_1 = λ n.
+  let s1 = ℤ.neg_succ n in
+  λ w.
+  let s2 : ℤ = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ w in
+  λ motive. λ h.
+  let s3 = El (motive (≡ᵖ_intro {0} ℤ s1 s2 h)) in
+  void {0} s3 (⊥ᵖ_elim (no_confusion_of_nat {0} {α = ℤ} Int-ctor_idx {a = ℤ.of_nat w} {b = s1} (Eq-symm {0}
+  {α = ℤ} {a = s1} {b = s2} h)))
+
+abbrev pub Int-neg_succ-lt-zero : (n : ℕ) →
+    let s1 = ℤ.neg_succ n in
+    ◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ s1 (ℤ.of_nat 0)
+Int-neg_succ-lt-zero = λ n.
+  let s1 = ℤ.neg_succ n in
+  (Int-not_le (ℤ.of_nat 0) s1).0 (λ h. ⊥ᵖ_elim (Int-neg_succ-lt-zero-match_1_3 n (λ _. Falseᵖ) (Int-eq-of_nat_of_zero-le
+  s1 h) (λ w. Int-neg_succ-lt-zero-match_1_1 n w (λ _. Falseᵖ))))
+
+abbrev pub Int-neg_succ_not_nonneg :
+    let s1 = ℤ.of_nat 0 in
+    (n : ℕ) →
+    let s2 = ℤ.neg_succ n in
+    ◌↔◌ {0, 0} (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ s1 s2) ⊥
+Int-neg_succ_not_nonneg =
+  let s1 = ℤ.of_nat 0 in
+  λ n.
+  let s2 = ℤ.neg_succ n in
+  let s3 : Ω = (Int-inst_le_int).le s1 s2 in
+  let s4 = coe 1 0 (i. El (iff_false s3 i)) (coe 1 0 (i. El (Int-not_le-simp_1 s1 s2 i)) (Int-neg_succ-lt-zero n).out) in
+  (λ x. ⊥ᵖ_elim (↔ᵖ_mp s3 Falseᵖ s4 x.out), λ x. record { out = ↔ᵖ_mpr s3 Falseᵖ s4 (⊥ᵖ_intro
+  x) })
+
+abbrev pub Int-neg_succ_not_nonneg-simp_1 : (n : ℕ) →
+    let s1 : Ω = (Int-inst_le_int).le (ℤ.of_nat 0) (ℤ.neg_succ n) in
+    ◌≡◌ {0} {A = Ω} s1 Falseᵖ
+Int-neg_succ_not_nonneg-simp_1 = λ n.
+  let s1 : Ω = (Int-inst_le_int).le (ℤ.of_nat 0) (ℤ.neg_succ n) in
+  propext {a = s1} {b = Falseᵖ} (λ x. ⊥ᵖ_intro ((Int-neg_succ_not_nonneg n).0 (record { out = x })), λ x. ((Int-neg_succ_not_nonneg
+  n).1 (⊥ᵖ_elim x)).out)
+
+abbrev pub Int-add-le-add :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → (c : ℤ) → (d : ℤ) → (h₁ : s1 a b) → (h₂ : s1 c d) → s1 (Int-add
+    a c) (Int-add b d)
+Int-add-le-add =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b. λ c. λ d. λ h₁. λ h₂. Int-le_trans (Int-add a c) (Int-add b c) (Int-add b d) (Int-add-le-add_right
+  a b h₁ c) (Int-add-le-add_left c d h₂ b)
+
+abbrev pub Int-min_def : (n m : ℤ) → ◌≡◌ {0} {A = ℤ} ((Int-inst_min).min n m) (ite {0} {α = ℤ} ((Int-inst_le_int).le
+    n m) ⦃h = Int-dec_le n m⦄ n m)
+Int-min_def n m = λ _. (Int-inst_min).min n m
+
+abbrev pub Int-min-le_right :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → s1 ((Int-inst_min).min a b) b
+Int-min-le_right =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b.
+  let s2 : Ω = (Int-inst_le_int).le a b in
+  let s3 : Decidable s2 = Int-dec_le a b in
+  coe 1 0 (i. s1 (Int-min_def a b i) b) (by_cases {0, 0} (s1 a b) (λ x _ _. x) (s1 (ite {0} {α = ℤ} s2 ⦃h = s3⦄
+  a b) b) (λ h. coe 1 0 (i. s1 (ite-eq_left {0} s2 s3 h.out ℤ ℤ_coded a b i) b) h) (λ h. coe 1 0 (i. s1 (ite-eq_right {0}
+  s2 s3 (λ x. h (record { out = x })) ℤ ℤ_coded a b i) b) (record { out = coe 1 0 (i. El (Int-le_refl-simp_1
+  b i)) ⊤ᵖ_intro })))
+
+abbrev pub Int-min_comm : (a : ℤ) → (b : ℤ) →
+    let s1 = ◌≡◌ {0} {A = ℤ} ((Int-inst_min).min a b) ((Int-inst_min).min b a) in
+    s1
+Int-min_comm = λ a. λ b.
+  let s1 = ◌≡◌ {0} {A = ℤ} ((Int-inst_min).min a b) ((Int-inst_min).min b a) in
+  let s2 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s3 = s2 a b in
+  let s4 = s2 b a in
+  let s5 : Ω = (Int-inst_le_int).le a b in
+  let s6 = ite-eq_left_of_eq_true {0} ℤ ℤ_coded s5 (Int-dec_le a b) in
+  let s7 : Ω = (Int-inst_le_int).le b a in
+  let s8 = ite-eq_left_of_eq_true {0} ℤ ℤ_coded s7 (Int-dec_le b a) in
+  let s9 = eq_true {p = s7} in
+  let s10 = ite-eq_right_of_eq_false {0} ℤ ℤ_coded s7 (Int-dec_le b a) in
+  let s11 = eq_false {p = s7} in
+  let s12 = ite-eq_right_of_eq_false {0} ℤ ℤ_coded s5 (Int-dec_le a b) in
+  by_cases {0, 0} s3 (λ x _ _. x) s1 (λ h₁.
+  let s13 = eq_true {p = s5} h₁.out in
+  by_cases {0, 0} s4 (λ x _ _. x) s1 (λ h₂. coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (s6 a b s13 i) (s8 b a (s9 h₂.out)
+  i)) (Int-le_antisymm a b h₁ h₂)) (λ h₂. coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (s6 a b s13 i) (s10 b a (s11
+  (λ x. h₂ (record { out = x }))) i)) (λ _. a))) (λ h₁.
+  let s13 = eq_false {p = s5} (λ x. h₁ (record { out = x })) in
+  by_cases {0, 0} s4 (λ x _ _. x) s1 (λ h₂. coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (s12 a b s13 i) (s8 b a (s9
+  h₂.out) i)) (λ _. b)) (λ h₂. coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (s12 a b s13 i) (s10 b a (s11 (λ x. h₂
+  (record { out = x }))) i)) (void {0} (◌≡◌ {0} {A = ℤ} b a) (not_or_intro s5 s7 (λ x. h₁ (record { out = x }))
+  (λ x. h₂ (record { out = x })) (∨ᵖ_elim {0, 0} s5 s7 (El s5) (El s7) (λ x. x) (λ x. x) (∨ᵖ_intro {0, 0}
+  s5 s7 s3 s4 (λ h₁1. h₁1.out) (λ x. x.out) (Int-le_total a b)))))))
+
+abbrev pub Int-min-le_left : (a b : ℤ) → ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ ((Int-inst_min).min
+    a b) a
+Int-min-le_left a b = coe 0 1 (i. ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ (Int-min_comm b a i) a) (Int-min-le_right
+  b a)
+
+abbrev pub Int-of_nat-lt-simp_1 :
+    let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+    (n : ℕ) → (m : ℕ) →
+    let s2 : Ω = (Int-inst_lt_int).lt (s1 n) (s1 m) in
+    let s3 : Ω = (inst_lt_nat).lt n m in
+    ◌≡◌ {0} {A = Ω} s2 s3
+Int-of_nat-lt-simp_1 =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  λ n. λ m.
+  let s2 : Ω = (Int-inst_lt_int).lt (s1 n) (s1 m) in
+  let s3 : Ω = (inst_lt_nat).lt n m in
+  propext {a = s2} {b = s3} (λ x. ((Int-of_nat-lt n m).0 (record { out = x })).out, λ x. ((Int-of_nat-lt n m).1
+  (record { out = x })).out)
+
+abbrev pub Int-nat_abs-nat_cast : (n : ℕ) → ◌≡◌ {0} {A = ℕ} (Int-nat_abs (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄
+    n)) n
+Int-nat_abs-nat_cast n = λ _. Int-nat_abs (Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ n)
+
+abbrev pub Int-nat_abs-eq-nat_abs_iff : (a : ℤ) →
+    let s1 : ℕ = Int-nat_abs a in
+    (b : ℤ) →
+    let s2 : ℕ = Int-nat_abs b in
+    let s3 = ◌≡◌ {0} {A = ℕ} s1 s2 in
+    let s4 = ◌≡◌ {0} {A = ℤ} a b in
+    let s5 = ◌≡◌ {0} {A = ℤ} a (Int-neg b) in
+    let s6 = ◌∨₁◌ {0, 0} s4 s5 in
+    ◌↔◌ {0, 0} s3 s6
+Int-nat_abs-eq-nat_abs_iff = λ a.
+  let s1 : ℕ = Int-nat_abs a in
+  λ b.
+  let s2 : ℕ = Int-nat_abs b in
+  let s3 = ◌≡◌ {0} {A = ℕ} s1 s2 in
+  let s4 = ◌≡◌ {0} {A = ℤ} a b in
+  let s5 = ◌≡◌ {0} {A = ℤ} a (Int-neg b) in
+  let s6 = ◌∨₁◌ {0, 0} s4 s5 in
+  let s7 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s8 : ℤ = s7 s1 in
+  let s9 : ℤ = Int-neg s8 in
+  let s10 = or-prop {0, 0} s4 s5 in
+  let s11 : ℤ = s7 s2 in
+  let s12 = ◌≡◌ {0} {A = ℤ} b s11 in
+  let s13 : ℤ = Int-neg s11 in
+  let s14 = ◌≡◌ {0} {A = ℤ} b s13 in
+  let s15 : Ω = Eqᵖ {0} ℤ s8 s11 in
+  let s16 : Ω = Eqᵖ {0} ℤ s8 s13 in
+  let s17 = ◌≡◌ {0} {A = ℤ} s8 s13 in
+  let s18 = ≡ᵖ_elim {0} ℤ ℤ_coded s8 s13 in
+  let s19 : Ω = Eqᵖ {0} ℤ s11 s13 in
+  let s20 : ℤ = Int-neg s13 in
+  let s21 : Ω = Eqᵖ {0} ℤ s8 s20 in
+  let s22 : Ω = Eqᵖ {0} ℤ s9 s13 in
+  let s23 = ◌≡◌ {0} {A = ℤ} s9 s13 in
+  let s24 = ≡ᵖ_elim {0} ℤ ℤ_coded s9 s13 in
+  let s25 : Ω = Eqᵖ {0} ℤ s13 s11 in
+  (λ h.
+  let s26 : ◌≡◌ {0} {A = Ω} s22 Trueᵖ = coe 0 1 (i. ◌≡◌ {0} {A = Ω} s22 (eq_self {0} {α = ℤ}
+  s13 i)) (λ i. Eqᵖ {0} ℤ (Int-neg (s7 (h i))) s13) in
+  or_rec {0, 0, 0} (◌≡◌ {0} {A = ℤ} a s8) (◌≡◌ {0} {A = ℤ} a s9) s6 s10 (Int-nat_abs-eq a) (λ h₁. or_rec {0, 0, 0}
+  s12 s14 s6 s10 (Int-nat_abs-eq b) (λ h₂. coe 1 0 (i. ◌∨₁◌ {0, 0} (◌≡◌ {0} {A = ℤ} (h₁ i)
+  b) (◌≡◌ {0} {A = ℤ} (h₁ i) (Int-neg b))) (coe 1 0 (i. ◌∨₁◌ {0, 0} (◌≡◌ {0} {A = ℤ} s8
+  (h₂ i)) (◌≡◌ {0} {A = ℤ} s8 (Int-neg (h₂ i)))) (∨ᵖ_elim {0, 0} s15 s16 (◌≡◌ {0} {A = ℤ}
+  s8 s11) s17 (≡ᵖ_elim {0} ℤ ℤ_coded s8 s11) s18 (coe 1 0 (i. El (Orᵖ ((coe 0 1 (i1. ◌≡◌ {0} {A = Ω}
+  s15 (eq_self {0} {α = ℤ} s11 i1)) (λ i1. Eqᵖ {0} ℤ (s7 (h i1)) s11)) i) (Eqᵖ {0} ℤ (s7 (h i)) s13)))
+  (coe 1 0 (i. El (true_or s19 i)) ⊤ᵖ_intro))))) (λ h₂. coe 1 0 (i. ◌∨₁◌ {0, 0} (◌≡◌ {0} {A = ℤ}
+  (h₁ i) b) (◌≡◌ {0} {A = ℤ} (h₁ i) (Int-neg b))) (coe 1 0 (i. ◌∨₁◌ {0, 0} (◌≡◌ {0} {A = ℤ}
+  s8 (h₂ i)) (◌≡◌ {0} {A = ℤ} s8 (Int-neg (h₂ i)))) (∨ᵖ_elim {0, 0} s16 s21 s17 (◌≡◌ {0} {A = ℤ}
+  s8 s20) s18 (≡ᵖ_elim {0} ℤ ℤ_coded s8 s20) (coe 1 0 (i. El (Orᵖ (Eqᵖ {0} ℤ (s7 (h i)) s13) ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} s21 (eq_self {0} {α = ℤ} s11 i1)) (λ i1. Eqᵖ {0} ℤ (s7 (h i1)) (Int-neg-neg s11 i1))) i))) (coe 1 0 (i. El
+  (or_true s19 i)) ⊤ᵖ_intro)))))) (λ h₁. or_rec {0, 0, 0} s12 s14 s6 s10 (Int-nat_abs-eq b) (λ h₂. coe 1 0 (i. ◌∨₁◌ {0, 0}
+  (◌≡◌ {0} {A = ℤ} (h₁ i) b) (◌≡◌ {0} {A = ℤ} (h₁ i) (Int-neg b))) (coe 1 0 (i. ◌∨₁◌ {0, 0}
+  (◌≡◌ {0} {A = ℤ} s9 (h₂ i)) (◌≡◌ {0} {A = ℤ} s9 (Int-neg (h₂ i)))) (∨ᵖ_elim {0, 0} (Eqᵖ {0}
+  ℤ s9 s11) s22 (◌≡◌ {0} {A = ℤ} s9 s11) s23 (≡ᵖ_elim {0} ℤ ℤ_coded s9 s11) s24 (coe 1 0 (i. El
+  (Orᵖ (Eqᵖ {0} ℤ (Int-neg (s7 (h i))) s11) (s26 i))) (coe 1 0 (i. El (or_true s25 i)) ⊤ᵖ_intro))))) (λ h₂. coe 1 0 (i. ◌∨₁◌ {0, 0}
+  (◌≡◌ {0} {A = ℤ} (h₁ i) b) (◌≡◌ {0} {A = ℤ} (h₁ i) (Int-neg b))) (coe 1 0 (i. ◌∨₁◌ {0, 0}
+  (◌≡◌ {0} {A = ℤ} s9 (h₂ i)) (◌≡◌ {0} {A = ℤ} s9 (Int-neg (h₂ i)))) (∨ᵖ_elim {0, 0} s22
+  (Eqᵖ {0} ℤ s9 s20) s23 (◌≡◌ {0} {A = ℤ} s9 s20) s24 (≡ᵖ_elim {0} ℤ ℤ_coded s9 s20) (coe 1 0 (i. El
+  (Orᵖ (s26 i) (Eqᵖ {0} ℤ (Int-neg (s7 (h i))) (Int-neg-neg s11 i)))) (coe 1 0 (i. El (true_or s25 i)) ⊤ᵖ_intro)))))),
+  λ h. or_rec {0, 0, 0} s4 s5 s3 (path-prop {0} ℕ ℕ_coded s1 s2) h (λ h1 i. Int-nat_abs (h1 i)) (λ h1. coe 1 0 (i. ◌≡◌ {0}
+  {A = ℕ} (Int-nat_abs (h1 i)) s2) (Int-nat_abs-neg b)))
+
+abbrev pub Int-le_of_sub_nonneg :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    let s2 = ℤ.of_nat 0 in
+    (a : ℤ) → (b : ℤ) → (h : s1 s2 (Int-sub a b)) → s1 b a
+Int-le_of_sub_nonneg =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s2 = ℤ.of_nat 0 in
+  λ a. λ b. λ h. coe 0 1 (i. s1 (Int-zero-add b i) a) (coe 0 1 (i. s1 (Int-add s2 b) (Int-sub-add_cancel a b
+  i)) (Int-add-le-add_right s2 (Int-sub a b) h b))
+
+abbrev pub Int-nat_abs-mul : (a : ℤ) → (b : ℤ) →
+    let s1 : ℕ = Int-nat_abs b in
+    let s2 = ◌≡◌ {0} {A = ℕ} (Int-nat_abs (Int-mul a b)) (Nat-mul (Int-nat_abs a) s1) in
+    s2
+Int-nat_abs-mul = λ a. λ b.
+  let s1 : ℕ = Int-nat_abs b in
+  let s2 = ◌≡◌ {0} {A = ℕ} (Int-nat_abs (Int-mul a b)) (Nat-mul (Int-nat_abs a) s1) in
+  Int-cases_on {0} {motive = λ t. ◌≡◌ {0} {A = ℤ} a t → s2} a (λ a1 h.
+  let s3 = ℤ.of_nat a1 in
+  let s4 : ℕ = Int-nat_abs s3 in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Int-nat_abs (Int-mul (h i) b)) (Nat-mul (Int-nat_abs (h i)) s1)) (Int-cases_on {0}
+  {motive = λ t. ◌≡◌ {0} {A = ℤ} b t → ◌≡◌ {0} {A = ℕ} (Int-nat_abs (Int-mul s3 b)) (Nat-mul
+  s4 s1)} b (λ a2 h1. coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Int-nat_abs (Int-mul s3 (h1 i))) (Nat-mul s4 (Int-nat_abs
+  (h1 i)))) (λ _. Nat-mul a1 a2)) (λ a2 h1. coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Int-nat_abs (Int-mul s3 (h1 i)))
+  (Nat-mul s4 (Int-nat_abs (h1 i)))) (coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Int-nat_abs-neg_of_nat (Nat-mul a1 (suc
+  a2)) i) (Nat-mul s4 (Int-nat_abs (ℤ.neg_succ a2)))) (λ _. Nat-mul a1 (suc a2)))) (λ _. b))) (λ a1 h.
+  let s3 = ℤ.neg_succ a1 in
+  let s4 : ℕ = Int-nat_abs s3 in
+  coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Int-nat_abs (Int-mul (h i) b)) (Nat-mul (Int-nat_abs (h i)) s1)) (Int-cases_on {0}
+  {motive = λ t. ◌≡◌ {0} {A = ℤ} b t → ◌≡◌ {0} {A = ℕ} (Int-nat_abs (Int-mul s3 b)) (Nat-mul
+  s4 s1)} b (λ a2 h1. coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Int-nat_abs (Int-mul s3 (h1 i))) (Nat-mul s4 (Int-nat_abs
+  (h1 i)))) (coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Int-nat_abs-neg_of_nat (Nat-mul (suc a1) a2) i) (Nat-mul s4 (Int-nat_abs
+  (ℤ.of_nat a2)))) (λ _. Nat-mul (suc a1) a2))) (λ a2 h1. coe 1 0 (i. ◌≡◌ {0} {A = ℕ} (Int-nat_abs (Int-mul
+  s3 (h1 i))) (Nat-mul s4 (Int-nat_abs (h1 i)))) (λ _. Nat-mul (suc a1) (suc a2))) (λ _. b))) (λ _. a)
+
+abbrev pub Int-le-min-match_1_1 : (a b c : ℤ) (motive : El (Andᵖ ((Int-inst_le_int).le a b) ((Int-inst_le_int).le
+    a c)) → Ω) (x : (◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a b) × ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄
+    a c) (h_1 : (h₁ : ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ a b) → (h₂ : ◌≤◌ {0} {α = ℤ}
+    ⦃i = Int-inst_le_int⦄ a c) → El (motive (∧ᵖ_intro ((Int-inst_le_int).le a b) ((Int-inst_le_int).le
+    a c) (And-intro {a = (Int-inst_le_int).le a b} {b = (Int-inst_le_int).le a c} h₁.out h₂.out).0 (And-intro
+    {a = (Int-inst_le_int).le a b} {b = (Int-inst_le_int).le a c} h₁.out h₂.out).1))) → El (motive (∧ᵖ_intro
+    ((Int-inst_le_int).le a b) ((Int-inst_le_int).le a c) x.0.out x.1.out))
+Int-le-min-match_1_1 a b c motive x h_1 = h_1 x.0 x.1
+
+abbrev pub Int-le-min :
+    let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+    (a : ℤ) → (b : ℤ) → (c : ℤ) →
+    let s2 : ℤ = (Int-inst_min).min b c in
+    ◌↔◌ {0, 0} (s1 a s2) ((s1 a b) × s1 a c)
+Int-le-min =
+  let s1 = ◌≤◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  λ a. λ b. λ c.
+  let s2 : ℤ = (Int-inst_min).min b c in
+  let s3 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s4 : Ω = s3 b c in
+  let s5 : Decidable s4 = Int-dec_le b c in
+  (λ h. (Int-le_trans a s2 b h (Int-min-le_left b c), Int-le_trans a s2 c h (Int-min-le_right b c)), λ x. record {
+  out = Int-le-min-match_1_1 a b c (λ _. s3 a s2) x (λ h₁ h₂. coe 1 0 (i. El (s3 a (Int-min_def b c i))) (by_cases {0, 0}
+  (s1 b c) (λ x1 _ _. x1) (El (s3 a (ite {0} {α = ℤ} s4 ⦃h = s5⦄ b c))) (λ h. coe 1 0 (i. El (s3 a (ite-eq_left {0}
+  s4 s5 h.out ℤ ℤ_coded b c i))) h₁.out) (λ h. coe 1 0 (i. El (s3 a (ite-eq_right {0} s4 s5 (λ x1. h (record {
+  out = x1 })) ℤ ℤ_coded b c i))) h₂.out))) })
+
+abbrev pub Int-lt_or_gt_of_ne : (a b : ℤ) (a' : ◌≡◌ {0} {A = ℤ} a b → ⊥) → ◌∨₁◌ {0, 0} (◌<◌ {0}
+    {α = ℤ} ⦃i = Int-inst_lt_int⦄ a b) (◌<◌ {0} {α = ℤ} ⦃i = Int-inst_lt_int⦄ b a)
+Int-lt_or_gt_of_ne a b a' = (Int-ne_iff_lt_or_gt a b).0 a'
+
+abbrev pub Int-not_lt-simp_1 : (a : ℤ) → (b : ℤ) →
+    let s1 : Ω = (Int-inst_lt_int).lt a b in
+    let s2 : Ω = Notᵖ s1 in
+    let s3 : Ω = (Int-inst_le_int).le b a in
+    ◌≡◌ {0} {A = Ω} s2 s3
+Int-not_lt-simp_1 = λ a. λ b.
+  let s1 : Ω = (Int-inst_lt_int).lt a b in
+  let s2 : Ω = Notᵖ s1 in
+  let s3 : Ω = (Int-inst_le_int).le b a in
+  propext {a = s2} {b = s3} (λ x. ((Int-not_lt a b).0 (λ x1. ¬ᵖ_elim s1 x x1.out)).out, λ x. ¬ᵖ_intro s1
+  (λ x1. (Int-not_lt a b).1 (record { out = x }) (record { out = x1 })))

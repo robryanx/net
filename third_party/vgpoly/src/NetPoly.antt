@@ -1,0 +1,1488 @@
+from Vg.Base.Cases use by_contra
+from Vg.Base.Data use Bool, Bool-coded, false, suc, true, ℕ, ℕ_coded
+from Vg.Base.Explicit use Eqᵖ, Falseᵖ, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from Vg.Base.Int use ℤ, ℤ_coded
+from Vg.Base.Lemmas use le_of_le_of_eq
+from Vg.Base.Nat use Nat-add, Nat-div, Nat-mul, Nat-pow
+from Vg.Base.NatLaws use Nat-add-nat, Nat-add-nat_eq, Nat-mul-nat, Nat-mul-nat_eq, Nat-mul_native, Nat-pow-nat, Nat-pow-nat_eq
+from Vg.Base.Notation use ◌<◌, ◌≥ᵖ◌
+from Vg.Base.Paths use El-cast, P-same, P-sym, P-trans
+from Vg.Base.Primitives use Eq-refl
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Data.Cast use Nat-cast
+from Vg.Init.Data.Int.Basic use Int-NonNegᵖ, Int-add, Int-inst_le_int, Int-mul, Int-neg, Int-sub, inst_nat_cast_int
+from Vg.Init.Data.Int.DivMod.Basic use Int-ediv, Int-emod
+from Vg.Init.Data.Int.Order use Int-add-one-le_of_lt, Int-nat_cast_nonneg, Int-sub_nonneg_of_le
+from Vg.Init.Data.Nat.Basic use Nat-le_of_not_lt
+from Vg.Init.Data.Nat.Div.Basic use Nat-div-eq_of_lt
+from Vg.Init.Data.Nat.Div.Lemmas use Nat-lt_of_div-eq-zero
+from Vg.Init.Data.Nat.Gcd use Nat-gcd
+from Vg.Init.Omega.Coeffs use Coeffs-dot, Coeffs-of_list
+from Vg.Init.Omega.Constraint use Constraint, Constraint-add_inequality_sat, Constraint-combine, Constraint-combine-sat', Constraint-is_impossible, Constraint-is_impossible-nat, Constraint-is_impossible-nat_eq, Constraint-not_sat'_of_is_impossible, Constraint-sat', tidy-sat, tidy_coeffs, tidy_constraint
+from Vg.Init.Omega.Int use Int-of_nat-le_of_le, Int-of_nat-lt_of_lt, Int-sub_congr
+from Vg.Init.Omega.LinearCombo use LinearCombo, LinearCombo-add, LinearCombo-add-eval, LinearCombo-coordinate, LinearCombo-coordinate-eval, LinearCombo-eval, LinearCombo-eval-nat, LinearCombo-eval-nat_eq, LinearCombo-sub, LinearCombo-sub-eval, LinearCombo-sub-nat, LinearCombo-sub-nat_eq
+from Vg.Init.Prelude use Bool-beq, List, List-cons, List-cons-con, List-nil-con, Nat-le_of_lt-succ, Nat-mod, Option-none-con, Option-some-con, inst_decidable_eq_bool, inst_lt_nat, of_decide-eq_true
+from Vg.Mathlib.Algebra.Order.Ring.Defs use IsStrictOrderedRing-to_is_ordered_ring
+from Vg.Mathlib.Algebra.Order.Ring.Nat use Nat-inst_is_strict_ordered_ring
+from Vg.Mathlib.Algebra.Ring.Defs use NonAssocSemiring-to_add_comm_monoid_with_one, Semiring-to_non_assoc_semiring
+from Vg.Mathlib.Algebra.Ring.Nat use Nat-inst_add_monoid_with_one, Nat-inst_char_zero, Nat-inst_semiring
+from Vg.Mathlib.Data.Nat.Basic use Nat-inst_partial_order
+from Vg.Mathlib.Tactic.NormNum.Basic use IsNat-of_nat, IsNat_nat_succ
+from Vg.Mathlib.Tactic.NormNum.Ineq use IsNat-lt_true
+from Vg.Mathlib.Tactic.NormNum.Pow use IsNat-pow, IsNatPowT, IsNatPowT-bit0, IsNatPowT-bit1, IsNatPowT-dec, IsNatPowT-enc, IsNatPowT-run, IsNatPowT-trans, IsNatPowTᵖ
+from Vg.Mathlib.Tactic.NormNum.Result use IsNat
+from Vg.VerifiedGarbage.Proof.Poly1305.Limbs32 use VG-Proof-Poly1305-Limbs32-key, VG-Proof-Poly1305-Limbs32-val5, mul_arith, top_max
+from Vg.VerifiedGarbage.Spec.Poly1305 use VG-Spec-Poly1305-p
+from std.Path use ◌≡◌
+
+pub mul_arith_1-proof_1_1 : (a0 a1 a2 a3 a4 r0 q1 q2 q3 x0 x1 x2 x3 x4 xc1 xc2 xc3 xc4 y0 y1 y2 y3 y4 yc1 yc2 yc3 yc4 z0 z1 z2 z3 z4 zc1 zc2 zc3 zc4 w0 w1 w2 w3 w4 wc1 wc2 wc3 wc4 : ℕ)
+    (this : (El (Eqᵖ {0} ℕ (Nat-mod (Nat-add (Nat-add (Nat-add (Nat-add w0 (Nat-mul (Nat-pow 2 32) w1)) (Nat-mul
+    (Nat-pow 2 64) w2)) (Nat-mul (Nat-pow 2 96) w3)) (Nat-mul (Nat-pow 2 128) w4)) VG-Spec-Poly1305-p) (Nat-mod
+    (Nat-mul (Nat-add (Nat-add (Nat-add (Nat-add a0 (Nat-mul (Nat-pow 2 32) a1)) (Nat-mul (Nat-pow 2 64) a2)) (Nat-mul
+    (Nat-pow 2 96) a3)) (Nat-mul (Nat-pow 2 128) a4)) (Nat-add (Nat-add (Nat-add r0 (Nat-mul (Nat-pow 2 32) (Nat-mul
+    4 q1))) (Nat-mul (Nat-pow 2 64) (Nat-mul 4 q2))) (Nat-mul (Nat-pow 2 96) (Nat-mul 4 q3)))) VG-Spec-Poly1305-p))) ×
+    ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ w4 (Nat-mul 3 (Nat-pow 2 30))) → (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+    w4 (Nat-mul 3 (Nat-pow 2 30)) → ⊥) → El Falseᵖ
+unfolding Nat-gcd
+mul_arith_1-proof_1_1 a0 a1 a2 a3 a4 r0 q1 q2 q3 x0 x1 x2 x3 x4 xc1 xc2 xc3 xc4 y0 y1 y2 y3 y4 yc1 yc2 yc3 yc4 z0 z1 z2 z3 z4 zc1 zc2 zc3 zc4 w0 w1 w2 w3 w4 wc1 wc2 wc3 wc4 this =
+  let s1 = ℤ.of_nat 3221225472 in
+  let s2 = ℤ.of_nat 3221225471 in
+  let s3 : Constraint = record { lower_bound = Option-some-con s1; upper_bound = Option-some-con s2 } in
+  let s4 : Bool = Constraint-is_impossible s3 in
+  let s5 : Bool = Constraint-is_impossible-nat s3 in
+  let s6 = List {0} ℤ in
+  let s7 = ℤ.of_nat 0 in
+  let s8 = ℤ.of_nat 1 in
+  let s9 : s6 = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7
+  (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7
+  (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7
+  (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7
+  (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7
+  (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s8
+  List-nil-con)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) in
+  let s10 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s11 : ℤ = s10 a0 in
+  let s12 = ℤ.of_nat 4294967296 in
+  let s13 : ℤ = Int-ediv s11 s12 in
+  let s14 : ℤ = s10 a1 in
+  let s15 : ℤ = Int-ediv s14 s12 in
+  let s16 : ℤ = s10 a2 in
+  let s17 : ℤ = Int-ediv s16 s12 in
+  let s18 : ℤ = s10 a3 in
+  let s19 : ℤ = Int-ediv s18 s12 in
+  let s20 : ℤ = s10 a4 in
+  let s21 : ℤ = Int-ediv s20 (ℤ.of_nat 7) in
+  let s22 : ℤ = s10 r0 in
+  let s23 : ℤ = Int-ediv s22 (ℤ.of_nat 268435456) in
+  let s24 : ℤ = s10 q1 in
+  let s25 = ℤ.of_nat 67108864 in
+  let s26 : ℤ = Int-ediv s24 s25 in
+  let s27 : ℤ = s10 q2 in
+  let s28 : ℤ = Int-ediv s27 s25 in
+  let s29 : ℤ = s10 q3 in
+  let s30 : ℤ = Int-ediv s29 s25 in
+  let s31 : ℤ = s10 x0 in
+  let s32 : ℤ = s10 xc1 in
+  let s33 : ℤ = Int-mul s11 s22 in
+  let s34 : ℤ = s10 x1 in
+  let s35 : ℤ = s10 xc2 in
+  let s36 : ℤ = Int-mul s14 s22 in
+  let s37 : ℤ = s10 (Nat-mul 5 q1) in
+  let s38 : ℤ = Int-mul s20 s37 in
+  let s39 : ℤ = s10 x2 in
+  let s40 : ℤ = s10 xc3 in
+  let s41 : ℤ = Int-mul s16 s22 in
+  let s42 : ℤ = s10 (Nat-mul 5 q2) in
+  let s43 : ℤ = Int-mul s20 s42 in
+  let s44 : ℤ = s10 x3 in
+  let s45 : ℤ = s10 xc4 in
+  let s46 : ℤ = Int-mul s18 s22 in
+  let s47 : ℤ = s10 (Nat-mul 5 q3) in
+  let s48 : ℤ = Int-mul s20 s47 in
+  let s49 : ℤ = s10 x4 in
+  let s50 : ℤ = Int-mul s20 s22 in
+  let s51 : ℕ = Nat-add (Nat-mul a4 r0) xc4 in
+  let s52 : ℤ = s10 s51 in
+  let s53 : ℤ = Int-ediv s52 s12 in
+  let s54 : ℤ = s10 y0 in
+  let s55 : ℤ = s10 yc1 in
+  let s56 : ℤ = Int-mul s18 s37 in
+  let s57 : ℤ = s10 y1 in
+  let s58 : ℤ = s10 yc2 in
+  let s59 : ℕ = Nat-mul 4 q1 in
+  let s60 : ℤ = s10 s59 in
+  let s61 : ℤ = Int-mul s11 s60 in
+  let s62 : ℤ = s10 y2 in
+  let s63 : ℤ = s10 yc3 in
+  let s64 : ℤ = Int-mul s14 s60 in
+  let s65 : ℤ = s10 y3 in
+  let s66 : ℤ = s10 yc4 in
+  let s67 : ℤ = Int-mul s16 s60 in
+  let s68 : ℤ = s10 y4 in
+  let s69 : ℤ = s10 (Nat-add x4 yc4) in
+  let s70 : ℤ = Int-ediv s69 s12 in
+  let s71 : ℤ = s10 z0 in
+  let s72 : ℤ = s10 zc1 in
+  let s73 : ℤ = Int-mul s16 s42 in
+  let s74 : ℤ = s10 z1 in
+  let s75 : ℤ = s10 zc2 in
+  let s76 : ℤ = Int-mul s18 s42 in
+  let s77 : ℤ = s10 z2 in
+  let s78 : ℤ = s10 zc3 in
+  let s79 : ℕ = Nat-mul 4 q2 in
+  let s80 : ℤ = s10 s79 in
+  let s81 : ℤ = Int-mul s11 s80 in
+  let s82 : ℤ = s10 z3 in
+  let s83 : ℤ = s10 zc4 in
+  let s84 : ℤ = Int-mul s14 s80 in
+  let s85 : ℤ = s10 z4 in
+  let s86 : ℤ = s10 (Nat-add y4 zc4) in
+  let s87 : ℤ = Int-ediv s86 s12 in
+  let s88 : ℤ = s10 w0 in
+  let s89 : ℤ = s10 wc1 in
+  let s90 : ℤ = Int-mul s14 s47 in
+  let s91 : ℤ = s10 w1 in
+  let s92 : ℤ = s10 wc2 in
+  let s93 : ℤ = Int-mul s16 s47 in
+  let s94 : ℤ = s10 w2 in
+  let s95 : ℤ = s10 wc3 in
+  let s96 : ℤ = Int-mul s18 s47 in
+  let s97 : ℤ = s10 w3 in
+  let s98 : ℤ = s10 wc4 in
+  let s99 : ℕ = Nat-mul 4 q3 in
+  let s100 : ℤ = s10 s99 in
+  let s101 : ℤ = Int-mul s11 s100 in
+  let s102 : ℤ = s10 w4 in
+  let s103 : ℤ = s10 (Nat-add z4 wc4) in
+  let s104 : ℤ = Int-ediv s103 s12 in
+  let s105 : ℕ = Nat-pow 2 32 in
+  let s106 : ℕ = Nat-mul s105 w1 in
+  let s107 : ℕ = Nat-add w0 s106 in
+  let s108 : ℕ = Nat-pow 2 64 in
+  let s109 : ℕ = Nat-mul s108 w2 in
+  let s110 : ℕ = Nat-add s107 s109 in
+  let s111 : ℕ = Nat-pow 2 96 in
+  let s112 : ℕ = Nat-mul s111 w3 in
+  let s113 : ℕ = Nat-add s110 s112 in
+  let s114 : ℕ = Nat-pow 2 128 in
+  let s115 : ℕ = Nat-mul s114 w4 in
+  let s116 : ℕ = Nat-add s113 s115 in
+  let s117 : ℤ = s10 s116 in
+  let s118 : ℤ = s10 VG-Spec-Poly1305-p in
+  let s119 : ℤ = Int-emod s117 s118 in
+  let s120 : ℕ = Nat-mul s105 a1 in
+  let s121 : ℕ = Nat-add a0 s120 in
+  let s122 : ℕ = Nat-mul s108 a2 in
+  let s123 : ℕ = Nat-add s121 s122 in
+  let s124 : ℕ = Nat-mul s111 a3 in
+  let s125 : ℕ = Nat-add s123 s124 in
+  let s126 : ℕ = Nat-mul s114 a4 in
+  let s127 : ℕ = Nat-add s125 s126 in
+  let s128 : ℕ = Nat-mul s105 s59 in
+  let s129 : ℕ = Nat-add r0 s128 in
+  let s130 : ℕ = Nat-mul s108 s79 in
+  let s131 : ℕ = Nat-add s129 s130 in
+  let s132 : ℕ = Nat-mul s111 s99 in
+  let s133 : ℕ = Nat-add s131 s132 in
+  let s134 : ℕ = Nat-mul s127 s133 in
+  let s135 : ℤ = s10 s134 in
+  let s136 : ℤ = Int-emod s135 s118 in
+  let s137 : s6 = List-cons-con s136 List-nil-con in
+  let s138 : s6 = List-cons-con s119 s137 in
+  let s139 : s6 = List-cons-con s104 s138 in
+  let s140 : s6 = List-cons-con s102 s139 in
+  let s141 : s6 = List-cons-con s101 s140 in
+  let s142 : s6 = List-cons-con s98 s141 in
+  let s143 : s6 = List-cons-con s97 s142 in
+  let s144 : s6 = List-cons-con s96 s143 in
+  let s145 : s6 = List-cons-con s95 s144 in
+  let s146 : s6 = List-cons-con s94 s145 in
+  let s147 : s6 = List-cons-con s93 s146 in
+  let s148 : s6 = List-cons-con s92 s147 in
+  let s149 : s6 = List-cons-con s91 s148 in
+  let s150 : s6 = List-cons-con s90 s149 in
+  let s151 : s6 = List-cons-con s89 s150 in
+  let s152 : s6 = List-cons-con s88 s151 in
+  let s153 : s6 = List-cons-con s87 s152 in
+  let s154 : s6 = List-cons-con s85 s153 in
+  let s155 : s6 = List-cons-con s84 s154 in
+  let s156 : s6 = List-cons-con s83 s155 in
+  let s157 : s6 = List-cons-con s82 s156 in
+  let s158 : s6 = List-cons-con s81 s157 in
+  let s159 : s6 = List-cons-con s78 s158 in
+  let s160 : s6 = List-cons-con s77 s159 in
+  let s161 : s6 = List-cons-con s76 s160 in
+  let s162 : s6 = List-cons-con s75 s161 in
+  let s163 : s6 = List-cons-con s74 s162 in
+  let s164 : s6 = List-cons-con s73 s163 in
+  let s165 : s6 = List-cons-con s72 s164 in
+  let s166 : s6 = List-cons-con s71 s165 in
+  let s167 : s6 = List-cons-con s70 s166 in
+  let s168 : s6 = List-cons-con s68 s167 in
+  let s169 : s6 = List-cons-con s67 s168 in
+  let s170 : s6 = List-cons-con s66 s169 in
+  let s171 : s6 = List-cons-con s65 s170 in
+  let s172 : s6 = List-cons-con s64 s171 in
+  let s173 : s6 = List-cons-con s63 s172 in
+  let s174 : s6 = List-cons-con s62 s173 in
+  let s175 : s6 = List-cons-con s61 s174 in
+  let s176 : s6 = List-cons-con s58 s175 in
+  let s177 : s6 = List-cons-con s57 s176 in
+  let s178 : s6 = List-cons-con s56 s177 in
+  let s179 : s6 = List-cons-con s55 s178 in
+  let s180 : s6 = List-cons-con s54 s179 in
+  let s181 : s6 = List-cons-con s53 s180 in
+  let s182 : s6 = List-cons-con s50 s181 in
+  let s183 : s6 = List-cons-con s49 s182 in
+  let s184 : s6 = List-cons-con s48 s183 in
+  let s185 : s6 = List-cons-con s46 s184 in
+  let s186 : s6 = List-cons-con s45 s185 in
+  let s187 : s6 = List-cons-con s44 s186 in
+  let s188 : s6 = List-cons-con s43 s187 in
+  let s189 : s6 = List-cons-con s41 s188 in
+  let s190 : s6 = List-cons-con s40 s189 in
+  let s191 : s6 = List-cons-con s39 s190 in
+  let s192 : s6 = List-cons-con s38 s191 in
+  let s193 : s6 = List-cons-con s36 s192 in
+  let s194 : s6 = List-cons-con s35 s193 in
+  let s195 : s6 = List-cons-con s34 s194 in
+  let s196 : s6 = List-cons-con s33 s195 in
+  let s197 : s6 = List-cons-con s32 s196 in
+  let s198 : s6 = List-cons-con s31 s197 in
+  let s199 : s6 = List-cons-con s29 s198 in
+  let s200 : s6 = List-cons-con s30 s199 in
+  let s201 : s6 = List-cons-con s27 s200 in
+  let s202 : s6 = List-cons-con s28 s201 in
+  let s203 : s6 = List-cons-con s24 s202 in
+  let s204 : s6 = List-cons-con s26 s203 in
+  let s205 : s6 = List-cons-con s22 s204 in
+  let s206 : s6 = List-cons-con s23 s205 in
+  let s207 : s6 = List-cons-con s20 s206 in
+  let s208 : s6 = List-cons-con s21 s207 in
+  let s209 : s6 = List-cons-con s18 s208 in
+  let s210 : s6 = List-cons-con s19 s209 in
+  let s211 : s6 = List-cons-con s16 s210 in
+  let s212 : s6 = List-cons-con s17 s211 in
+  let s213 : s6 = List-cons-con s14 s212 in
+  let s214 : s6 = List-cons-con s15 s213 in
+  let s215 : s6 = List-cons-con s11 s214 in
+  let s216 : s6 = Coeffs-of_list (List-cons-con s13 s215) in
+  let s217 : Bool = Constraint-sat' s3 s9 s216 in
+  let s218 : Constraint = record { lower_bound = Option-some-con s1; upper_bound = Option-none-con } in
+  let s219 : Constraint = record { lower_bound = Option-some-con s7; upper_bound = Option-some-con s2 } in
+  let s220 : Bool = Constraint-sat' (Constraint-combine s218 s219) s9 s216 in
+  let s221 = ℤ.of_nat (suc (suc 3221225470)) in
+  let s222 : Constraint = record { lower_bound = Option-some-con s221; upper_bound = Option-none-con } in
+  let s223 = ℤ.of_nat (suc (suc 3221225469)) in
+  let s224 : Constraint = record { lower_bound = Option-some-con s7; upper_bound = Option-some-con s223 } in
+  let s225 = ℤ.of_nat (suc (suc 4294967294)) in
+  let s226 = ℤ.of_nat (suc (suc 67108862)) in
+  let s227 : s6 = Coeffs-of_list (List-cons-con (Int-ediv s11 s225) (List-cons-con s11 (List-cons-con (Int-ediv
+  s14 s225) (List-cons-con s14 (List-cons-con (Int-ediv s16 s225) (List-cons-con s16 (List-cons-con (Int-ediv s18
+  s225) (List-cons-con s18 (List-cons-con s21 (List-cons-con s20 (List-cons-con (Int-ediv s22 (ℤ.of_nat (suc (suc
+  268435454)))) (List-cons-con s22 (List-cons-con (Int-ediv s24 s226) (List-cons-con s24 (List-cons-con (Int-ediv
+  s27 s226) (List-cons-con s27 (List-cons-con (Int-ediv s29 s226) (List-cons-con s29 (List-cons-con s31 (List-cons-con
+  s32 (List-cons-con s33 (List-cons-con s34 (List-cons-con s35 (List-cons-con s36 (List-cons-con s38 (List-cons-con
+  s39 (List-cons-con s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con s44 (List-cons-con s45 (List-cons-con
+  s46 (List-cons-con s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con (Int-ediv s52 s225) (List-cons-con
+  s54 (List-cons-con s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con s58 (List-cons-con s61 (List-cons-con
+  s62 (List-cons-con s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con s66 (List-cons-con s67 (List-cons-con
+  s68 (List-cons-con (Int-ediv s69 s225) (List-cons-con s71 (List-cons-con s72 (List-cons-con s73 (List-cons-con
+  s74 (List-cons-con s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con s78 (List-cons-con s81 (List-cons-con
+  s82 (List-cons-con s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con (Int-ediv s86 s225) (List-cons-con
+  s88 (List-cons-con s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con s92 (List-cons-con s93 (List-cons-con
+  s94 (List-cons-con s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con s98 (List-cons-con s101 (List-cons-con
+  s102 (List-cons-con (Int-ediv s103 s225) s138)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) in
+  let s228 = ℕ → ℕ → ℕ → Ω in
+  let s229 = ℕ → s228 in
+  let s230 = ℕ → s229 in
+  let s231 : s230 = λ x x5 x6 x7 x8.
+  let s232 = ℤ.of_nat (suc (suc x6)) in
+  let s233 = ℤ.of_nat (suc (suc x8)) in
+  Eqᵖ {0} Bool (Constraint-sat' (Constraint-combine (record { lower_bound = Option-some-con (ℤ.of_nat (suc (suc
+  x))); upper_bound = Option-none-con }) (record { lower_bound = Option-some-con s7; upper_bound = Option-some-con
+  (ℤ.of_nat (suc (suc x5))) })) s9 (Coeffs-of_list (List-cons-con (Int-ediv s11 s232) (List-cons-con s11 (List-cons-con
+  (Int-ediv s14 s232) (List-cons-con s14 (List-cons-con (Int-ediv s16 s232) (List-cons-con s16 (List-cons-con (Int-ediv
+  s18 s232) (List-cons-con s18 (List-cons-con s21 (List-cons-con s20 (List-cons-con (Int-ediv s22 (ℤ.of_nat (suc
+  (suc x7)))) (List-cons-con s22 (List-cons-con (Int-ediv s24 s233) (List-cons-con s24 (List-cons-con (Int-ediv
+  s27 s233) (List-cons-con s27 (List-cons-con (Int-ediv s29 s233) (List-cons-con s29 (List-cons-con s31 (List-cons-con
+  s32 (List-cons-con s33 (List-cons-con s34 (List-cons-con s35 (List-cons-con s36 (List-cons-con s38 (List-cons-con
+  s39 (List-cons-con s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con s44 (List-cons-con s45 (List-cons-con
+  s46 (List-cons-con s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con (Int-ediv s52 s232) (List-cons-con
+  s54 (List-cons-con s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con s58 (List-cons-con s61 (List-cons-con
+  s62 (List-cons-con s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con s66 (List-cons-con s67 (List-cons-con
+  s68 (List-cons-con (Int-ediv s69 s232) (List-cons-con s71 (List-cons-con s72 (List-cons-con s73 (List-cons-con
+  s74 (List-cons-con s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con s78 (List-cons-con s81 (List-cons-con
+  s82 (List-cons-con s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con (Int-ediv s86 s232) (List-cons-con
+  s88 (List-cons-con s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con s92 (List-cons-con s93 (List-cons-con
+  s94 (List-cons-con s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con s98 (List-cons-con s101 (List-cons-con
+  s102 (List-cons-con (Int-ediv s103 s232) s138))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+  true in
+  let s232 : Bool = Constraint-sat' s218 s9 s216 in
+  let s233 : ℤ = Int-neg s1 in
+  let s234 : Bool = Constraint-sat' (record { lower_bound = Option-some-con (Int-neg s233); upper_bound = Option-none-con })
+  s9 s216 in
+  let s235 : ℤ = Int-neg s221 in
+  let s236 : s229 = λ x x5 x6 x7.
+  let s237 = ℤ.of_nat (suc (suc x5)) in
+  let s238 = ℤ.of_nat (suc (suc x7)) in
+  Eqᵖ {0} Bool (Constraint-sat' (record { lower_bound = Option-some-con (Int-neg (Int-neg (ℤ.of_nat (suc (suc
+  x))))); upper_bound = Option-none-con }) s9 (Coeffs-of_list (List-cons-con (Int-ediv s11 s237) (List-cons-con
+  s11 (List-cons-con (Int-ediv s14 s237) (List-cons-con s14 (List-cons-con (Int-ediv s16 s237) (List-cons-con s16
+  (List-cons-con (Int-ediv s18 s237) (List-cons-con s18 (List-cons-con s21 (List-cons-con s20 (List-cons-con (Int-ediv
+  s22 (ℤ.of_nat (suc (suc x6)))) (List-cons-con s22 (List-cons-con (Int-ediv s24 s238) (List-cons-con s24 (List-cons-con
+  (Int-ediv s27 s238) (List-cons-con s27 (List-cons-con (Int-ediv s29 s238) (List-cons-con s29 (List-cons-con s31
+  (List-cons-con s32 (List-cons-con s33 (List-cons-con s34 (List-cons-con s35 (List-cons-con s36 (List-cons-con
+  s38 (List-cons-con s39 (List-cons-con s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con s44 (List-cons-con
+  s45 (List-cons-con s46 (List-cons-con s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con (Int-ediv s52 s237)
+  (List-cons-con s54 (List-cons-con s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con s58 (List-cons-con
+  s61 (List-cons-con s62 (List-cons-con s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con s66 (List-cons-con
+  s67 (List-cons-con s68 (List-cons-con (Int-ediv s69 s237) (List-cons-con s71 (List-cons-con s72 (List-cons-con
+  s73 (List-cons-con s74 (List-cons-con s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con s78 (List-cons-con
+  s81 (List-cons-con s82 (List-cons-con s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con (Int-ediv s86 s237)
+  (List-cons-con s88 (List-cons-con s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con s92 (List-cons-con
+  s93 (List-cons-con s94 (List-cons-con s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con s98 (List-cons-con
+  s101 (List-cons-con s102 (List-cons-con (Int-ediv s103 s237) s138))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+  true in
+  let s237 = Eq-refl {0} {α = s229} in
+  let s238 = λ (c : ℤ) (x : s6) (y : s6). Constraint-add_inequality_sat c x y in
+  let s239 : ℤ = Coeffs-dot s9 s216 in
+  let s240 : ℤ → ℤ → Ω = (Int-inst_le_int).le in
+  let s241 : LinearCombo = record { const = s7; coeffs = s9 } in
+  let s242 : ℤ = LinearCombo-eval (LinearCombo-sub s241 (record { const = s1; coeffs = List-nil-con })) s216 in
+  let s243 = ◌≥ᵖ◌ {0} {α = ℤ} ⦃i = Int-inst_le_int⦄ in
+  let s244 : LinearCombo = record { const = s221; coeffs = List-nil-con } in
+  let s245 : ℤ = Coeffs-dot s9 s227 in
+  let s246 : s229 = λ x x5 x6 x7.
+  let s247 = ℤ.of_nat (suc (suc x5)) in
+  let s248 = ℤ.of_nat (suc (suc x7)) in
+  s240 s7 (LinearCombo-eval (LinearCombo-sub s241 (record { const = ℤ.of_nat (suc (suc x)); coeffs = List-nil-con }))
+  (Coeffs-of_list (List-cons-con (Int-ediv s11 s247) (List-cons-con s11 (List-cons-con (Int-ediv s14 s247) (List-cons-con
+  s14 (List-cons-con (Int-ediv s16 s247) (List-cons-con s16 (List-cons-con (Int-ediv s18 s247) (List-cons-con s18
+  (List-cons-con s21 (List-cons-con s20 (List-cons-con (Int-ediv s22 (ℤ.of_nat (suc (suc x6)))) (List-cons-con
+  s22 (List-cons-con (Int-ediv s24 s248) (List-cons-con s24 (List-cons-con (Int-ediv s27 s248) (List-cons-con s27
+  (List-cons-con (Int-ediv s29 s248) (List-cons-con s29 (List-cons-con s31 (List-cons-con s32 (List-cons-con s33
+  (List-cons-con s34 (List-cons-con s35 (List-cons-con s36 (List-cons-con s38 (List-cons-con s39 (List-cons-con
+  s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con s44 (List-cons-con s45 (List-cons-con s46 (List-cons-con
+  s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con (Int-ediv s52 s247) (List-cons-con s54 (List-cons-con
+  s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con s58 (List-cons-con s61 (List-cons-con s62 (List-cons-con
+  s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con s66 (List-cons-con s67 (List-cons-con s68 (List-cons-con
+  (Int-ediv s69 s247) (List-cons-con s71 (List-cons-con s72 (List-cons-con s73 (List-cons-con s74 (List-cons-con
+  s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con s78 (List-cons-con s81 (List-cons-con s82 (List-cons-con
+  s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con (Int-ediv s86 s247) (List-cons-con s88 (List-cons-con
+  s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con s92 (List-cons-con s93 (List-cons-con s94 (List-cons-con
+  s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con s98 (List-cons-con s101 (List-cons-con s102 (List-cons-con
+  (Int-ediv s103 s247) s138)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) in
+  let s247 : ℕ = Nat-mul 3 (Nat-pow 2 30) in
+  let s248 : ℤ = s10 s247 in
+  let s249 : ℤ = Int-sub s102 s248 in
+  let s250 : ℤ = LinearCombo-eval (record { const = s1; coeffs = List-nil-con }) s216 in
+  let s251 : ℤ = Int-sub (LinearCombo-eval s241 s216) s250 in
+  let s252 : LinearCombo = LinearCombo-coordinate 76 in
+  let s253 : ℤ = LinearCombo-eval s252 s216 in
+  let s254 : ℤ = Int-sub s253 s250 in
+  let s255 : ℤ = LinearCombo-eval s252 s227 in
+  let s256 : ℤ = LinearCombo-eval s244 s227 in
+  let s257 : s229 = λ x x5 x6 x7.
+  let s258 = ℤ.of_nat (suc (suc x)) in
+  let s259 = ℤ.of_nat (suc (suc x6)) in
+  let s260 : s6 = Coeffs-of_list (List-cons-con (Int-ediv s11 s258) (List-cons-con s11 (List-cons-con (Int-ediv
+  s14 s258) (List-cons-con s14 (List-cons-con (Int-ediv s16 s258) (List-cons-con s16 (List-cons-con (Int-ediv s18
+  s258) (List-cons-con s18 (List-cons-con s21 (List-cons-con s20 (List-cons-con (Int-ediv s22 (ℤ.of_nat (suc (suc
+  x5)))) (List-cons-con s22 (List-cons-con (Int-ediv s24 s259) (List-cons-con s24 (List-cons-con (Int-ediv s27 s259)
+  (List-cons-con s27 (List-cons-con (Int-ediv s29 s259) (List-cons-con s29 (List-cons-con s31 (List-cons-con s32
+  (List-cons-con s33 (List-cons-con s34 (List-cons-con s35 (List-cons-con s36 (List-cons-con s38 (List-cons-con
+  s39 (List-cons-con s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con s44 (List-cons-con s45 (List-cons-con
+  s46 (List-cons-con s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con (Int-ediv s52 s258) (List-cons-con
+  s54 (List-cons-con s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con s58 (List-cons-con s61 (List-cons-con
+  s62 (List-cons-con s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con s66 (List-cons-con s67 (List-cons-con
+  s68 (List-cons-con (Int-ediv s69 s258) (List-cons-con s71 (List-cons-con s72 (List-cons-con s73 (List-cons-con
+  s74 (List-cons-con s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con s78 (List-cons-con s81 (List-cons-con
+  s82 (List-cons-con s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con (Int-ediv s86 s258) (List-cons-con
+  s88 (List-cons-con s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con s92 (List-cons-con s93 (List-cons-con
+  s94 (List-cons-con s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con s98 (List-cons-con s101 (List-cons-con
+  s102 (List-cons-con (Int-ediv s103 s258) s138)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) in
+  Eqᵖ {0} ℤ s249 (Int-sub (LinearCombo-eval s252 s260) (LinearCombo-eval (record { const = ℤ.of_nat (suc (suc
+  x7)); coeffs = List-nil-con }) s260)) in
+  let s258 : ◌≡◌ {0} {A = ℤ} s102 s253 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s102 (LinearCombo-coordinate-eval
+  76 s216 i)) (λ _. s102) in
+  let s259 : ℕ = Nat-mul-nat 3 (Nat-pow-nat 2 30) in
+  let s260 : ℤ = s10 s259 in
+  let s261 = ℕ → ℕ → ℕ in
+  let s262 : ℤ = s10 (Nat-mul-nat 5 q1) in
+  let s263 : ℤ = Int-mul s20 s262 in
+  let s264 : ℤ = s10 (Nat-mul-nat 5 q2) in
+  let s265 : ℤ = Int-mul s20 s264 in
+  let s266 : ℤ = s10 (Nat-mul-nat 5 q3) in
+  let s267 : ℤ = Int-mul s20 s266 in
+  let s268 : ℕ = Nat-add-nat (Nat-mul-nat a4 r0) xc4 in
+  let s269 : ℤ = s10 s268 in
+  let s270 : ℤ = Int-ediv s269 s12 in
+  let s271 : ℤ = Int-mul s18 s262 in
+  let s272 : ℕ = Nat-mul-nat 4 q1 in
+  let s273 : ℤ = s10 s272 in
+  let s274 : ℤ = Int-mul s11 s273 in
+  let s275 : ℤ = Int-mul s14 s273 in
+  let s276 : ℤ = Int-mul s16 s273 in
+  let s277 : ℤ = s10 (Nat-add-nat x4 yc4) in
+  let s278 : ℤ = Int-ediv s277 s12 in
+  let s279 : ℤ = Int-mul s16 s264 in
+  let s280 : ℤ = Int-mul s18 s264 in
+  let s281 : ℕ = Nat-mul-nat 4 q2 in
+  let s282 : ℤ = s10 s281 in
+  let s283 : ℤ = Int-mul s11 s282 in
+  let s284 : ℤ = Int-mul s14 s282 in
+  let s285 : ℤ = s10 (Nat-add-nat y4 zc4) in
+  let s286 : ℤ = Int-ediv s285 s12 in
+  let s287 : ℤ = Int-mul s14 s266 in
+  let s288 : ℤ = Int-mul s16 s266 in
+  let s289 : ℤ = Int-mul s18 s266 in
+  let s290 : ℕ = Nat-mul-nat 4 q3 in
+  let s291 : ℤ = s10 s290 in
+  let s292 : ℤ = Int-mul s11 s291 in
+  let s293 : ℤ = s10 (Nat-add-nat z4 wc4) in
+  let s294 : ℤ = Int-ediv s293 s12 in
+  let s295 : ℕ = Nat-pow-nat 2 32 in
+  let s296 : ℕ = Nat-mul-nat s295 w1 in
+  let s297 : ℕ = Nat-add-nat w0 s296 in
+  let s298 : ℕ = Nat-pow-nat 2 64 in
+  let s299 : ℕ = Nat-mul-nat s298 w2 in
+  let s300 : ℕ = Nat-add-nat s297 s299 in
+  let s301 : ℕ = Nat-pow-nat 2 96 in
+  let s302 : ℕ = Nat-mul-nat s301 w3 in
+  let s303 : ℕ = Nat-add-nat s300 s302 in
+  let s304 : ℕ = Nat-pow-nat 2 128 in
+  let s305 : ℕ = Nat-mul-nat s304 w4 in
+  let s306 : ℕ = Nat-add-nat s303 s305 in
+  let s307 : ℤ = s10 s306 in
+  let s308 : ℤ = Int-emod s307 s118 in
+  let s309 : ℕ = Nat-mul-nat s295 a1 in
+  let s310 : ℕ = Nat-add-nat a0 s309 in
+  let s311 : ℕ = Nat-mul-nat s298 a2 in
+  let s312 : ℕ = Nat-add-nat s310 s311 in
+  let s313 : ℕ = Nat-mul-nat s301 a3 in
+  let s314 : ℕ = Nat-add-nat s312 s313 in
+  let s315 : ℕ = Nat-mul-nat s304 a4 in
+  let s316 : ℕ = Nat-add-nat s314 s315 in
+  let s317 : ℕ = Nat-mul-nat s295 s272 in
+  let s318 : ℕ = Nat-add-nat r0 s317 in
+  let s319 : ℕ = Nat-mul-nat s298 s281 in
+  let s320 : ℕ = Nat-add-nat s318 s319 in
+  let s321 : ℕ = Nat-mul-nat s301 s290 in
+  let s322 : ℕ = Nat-add-nat s320 s321 in
+  let s323 : ℕ = Nat-mul-nat s316 s322 in
+  let s324 : ℤ = s10 s323 in
+  let s325 : ℤ = Int-emod s324 s118 in
+  let s326 : s6 = List-cons-con s325 List-nil-con in
+  let s327 : s6 = List-cons-con s308 s326 in
+  let s328 : s6 = List-cons-con s294 s327 in
+  let s329 : s6 = List-cons-con s102 s328 in
+  let s330 : s6 = List-cons-con s292 s329 in
+  let s331 : s6 = List-cons-con s98 s330 in
+  let s332 : s6 = List-cons-con s97 s331 in
+  let s333 : s6 = List-cons-con s289 s332 in
+  let s334 : s6 = List-cons-con s95 s333 in
+  let s335 : s6 = List-cons-con s94 s334 in
+  let s336 : s6 = List-cons-con s288 s335 in
+  let s337 : s6 = List-cons-con s92 s336 in
+  let s338 : s6 = List-cons-con s91 s337 in
+  let s339 : s6 = List-cons-con s287 s338 in
+  let s340 : s6 = List-cons-con s89 s339 in
+  let s341 : s6 = List-cons-con s88 s340 in
+  let s342 : s6 = List-cons-con s286 s341 in
+  let s343 : s6 = List-cons-con s85 s342 in
+  let s344 : s6 = List-cons-con s284 s343 in
+  let s345 : s6 = List-cons-con s83 s344 in
+  let s346 : s6 = List-cons-con s82 s345 in
+  let s347 : s6 = List-cons-con s283 s346 in
+  let s348 : s6 = List-cons-con s78 s347 in
+  let s349 : s6 = List-cons-con s77 s348 in
+  let s350 : s6 = List-cons-con s280 s349 in
+  let s351 : s6 = List-cons-con s75 s350 in
+  let s352 : s6 = List-cons-con s74 s351 in
+  let s353 : s6 = List-cons-con s279 s352 in
+  let s354 : s6 = List-cons-con s72 s353 in
+  let s355 : s6 = List-cons-con s71 s354 in
+  let s356 : s6 = List-cons-con s278 s355 in
+  let s357 : s6 = List-cons-con s68 s356 in
+  let s358 : s6 = List-cons-con s276 s357 in
+  let s359 : s6 = List-cons-con s66 s358 in
+  let s360 : s6 = List-cons-con s65 s359 in
+  let s361 : s6 = List-cons-con s275 s360 in
+  let s362 : s6 = List-cons-con s63 s361 in
+  let s363 : s6 = List-cons-con s62 s362 in
+  let s364 : s6 = List-cons-con s274 s363 in
+  let s365 : s6 = List-cons-con s58 s364 in
+  let s366 : s6 = List-cons-con s57 s365 in
+  let s367 : s6 = List-cons-con s271 s366 in
+  let s368 : s6 = List-cons-con s55 s367 in
+  let s369 : s6 = List-cons-con s54 s368 in
+  let s370 : s6 = List-cons-con s270 s369 in
+  let s371 : s6 = List-cons-con s50 s370 in
+  let s372 : s6 = List-cons-con s49 s371 in
+  let s373 : s6 = List-cons-con s267 s372 in
+  let s374 : s6 = List-cons-con s46 s373 in
+  let s375 : s6 = List-cons-con s45 s374 in
+  let s376 : s6 = List-cons-con s44 s375 in
+  let s377 : s6 = List-cons-con s265 s376 in
+  let s378 : s6 = List-cons-con s41 s377 in
+  let s379 : s6 = List-cons-con s40 s378 in
+  let s380 : s6 = List-cons-con s39 s379 in
+  let s381 : s6 = List-cons-con s263 s380 in
+  let s382 : s6 = List-cons-con s36 s381 in
+  let s383 : s6 = List-cons-con s35 s382 in
+  let s384 : s6 = List-cons-con s34 s383 in
+  let s385 : s6 = List-cons-con s33 s384 in
+  let s386 : s6 = List-cons-con s32 s385 in
+  let s387 : s6 = List-cons-con s31 s386 in
+  let s388 : s6 = List-cons-con s29 s387 in
+  let s389 : s6 = List-cons-con s30 s388 in
+  let s390 : s6 = List-cons-con s27 s389 in
+  let s391 : s6 = List-cons-con s28 s390 in
+  let s392 : s6 = List-cons-con s24 s391 in
+  let s393 : s6 = List-cons-con s26 s392 in
+  let s394 : s6 = List-cons-con s22 s393 in
+  let s395 : s6 = List-cons-con s23 s394 in
+  let s396 : s6 = List-cons-con s20 s395 in
+  let s397 : s6 = List-cons-con s21 s396 in
+  let s398 : s6 = List-cons-con s18 s397 in
+  let s399 : s6 = List-cons-con s19 s398 in
+  let s400 : s6 = List-cons-con s16 s399 in
+  let s401 : s6 = List-cons-con s17 s400 in
+  let s402 : s6 = List-cons-con s14 s401 in
+  let s403 : s6 = List-cons-con s15 s402 in
+  let s404 : s6 = List-cons-con s11 s403 in
+  let s405 : s6 = Coeffs-of_list (List-cons-con s13 s404) in
+  let s406 : ℤ = LinearCombo-eval-nat (record { const = s1; coeffs = List-nil-con }) s405 in
+  let s407 = List-cons {0} {α = ℤ} in
+  let s408 : ◌≡◌ {0} {A = ℤ} s37 s262 = λ i.
+  let q3_1 : ℕ = (let a : ◌≡◌ {0} {A = ℕ} (Nat-mul 5 q1) (Nat-mul-nat 5 q1) = λ i1.
+  let x : s261 = Nat-mul-nat_eq i1 in x 5 q1 in a) i in s10 q3_1 in
+  let s409 : ◌≡◌ {0} {A = ℤ} s42 s264 = λ i.
+  let x0_1 : ℕ = (let a : ◌≡◌ {0} {A = ℕ} (Nat-mul 5 q2) (Nat-mul-nat 5 q2) = λ i1.
+  let x : s261 = Nat-mul-nat_eq i1 in x 5 q2 in a) i in s10 x0_1 in
+  let s410 : ◌≡◌ {0} {A = ℤ} s47 s266 = λ i.
+  let x1_1 : ℕ = (let a : ◌≡◌ {0} {A = ℕ} (Nat-mul 5 q3) (Nat-mul-nat 5 q3) = λ i1.
+  let x : s261 = Nat-mul-nat_eq i1 in x 5 q3 in a) i in s10 x1_1 in
+  let s411 : ◌≡◌ {0} {A = ℕ} s59 s272 = λ i.
+  let x : s261 = Nat-mul-nat_eq i in x 4 q1 in
+  let s412 : ◌≡◌ {0} {A = ℤ} s60 s273 = λ i.
+  let q3_1 : ℕ = s411 i in s10 q3_1 in
+  let s413 : ◌≡◌ {0} {A = ℕ} s79 s281 = λ i.
+  let x : s261 = Nat-mul-nat_eq i in x 4 q2 in
+  let s414 : ◌≡◌ {0} {A = ℤ} s80 s282 = λ i.
+  let x0_1 : ℕ = s413 i in s10 x0_1 in
+  let s415 : ◌≡◌ {0} {A = ℕ} s99 s290 = λ i.
+  let x : s261 = Nat-mul-nat_eq i in x 4 q3 in
+  let s416 : ◌≡◌ {0} {A = ℕ} s105 s295 = λ i.
+  let x : s261 = Nat-pow-nat_eq i in x 2 32 in
+  let s417 : ◌≡◌ {0} {A = ℕ} s108 s298 = λ i.
+  let x : s261 = Nat-pow-nat_eq i in x 2 64 in
+  let s418 : ◌≡◌ {0} {A = ℕ} s111 s301 = λ i.
+  let x : s261 = Nat-pow-nat_eq i in x 2 96 in
+  let s419 : ◌≡◌ {0} {A = ℕ} s114 s304 = λ i.
+  let x : s261 = Nat-pow-nat_eq i in x 2 128 in
+  let s420 : ◌≡◌ {0} {A = ℤ} s248 s250 = P-trans {0} ℤ s248 s260 s250 (let a : ◌≡◌ {0} {A = ℤ}
+  s248 s260 = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s247 s259 = λ i1.
+  let x : s261 = Nat-mul-nat_eq i1 in
+  let a2_1 : ℕ = (let a6 : ◌≡◌ {0} {A = ℕ} (Nat-pow 2 30) (Nat-pow-nat 2 30) = λ i2.
+  let x5 : s261 = Nat-pow-nat_eq i2 in x5 2 30 in a6) i1 in x 3 a2_1 in a5) i in s10 a1_1 in a) (P-sym {0} ℤ s250
+  s406 (let a : ◌≡◌ {0} {A = ℤ} s250 s406 = λ i.
+  let x : LinearCombo → s6 → ℤ = LinearCombo-eval-nat_eq i in
+  let x5 : s6 = (let a5 : ◌≡◌ {0} {A = s6} s216 s405 = λ i1.
+  let x6 : s6 = (let a6 : ◌≡◌ {0} {A = s6} (s407 s13 s215) (s407 s13 s404) = λ i2.
+  let x7 : s6 = (let a7 : ◌≡◌ {0} {A = s6} (s407 s11 s214) (s407 s11 s403) = λ i3.
+  let x8 : s6 = (let a8 : ◌≡◌ {0} {A = s6} (s407 s15 s213) (s407 s15 s402) = λ i4.
+  let x9 : s6 = (let a9 : ◌≡◌ {0} {A = s6} (s407 s14 s212) (s407 s14 s401) = λ i5.
+  let x10 : s6 = (let a10 : ◌≡◌ {0} {A = s6} (s407 s17 s211) (s407 s17 s400) = λ i6.
+  let x11 : s6 = (let a11 : ◌≡◌ {0} {A = s6} (s407 s16 s210) (s407 s16 s399) = λ i7.
+  let x12 : s6 = (let a12 : ◌≡◌ {0} {A = s6} (s407 s19 s209) (s407 s19 s398) = λ i8.
+  let x13 : s6 = (let a13 : ◌≡◌ {0} {A = s6} (s407 s18 s208) (s407 s18 s397) = λ i9.
+  let x14 : s6 = (let a14 : ◌≡◌ {0} {A = s6} (s407 s21 s207) (s407 s21 s396) = λ i10.
+  let x15 : s6 = (let a15 : ◌≡◌ {0} {A = s6} (s407 s20 s206) (s407 s20 s395) = λ i11.
+  let x16 : s6 = (let a16 : ◌≡◌ {0} {A = s6} (s407 s23 s205) (s407 s23 s394) = λ i12.
+  let x17 : s6 = (let a17 : ◌≡◌ {0} {A = s6} (s407 s22 s204) (s407 s22 s393) = λ i13.
+  let x18 : s6 = (let a18 : ◌≡◌ {0} {A = s6} (s407 s26 s203) (s407 s26 s392) = λ i14.
+  let x19 : s6 = (let a19 : ◌≡◌ {0} {A = s6} (s407 s24 s202) (s407 s24 s391) = λ i15.
+  let x20 : s6 = (let a20 : ◌≡◌ {0} {A = s6} (s407 s28 s201) (s407 s28 s390) = λ i16.
+  let x21 : s6 = (let a21 : ◌≡◌ {0} {A = s6} (s407 s27 s200) (s407 s27 s389) = λ i17.
+  let x22 : s6 = (let a22 : ◌≡◌ {0} {A = s6} (s407 s30 s199) (s407 s30 s388) = λ i18.
+  let x23 : s6 = (let a23 : ◌≡◌ {0} {A = s6} (s407 s29 s198) (s407 s29 s387) = λ i19.
+  let x24 : s6 = (let a24 : ◌≡◌ {0} {A = s6} (s407 s31 s197) (s407 s31 s386) = λ i20.
+  let x25 : s6 = (let a25 : ◌≡◌ {0} {A = s6} (s407 s32 s196) (s407 s32 s385) = λ i21.
+  let x26 : s6 = (let a26 : ◌≡◌ {0} {A = s6} (s407 s33 s195) (s407 s33 s384) = λ i22.
+  let x27 : s6 = (let a27 : ◌≡◌ {0} {A = s6} (s407 s34 s194) (s407 s34 s383) = λ i23.
+  let x28 : s6 = (let a28 : ◌≡◌ {0} {A = s6} (s407 s35 s193) (s407 s35 s382) = λ i24.
+  let x29 : s6 = (let a29 : ◌≡◌ {0} {A = s6} (s407 s36 s192) (s407 s36 s381) = λ i25.
+  let x30 : s6 = (let a30 : ◌≡◌ {0} {A = s6} (s407 s38 s191) (s407 s263 s380) = λ i26.
+  let x31 : ℤ = (let a31 : ◌≡◌ {0} {A = ℤ} s38 s263 = λ i27.
+  let x32 : ℤ = s408 i27 in Int-mul s20 x32 in a31) i26 in
+  let x32 : s6 = (let a31 : ◌≡◌ {0} {A = s6} (s407 s39 s190) (s407 s39 s379) = λ i27.
+  let x33 : s6 = (let a32 : ◌≡◌ {0} {A = s6} (s407 s40 s189) (s407 s40 s378) = λ i28.
+  let x34 : s6 = (let a33 : ◌≡◌ {0} {A = s6} (s407 s41 s188) (s407 s41 s377) = λ i29.
+  let x35 : s6 = (let a34 : ◌≡◌ {0} {A = s6} (s407 s43 s187) (s407 s265 s376) = λ i30.
+  let x36 : ℤ = (let a35 : ◌≡◌ {0} {A = ℤ} s43 s265 = λ i31.
+  let x37 : ℤ = s409 i31 in Int-mul s20 x37 in a35) i30 in
+  let x37 : s6 = (let a35 : ◌≡◌ {0} {A = s6} (s407 s44 s186) (s407 s44 s375) = λ i31.
+  let x38 : s6 = (let a36 : ◌≡◌ {0} {A = s6} (s407 s45 s185) (s407 s45 s374) = λ i32.
+  let x39 : s6 = (let a37 : ◌≡◌ {0} {A = s6} (s407 s46 s184) (s407 s46 s373) = λ i33.
+  let x40 : s6 = (let a38 : ◌≡◌ {0} {A = s6} (s407 s48 s183) (s407 s267 s372) = λ i34.
+  let x41 : ℤ = (let a39 : ◌≡◌ {0} {A = ℤ} s48 s267 = λ i35.
+  let x42 : ℤ = s410 i35 in Int-mul s20 x42 in a39) i34 in
+  let x42 : s6 = (let a39 : ◌≡◌ {0} {A = s6} (s407 s49 s182) (s407 s49 s371) = λ i35.
+  let x43 : s6 = (let a40 : ◌≡◌ {0} {A = s6} (s407 s50 s181) (s407 s50 s370) = λ i36.
+  let x44 : s6 = (let a41 : ◌≡◌ {0} {A = s6} (s407 s53 s180) (s407 s270 s369) = λ i37.
+  let x45 : ℤ = (let a42 : ◌≡◌ {0} {A = ℤ} s53 s270 = λ i38.
+  let x46 : ℤ = (let a43 : ◌≡◌ {0} {A = ℤ} s52 s269 = λ i39.
+  let y1_1 : ℕ = (let a44 : ◌≡◌ {0} {A = ℕ} s51 s268 = λ i40.
+  let x47 : s261 = Nat-add-nat_eq i40 in
+  let y2_1 : ℕ = (let a45 : ◌≡◌ {0} {A = ℕ} (Nat-mul a4 r0) (Nat-mul-nat a4 r0) = λ i41.
+  let x48 : s261 = Nat-mul-nat_eq i41 in x48 a4 r0 in a45) i40 in x47 y2_1 xc4 in a44) i39 in s10 y1_1 in a43) i38 in
+  Int-ediv x46 s12 in a42) i37 in
+  let x46 : s6 = (let a42 : ◌≡◌ {0} {A = s6} (s407 s54 s179) (s407 s54 s368) = λ i38.
+  let x47 : s6 = (let a43 : ◌≡◌ {0} {A = s6} (s407 s55 s178) (s407 s55 s367) = λ i39.
+  let x48 : s6 = (let a44 : ◌≡◌ {0} {A = s6} (s407 s56 s177) (s407 s271 s366) = λ i40.
+  let x49 : ℤ = (let a45 : ◌≡◌ {0} {A = ℤ} s56 s271 = λ i41.
+  let x50 : ℤ = s408 i41 in Int-mul s18 x50 in a45) i40 in
+  let x50 : s6 = (let a45 : ◌≡◌ {0} {A = s6} (s407 s57 s176) (s407 s57 s365) = λ i41.
+  let x51 : s6 = (let a46 : ◌≡◌ {0} {A = s6} (s407 s58 s175) (s407 s58 s364) = λ i42.
+  let x52 : s6 = (let a47 : ◌≡◌ {0} {A = s6} (s407 s61 s174) (s407 s274 s363) = λ i43.
+  let x53 : ℤ = (let a48 : ◌≡◌ {0} {A = ℤ} s61 s274 = λ i44.
+  let x54 : ℤ = s412 i44 in Int-mul s11 x54 in a48) i43 in
+  let x54 : s6 = (let a48 : ◌≡◌ {0} {A = s6} (s407 s62 s173) (s407 s62 s362) = λ i44.
+  let x55 : s6 = (let a49 : ◌≡◌ {0} {A = s6} (s407 s63 s172) (s407 s63 s361) = λ i45.
+  let x56 : s6 = (let a50 : ◌≡◌ {0} {A = s6} (s407 s64 s171) (s407 s275 s360) = λ i46.
+  let x57 : ℤ = (let a51 : ◌≡◌ {0} {A = ℤ} s64 s275 = λ i47.
+  let x58 : ℤ = s412 i47 in Int-mul s14 x58 in a51) i46 in
+  let x58 : s6 = (let a51 : ◌≡◌ {0} {A = s6} (s407 s65 s170) (s407 s65 s359) = λ i47.
+  let x59 : s6 = (let a52 : ◌≡◌ {0} {A = s6} (s407 s66 s169) (s407 s66 s358) = λ i48.
+  let x60 : s6 = (let a53 : ◌≡◌ {0} {A = s6} (s407 s67 s168) (s407 s276 s357) = λ i49.
+  let x61 : ℤ = (let a54 : ◌≡◌ {0} {A = ℤ} s67 s276 = λ i50.
+  let x62 : ℤ = s412 i50 in Int-mul s16 x62 in a54) i49 in
+  let x62 : s6 = (let a54 : ◌≡◌ {0} {A = s6} (s407 s68 s167) (s407 s68 s356) = λ i50.
+  let x63 : s6 = (let a55 : ◌≡◌ {0} {A = s6} (s407 s70 s166) (s407 s278 s355) = λ i51.
+  let x64 : ℤ = (let a56 : ◌≡◌ {0} {A = ℤ} s70 s278 = λ i52.
+  let x65 : ℤ = (let a57 : ◌≡◌ {0} {A = ℤ} s69 s277 = λ i53.
+  let z1_1 : ℕ = (let a58 : ◌≡◌ {0} {A = ℕ} (Nat-add x4 yc4) (Nat-add-nat x4 yc4) = λ i54.
+  let x66 : s261 = Nat-add-nat_eq i54 in x66 x4 yc4 in a58) i53 in s10 z1_1 in a57) i52 in Int-ediv x65 s12 in a56)
+  i51 in
+  let x65 : s6 = (let a56 : ◌≡◌ {0} {A = s6} (s407 s71 s165) (s407 s71 s354) = λ i52.
+  let x66 : s6 = (let a57 : ◌≡◌ {0} {A = s6} (s407 s72 s164) (s407 s72 s353) = λ i53.
+  let x67 : s6 = (let a58 : ◌≡◌ {0} {A = s6} (s407 s73 s163) (s407 s279 s352) = λ i54.
+  let x68 : ℤ = (let a59 : ◌≡◌ {0} {A = ℤ} s73 s279 = λ i55.
+  let x69 : ℤ = s409 i55 in Int-mul s16 x69 in a59) i54 in
+  let x69 : s6 = (let a59 : ◌≡◌ {0} {A = s6} (s407 s74 s162) (s407 s74 s351) = λ i55.
+  let x70 : s6 = (let a60 : ◌≡◌ {0} {A = s6} (s407 s75 s161) (s407 s75 s350) = λ i56.
+  let x71 : s6 = (let a61 : ◌≡◌ {0} {A = s6} (s407 s76 s160) (s407 s280 s349) = λ i57.
+  let x72 : ℤ = (let a62 : ◌≡◌ {0} {A = ℤ} s76 s280 = λ i58.
+  let x73 : ℤ = s409 i58 in Int-mul s18 x73 in a62) i57 in
+  let x73 : s6 = (let a62 : ◌≡◌ {0} {A = s6} (s407 s77 s159) (s407 s77 s348) = λ i58.
+  let x74 : s6 = (let a63 : ◌≡◌ {0} {A = s6} (s407 s78 s158) (s407 s78 s347) = λ i59.
+  let x75 : s6 = (let a64 : ◌≡◌ {0} {A = s6} (s407 s81 s157) (s407 s283 s346) = λ i60.
+  let x76 : ℤ = (let a65 : ◌≡◌ {0} {A = ℤ} s81 s283 = λ i61.
+  let x77 : ℤ = s414 i61 in Int-mul s11 x77 in a65) i60 in
+  let x77 : s6 = (let a65 : ◌≡◌ {0} {A = s6} (s407 s82 s156) (s407 s82 s345) = λ i61.
+  let x78 : s6 = (let a66 : ◌≡◌ {0} {A = s6} (s407 s83 s155) (s407 s83 s344) = λ i62.
+  let x79 : s6 = (let a67 : ◌≡◌ {0} {A = s6} (s407 s84 s154) (s407 s284 s343) = λ i63.
+  let x80 : ℤ = (let a68 : ◌≡◌ {0} {A = ℤ} s84 s284 = λ i64.
+  let x81 : ℤ = s414 i64 in Int-mul s14 x81 in a68) i63 in
+  let x81 : s6 = (let a68 : ◌≡◌ {0} {A = s6} (s407 s85 s153) (s407 s85 s342) = λ i64.
+  let x82 : s6 = (let a69 : ◌≡◌ {0} {A = s6} (s407 s87 s152) (s407 s286 s341) = λ i65.
+  let x83 : ℤ = (let a70 : ◌≡◌ {0} {A = ℤ} s87 s286 = λ i66.
+  let x84 : ℤ = (let a71 : ◌≡◌ {0} {A = ℤ} s86 s285 = λ i67.
+  let w1_1 : ℕ = (let a72 : ◌≡◌ {0} {A = ℕ} (Nat-add y4 zc4) (Nat-add-nat y4 zc4) = λ i68.
+  let x85 : s261 = Nat-add-nat_eq i68 in x85 y4 zc4 in a72) i67 in s10 w1_1 in a71) i66 in Int-ediv x84 s12 in a70)
+  i65 in
+  let x84 : s6 = (let a70 : ◌≡◌ {0} {A = s6} (s407 s88 s151) (s407 s88 s340) = λ i66.
+  let x85 : s6 = (let a71 : ◌≡◌ {0} {A = s6} (s407 s89 s150) (s407 s89 s339) = λ i67.
+  let x86 : s6 = (let a72 : ◌≡◌ {0} {A = s6} (s407 s90 s149) (s407 s287 s338) = λ i68.
+  let x87 : ℤ = (let a73 : ◌≡◌ {0} {A = ℤ} s90 s287 = λ i69.
+  let x88 : ℤ = s410 i69 in Int-mul s14 x88 in a73) i68 in
+  let x88 : s6 = (let a73 : ◌≡◌ {0} {A = s6} (s407 s91 s148) (s407 s91 s337) = λ i69.
+  let x89 : s6 = (let a74 : ◌≡◌ {0} {A = s6} (s407 s92 s147) (s407 s92 s336) = λ i70.
+  let x90 : s6 = (let a75 : ◌≡◌ {0} {A = s6} (s407 s93 s146) (s407 s288 s335) = λ i71.
+  let x91 : ℤ = (let a76 : ◌≡◌ {0} {A = ℤ} s93 s288 = λ i72.
+  let x92 : ℤ = s410 i72 in Int-mul s16 x92 in a76) i71 in
+  let x92 : s6 = (let a76 : ◌≡◌ {0} {A = s6} (s407 s94 s145) (s407 s94 s334) = λ i72.
+  let x93 : s6 = (let a77 : ◌≡◌ {0} {A = s6} (s407 s95 s144) (s407 s95 s333) = λ i73.
+  let x94 : s6 = (let a78 : ◌≡◌ {0} {A = s6} (s407 s96 s143) (s407 s289 s332) = λ i74.
+  let x95 : ℤ = (let a79 : ◌≡◌ {0} {A = ℤ} s96 s289 = λ i75.
+  let x96 : ℤ = s410 i75 in Int-mul s18 x96 in a79) i74 in
+  let x96 : s6 = (let a79 : ◌≡◌ {0} {A = s6} (s407 s97 s142) (s407 s97 s331) = λ i75.
+  let x97 : s6 = (let a80 : ◌≡◌ {0} {A = s6} (s407 s98 s141) (s407 s98 s330) = λ i76.
+  let x98 : s6 = (let a81 : ◌≡◌ {0} {A = s6} (s407 s101 s140) (s407 s292 s329) = λ i77.
+  let x99 : ℤ = (let a82 : ◌≡◌ {0} {A = ℤ} s101 s292 = λ i78.
+  let x100 : ℤ = (let a83 : ◌≡◌ {0} {A = ℤ} s100 s291 = λ i79.
+  let x1_1 : ℕ = s415 i79 in s10 x1_1 in a83) i78 in Int-mul s11 x100 in a82) i77 in
+  let x100 : s6 = (let a82 : ◌≡◌ {0} {A = s6} (s407 s102 s139) (s407 s102 s328) = λ i78.
+  let x101 : s6 = (let a83 : ◌≡◌ {0} {A = s6} (s407 s104 s138) (s407 s294 s327) = λ i79.
+  let x102 : ℤ = (let a84 : ◌≡◌ {0} {A = ℤ} s104 s294 = λ i80.
+  let x103 : ℤ = (let a85 : ◌≡◌ {0} {A = ℤ} s103 s293 = λ i81.
+  let x104 : ℕ = (let a86 : ◌≡◌ {0} {A = ℕ} (Nat-add z4 wc4) (Nat-add-nat z4 wc4) = λ i82.
+  let x105 : s261 = Nat-add-nat_eq i82 in x105 z4 wc4 in a86) i81 in s10 x104 in a85) i80 in Int-ediv x103 s12 in a84)
+  i79 in
+  let x103 : s6 = (let a84 : ◌≡◌ {0} {A = s6} (s407 s119 s137) (s407 s308 s326) = λ i80.
+  let x104 : ℤ = (let a85 : ◌≡◌ {0} {A = ℤ} s119 s308 = λ i81.
+  let x105 : ℤ = (let a86 : ◌≡◌ {0} {A = ℤ} s117 s307 = λ i82.
+  let wc2_1 : ℕ = (let a87 : ◌≡◌ {0} {A = ℕ} s116 s306 = λ i83.
+  let x106 : s261 = Nat-add-nat_eq i83 in
+  let wc3_1 : ℕ = (let a88 : ◌≡◌ {0} {A = ℕ} s113 s303 = λ i84.
+  let x107 : s261 = Nat-add-nat_eq i84 in
+  let wc2_2 : ℕ = (let a89 : ◌≡◌ {0} {A = ℕ} s110 s300 = λ i85.
+  let x108 : s261 = Nat-add-nat_eq i85 in
+  let wc1_1 : ℕ = (let a90 : ◌≡◌ {0} {A = ℕ} s107 s297 = λ i86.
+  let x109 : s261 = Nat-add-nat_eq i86 in
+  let w4_1 : ℕ = (let a91 : ◌≡◌ {0} {A = ℕ} s106 s296 = λ i87.
+  let x110 : s261 = Nat-mul-nat_eq i87 in
+  let w4_2 : ℕ = s416 i87 in x110 w4_2 w1 in a91) i86 in x109 w0 w4_1 in a90) i85 in
+  let wc2_3 : ℕ = (let a90 : ◌≡◌ {0} {A = ℕ} s109 s299 = λ i86.
+  let x109 : s261 = Nat-mul-nat_eq i86 in
+  let wc1_2 : ℕ = s417 i86 in x109 wc1_2 w2 in a90) i85 in x108 wc1_1 wc2_3 in a89) i84 in
+  let wc3_2 : ℕ = (let a89 : ◌≡◌ {0} {A = ℕ} s112 s302 = λ i85.
+  let x108 : s261 = Nat-mul-nat_eq i85 in
+  let wc2_3 : ℕ = s418 i85 in x108 wc2_3 w3 in a89) i84 in x107 wc2_2 wc3_2 in a88) i83 in
+  let wc4_1 : ℕ = (let a88 : ◌≡◌ {0} {A = ℕ} s115 s305 = λ i84.
+  let x107 : s261 = Nat-mul-nat_eq i84 in
+  let wc3_2 : ℕ = s419 i84 in x107 wc3_2 w4 in a88) i83 in x106 wc3_1 wc4_1 in a87) i82 in s10 wc2_1 in a86) i81 in
+  Int-emod x105 s118 in a85) i80 in
+  let x105 : s6 = (let a85 : ◌≡◌ {0} {A = s6} (s407 s136 List-nil-con) (s407 s325 List-nil-con) = λ i81.
+  let x106 : ℤ = (let a86 : ◌≡◌ {0} {A = ℤ} s136 s325 = λ i82.
+  let x107 : ℤ = (let a87 : ◌≡◌ {0} {A = ℤ} s135 s324 = λ i83.
+  let x1_1 : ℕ = (let a88 : ◌≡◌ {0} {A = ℕ} s134 s323 = λ i84.
+  let x108 : s261 = Nat-mul-nat_eq i84 in
+  let x2_1 : ℕ = (let a89 : ◌≡◌ {0} {A = ℕ} s127 s316 = λ i85.
+  let x109 : s261 = Nat-add-nat_eq i85 in
+  let q2_1 : ℕ = (let a90 : ◌≡◌ {0} {A = ℕ} s125 s314 = λ i86.
+  let x110 : s261 = Nat-add-nat_eq i86 in
+  let q1_1 : ℕ = (let a91 : ◌≡◌ {0} {A = ℕ} s123 s312 = λ i87.
+  let x111 : s261 = Nat-add-nat_eq i87 in
+  let r0_1 : ℕ = (let a92 : ◌≡◌ {0} {A = ℕ} s121 s310 = λ i88.
+  let x112 : s261 = Nat-add-nat_eq i88 in
+  let a4_1 : ℕ = (let a93 : ◌≡◌ {0} {A = ℕ} s120 s309 = λ i89.
+  let x113 : s261 = Nat-mul-nat_eq i89 in
+  let a4_2 : ℕ = s416 i89 in x113 a4_2 a1 in a93) i88 in x112 a0 a4_1 in a92) i87 in
+  let q1_2 : ℕ = (let a92 : ◌≡◌ {0} {A = ℕ} s122 s311 = λ i88.
+  let x112 : s261 = Nat-mul-nat_eq i88 in
+  let r0_2 : ℕ = s417 i88 in x112 r0_2 a2 in a92) i87 in x111 r0_1 q1_2 in a91) i86 in
+  let q2_2 : ℕ = (let a91 : ◌≡◌ {0} {A = ℕ} s124 s313 = λ i87.
+  let x111 : s261 = Nat-mul-nat_eq i87 in
+  let q1_2 : ℕ = s418 i87 in x111 q1_2 a3 in a91) i86 in x110 q1_1 q2_2 in a90) i85 in
+  let q3_1 : ℕ = (let a90 : ◌≡◌ {0} {A = ℕ} s126 s315 = λ i86.
+  let x110 : s261 = Nat-mul-nat_eq i86 in
+  let q2_2 : ℕ = s419 i86 in x110 q2_2 a4 in a90) i85 in x109 q2_1 q3_1 in a89) i84 in
+  let x3_1 : ℕ = (let a89 : ◌≡◌ {0} {A = ℕ} s133 s322 = λ i85.
+  let x109 : s261 = Nat-add-nat_eq i85 in
+  let x2_2 : ℕ = (let a90 : ◌≡◌ {0} {A = ℕ} s131 s320 = λ i86.
+  let x110 : s261 = Nat-add-nat_eq i86 in
+  let x1_2 : ℕ = (let a91 : ◌≡◌ {0} {A = ℕ} s129 s318 = λ i87.
+  let x111 : s261 = Nat-add-nat_eq i87 in
+  let x0_1 : ℕ = (let a92 : ◌≡◌ {0} {A = ℕ} s128 s317 = λ i88.
+  let x112 : s261 = Nat-mul-nat_eq i88 in
+  let x0_2 : ℕ = s416 i88 in
+  let x1_3 : ℕ = s411 i88 in x112 x0_2 x1_3 in a92) i87 in x111 r0 x0_1 in a91) i86 in
+  let x2_3 : ℕ = (let a91 : ◌≡◌ {0} {A = ℕ} s130 s319 = λ i87.
+  let x111 : s261 = Nat-mul-nat_eq i87 in
+  let x1_3 : ℕ = s417 i87 in
+  let x2_4 : ℕ = s413 i87 in x111 x1_3 x2_4 in a91) i86 in x110 x1_2 x2_3 in a90) i85 in
+  let x3_2 : ℕ = (let a90 : ◌≡◌ {0} {A = ℕ} s132 s321 = λ i86.
+  let x110 : s261 = Nat-mul-nat_eq i86 in
+  let x2_3 : ℕ = s418 i86 in
+  let x3_3 : ℕ = s415 i86 in x110 x2_3 x3_3 in a90) i85 in x109 x2_2 x3_2 in a89) i84 in x108 x2_1 x3_1 in a88)
+  i83 in s10 x1_1 in a87) i82 in Int-emod x107 s118 in a86) i81 in s407 x106 List-nil-con in a85) i80 in s407 x104
+  x105 in a84) i79 in s407 x102 x103 in a83) i78 in s407 s102 x101 in a82) i77 in s407 x99 x100 in a81) i76 in s407
+  s98 x98 in a80) i75 in s407 s97 x97 in a79) i74 in s407 x95 x96 in a78) i73 in s407 s95 x94 in a77) i72 in s407
+  s94 x93 in a76) i71 in s407 x91 x92 in a75) i70 in s407 s92 x90 in a74) i69 in s407 s91 x89 in a73) i68 in s407
+  x87 x88 in a72) i67 in s407 s89 x86 in a71) i66 in s407 s88 x85 in a70) i65 in s407 x83 x84 in a69) i64 in s407
+  s85 x82 in a68) i63 in s407 x80 x81 in a67) i62 in s407 s83 x79 in a66) i61 in s407 s82 x78 in a65) i60 in s407
+  x76 x77 in a64) i59 in s407 s78 x75 in a63) i58 in s407 s77 x74 in a62) i57 in s407 x72 x73 in a61) i56 in s407
+  s75 x71 in a60) i55 in s407 s74 x70 in a59) i54 in s407 x68 x69 in a58) i53 in s407 s72 x67 in a57) i52 in s407
+  s71 x66 in a56) i51 in s407 x64 x65 in a55) i50 in s407 s68 x63 in a54) i49 in s407 x61 x62 in a53) i48 in s407
+  s66 x60 in a52) i47 in s407 s65 x59 in a51) i46 in s407 x57 x58 in a50) i45 in s407 s63 x56 in a49) i44 in s407
+  s62 x55 in a48) i43 in s407 x53 x54 in a47) i42 in s407 s58 x52 in a46) i41 in s407 s57 x51 in a45) i40 in s407
+  x49 x50 in a44) i39 in s407 s55 x48 in a43) i38 in s407 s54 x47 in a42) i37 in s407 x45 x46 in a41) i36 in s407
+  s50 x44 in a40) i35 in s407 s49 x43 in a39) i34 in s407 x41 x42 in a38) i33 in s407 s46 x40 in a37) i32 in s407
+  s45 x39 in a36) i31 in s407 s44 x38 in a35) i30 in s407 x36 x37 in a34) i29 in s407 s41 x35 in a33) i28 in s407
+  s40 x34 in a32) i27 in s407 s39 x33 in a31) i26 in s407 x31 x32 in a30) i25 in s407 s36 x30 in a29) i24 in s407
+  s35 x29 in a28) i23 in s407 s34 x28 in a27) i22 in s407 s33 x27 in a26) i21 in s407 s32 x26 in a25) i20 in s407
+  s31 x25 in a24) i19 in s407 s29 x24 in a23) i18 in s407 s30 x23 in a22) i17 in s407 s27 x22 in a21) i16 in s407
+  s28 x21 in a20) i15 in s407 s24 x20 in a19) i14 in s407 s26 x19 in a18) i13 in s407 s22 x18 in a17) i12 in s407
+  s23 x17 in a16) i11 in s407 s20 x16 in a15) i10 in s407 s21 x15 in a14) i9 in s407 s18 x14 in a13) i8 in s407
+  s19 x13 in a12) i7 in s407 s16 x12 in a11) i6 in s407 s17 x11 in a10) i5 in s407 s14 x10 in a9) i4 in s407 s15
+  x9 in a8) i3 in s407 s11 x8 in a7) i2 in s407 s13 x7 in a6) i1 in Coeffs-of_list x6 in a5) i in x (record { const = s1;
+  coeffs = List-nil-con }) x5 in a)) in
+  let s421 : Bool = Constraint-sat' s219 s9 s216 in
+  let s422 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-some-con s2 } in
+  let s423 : Constraint = record { lower_bound = Option-some-con s7; upper_bound = Option-none-con } in
+  let s424 : Bool = Constraint-sat' (Constraint-combine s422 s423) s9 s216 in
+  let s425 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-some-con s223 } in
+  let s426 : s229 = λ x x5 x6 x7.
+  let s427 = ℤ.of_nat (suc (suc x5)) in
+  let s428 = ℤ.of_nat (suc (suc x7)) in
+  Eqᵖ {0} Bool (Constraint-sat' (Constraint-combine (record { lower_bound = Option-none-con; upper_bound = Option-some-con
+  (ℤ.of_nat (suc (suc x))) }) s423) s9 (Coeffs-of_list (List-cons-con (Int-ediv s11 s427) (List-cons-con s11 (List-cons-con
+  (Int-ediv s14 s427) (List-cons-con s14 (List-cons-con (Int-ediv s16 s427) (List-cons-con s16 (List-cons-con (Int-ediv
+  s18 s427) (List-cons-con s18 (List-cons-con s21 (List-cons-con s20 (List-cons-con (Int-ediv s22 (ℤ.of_nat (suc
+  (suc x6)))) (List-cons-con s22 (List-cons-con (Int-ediv s24 s428) (List-cons-con s24 (List-cons-con (Int-ediv
+  s27 s428) (List-cons-con s27 (List-cons-con (Int-ediv s29 s428) (List-cons-con s29 (List-cons-con s31 (List-cons-con
+  s32 (List-cons-con s33 (List-cons-con s34 (List-cons-con s35 (List-cons-con s36 (List-cons-con s38 (List-cons-con
+  s39 (List-cons-con s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con s44 (List-cons-con s45 (List-cons-con
+  s46 (List-cons-con s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con (Int-ediv s52 s427) (List-cons-con
+  s54 (List-cons-con s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con s58 (List-cons-con s61 (List-cons-con
+  s62 (List-cons-con s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con s66 (List-cons-con s67 (List-cons-con
+  s68 (List-cons-con (Int-ediv s69 s427) (List-cons-con s71 (List-cons-con s72 (List-cons-con s73 (List-cons-con
+  s74 (List-cons-con s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con s78 (List-cons-con s81 (List-cons-con
+  s82 (List-cons-con s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con (Int-ediv s86 s427) (List-cons-con
+  s88 (List-cons-con s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con s92 (List-cons-con s93 (List-cons-con
+  s94 (List-cons-con s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con s98 (List-cons-con s101 (List-cons-con
+  s102 (List-cons-con (Int-ediv s103 s427) s138))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+  true in
+  let s427 : Bool = Constraint-sat' s422 s9 s216 in
+  let s428 : Constraint = record { lower_bound = Option-some-con (Int-neg s2); upper_bound = Option-none-con } in
+  let s429 : s6 = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7
+  (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7
+  (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7
+  (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7
+  (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7
+  (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con (Int-neg
+  s8) List-nil-con)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) in
+  let s430 : Bool = Constraint-sat' (tidy_constraint s428 s429) (tidy_coeffs s428 s429) s216 in
+  let s431 : Constraint = record { lower_bound = Option-some-con (Int-neg s223); upper_bound = Option-none-con } in
+  let s432 : s229 = λ x x5 x6 x7.
+  let s433 : Constraint = record { lower_bound = Option-some-con (Int-neg (ℤ.of_nat (suc (suc x)))); upper_bound = Option-none-con } in
+  let s434 = ℤ.of_nat (suc (suc x5)) in
+  let s435 = ℤ.of_nat (suc (suc x7)) in
+  Eqᵖ {0} Bool (Constraint-sat' (tidy_constraint s433 s429) (tidy_coeffs s433 s429) (Coeffs-of_list (List-cons-con
+  (Int-ediv s11 s434) (List-cons-con s11 (List-cons-con (Int-ediv s14 s434) (List-cons-con s14 (List-cons-con (Int-ediv
+  s16 s434) (List-cons-con s16 (List-cons-con (Int-ediv s18 s434) (List-cons-con s18 (List-cons-con s21 (List-cons-con
+  s20 (List-cons-con (Int-ediv s22 (ℤ.of_nat (suc (suc x6)))) (List-cons-con s22 (List-cons-con (Int-ediv s24
+  s435) (List-cons-con s24 (List-cons-con (Int-ediv s27 s435) (List-cons-con s27 (List-cons-con (Int-ediv s29 s435)
+  (List-cons-con s29 (List-cons-con s31 (List-cons-con s32 (List-cons-con s33 (List-cons-con s34 (List-cons-con
+  s35 (List-cons-con s36 (List-cons-con s38 (List-cons-con s39 (List-cons-con s40 (List-cons-con s41 (List-cons-con
+  s43 (List-cons-con s44 (List-cons-con s45 (List-cons-con s46 (List-cons-con s48 (List-cons-con s49 (List-cons-con
+  s50 (List-cons-con (Int-ediv s52 s434) (List-cons-con s54 (List-cons-con s55 (List-cons-con s56 (List-cons-con
+  s57 (List-cons-con s58 (List-cons-con s61 (List-cons-con s62 (List-cons-con s63 (List-cons-con s64 (List-cons-con
+  s65 (List-cons-con s66 (List-cons-con s67 (List-cons-con s68 (List-cons-con (Int-ediv s69 s434) (List-cons-con
+  s71 (List-cons-con s72 (List-cons-con s73 (List-cons-con s74 (List-cons-con s75 (List-cons-con s76 (List-cons-con
+  s77 (List-cons-con s78 (List-cons-con s81 (List-cons-con s82 (List-cons-con s83 (List-cons-con s84 (List-cons-con
+  s85 (List-cons-con (Int-ediv s86 s434) (List-cons-con s88 (List-cons-con s89 (List-cons-con s90 (List-cons-con
+  s91 (List-cons-con s92 (List-cons-con s93 (List-cons-con s94 (List-cons-con s95 (List-cons-con s96 (List-cons-con
+  s97 (List-cons-con s98 (List-cons-con s101 (List-cons-con s102 (List-cons-con (Int-ediv s103 s434) s138))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+  true in
+  let s433 : ℤ = Int-add s2 (Coeffs-dot s429 s216) in
+  let s434 : LinearCombo = record { const = s8; coeffs = s9 } in
+  let s435 : LinearCombo = LinearCombo-sub (record { const = s1; coeffs = List-nil-con }) s434 in
+  let s436 : ℤ = LinearCombo-eval s435 s216 in
+  let s437 : ℤ = Int-sub s436 s7 in
+  let s438 : ℤ = Int-sub s433 s7 in
+  let s439 : ℤ = s435.const in
+  let s440 : ℤ = Coeffs-dot s435.coeffs s216 in
+  let s441 : LinearCombo = LinearCombo-sub-nat (record { const = s1; coeffs = List-nil-con }) s434 in
+  let s442 : ℤ = Int-add s102 s8 in
+  let s443 : ℤ = Int-sub s248 s442 in
+  let s444 : ℤ = Int-sub s250 (LinearCombo-eval s434 s216) in
+  let s445 : LinearCombo = LinearCombo-add s241 (record { const = s8; coeffs = List-nil-con }) in
+  let s446 : ℤ = LinearCombo-eval s445 s216 in
+  let s447 : ℤ = Int-sub s250 s446 in
+  let s448 : s229 = λ x x5 x6 x7.
+  let s449 = ℤ.of_nat (suc (suc x5)) in
+  let s450 = ℤ.of_nat (suc (suc x7)) in
+  let s451 : s6 = Coeffs-of_list (List-cons-con (Int-ediv s11 s449) (List-cons-con s11 (List-cons-con (Int-ediv
+  s14 s449) (List-cons-con s14 (List-cons-con (Int-ediv s16 s449) (List-cons-con s16 (List-cons-con (Int-ediv s18
+  s449) (List-cons-con s18 (List-cons-con s21 (List-cons-con s20 (List-cons-con (Int-ediv s22 (ℤ.of_nat (suc (suc
+  x6)))) (List-cons-con s22 (List-cons-con (Int-ediv s24 s450) (List-cons-con s24 (List-cons-con (Int-ediv s27 s450)
+  (List-cons-con s27 (List-cons-con (Int-ediv s29 s450) (List-cons-con s29 (List-cons-con s31 (List-cons-con s32
+  (List-cons-con s33 (List-cons-con s34 (List-cons-con s35 (List-cons-con s36 (List-cons-con s38 (List-cons-con
+  s39 (List-cons-con s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con s44 (List-cons-con s45 (List-cons-con
+  s46 (List-cons-con s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con (Int-ediv s52 s449) (List-cons-con
+  s54 (List-cons-con s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con s58 (List-cons-con s61 (List-cons-con
+  s62 (List-cons-con s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con s66 (List-cons-con s67 (List-cons-con
+  s68 (List-cons-con (Int-ediv s69 s449) (List-cons-con s71 (List-cons-con s72 (List-cons-con s73 (List-cons-con
+  s74 (List-cons-con s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con s78 (List-cons-con s81 (List-cons-con
+  s82 (List-cons-con s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con (Int-ediv s86 s449) (List-cons-con
+  s88 (List-cons-con s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con s92 (List-cons-con s93 (List-cons-con
+  s94 (List-cons-con s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con s98 (List-cons-con s101 (List-cons-con
+  s102 (List-cons-con (Int-ediv s103 s449) s138)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) in
+  Eqᵖ {0} ℤ s443 (Int-sub (LinearCombo-eval (record { const = ℤ.of_nat (suc (suc x)); coeffs = List-nil-con })
+  s451) (LinearCombo-eval s445 s451)) in
+  let s449 : Bool = Constraint-sat' s423 s9 s216 in
+  let s450 : Constraint = record { lower_bound = Option-some-con (Int-neg s7); upper_bound = Option-none-con } in
+  let s451 : Bool = Constraint-sat' s450 s9 s216 in
+  let s452 : s228 = λ x x5 x6.
+  let s453 = ℤ.of_nat (suc (suc x)) in
+  let s454 = ℤ.of_nat (suc (suc x6)) in
+  Eqᵖ {0} Bool (Constraint-sat' s450 s9 (Coeffs-of_list (List-cons-con (Int-ediv s11 s453) (List-cons-con s11
+  (List-cons-con (Int-ediv s14 s453) (List-cons-con s14 (List-cons-con (Int-ediv s16 s453) (List-cons-con s16 (List-cons-con
+  (Int-ediv s18 s453) (List-cons-con s18 (List-cons-con s21 (List-cons-con s20 (List-cons-con (Int-ediv s22 (ℤ.of_nat
+  (suc (suc x5)))) (List-cons-con s22 (List-cons-con (Int-ediv s24 s454) (List-cons-con s24 (List-cons-con (Int-ediv
+  s27 s454) (List-cons-con s27 (List-cons-con (Int-ediv s29 s454) (List-cons-con s29 (List-cons-con s31 (List-cons-con
+  s32 (List-cons-con s33 (List-cons-con s34 (List-cons-con s35 (List-cons-con s36 (List-cons-con s38 (List-cons-con
+  s39 (List-cons-con s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con s44 (List-cons-con s45 (List-cons-con
+  s46 (List-cons-con s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con (Int-ediv s52 s453) (List-cons-con
+  s54 (List-cons-con s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con s58 (List-cons-con s61 (List-cons-con
+  s62 (List-cons-con s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con s66 (List-cons-con s67 (List-cons-con
+  s68 (List-cons-con (Int-ediv s69 s453) (List-cons-con s71 (List-cons-con s72 (List-cons-con s73 (List-cons-con
+  s74 (List-cons-con s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con s78 (List-cons-con s81 (List-cons-con
+  s82 (List-cons-con s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con (Int-ediv s86 s453) (List-cons-con
+  s88 (List-cons-con s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con s92 (List-cons-con s93 (List-cons-con
+  s94 (List-cons-con s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con s98 (List-cons-con s101 (List-cons-con
+  s102 (List-cons-con (Int-ediv s103 s453) s138))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+  true in
+  let s453 = Eq-refl {0} {α = s228} in
+  let s454 : s228 = λ x x5 x6.
+  let s455 = ℤ.of_nat (suc (suc x)) in
+  let s456 = ℤ.of_nat (suc (suc x6)) in
+  s240 s7 (LinearCombo-eval s252 (Coeffs-of_list (List-cons-con (Int-ediv s11 s455) (List-cons-con s11 (List-cons-con
+  (Int-ediv s14 s455) (List-cons-con s14 (List-cons-con (Int-ediv s16 s455) (List-cons-con s16 (List-cons-con (Int-ediv
+  s18 s455) (List-cons-con s18 (List-cons-con s21 (List-cons-con s20 (List-cons-con (Int-ediv s22 (ℤ.of_nat (suc
+  (suc x5)))) (List-cons-con s22 (List-cons-con (Int-ediv s24 s456) (List-cons-con s24 (List-cons-con (Int-ediv
+  s27 s456) (List-cons-con s27 (List-cons-con (Int-ediv s29 s456) (List-cons-con s29 (List-cons-con s31 (List-cons-con
+  s32 (List-cons-con s33 (List-cons-con s34 (List-cons-con s35 (List-cons-con s36 (List-cons-con s38 (List-cons-con
+  s39 (List-cons-con s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con s44 (List-cons-con s45 (List-cons-con
+  s46 (List-cons-con s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con (Int-ediv s52 s455) (List-cons-con
+  s54 (List-cons-con s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con s58 (List-cons-con s61 (List-cons-con
+  s62 (List-cons-con s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con s66 (List-cons-con s67 (List-cons-con
+  s68 (List-cons-con (Int-ediv s69 s455) (List-cons-con s71 (List-cons-con s72 (List-cons-con s73 (List-cons-con
+  s74 (List-cons-con s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con s78 (List-cons-con s81 (List-cons-con
+  s82 (List-cons-con s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con (Int-ediv s86 s455) (List-cons-con
+  s88 (List-cons-con s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con s92 (List-cons-con s93 (List-cons-con
+  s94 (List-cons-con s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con s98 (List-cons-con s101 (List-cons-con
+  s102 (List-cons-con (Int-ediv s103 s455) s138)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) in
+  λ a. ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible s3 (≡ᵖ_elim {0} Bool Bool-coded s4 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s4 true) (inst_decidable_eq_bool s4 true) (let a5 : ◌≡◌ {0} {A = Bool} (Bool-beq s4 true)
+  (Bool-beq s5 true) = λ i.
+  let x : Bool = (let a6 : ◌≡◌ {0} {A = Bool} s4 s5 = λ i1.
+  let x5 : Constraint → Bool = Constraint-is_impossible-nat_eq i1 in x5 s3 in a6) i in Bool-beq x true in a5)))
+  s9 s216 (≡ᵖ_elim {0} Bool Bool-coded s217 true (El-cast (Eqᵖ {0} Bool s220 true) (Eqᵖ {0} Bool s217 true)
+  (let a5 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat' (Constraint-combine s222 s224) s9 s227) true)
+  (Eqᵖ {0} Bool (Constraint-sat' (record { lower_bound = Option-some-con s221; upper_bound = Option-some-con s223 })
+  s9 s227) true) = λ i.
+  let x : s230 = P-same {0} s230 s231 (λ x5 x6 x7 x8 x9.
+  let s455 = ℤ.of_nat (suc (suc x7)) in
+  let s456 = ℤ.of_nat (suc (suc x9)) in
+  Eqᵖ {0} Bool (Constraint-sat' (record { lower_bound = Option-some-con (ℤ.of_nat (suc (suc x5))); upper_bound = Option-some-con
+  (ℤ.of_nat (suc (suc x6))) }) s9 (Coeffs-of_list (List-cons-con (Int-ediv s11 s455) (List-cons-con s11 (List-cons-con
+  (Int-ediv s14 s455) (List-cons-con s14 (List-cons-con (Int-ediv s16 s455) (List-cons-con s16 (List-cons-con (Int-ediv
+  s18 s455) (List-cons-con s18 (List-cons-con s21 (List-cons-con s20 (List-cons-con (Int-ediv s22 (ℤ.of_nat (suc
+  (suc x8)))) (List-cons-con s22 (List-cons-con (Int-ediv s24 s456) (List-cons-con s24 (List-cons-con (Int-ediv
+  s27 s456) (List-cons-con s27 (List-cons-con (Int-ediv s29 s456) (List-cons-con s29 (List-cons-con s31 (List-cons-con
+  s32 (List-cons-con s33 (List-cons-con s34 (List-cons-con s35 (List-cons-con s36 (List-cons-con s38 (List-cons-con
+  s39 (List-cons-con s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con s44 (List-cons-con s45 (List-cons-con
+  s46 (List-cons-con s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con (Int-ediv s52 s455) (List-cons-con
+  s54 (List-cons-con s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con s58 (List-cons-con s61 (List-cons-con
+  s62 (List-cons-con s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con s66 (List-cons-con s67 (List-cons-con
+  s68 (List-cons-con (Int-ediv s69 s455) (List-cons-con s71 (List-cons-con s72 (List-cons-con s73 (List-cons-con
+  s74 (List-cons-con s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con s78 (List-cons-con s81 (List-cons-con
+  s82 (List-cons-con s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con (Int-ediv s86 s455) (List-cons-con
+  s88 (List-cons-con s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con s92 (List-cons-con s93 (List-cons-con
+  s94 (List-cons-con s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con s98 (List-cons-con s101 (List-cons-con
+  s102 (List-cons-con (Int-ediv s103 s455) s138))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+  true) (Eq-refl {0} {α = s230} s231) i in x 3221225470 3221225469 4294967294 268435454 67108862 in a5) (≡ᵖ_intro {0}
+  Bool s220 true (Constraint-combine-sat' s218 s219 s9 s216 (≡ᵖ_elim {0} Bool Bool-coded s232 true (El-cast
+  (Eqᵖ {0} Bool s234 true) (Eqᵖ {0} Bool s232 true) (let a5 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat'
+  (record { lower_bound = Option-some-con (Int-neg s235); upper_bound = Option-none-con }) s9 s227) true) (Eqᵖ {0}
+  Bool (Constraint-sat' s222 s9 s227) true) = λ i.
+  let x : s229 = P-same {0} s229 s236 (λ x5 x6 x7 x8.
+  let s455 = ℤ.of_nat (suc (suc x6)) in
+  let s456 = ℤ.of_nat (suc (suc x8)) in
+  Eqᵖ {0} Bool (Constraint-sat' (record { lower_bound = Option-some-con (ℤ.of_nat (suc (suc x5))); upper_bound = Option-none-con })
+  s9 (Coeffs-of_list (List-cons-con (Int-ediv s11 s455) (List-cons-con s11 (List-cons-con (Int-ediv s14 s455) (List-cons-con
+  s14 (List-cons-con (Int-ediv s16 s455) (List-cons-con s16 (List-cons-con (Int-ediv s18 s455) (List-cons-con s18
+  (List-cons-con s21 (List-cons-con s20 (List-cons-con (Int-ediv s22 (ℤ.of_nat (suc (suc x7)))) (List-cons-con
+  s22 (List-cons-con (Int-ediv s24 s456) (List-cons-con s24 (List-cons-con (Int-ediv s27 s456) (List-cons-con s27
+  (List-cons-con (Int-ediv s29 s456) (List-cons-con s29 (List-cons-con s31 (List-cons-con s32 (List-cons-con s33
+  (List-cons-con s34 (List-cons-con s35 (List-cons-con s36 (List-cons-con s38 (List-cons-con s39 (List-cons-con
+  s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con s44 (List-cons-con s45 (List-cons-con s46 (List-cons-con
+  s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con (Int-ediv s52 s455) (List-cons-con s54 (List-cons-con
+  s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con s58 (List-cons-con s61 (List-cons-con s62 (List-cons-con
+  s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con s66 (List-cons-con s67 (List-cons-con s68 (List-cons-con
+  (Int-ediv s69 s455) (List-cons-con s71 (List-cons-con s72 (List-cons-con s73 (List-cons-con s74 (List-cons-con
+  s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con s78 (List-cons-con s81 (List-cons-con s82 (List-cons-con
+  s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con (Int-ediv s86 s455) (List-cons-con s88 (List-cons-con
+  s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con s92 (List-cons-con s93 (List-cons-con s94 (List-cons-con
+  s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con s98 (List-cons-con s101 (List-cons-con s102 (List-cons-con
+  (Int-ediv s103 s455) s138)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) true)
+  (s237 s236) i in x 3221225470 4294967294 268435454 67108862 in a5) (≡ᵖ_intro {0} Bool s234 true (s238 s233
+  s9 s216 (record { out = El-cast (s240 s7 s242) (s243 (Int-add s233 s239) s7) (let a5 : ◌≡◌ {0} {A = Ω}
+  (s240 s7 (LinearCombo-eval (LinearCombo-sub s241 s244) s227)) (s243 (Int-add s235 s245) s7) = λ i.
+  let x : s229 = P-same {0} s229 s246 (λ x5 x6 x7 x8.
+  let s455 = ℤ.of_nat (suc (suc x6)) in
+  let s456 = ℤ.of_nat (suc (suc x8)) in
+  s243 (Int-add (Int-neg (ℤ.of_nat (suc (suc x5)))) (Coeffs-dot s9 (Coeffs-of_list (List-cons-con (Int-ediv s11
+  s455) (List-cons-con s11 (List-cons-con (Int-ediv s14 s455) (List-cons-con s14 (List-cons-con (Int-ediv s16 s455)
+  (List-cons-con s16 (List-cons-con (Int-ediv s18 s455) (List-cons-con s18 (List-cons-con s21 (List-cons-con s20
+  (List-cons-con (Int-ediv s22 (ℤ.of_nat (suc (suc x7)))) (List-cons-con s22 (List-cons-con (Int-ediv s24 s456)
+  (List-cons-con s24 (List-cons-con (Int-ediv s27 s456) (List-cons-con s27 (List-cons-con (Int-ediv s29 s456) (List-cons-con
+  s29 (List-cons-con s31 (List-cons-con s32 (List-cons-con s33 (List-cons-con s34 (List-cons-con s35 (List-cons-con
+  s36 (List-cons-con s38 (List-cons-con s39 (List-cons-con s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con
+  s44 (List-cons-con s45 (List-cons-con s46 (List-cons-con s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con
+  (Int-ediv s52 s455) (List-cons-con s54 (List-cons-con s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con
+  s58 (List-cons-con s61 (List-cons-con s62 (List-cons-con s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con
+  s66 (List-cons-con s67 (List-cons-con s68 (List-cons-con (Int-ediv s69 s455) (List-cons-con s71 (List-cons-con
+  s72 (List-cons-con s73 (List-cons-con s74 (List-cons-con s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con
+  s78 (List-cons-con s81 (List-cons-con s82 (List-cons-con s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con
+  (Int-ediv s86 s455) (List-cons-con s88 (List-cons-con s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con
+  s92 (List-cons-con s93 (List-cons-con s94 (List-cons-con s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con
+  s98 (List-cons-con s101 (List-cons-con s102 (List-cons-con (Int-ediv s103 s455) s138)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+  s7) (s237 s246) i in x 3221225470 4294967294 268435454 67108862 in a5) (le_of_le_of_eq {0} {α = ℤ} {a = s7}
+  {b = s249} {c = s242} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le s102 s248 (Int-of_nat-le_of_le s247 w4 (Nat-le_of_not_lt
+  w4 s247 a))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s249 (LinearCombo-sub-eval s241 (record { const = s1; coeffs = List-nil-con })
+  s216 i)) (≡ᵖ_elim {0} ℤ ℤ_coded s249 s251 (El-cast (Eqᵖ {0} ℤ s249 s254) (Eqᵖ {0} ℤ s249 s251)
+  (let a5 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} ℤ s249 (Int-sub s255 s256)) (Eqᵖ {0} ℤ s249 (Int-sub (LinearCombo-eval
+  s241 s227) s256)) = λ i.
+  let x : s229 = P-same {0} s229 s257 (λ x5 x6 x7 x8.
+  let s455 = ℤ.of_nat (suc (suc x5)) in
+  let s456 = ℤ.of_nat (suc (suc x7)) in
+  let s457 : s6 = Coeffs-of_list (List-cons-con (Int-ediv s11 s455) (List-cons-con s11 (List-cons-con (Int-ediv
+  s14 s455) (List-cons-con s14 (List-cons-con (Int-ediv s16 s455) (List-cons-con s16 (List-cons-con (Int-ediv s18
+  s455) (List-cons-con s18 (List-cons-con s21 (List-cons-con s20 (List-cons-con (Int-ediv s22 (ℤ.of_nat (suc (suc
+  x6)))) (List-cons-con s22 (List-cons-con (Int-ediv s24 s456) (List-cons-con s24 (List-cons-con (Int-ediv s27 s456)
+  (List-cons-con s27 (List-cons-con (Int-ediv s29 s456) (List-cons-con s29 (List-cons-con s31 (List-cons-con s32
+  (List-cons-con s33 (List-cons-con s34 (List-cons-con s35 (List-cons-con s36 (List-cons-con s38 (List-cons-con
+  s39 (List-cons-con s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con s44 (List-cons-con s45 (List-cons-con
+  s46 (List-cons-con s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con (Int-ediv s52 s455) (List-cons-con
+  s54 (List-cons-con s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con s58 (List-cons-con s61 (List-cons-con
+  s62 (List-cons-con s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con s66 (List-cons-con s67 (List-cons-con
+  s68 (List-cons-con (Int-ediv s69 s455) (List-cons-con s71 (List-cons-con s72 (List-cons-con s73 (List-cons-con
+  s74 (List-cons-con s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con s78 (List-cons-con s81 (List-cons-con
+  s82 (List-cons-con s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con (Int-ediv s86 s455) (List-cons-con
+  s88 (List-cons-con s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con s92 (List-cons-con s93 (List-cons-con
+  s94 (List-cons-con s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con s98 (List-cons-con s101 (List-cons-con
+  s102 (List-cons-con (Int-ediv s103 s455) s138)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) in
+  Eqᵖ {0} ℤ s249 (Int-sub (LinearCombo-eval s241 s457) (LinearCombo-eval (record { const = ℤ.of_nat (suc (suc
+  x8)); coeffs = List-nil-con }) s457))) (s237 s257) i in x 4294967294 268435454 67108862 3221225470 in a5) (≡ᵖ_intro {0}
+  ℤ s249 s254 (Int-sub_congr s102 s253 s248 s250 s258 s420)))))).out }))))) (≡ᵖ_elim {0} Bool Bool-coded s421
+  true (El-cast (Eqᵖ {0} Bool s424 true) (Eqᵖ {0} Bool s421 true) (let a5 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0}
+  Bool (Constraint-sat' (Constraint-combine s425 s423) s9 s227) true) (Eqᵖ {0} Bool (Constraint-sat' s224 s9 s227)
+  true) = λ i.
+  let x : s229 = P-same {0} s229 s426 (λ x5 x6 x7 x8.
+  let s455 = ℤ.of_nat (suc (suc x6)) in
+  let s456 = ℤ.of_nat (suc (suc x8)) in
+  Eqᵖ {0} Bool (Constraint-sat' (record { lower_bound = Option-some-con s7; upper_bound = Option-some-con (ℤ.of_nat
+  (suc (suc x5))) }) s9 (Coeffs-of_list (List-cons-con (Int-ediv s11 s455) (List-cons-con s11 (List-cons-con (Int-ediv
+  s14 s455) (List-cons-con s14 (List-cons-con (Int-ediv s16 s455) (List-cons-con s16 (List-cons-con (Int-ediv s18
+  s455) (List-cons-con s18 (List-cons-con s21 (List-cons-con s20 (List-cons-con (Int-ediv s22 (ℤ.of_nat (suc (suc
+  x7)))) (List-cons-con s22 (List-cons-con (Int-ediv s24 s456) (List-cons-con s24 (List-cons-con (Int-ediv s27 s456)
+  (List-cons-con s27 (List-cons-con (Int-ediv s29 s456) (List-cons-con s29 (List-cons-con s31 (List-cons-con s32
+  (List-cons-con s33 (List-cons-con s34 (List-cons-con s35 (List-cons-con s36 (List-cons-con s38 (List-cons-con
+  s39 (List-cons-con s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con s44 (List-cons-con s45 (List-cons-con
+  s46 (List-cons-con s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con (Int-ediv s52 s455) (List-cons-con
+  s54 (List-cons-con s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con s58 (List-cons-con s61 (List-cons-con
+  s62 (List-cons-con s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con s66 (List-cons-con s67 (List-cons-con
+  s68 (List-cons-con (Int-ediv s69 s455) (List-cons-con s71 (List-cons-con s72 (List-cons-con s73 (List-cons-con
+  s74 (List-cons-con s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con s78 (List-cons-con s81 (List-cons-con
+  s82 (List-cons-con s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con (Int-ediv s86 s455) (List-cons-con
+  s88 (List-cons-con s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con s92 (List-cons-con s93 (List-cons-con
+  s94 (List-cons-con s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con s98 (List-cons-con s101 (List-cons-con
+  s102 (List-cons-con (Int-ediv s103 s455) s138))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+  true) (s237 s426) i in x 3221225469 4294967294 268435454 67108862 in a5) (≡ᵖ_intro {0} Bool s424 true (Constraint-combine-sat'
+  s422 s423 s9 s216 (≡ᵖ_elim {0} Bool Bool-coded s427 true (El-cast (Eqᵖ {0} Bool s430 true) (Eqᵖ {0} Bool
+  s427 true) (let a5 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0} Bool (Constraint-sat' (tidy_constraint s431 s429) (tidy_coeffs
+  s431 s429) s227) true) (Eqᵖ {0} Bool (Constraint-sat' s425 s9 s227) true) = λ i.
+  let x : s229 = P-same {0} s229 s432 (λ x5 x6 x7 x8.
+  let s455 = ℤ.of_nat (suc (suc x6)) in
+  let s456 = ℤ.of_nat (suc (suc x8)) in
+  Eqᵖ {0} Bool (Constraint-sat' (record { lower_bound = Option-none-con; upper_bound = Option-some-con (ℤ.of_nat
+  (suc (suc x5))) }) s9 (Coeffs-of_list (List-cons-con (Int-ediv s11 s455) (List-cons-con s11 (List-cons-con (Int-ediv
+  s14 s455) (List-cons-con s14 (List-cons-con (Int-ediv s16 s455) (List-cons-con s16 (List-cons-con (Int-ediv s18
+  s455) (List-cons-con s18 (List-cons-con s21 (List-cons-con s20 (List-cons-con (Int-ediv s22 (ℤ.of_nat (suc (suc
+  x7)))) (List-cons-con s22 (List-cons-con (Int-ediv s24 s456) (List-cons-con s24 (List-cons-con (Int-ediv s27 s456)
+  (List-cons-con s27 (List-cons-con (Int-ediv s29 s456) (List-cons-con s29 (List-cons-con s31 (List-cons-con s32
+  (List-cons-con s33 (List-cons-con s34 (List-cons-con s35 (List-cons-con s36 (List-cons-con s38 (List-cons-con
+  s39 (List-cons-con s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con s44 (List-cons-con s45 (List-cons-con
+  s46 (List-cons-con s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con (Int-ediv s52 s455) (List-cons-con
+  s54 (List-cons-con s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con s58 (List-cons-con s61 (List-cons-con
+  s62 (List-cons-con s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con s66 (List-cons-con s67 (List-cons-con
+  s68 (List-cons-con (Int-ediv s69 s455) (List-cons-con s71 (List-cons-con s72 (List-cons-con s73 (List-cons-con
+  s74 (List-cons-con s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con s78 (List-cons-con s81 (List-cons-con
+  s82 (List-cons-con s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con (Int-ediv s86 s455) (List-cons-con
+  s88 (List-cons-con s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con s92 (List-cons-con s93 (List-cons-con
+  s94 (List-cons-con s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con s98 (List-cons-con s101 (List-cons-con
+  s102 (List-cons-con (Int-ediv s103 s455) s138))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+  true) (s237 s432) i in x 3221225469 4294967294 268435454 67108862 in a5) (≡ᵖ_intro {0} Bool s430 true (tidy-sat
+  s428 s429 s216 (s238 s2 s429 s216 (record { out = El-cast (s240 s7 s436) (s243 s433 s7) (let a5 : ◌≡◌ {0}
+  {A = Ω} (Int-NonNegᵖ s437) (Int-NonNegᵖ s438) = λ i.
+  let x : ℤ = (let a6 : ◌≡◌ {0} {A = ℤ} s437 s438 = λ i1.
+  let x5 : ℤ = (let a7 : ◌≡◌ {0} {A = ℤ} (Int-add s439 s440) (Int-add s2 s440) = λ i2.
+  let x6 : ℤ = (let a8 : ◌≡◌ {0} {A = ℤ} s439 s441.const = λ i3.
+  let x7 : LinearCombo = (let a9 : ◌≡◌ {0} {A = LinearCombo} s435 s441 = λ i4.
+  let x8 : LinearCombo → LinearCombo → LinearCombo = LinearCombo-sub-nat_eq i4 in x8 (record { const = s1; coeffs = List-nil-con })
+  s434 in a9) i3 in x7.const in a8) i2 in Int-add x6 s440 in a7) i1 in Int-sub x5 s7 in a6) i in Int-NonNegᵖ x in a5)
+  (le_of_le_of_eq {0} {α = ℤ} {a = s7} {b = s443} {c = s436} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le
+  s248 s442 (Int-add-one-le_of_lt s102 s248 (Int-of_nat-lt_of_lt w4 s247 this.1))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ}
+  s443 (LinearCombo-sub-eval (record { const = s1; coeffs = List-nil-con }) s434 s216 i)) (≡ᵖ_elim {0} ℤ ℤ_coded
+  s443 s444 (El-cast (Eqᵖ {0} ℤ s443 s447) (Eqᵖ {0} ℤ s443 s444) (let a5 : ◌≡◌ {0} {A = Ω} (Eqᵖ {0}
+  ℤ s443 (Int-sub s256 (LinearCombo-eval s445 s227))) (Eqᵖ {0} ℤ s443 (Int-sub s256 (LinearCombo-eval s434
+  s227))) = λ i.
+  let x : s229 = P-same {0} s229 s448 (λ x5 x6 x7 x8.
+  let s455 = ℤ.of_nat (suc (suc x6)) in
+  let s456 = ℤ.of_nat (suc (suc x8)) in
+  let s457 : s6 = Coeffs-of_list (List-cons-con (Int-ediv s11 s455) (List-cons-con s11 (List-cons-con (Int-ediv
+  s14 s455) (List-cons-con s14 (List-cons-con (Int-ediv s16 s455) (List-cons-con s16 (List-cons-con (Int-ediv s18
+  s455) (List-cons-con s18 (List-cons-con s21 (List-cons-con s20 (List-cons-con (Int-ediv s22 (ℤ.of_nat (suc (suc
+  x7)))) (List-cons-con s22 (List-cons-con (Int-ediv s24 s456) (List-cons-con s24 (List-cons-con (Int-ediv s27 s456)
+  (List-cons-con s27 (List-cons-con (Int-ediv s29 s456) (List-cons-con s29 (List-cons-con s31 (List-cons-con s32
+  (List-cons-con s33 (List-cons-con s34 (List-cons-con s35 (List-cons-con s36 (List-cons-con s38 (List-cons-con
+  s39 (List-cons-con s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con s44 (List-cons-con s45 (List-cons-con
+  s46 (List-cons-con s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con (Int-ediv s52 s455) (List-cons-con
+  s54 (List-cons-con s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con s58 (List-cons-con s61 (List-cons-con
+  s62 (List-cons-con s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con s66 (List-cons-con s67 (List-cons-con
+  s68 (List-cons-con (Int-ediv s69 s455) (List-cons-con s71 (List-cons-con s72 (List-cons-con s73 (List-cons-con
+  s74 (List-cons-con s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con s78 (List-cons-con s81 (List-cons-con
+  s82 (List-cons-con s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con (Int-ediv s86 s455) (List-cons-con
+  s88 (List-cons-con s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con s92 (List-cons-con s93 (List-cons-con
+  s94 (List-cons-con s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con s98 (List-cons-con s101 (List-cons-con
+  s102 (List-cons-con (Int-ediv s103 s455) s138)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) in
+  Eqᵖ {0} ℤ s443 (Int-sub (LinearCombo-eval (record { const = ℤ.of_nat (suc (suc x5)); coeffs = List-nil-con })
+  s457) (LinearCombo-eval s434 s457))) (s237 s448) i in x 3221225470 4294967294 268435454 67108862 in a5) (≡ᵖ_intro {0}
+  ℤ s443 s447 (Int-sub_congr s248 s250 s442 s446 s420 (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s442 (LinearCombo-add-eval
+  s241 (record { const = s8; coeffs = List-nil-con }) s216 i)) (λ i. Int-add (s258 i) s8)))))))).out })))))) (≡ᵖ_elim {0}
+  Bool Bool-coded s449 true (El-cast (Eqᵖ {0} Bool s451 true) (Eqᵖ {0} Bool s449 true) (let a5 : ◌≡◌ {0}
+  {A = Ω} (Eqᵖ {0} Bool (Constraint-sat' s450 s9 s227) true) (Eqᵖ {0} Bool (Constraint-sat' s423 s9 s227) true) = λ i.
+  let x : s228 = P-same {0} s228 s452 (λ x5 x6 x7.
+  let s455 = ℤ.of_nat (suc (suc x5)) in
+  let s456 = ℤ.of_nat (suc (suc x7)) in
+  Eqᵖ {0} Bool (Constraint-sat' s423 s9 (Coeffs-of_list (List-cons-con (Int-ediv s11 s455) (List-cons-con s11
+  (List-cons-con (Int-ediv s14 s455) (List-cons-con s14 (List-cons-con (Int-ediv s16 s455) (List-cons-con s16 (List-cons-con
+  (Int-ediv s18 s455) (List-cons-con s18 (List-cons-con s21 (List-cons-con s20 (List-cons-con (Int-ediv s22 (ℤ.of_nat
+  (suc (suc x6)))) (List-cons-con s22 (List-cons-con (Int-ediv s24 s456) (List-cons-con s24 (List-cons-con (Int-ediv
+  s27 s456) (List-cons-con s27 (List-cons-con (Int-ediv s29 s456) (List-cons-con s29 (List-cons-con s31 (List-cons-con
+  s32 (List-cons-con s33 (List-cons-con s34 (List-cons-con s35 (List-cons-con s36 (List-cons-con s38 (List-cons-con
+  s39 (List-cons-con s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con s44 (List-cons-con s45 (List-cons-con
+  s46 (List-cons-con s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con (Int-ediv s52 s455) (List-cons-con
+  s54 (List-cons-con s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con s58 (List-cons-con s61 (List-cons-con
+  s62 (List-cons-con s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con s66 (List-cons-con s67 (List-cons-con
+  s68 (List-cons-con (Int-ediv s69 s455) (List-cons-con s71 (List-cons-con s72 (List-cons-con s73 (List-cons-con
+  s74 (List-cons-con s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con s78 (List-cons-con s81 (List-cons-con
+  s82 (List-cons-con s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con (Int-ediv s86 s455) (List-cons-con
+  s88 (List-cons-con s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con s92 (List-cons-con s93 (List-cons-con
+  s94 (List-cons-con s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con s98 (List-cons-con s101 (List-cons-con
+  s102 (List-cons-con (Int-ediv s103 s455) s138))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+  true) (s453 s452) i in x 4294967294 268435454 67108862 in a5) (≡ᵖ_intro {0} Bool s451 true (s238 s7 s9 s216
+  (record { out = El-cast (s240 s7 s253) (s243 (Int-add s7 s239) s7) (let a5 : ◌≡◌ {0} {A = Ω} (s240 s7 s255)
+  (s243 (Int-add s7 s245) s7) = λ i.
+  let x : s228 = P-same {0} s228 s454 (λ x5 x6 x7.
+  let s455 = ℤ.of_nat (suc (suc x5)) in
+  let s456 = ℤ.of_nat (suc (suc x7)) in
+  s243 (Int-add s7 (Coeffs-dot s9 (Coeffs-of_list (List-cons-con (Int-ediv s11 s455) (List-cons-con s11 (List-cons-con
+  (Int-ediv s14 s455) (List-cons-con s14 (List-cons-con (Int-ediv s16 s455) (List-cons-con s16 (List-cons-con (Int-ediv
+  s18 s455) (List-cons-con s18 (List-cons-con s21 (List-cons-con s20 (List-cons-con (Int-ediv s22 (ℤ.of_nat (suc
+  (suc x6)))) (List-cons-con s22 (List-cons-con (Int-ediv s24 s456) (List-cons-con s24 (List-cons-con (Int-ediv
+  s27 s456) (List-cons-con s27 (List-cons-con (Int-ediv s29 s456) (List-cons-con s29 (List-cons-con s31 (List-cons-con
+  s32 (List-cons-con s33 (List-cons-con s34 (List-cons-con s35 (List-cons-con s36 (List-cons-con s38 (List-cons-con
+  s39 (List-cons-con s40 (List-cons-con s41 (List-cons-con s43 (List-cons-con s44 (List-cons-con s45 (List-cons-con
+  s46 (List-cons-con s48 (List-cons-con s49 (List-cons-con s50 (List-cons-con (Int-ediv s52 s455) (List-cons-con
+  s54 (List-cons-con s55 (List-cons-con s56 (List-cons-con s57 (List-cons-con s58 (List-cons-con s61 (List-cons-con
+  s62 (List-cons-con s63 (List-cons-con s64 (List-cons-con s65 (List-cons-con s66 (List-cons-con s67 (List-cons-con
+  s68 (List-cons-con (Int-ediv s69 s455) (List-cons-con s71 (List-cons-con s72 (List-cons-con s73 (List-cons-con
+  s74 (List-cons-con s75 (List-cons-con s76 (List-cons-con s77 (List-cons-con s78 (List-cons-con s81 (List-cons-con
+  s82 (List-cons-con s83 (List-cons-con s84 (List-cons-con s85 (List-cons-con (Int-ediv s86 s455) (List-cons-con
+  s88 (List-cons-con s89 (List-cons-con s90 (List-cons-con s91 (List-cons-con s92 (List-cons-con s93 (List-cons-con
+  s94 (List-cons-con s95 (List-cons-con s96 (List-cons-con s97 (List-cons-con s98 (List-cons-con s101 (List-cons-con
+  s102 (List-cons-con (Int-ediv s103 s455) s138)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+  s7) (s453 s454) i in x 4294967294 268435454 67108862 in a5) (le_of_le_of_eq {0} {α = ℤ} {a = s7} {b = s102}
+  {c = s253} ⦃i = Int-inst_le_int⦄ (Int-nat_cast_nonneg w4) s258).out }))))))))))))))
+
+pub mul_arith_0 : (a0 a1 a2 a3 a4 r0 q1 q2 q3 : ℕ) (ha0 : ◌≡◌ {0} {A = ℕ} (Nat-div a0 (Nat-pow 2 32))
+    0) (ha1 : ◌≡◌ {0} {A = ℕ} (Nat-div a1 (Nat-pow 2 32)) 0) (ha2 : ◌≡◌ {0} {A = ℕ} (Nat-div a2
+    (Nat-pow 2 32)) 0) (ha3 : ◌≡◌ {0} {A = ℕ} (Nat-div a3 (Nat-pow 2 32)) 0) (ha4 : ◌≡◌ {0} {A = ℕ}
+    (Nat-div a4 (Nat-add 6 1)) 0) (hr0 : ◌≡◌ {0} {A = ℕ} (Nat-div r0 (Nat-pow 2 28)) 0) (hq1 : ◌≡◌ {0}
+    {A = ℕ} (Nat-div q1 (Nat-pow 2 26)) 0) (hq2 : ◌≡◌ {0} {A = ℕ} (Nat-div q2 (Nat-pow 2 26)) 0) (hq3 : ◌≡◌ {0}
+    {A = ℕ} (Nat-div q3 (Nat-pow 2 26)) 0) (x0 x1 x2 x3 x4 xc1 xc2 xc3 xc4 : ℕ) (ex0 : ◌≡◌ {0} {A = ℕ}
+    (Nat-add x0 (Nat-mul (Nat-pow 2 32) xc1)) (Nat-add (Nat-add (Nat-mul a0 r0) 0) 0)) (ex1 : ◌≡◌ {0} {A = ℕ}
+    (Nat-add x1 (Nat-mul (Nat-pow 2 32) xc2)) (Nat-add (Nat-add (Nat-mul a1 r0) (Nat-mul a4 (Nat-mul 5 q1))) xc1))
+    (ex2 : ◌≡◌ {0} {A = ℕ} (Nat-add x2 (Nat-mul (Nat-pow 2 32) xc3)) (Nat-add (Nat-add (Nat-mul a2 r0) (Nat-mul
+    a4 (Nat-mul 5 q2))) xc2)) (ex3 : ◌≡◌ {0} {A = ℕ} (Nat-add x3 (Nat-mul (Nat-pow 2 32) xc4)) (Nat-add
+    (Nat-add (Nat-mul a3 r0) (Nat-mul a4 (Nat-mul 5 q3))) xc3)) (ex4 : ◌≡◌ {0} {A = ℕ} x4 (Nat-mod (Nat-add
+    (Nat-mul a4 r0) xc4) (Nat-pow 2 32))) (y0 y1 y2 y3 y4 yc1 yc2 yc3 yc4 : ℕ) (ey0 : ◌≡◌ {0} {A = ℕ}
+    (Nat-add y0 (Nat-mul (Nat-pow 2 32) yc1)) (Nat-add (Nat-add (Nat-mul a3 (Nat-mul 5 q1)) 0) x0)) (ey1 : ◌≡◌ {0}
+    {A = ℕ} (Nat-add y1 (Nat-mul (Nat-pow 2 32) yc2)) (Nat-add (Nat-add (Nat-mul a0 (Nat-mul 4 q1)) yc1) x1))
+    (ey2 : ◌≡◌ {0} {A = ℕ} (Nat-add y2 (Nat-mul (Nat-pow 2 32) yc3)) (Nat-add (Nat-add (Nat-mul a1 (Nat-mul
+    4 q1)) yc2) x2)) (ey3 : ◌≡◌ {0} {A = ℕ} (Nat-add y3 (Nat-mul (Nat-pow 2 32) yc4)) (Nat-add (Nat-add
+    (Nat-mul a2 (Nat-mul 4 q1)) yc3) x3)) (ey4 : ◌≡◌ {0} {A = ℕ} y4 (Nat-mod (Nat-add x4 yc4) (Nat-pow 2
+    32))) (z0 z1 z2 z3 z4 zc1 zc2 zc3 zc4 : ℕ) (ez0 : ◌≡◌ {0} {A = ℕ} (Nat-add z0 (Nat-mul (Nat-pow 2
+    32) zc1)) (Nat-add (Nat-add (Nat-mul a2 (Nat-mul 5 q2)) 0) y0)) (ez1 : ◌≡◌ {0} {A = ℕ} (Nat-add z1 (Nat-mul
+    (Nat-pow 2 32) zc2)) (Nat-add (Nat-add (Nat-mul a3 (Nat-mul 5 q2)) zc1) y1)) (ez2 : ◌≡◌ {0} {A = ℕ}
+    (Nat-add z2 (Nat-mul (Nat-pow 2 32) zc3)) (Nat-add (Nat-add (Nat-mul a0 (Nat-mul 4 q2)) zc2) y2)) (ez3 : ◌≡◌ {0}
+    {A = ℕ} (Nat-add z3 (Nat-mul (Nat-pow 2 32) zc4)) (Nat-add (Nat-add (Nat-mul a1 (Nat-mul 4 q2)) zc3) y3))
+    (ez4 : ◌≡◌ {0} {A = ℕ} z4 (Nat-mod (Nat-add y4 zc4) (Nat-pow 2 32))) (w0 w1 w2 w3 w4 wc1 wc2 wc3 wc4 : ℕ)
+    (ew0 : ◌≡◌ {0} {A = ℕ} (Nat-add w0 (Nat-mul (Nat-pow 2 32) wc1)) (Nat-add (Nat-add (Nat-mul a1 (Nat-mul
+    5 q3)) 0) z0)) (ew1 : ◌≡◌ {0} {A = ℕ} (Nat-add w1 (Nat-mul (Nat-pow 2 32) wc2)) (Nat-add (Nat-add (Nat-mul
+    a2 (Nat-mul 5 q3)) wc1) z1)) (ew2 : ◌≡◌ {0} {A = ℕ} (Nat-add w2 (Nat-mul (Nat-pow 2 32) wc3)) (Nat-add
+    (Nat-add (Nat-mul a3 (Nat-mul 5 q3)) wc2) z2)) (ew3 : ◌≡◌ {0} {A = ℕ} (Nat-add w3 (Nat-mul (Nat-pow
+    2 32) wc4)) (Nat-add (Nat-add (Nat-mul a0 (Nat-mul 4 q3)) wc3) z3)) (ew4 : ◌≡◌ {0} {A = ℕ} w4 (Nat-mod
+    (Nat-add z4 wc4) (Nat-pow 2 32))) → ◌≡◌ {0} {A = ℕ} (Nat-mod (Nat-add (Nat-add (Nat-add (Nat-add w0
+    (Nat-mul (Nat-pow 2 32) w1)) (Nat-mul (Nat-pow 2 64) w2)) (Nat-mul (Nat-pow 2 96) w3)) (Nat-mul (Nat-pow 2 128)
+    w4)) VG-Spec-Poly1305-p) (Nat-mod (Nat-mul (Nat-add (Nat-add (Nat-add (Nat-add a0 (Nat-mul (Nat-pow 2 32) a1))
+    (Nat-mul (Nat-pow 2 64) a2)) (Nat-mul (Nat-pow 2 96) a3)) (Nat-mul (Nat-pow 2 128) a4)) (Nat-add (Nat-add (Nat-add
+    r0 (Nat-mul (Nat-pow 2 32) (Nat-mul 4 q1))) (Nat-mul (Nat-pow 2 64) (Nat-mul 4 q2))) (Nat-mul (Nat-pow 2 96)
+    (Nat-mul 4 q3)))) VG-Spec-Poly1305-p)
+mul_arith_0 a0 a1 a2 a3 a4 r0 q1 q2 q3 ha0 ha1 ha2 ha3 ha4 hr0 hq1 hq2 hq3 x0 x1 x2 x3 x4 xc1 xc2 xc3 xc4 ex0 ex1 ex2 ex3 ex4 y0 y1 y2 y3 y4 yc1 yc2 yc3 yc4 ey0 ey1 ey2 ey3 ey4 z0 z1 z2 z3 z4 zc1 zc2 zc3 zc4 ez0 ez1 ez2 ez3 ez4 w0 w1 w2 w3 w4 wc1 wc2 wc3 wc4 ew0 ew1 ew2 ew3 ew4 =
+  let s1 = λ (a0_1 : ℕ) (a1_1 : ℕ). Nat-lt_of_div-eq-zero a0_1 a1_1 in
+  let s2 : ℕ = Nat-pow 2 32 in
+  let s3 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s4 = λ (a0_1 : ℕ) (a1_1 : ℕ) (a2_1 : ℕ) (a3_1 : ℕ). IsNat-lt_true {0} ℕ ℕ_coded Nat-inst_semiring
+  Nat-inst_partial_order (IsStrictOrderedRing-to_is_ordered_ring {0} ℕ ℕ_coded Nat-inst_semiring Nat-inst_partial_order
+  Nat-inst_is_strict_ordered_ring) Nat-inst_char_zero a0_1 a1_1 a2_1 a3_1 in
+  let s5 = IsNat {0} {α = ℕ} ⦃i1 = (NonAssocSemiring-to_add_comm_monoid_with_one {0} {α = ℕ} ⦃self = Semiring-to_non_assoc_semiring {0}
+  {α = ℕ} ⦃self = Nat-inst_semiring⦄⦄).to_add_monoid_with_one⦄ in
+  let s6 = λ (a0_1 : ℕ) (a1_1 : ℕ). IsNat-of_nat {0} ℕ Nat-inst_add_monoid_with_one a0_1 a1_1 in
+  let s7 : s5 0 0 = s6 0 0 (λ _. 0) in
+  let s8 = ℕ → ℕ → ℕ in
+  let s9 = λ (f : s8) (a1_1 : ℕ) (a2_1 : ℕ) (a3_1 : ℕ) (a4_1 : ℕ) (r0_1 : ℕ). IsNat-pow {0} ℕ ℕ_coded
+  Nat-inst_semiring f a1_1 a2_1 a3_1 a4_1 r0_1 in
+  let s10 : s5 2 2 = s6 2 2 (λ _. 2) in
+  let s11 = λ (a0_1 : ℕ) (a1_1 : ℕ) (a2_1 : ℕ). IsNatPowT-run a0_1 a1_1 a2_1 in
+  let s12 = λ (a0_1 : ℕ) (a1_1 : ℕ) (a2_1 : ℕ) (p : Ω) (a4_1 : ℕ) (r0_1 : ℕ). IsNatPowT-trans a0_1 a1_1
+  a2_1 p a4_1 r0_1 in
+  let s13 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 1) 2 in
+  let s14 = λ (a0_1 : ℕ) (a1_1 : ℕ) (a2_1 : ℕ). IsNatPowT-bit0 a0_1 a1_1 a2_1 in
+  let s15 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 4) 16 in
+  let s16 : ℕ = Nat-mul 2 4 in
+  let s17 : ℕ = Nat-mul 16 16 in
+  let s18 : Ω = IsNatPowTᵖ s15 2 s16 s17 in
+  let s19 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 8) 256 in
+  let s20 : ℕ = Nat-mul 2 8 in
+  let s21 : ℕ = Nat-mul 256 256 in
+  let s22 : Ω = IsNatPowTᵖ s19 2 s20 s21 in
+  let s23 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 16) 65536 in
+  let s24 : ℕ = Nat-mul 2 16 in
+  let s25 : ℕ = Nat-mul 65536 65536 in
+  let s26 : Ω = IsNatPowTᵖ s23 2 s24 s25 in
+  let s27 : Ω = IsNatPowTᵖ s23 2 32 4294967296 in
+  let s28 : s3 0 s2 = s4 0 s2 0 4294967296 s7 (s9 Nat-pow 2 32 2 32 4294967296 (λ _. Nat-pow) s10 (s6 32 32 (λ _. 32))
+  (s11 2 32 4294967296 (s12 2 8 256 s13 32 4294967296 (s12 2 4 16 s13 8 256 (s12 2 2 4 s13 4 16 (s14 2 1 2) (s14
+  2 2 4)) (IsNatPowT-dec s15 2 8 256 (El-cast s18 (IsNatPowTᵖ s15 2 8 256) (let a : ◌≡◌ {0} {A = Ω} s18
+  (IsNatPowTᵖ s15 2 s16 256) = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s17 256 = Nat-mul_native 16 16 in a5) i in IsNatPowTᵖ s15
+  2 s16 a1_1 in a) (IsNatPowT-enc s15 2 s16 s17 (s14 2 4 16))))) (s12 2 16 65536 s19 32 4294967296 (IsNatPowT-dec
+  s19 2 16 65536 (El-cast s22 (IsNatPowTᵖ s19 2 16 65536) (let a : ◌≡◌ {0} {A = Ω} s22 (IsNatPowTᵖ s19
+  2 s20 65536) = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s21 65536 = Nat-mul_native 256 256 in a5) i in IsNatPowTᵖ
+  s19 2 s20 a1_1 in a) (IsNatPowT-enc s19 2 s20 s21 (s14 2 8 256)))) (IsNatPowT-dec s23 2 32 4294967296 (El-cast
+  s26 s27 (let a : ◌≡◌ {0} {A = Ω} s26 s27 = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s24 32 = Nat-mul_native 2 16 in a5) i in
+  let a2_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s25 4294967296 = Nat-mul_native 65536 65536 in a5) i in IsNatPowTᵖ
+  s23 2 a1_1 a2_1 in a) (IsNatPowT-enc s23 2 s24 s25 (s14 2 16 65536)))))))) (λ _. false) in
+  let s29 = λ (a0_1 : ℕ) (a1_1 : ℕ) (a2_1 : ℕ). IsNatPowT-bit1 a0_1 a1_1 a2_1 in
+  let s30 : IsNatPowT s13 2 3 8 = s29 2 1 2 in
+  let s31 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 3) 8 in
+  let s32 : ℕ = Nat-mul 2 3 in
+  let s33 : ℕ = Nat-add s32 1 in
+  let s34 : ℕ = Nat-mul 8 (Nat-mul 8 2) in
+  let s35 : Ω = IsNatPowTᵖ s31 2 s33 s34 in
+  let s36 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 7) 128 in
+  let s37 : ℕ = Nat-mul 2 7 in
+  let s38 : ℕ = Nat-mul 128 128 in
+  let s39 : Ω = IsNatPowTᵖ s36 2 s37 s38 in
+  let s40 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 14) 16384 in
+  let s41 : ℕ = Nat-mul 2 14 in
+  let s42 : ℕ = Nat-mul 16384 16384 in
+  let s43 : Ω = IsNatPowTᵖ s40 2 s41 s42 in
+  let s44 : Ω = IsNatPowTᵖ s40 2 28 268435456 in
+  let s45 : ℕ = Nat-pow 2 26 in
+  let s46 : ℕ = Nat-mul 8 8 in
+  let s47 : Ω = IsNatPowTᵖ s31 2 s32 s46 in
+  let s48 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 6) 64 in
+  let s49 : ℕ = Nat-add (Nat-mul 2 6) 1 in
+  let s50 : ℕ = Nat-mul 64 (Nat-mul 64 2) in
+  let s51 : Ω = IsNatPowTᵖ s48 2 s49 s50 in
+  let s52 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 13) 8192 in
+  let s53 : ℕ = Nat-mul 2 13 in
+  let s54 : ℕ = Nat-mul 8192 8192 in
+  let s55 : Ω = IsNatPowTᵖ s52 2 s53 s54 in
+  let s56 : s3 0 s45 = s4 0 s45 0 67108864 s7 (s9 Nat-pow 2 26 2 26 67108864 (λ _. Nat-pow) s10 (s6 26 26 (λ _. 26))
+  (s11 2 26 67108864 (s12 2 6 64 s13 26 67108864 (s12 2 3 8 s13 6 64 s30 (IsNatPowT-dec s31 2 6 64 (El-cast s47
+  (IsNatPowTᵖ s31 2 6 64) (let a : ◌≡◌ {0} {A = Ω} s47 (IsNatPowTᵖ s31 2 s32 64) = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s46 64 = Nat-mul_native 8 8 in a5) i in IsNatPowTᵖ s31 2
+  s32 a1_1 in a) (IsNatPowT-enc s31 2 s32 s46 (s14 2 3 8))))) (s12 2 13 8192 s48 26 67108864 (IsNatPowT-dec s48
+  2 13 8192 (El-cast s51 (IsNatPowTᵖ s48 2 13 8192) (let a : ◌≡◌ {0} {A = Ω} s51 (IsNatPowTᵖ s48 2 s49
+  8192) = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s50 (Nat-mul-nat 64 (Nat-mul-nat 64 2)) = λ i1.
+  let x : s8 = Nat-mul-nat_eq i1 in
+  let a2_1 : ℕ = (let a6 : ◌≡◌ {0} {A = ℕ} (Nat-mul 64 2) (Nat-mul-nat 64 2) = λ i2.
+  let x5 : s8 = Nat-mul-nat_eq i2 in x5 64 2 in a6) i1 in x 64 a2_1 in a5) i in IsNatPowTᵖ s48 2 s49 a1_1 in a)
+  (IsNatPowT-enc s48 2 s49 s50 (s29 2 6 64)))) (IsNatPowT-dec s52 2 26 67108864 (El-cast s55 (IsNatPowTᵖ s52 2
+  26 67108864) (let a : ◌≡◌ {0} {A = Ω} s55 (IsNatPowTᵖ s52 2 s53 67108864) = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s54 67108864 = Nat-mul_native 8192 8192 in a5) i in IsNatPowTᵖ
+  s52 2 s53 a1_1 in a) (IsNatPowT-enc s52 2 s53 s54 (s14 2 13 8192)))))))) (λ _. false) in
+  (mul_arith a0 a1 a2 a3 a4 r0 q1 q2 q3 (s1 s2 a0 s28 ha0) (s1 s2 a1 s28 ha1) (s1 s2 a2 s28 ha2) (s1 s2 a3 s28 ha3)
+  (Nat-le_of_lt-succ a4 6 (s1 (suc 6) a4 (s4 0 (suc 6) 0 7 s7 (IsNat_nat_succ 6 6 7 (s6 6 6 (λ _. 6)) (λ _. 7))
+  (λ _. false)) ha4)) (s1 (Nat-pow 2 28) r0 (s4 0 (Nat-pow 2 28) 0 268435456 s7 (s9 Nat-pow 2 28 2 28 268435456
+  (λ _. Nat-pow) s10 (s6 28 28 (λ _. 28)) (s11 2 28 268435456 (s12 2 7 128 s13 28 268435456 (s12 2 3 8 s13 7 128
+  s30 (IsNatPowT-dec s31 2 7 128 (El-cast s35 (IsNatPowTᵖ s31 2 7 128) (let a : ◌≡◌ {0} {A = Ω} s35 (IsNatPowTᵖ
+  s31 2 s33 128) = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s34 (Nat-mul-nat 8 (Nat-mul-nat 8 2)) = λ i1.
+  let x : s8 = Nat-mul-nat_eq i1 in
+  let a2_1 : ℕ = (let a6 : ◌≡◌ {0} {A = ℕ} (Nat-mul 8 2) (Nat-mul-nat 8 2) = λ i2.
+  let x5 : s8 = Nat-mul-nat_eq i2 in x5 8 2 in a6) i1 in x 8 a2_1 in a5) i in IsNatPowTᵖ s31 2 s33 a1_1 in a)
+  (IsNatPowT-enc s31 2 s33 s34 (s29 2 3 8))))) (s12 2 14 16384 s36 28 268435456 (IsNatPowT-dec s36 2 14 16384 (El-cast
+  s39 (IsNatPowTᵖ s36 2 14 16384) (let a : ◌≡◌ {0} {A = Ω} s39 (IsNatPowTᵖ s36 2 s37 16384) = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s38 16384 = Nat-mul_native 128 128 in a5) i in IsNatPowTᵖ
+  s36 2 s37 a1_1 in a) (IsNatPowT-enc s36 2 s37 s38 (s14 2 7 128)))) (IsNatPowT-dec s40 2 28 268435456 (El-cast
+  s43 s44 (let a : ◌≡◌ {0} {A = Ω} s43 s44 = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s41 28 = Nat-mul_native 2 14 in a5) i in
+  let a2_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s42 268435456 = Nat-mul_native 16384 16384 in a5) i in IsNatPowTᵖ
+  s40 2 a1_1 a2_1 in a) (IsNatPowT-enc s40 2 s41 s42 (s14 2 14 16384)))))))) (λ _. false)) hr0) (s1 s45 q1 s56
+  hq1) (s1 s45 q2 s56 hq2) (s1 s45 q3 s56 hq3) x0 x1 x2 x3 x4 xc1 xc2 xc3 xc4 ex0 ex1 ex2 ex3 ex4 y0 y1 y2 y3 y4
+  yc1 yc2 yc3 yc4 ey0 ey1 ey2 ey3 ey4 z0 z1 z2 z3 z4 zc1 zc2 zc3 zc4 ez0 ez1 ez2 ez3 ez4 w0 w1 w2 w3 w4 wc1 wc2
+  wc3 wc4 ew0 ew1 ew2 ew3 ew4).0
+
+pub mul_arith_1 : (a0 a1 a2 a3 a4 r0 q1 q2 q3 : ℕ) (ha0 : ◌≡◌ {0} {A = ℕ} (Nat-div a0 (Nat-pow 2 32))
+    0) (ha1 : ◌≡◌ {0} {A = ℕ} (Nat-div a1 (Nat-pow 2 32)) 0) (ha2 : ◌≡◌ {0} {A = ℕ} (Nat-div a2
+    (Nat-pow 2 32)) 0) (ha3 : ◌≡◌ {0} {A = ℕ} (Nat-div a3 (Nat-pow 2 32)) 0) (ha4 : ◌≡◌ {0} {A = ℕ}
+    (Nat-div a4 (Nat-add 6 1)) 0) (hr0 : ◌≡◌ {0} {A = ℕ} (Nat-div r0 (Nat-pow 2 28)) 0) (hq1 : ◌≡◌ {0}
+    {A = ℕ} (Nat-div q1 (Nat-pow 2 26)) 0) (hq2 : ◌≡◌ {0} {A = ℕ} (Nat-div q2 (Nat-pow 2 26)) 0) (hq3 : ◌≡◌ {0}
+    {A = ℕ} (Nat-div q3 (Nat-pow 2 26)) 0) (x0 x1 x2 x3 x4 xc1 xc2 xc3 xc4 : ℕ) (ex0 : ◌≡◌ {0} {A = ℕ}
+    (Nat-add x0 (Nat-mul (Nat-pow 2 32) xc1)) (Nat-add (Nat-add (Nat-mul a0 r0) 0) 0)) (ex1 : ◌≡◌ {0} {A = ℕ}
+    (Nat-add x1 (Nat-mul (Nat-pow 2 32) xc2)) (Nat-add (Nat-add (Nat-mul a1 r0) (Nat-mul a4 (Nat-mul 5 q1))) xc1))
+    (ex2 : ◌≡◌ {0} {A = ℕ} (Nat-add x2 (Nat-mul (Nat-pow 2 32) xc3)) (Nat-add (Nat-add (Nat-mul a2 r0) (Nat-mul
+    a4 (Nat-mul 5 q2))) xc2)) (ex3 : ◌≡◌ {0} {A = ℕ} (Nat-add x3 (Nat-mul (Nat-pow 2 32) xc4)) (Nat-add
+    (Nat-add (Nat-mul a3 r0) (Nat-mul a4 (Nat-mul 5 q3))) xc3)) (ex4 : ◌≡◌ {0} {A = ℕ} x4 (Nat-mod (Nat-add
+    (Nat-mul a4 r0) xc4) (Nat-pow 2 32))) (y0 y1 y2 y3 y4 yc1 yc2 yc3 yc4 : ℕ) (ey0 : ◌≡◌ {0} {A = ℕ}
+    (Nat-add y0 (Nat-mul (Nat-pow 2 32) yc1)) (Nat-add (Nat-add (Nat-mul a3 (Nat-mul 5 q1)) 0) x0)) (ey1 : ◌≡◌ {0}
+    {A = ℕ} (Nat-add y1 (Nat-mul (Nat-pow 2 32) yc2)) (Nat-add (Nat-add (Nat-mul a0 (Nat-mul 4 q1)) yc1) x1))
+    (ey2 : ◌≡◌ {0} {A = ℕ} (Nat-add y2 (Nat-mul (Nat-pow 2 32) yc3)) (Nat-add (Nat-add (Nat-mul a1 (Nat-mul
+    4 q1)) yc2) x2)) (ey3 : ◌≡◌ {0} {A = ℕ} (Nat-add y3 (Nat-mul (Nat-pow 2 32) yc4)) (Nat-add (Nat-add
+    (Nat-mul a2 (Nat-mul 4 q1)) yc3) x3)) (ey4 : ◌≡◌ {0} {A = ℕ} y4 (Nat-mod (Nat-add x4 yc4) (Nat-pow 2
+    32))) (z0 z1 z2 z3 z4 zc1 zc2 zc3 zc4 : ℕ) (ez0 : ◌≡◌ {0} {A = ℕ} (Nat-add z0 (Nat-mul (Nat-pow 2
+    32) zc1)) (Nat-add (Nat-add (Nat-mul a2 (Nat-mul 5 q2)) 0) y0)) (ez1 : ◌≡◌ {0} {A = ℕ} (Nat-add z1 (Nat-mul
+    (Nat-pow 2 32) zc2)) (Nat-add (Nat-add (Nat-mul a3 (Nat-mul 5 q2)) zc1) y1)) (ez2 : ◌≡◌ {0} {A = ℕ}
+    (Nat-add z2 (Nat-mul (Nat-pow 2 32) zc3)) (Nat-add (Nat-add (Nat-mul a0 (Nat-mul 4 q2)) zc2) y2)) (ez3 : ◌≡◌ {0}
+    {A = ℕ} (Nat-add z3 (Nat-mul (Nat-pow 2 32) zc4)) (Nat-add (Nat-add (Nat-mul a1 (Nat-mul 4 q2)) zc3) y3))
+    (ez4 : ◌≡◌ {0} {A = ℕ} z4 (Nat-mod (Nat-add y4 zc4) (Nat-pow 2 32))) (w0 w1 w2 w3 w4 wc1 wc2 wc3 wc4 : ℕ)
+    (ew0 : ◌≡◌ {0} {A = ℕ} (Nat-add w0 (Nat-mul (Nat-pow 2 32) wc1)) (Nat-add (Nat-add (Nat-mul a1 (Nat-mul
+    5 q3)) 0) z0)) (ew1 : ◌≡◌ {0} {A = ℕ} (Nat-add w1 (Nat-mul (Nat-pow 2 32) wc2)) (Nat-add (Nat-add (Nat-mul
+    a2 (Nat-mul 5 q3)) wc1) z1)) (ew2 : ◌≡◌ {0} {A = ℕ} (Nat-add w2 (Nat-mul (Nat-pow 2 32) wc3)) (Nat-add
+    (Nat-add (Nat-mul a3 (Nat-mul 5 q3)) wc2) z2)) (ew3 : ◌≡◌ {0} {A = ℕ} (Nat-add w3 (Nat-mul (Nat-pow
+    2 32) wc4)) (Nat-add (Nat-add (Nat-mul a0 (Nat-mul 4 q3)) wc3) z3)) (ew4 : ◌≡◌ {0} {A = ℕ} w4 (Nat-mod
+    (Nat-add z4 wc4) (Nat-pow 2 32))) → ◌≡◌ {0} {A = ℕ} (Nat-div w4 (Nat-mul 3 (Nat-pow 2 30))) 0
+mul_arith_1 a0 a1 a2 a3 a4 r0 q1 q2 q3 ha0 ha1 ha2 ha3 ha4 hr0 hq1 hq2 hq3 x0 x1 x2 x3 x4 xc1 xc2 xc3 xc4 ex0 ex1 ex2 ex3 ex4 y0 y1 y2 y3 y4 yc1 yc2 yc3 yc4 ey0 ey1 ey2 ey3 ey4 z0 z1 z2 z3 z4 zc1 zc2 zc3 zc4 ez0 ez1 ez2 ez3 ez4 w0 w1 w2 w3 w4 wc1 wc2 wc3 wc4 ew0 ew1 ew2 ew3 ew4 =
+  let s1 : ℕ = Nat-mul 3 (Nat-pow 2 30) in
+  let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s3 : ℕ = Nat-mod (VG-Proof-Poly1305-Limbs32-val5 w0 w1 w2 w3 w4) VG-Spec-Poly1305-p in
+  let s4 : ℕ = Nat-mod (Nat-mul (VG-Proof-Poly1305-Limbs32-val5 a0 a1 a2 a3 a4) (VG-Proof-Poly1305-Limbs32-key
+  r0 q1 q2 q3)) VG-Spec-Poly1305-p in
+  let s5 = λ (a0_1 : ℕ) (a1_1 : ℕ). Nat-lt_of_div-eq-zero a0_1 a1_1 in
+  let s6 : ℕ = Nat-pow 2 32 in
+  let s7 = λ (a0_1 : ℕ) (a1_1 : ℕ) (a2_1 : ℕ) (a3_1 : ℕ). IsNat-lt_true {0} ℕ ℕ_coded Nat-inst_semiring
+  Nat-inst_partial_order (IsStrictOrderedRing-to_is_ordered_ring {0} ℕ ℕ_coded Nat-inst_semiring Nat-inst_partial_order
+  Nat-inst_is_strict_ordered_ring) Nat-inst_char_zero a0_1 a1_1 a2_1 a3_1 in
+  let s8 = IsNat {0} {α = ℕ} ⦃i1 = (NonAssocSemiring-to_add_comm_monoid_with_one {0} {α = ℕ} ⦃self = Semiring-to_non_assoc_semiring {0}
+  {α = ℕ} ⦃self = Nat-inst_semiring⦄⦄).to_add_monoid_with_one⦄ in
+  let s9 = λ (a0_1 : ℕ) (a1_1 : ℕ). IsNat-of_nat {0} ℕ Nat-inst_add_monoid_with_one a0_1 a1_1 in
+  let s10 : s8 0 0 = s9 0 0 (λ _. 0) in
+  let s11 = ℕ → ℕ → ℕ in
+  let s12 = λ (f : s11) (a1_1 : ℕ) (a2_1 : ℕ) (a3_1 : ℕ) (a4_1 : ℕ) (r0_1 : ℕ). IsNat-pow {0} ℕ ℕ_coded
+  Nat-inst_semiring f a1_1 a2_1 a3_1 a4_1 r0_1 in
+  let s13 : s8 2 2 = s9 2 2 (λ _. 2) in
+  let s14 = λ (a0_1 : ℕ) (a1_1 : ℕ) (a2_1 : ℕ). IsNatPowT-run a0_1 a1_1 a2_1 in
+  let s15 = λ (a0_1 : ℕ) (a1_1 : ℕ) (a2_1 : ℕ) (p : Ω) (a4_1 : ℕ) (r0_1 : ℕ). IsNatPowT-trans a0_1 a1_1
+  a2_1 p a4_1 r0_1 in
+  let s16 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 1) 2 in
+  let s17 = λ (a0_1 : ℕ) (a1_1 : ℕ) (a2_1 : ℕ). IsNatPowT-bit0 a0_1 a1_1 a2_1 in
+  let s18 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 4) 16 in
+  let s19 : ℕ = Nat-mul 2 4 in
+  let s20 : ℕ = Nat-mul 16 16 in
+  let s21 : Ω = IsNatPowTᵖ s18 2 s19 s20 in
+  let s22 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 8) 256 in
+  let s23 : ℕ = Nat-mul 2 8 in
+  let s24 : ℕ = Nat-mul 256 256 in
+  let s25 : Ω = IsNatPowTᵖ s22 2 s23 s24 in
+  let s26 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 16) 65536 in
+  let s27 : ℕ = Nat-mul 2 16 in
+  let s28 : ℕ = Nat-mul 65536 65536 in
+  let s29 : Ω = IsNatPowTᵖ s26 2 s27 s28 in
+  let s30 : Ω = IsNatPowTᵖ s26 2 32 4294967296 in
+  let s31 : s2 0 s6 = s7 0 s6 0 4294967296 s10 (s12 Nat-pow 2 32 2 32 4294967296 (λ _. Nat-pow) s13 (s9 32 32 (λ _. 32))
+  (s14 2 32 4294967296 (s15 2 8 256 s16 32 4294967296 (s15 2 4 16 s16 8 256 (s15 2 2 4 s16 4 16 (s17 2 1 2) (s17
+  2 2 4)) (IsNatPowT-dec s18 2 8 256 (El-cast s21 (IsNatPowTᵖ s18 2 8 256) (let a : ◌≡◌ {0} {A = Ω} s21
+  (IsNatPowTᵖ s18 2 s19 256) = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s20 256 = Nat-mul_native 16 16 in a5) i in IsNatPowTᵖ s18
+  2 s19 a1_1 in a) (IsNatPowT-enc s18 2 s19 s20 (s17 2 4 16))))) (s15 2 16 65536 s22 32 4294967296 (IsNatPowT-dec
+  s22 2 16 65536 (El-cast s25 (IsNatPowTᵖ s22 2 16 65536) (let a : ◌≡◌ {0} {A = Ω} s25 (IsNatPowTᵖ s22
+  2 s23 65536) = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s24 65536 = Nat-mul_native 256 256 in a5) i in IsNatPowTᵖ
+  s22 2 s23 a1_1 in a) (IsNatPowT-enc s22 2 s23 s24 (s17 2 8 256)))) (IsNatPowT-dec s26 2 32 4294967296 (El-cast
+  s29 s30 (let a : ◌≡◌ {0} {A = Ω} s29 s30 = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s27 32 = Nat-mul_native 2 16 in a5) i in
+  let a2_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s28 4294967296 = Nat-mul_native 65536 65536 in a5) i in IsNatPowTᵖ
+  s26 2 a1_1 a2_1 in a) (IsNatPowT-enc s26 2 s27 s28 (s17 2 16 65536)))))))) (λ _. false) in
+  let s32 = λ (a0_1 : ℕ) (a1_1 : ℕ) (a2_1 : ℕ). IsNatPowT-bit1 a0_1 a1_1 a2_1 in
+  let s33 : IsNatPowT s16 2 3 8 = s32 2 1 2 in
+  let s34 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 3) 8 in
+  let s35 : ℕ = Nat-mul 2 3 in
+  let s36 : ℕ = Nat-add s35 1 in
+  let s37 : ℕ = Nat-mul 8 (Nat-mul 8 2) in
+  let s38 : Ω = IsNatPowTᵖ s34 2 s36 s37 in
+  let s39 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 7) 128 in
+  let s40 : ℕ = Nat-mul 2 7 in
+  let s41 : ℕ = Nat-mul 128 128 in
+  let s42 : Ω = IsNatPowTᵖ s39 2 s40 s41 in
+  let s43 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 14) 16384 in
+  let s44 : ℕ = Nat-mul 2 14 in
+  let s45 : ℕ = Nat-mul 16384 16384 in
+  let s46 : Ω = IsNatPowTᵖ s43 2 s44 s45 in
+  let s47 : Ω = IsNatPowTᵖ s43 2 28 268435456 in
+  let s48 : ℕ = Nat-pow 2 26 in
+  let s49 : ℕ = Nat-mul 8 8 in
+  let s50 : Ω = IsNatPowTᵖ s34 2 s35 s49 in
+  let s51 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 6) 64 in
+  let s52 : ℕ = Nat-add (Nat-mul 2 6) 1 in
+  let s53 : ℕ = Nat-mul 64 (Nat-mul 64 2) in
+  let s54 : Ω = IsNatPowTᵖ s51 2 s52 s53 in
+  let s55 : Ω = Eqᵖ {0} ℕ (Nat-pow 2 13) 8192 in
+  let s56 : ℕ = Nat-mul 2 13 in
+  let s57 : ℕ = Nat-mul 8192 8192 in
+  let s58 : Ω = IsNatPowTᵖ s55 2 s56 s57 in
+  let s59 : s2 0 s48 = s7 0 s48 0 67108864 s10 (s12 Nat-pow 2 26 2 26 67108864 (λ _. Nat-pow) s13 (s9 26 26 (λ _. 26))
+  (s14 2 26 67108864 (s15 2 6 64 s16 26 67108864 (s15 2 3 8 s16 6 64 s33 (IsNatPowT-dec s34 2 6 64 (El-cast s50
+  (IsNatPowTᵖ s34 2 6 64) (let a : ◌≡◌ {0} {A = Ω} s50 (IsNatPowTᵖ s34 2 s35 64) = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s49 64 = Nat-mul_native 8 8 in a5) i in IsNatPowTᵖ s34 2
+  s35 a1_1 in a) (IsNatPowT-enc s34 2 s35 s49 (s17 2 3 8))))) (s15 2 13 8192 s51 26 67108864 (IsNatPowT-dec s51
+  2 13 8192 (El-cast s54 (IsNatPowTᵖ s51 2 13 8192) (let a : ◌≡◌ {0} {A = Ω} s54 (IsNatPowTᵖ s51 2 s52
+  8192) = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s53 (Nat-mul-nat 64 (Nat-mul-nat 64 2)) = λ i1.
+  let x : s11 = Nat-mul-nat_eq i1 in
+  let a2_1 : ℕ = (let a6 : ◌≡◌ {0} {A = ℕ} (Nat-mul 64 2) (Nat-mul-nat 64 2) = λ i2.
+  let x5 : s11 = Nat-mul-nat_eq i2 in x5 64 2 in a6) i1 in x 64 a2_1 in a5) i in IsNatPowTᵖ s51 2 s52 a1_1 in a)
+  (IsNatPowT-enc s51 2 s52 s53 (s32 2 6 64)))) (IsNatPowT-dec s55 2 26 67108864 (El-cast s58 (IsNatPowTᵖ s55 2
+  26 67108864) (let a : ◌≡◌ {0} {A = Ω} s58 (IsNatPowTᵖ s55 2 s56 67108864) = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s57 67108864 = Nat-mul_native 8192 8192 in a5) i in IsNatPowTᵖ
+  s55 2 s56 a1_1 in a) (IsNatPowT-enc s55 2 s56 s57 (s17 2 13 8192)))))))) (λ _. false) in
+  let s60 : (◌≡◌ {0} {A = ℕ} s3 s4) × s2 w4 top_max = mul_arith a0 a1 a2 a3 a4 r0 q1 q2 q3 (s5 s6 a0 s31
+  ha0) (s5 s6 a1 s31 ha1) (s5 s6 a2 s31 ha2) (s5 s6 a3 s31 ha3) (Nat-le_of_lt-succ a4 6 (s5 (suc 6) a4 (s7 0 (suc
+  6) 0 7 s10 (IsNat_nat_succ 6 6 7 (s9 6 6 (λ _. 6)) (λ _. 7)) (λ _. false)) ha4)) (s5 (Nat-pow 2 28) r0 (s7
+  0 (Nat-pow 2 28) 0 268435456 s10 (s12 Nat-pow 2 28 2 28 268435456 (λ _. Nat-pow) s13 (s9 28 28 (λ _. 28)) (s14
+  2 28 268435456 (s15 2 7 128 s16 28 268435456 (s15 2 3 8 s16 7 128 s33 (IsNatPowT-dec s34 2 7 128 (El-cast s38
+  (IsNatPowTᵖ s34 2 7 128) (let a : ◌≡◌ {0} {A = Ω} s38 (IsNatPowTᵖ s34 2 s36 128) = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s37 (Nat-mul-nat 8 (Nat-mul-nat 8 2)) = λ i1.
+  let x : s11 = Nat-mul-nat_eq i1 in
+  let a2_1 : ℕ = (let a6 : ◌≡◌ {0} {A = ℕ} (Nat-mul 8 2) (Nat-mul-nat 8 2) = λ i2.
+  let x5 : s11 = Nat-mul-nat_eq i2 in x5 8 2 in a6) i1 in x 8 a2_1 in a5) i in IsNatPowTᵖ s34 2 s36 a1_1 in a)
+  (IsNatPowT-enc s34 2 s36 s37 (s32 2 3 8))))) (s15 2 14 16384 s39 28 268435456 (IsNatPowT-dec s39 2 14 16384 (El-cast
+  s42 (IsNatPowTᵖ s39 2 14 16384) (let a : ◌≡◌ {0} {A = Ω} s42 (IsNatPowTᵖ s39 2 s40 16384) = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s41 16384 = Nat-mul_native 128 128 in a5) i in IsNatPowTᵖ
+  s39 2 s40 a1_1 in a) (IsNatPowT-enc s39 2 s40 s41 (s17 2 7 128)))) (IsNatPowT-dec s43 2 28 268435456 (El-cast
+  s46 s47 (let a : ◌≡◌ {0} {A = Ω} s46 s47 = λ i.
+  let a1_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s44 28 = Nat-mul_native 2 14 in a5) i in
+  let a2_1 : ℕ = (let a5 : ◌≡◌ {0} {A = ℕ} s45 268435456 = Nat-mul_native 16384 16384 in a5) i in IsNatPowTᵖ
+  s43 2 a1_1 a2_1 in a) (IsNatPowT-enc s43 2 s44 s45 (s17 2 14 16384)))))))) (λ _. false)) hr0) (s5 s48 q1 s59
+  hq1) (s5 s48 q2 s59 hq2) (s5 s48 q3 s59 hq3) x0 x1 x2 x3 x4 xc1 xc2 xc3 xc4 ex0 ex1 ex2 ex3 ex4 y0 y1 y2 y3 y4
+  yc1 yc2 yc3 yc4 ey0 ey1 ey2 ey3 ey4 z0 z1 z2 z3 z4 zc1 zc2 zc3 zc4 ez0 ez1 ez2 ez3 ez4 w0 w1 w2 w3 w4 wc1 wc2
+  wc3 wc4 ew0 ew1 ew2 ew3 ew4 in
+  Nat-div-eq_of_lt w4 s1 (by_contra {0} (s2 w4 s1) (λ x _ _. x) (λ a. ⊥ᵖ_elim (mul_arith_1-proof_1_1 a0 a1
+  a2 a3 a4 r0 q1 q2 q3 x0 x1 x2 x3 x4 xc1 xc2 xc3 xc4 y0 y1 y2 y3 y4 yc1 yc2 yc3 yc4 z0 z1 z2 z3 z4 zc1 zc2 zc3
+  zc4 w0 w1 w2 w3 w4 wc1 wc2 wc3 wc4 (≡ᵖ_intro {0} ℕ s3 s4 s60.0, s60.1) a)))

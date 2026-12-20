@@ -1,0 +1,36 @@
+from Vg.Base.Explicit use ∀ᵖ_elim
+from Vg.Base.Iter use Coded
+from Vg.Base.Logic use Allᵖ
+from Vg.Base.Notation use Add, LE, ◌≤◌
+from Vg.Base.Prop use El
+from Vg.Mathlib.Algebra.Group.Monoid use AddZeroClass, add-zero
+from Vg.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use AddLeftMono, CovariantClass-dec
+
+abbrev pub add-le-add_right {ℓu_1} : (α : Type ℓu_1) → (b : α) → (c : α) → (i1 : Add {ℓu_1} α) →
+    (i2 : LE {ℓu_1} α) →
+    let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1⦄ ⦃i2 = i2⦄) → (bc : s1 b c) → (a : α) →
+    let s2 : α = i1.add a b in
+    s1 s2 (i1.add a c)
+add-le-add_right = λ α. λ b. λ c. λ i1. λ i2.
+  let s1 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ bc. λ a.
+  let s2 : α = i1.add a b in
+  record { out = ∀ᵖ_elim {0} (El (i2.le b c)) (λ _. i2.le s2 (i1.add a c)) (∀ᵖ_elim {ℓu_1} α (λ n₁. Allᵖ {0}
+  (El (i2.le b n₁)) (λ _. i2.le s2 (i1.add a n₁))) (∀ᵖ_elim {ℓu_1} α (λ n₁. Allᵖ {ℓu_1} α (λ n₂. Allᵖ {0}
+  (El (i2.le n₁ n₂)) (λ _. i2.le (i1.add a n₁) (i1.add a n₂)))) (∀ᵖ_elim {ℓu_1} α (λ m. Allᵖ {ℓu_1}
+  α (λ n₁. Allᵖ {ℓu_1} α (λ a1. Allᵖ {0} (El (i2.le n₁ a1)) (λ _. i2.le (i1.add m n₁) (i1.add m
+  a1))))) (CovariantClass-dec {ℓu_1, ℓu_1} α α i1.add i2.le i3.out).elim'.out a) b) c) bc.out }
+
+abbrev pub le-add_of_nonneg_right {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (a : α) → (b : α) →
+    (i1 : AddZeroClass {ℓu_1} α) →
+    let s1 : α = i1.to_add.add a b in
+    (i2 : LE {ℓu_1} α) →
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+    (i3 : AddLeftMono {ℓu_1} α ⦃i1 = i1.to_add⦄ ⦃i2 = i2⦄) → (h : s2 i1.to_zero.zero b) → s2 a s1
+le-add_of_nonneg_right = λ α. λ cα. λ a. λ b. λ i1.
+  let s1 : α = i1.to_add.add a b in
+  λ i2.
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = i2⦄ in
+  λ i3. λ h. coe 0 1 (i. s2 (add-zero {ℓu_1} α cα i1 a i) s1) (add-le-add_right {ℓu_1} α i1.to_zero.zero
+  b i1.to_add i2 i3 h a)

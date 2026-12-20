@@ -1,0 +1,385 @@
+from Vg.Base.Cases use by_cases, void
+from Vg.Base.Data use false, suc, zero, ℕ, ℕ_coded
+from Vg.Base.Explicit use El-coded', Eqᵖ, Falseᵖ, Iffᵖ, ¬ᵖ_intro, Π_coded', ↔ᵖ_intro, ↔ᵖ_mp, ↔ᵖ_mpr, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊤ᵖ_intro, ⊥ᵖ_elim
+from Vg.Base.Iter use Coded
+from Vg.Base.Lemmas use eq_false, no_confusion_of_nat
+from Vg.Base.Logic use Allᵖ, HEqᵖ
+from Vg.Base.Nat use Nat-add, Nat-shift_right
+from Vg.Base.Notation use ◌<◌, ◌≤◌
+from Vg.Base.Primitives use HEq-refl, propext
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Core use dite-eq_left, dite-eq_right
+from Vg.Init.Data.Nat.Basic use Nat-add-le-add_iff_right, Nat-cases_aux_on, Nat-not_lt-simp_1, Nat-zero-le-simp_1, Nat-zero-lt-succ-simp_1
+from Vg.Init.Data.Nat.Bitwise.Basic use Nat-HasNotBitᵖ, Nat-bitwise, Nat-land
+from Vg.Init.Prelude use Char, Char-of_nat, Decidable, Decidable-is_true, Inhabited, List, List-Below, List-brec_on, List-cases_on, List-cons-con, List-ctor_idx, List-get, List-get-proof_1, List-length, List-nil-con, List-rec, Nat-Le-cases_on, Nat-Le-refl, Nat-Le-step, Nat-Leᵖ, Nat-ctor_idx, Nat-ne_of_beq-eq_false, Option, Option-cases_on, Option-coded, Option-ctor_idx, Option-none-con, Option-some-con, PProd, PUnit, PUnit-unit, String-of_list, Unit-unit, dite', inst_le_nat, inst_lt_nat
+from Vg.Init.SimpLemmas use Nat-le-zero-eq, iff_self, iff_true
+from Vg.Init.Util use panic_with_pos_with_decl
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+pub record GetElem {ℓu ℓv ℓw} (coll : Type ℓu) (idx : Type ℓv) (elem : Type ℓw) (valid : coll → idx →
+    Ω) : Type (ℓu ⊔ ℓv ⊔ ℓw) where
+  pub get_elem : (xs : coll) → (i : idx) → El (valid xs i) → elem
+
+pub record GetElem? {ℓu ℓv ℓw} (coll : Type ℓu) (idx : Type ℓv) (elem : Type ℓw) (valid : coll → idx →
+    Ω) : Type (ℓu ⊔ ℓv ⊔ ℓw) where
+  pub to_get_elem : GetElem {ℓu, ℓv, ℓw} coll idx elem valid
+  pub get_elem? : coll → idx → Option {ℓw} elem
+  pub get_elem! : Inhabited {ℓw} elem → coll → idx → elem
+
+abbrev pub List-inst_get_elem_nat_lt_length {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ → GetElem {ℓu_1, 0, ℓu_1}
+    (List {ℓu_1} α) ℕ α (λ as' i. (inst_lt_nat).lt i (List-length {ℓu_1} {α = α} as'))
+List-inst_get_elem_nat_lt_length {α} ⦃cα⦄ = record { get_elem = λ as' i h. List-get {ℓu_1} {α = α} ⦃cα = cα⦄
+  as' (record { val = i; is_lt = record { out = h } }) }
+
+pub List-get?internal-sparse_cases_on_1-aux1 {ℓu_1 ℓu} : (α : Type ℓu) → El (Nat-HasNotBitᵖ 2 (List-ctor_idx {ℓu}
+    {α = α} List-nil-con))
+unfolding Nat-bitwise
+List-get?internal-sparse_cases_on_1-aux1 α = ¬ᵖ_intro (Eqᵖ {0} ℕ (Nat-land 1 (Nat-shift_right 2 0)) 1) (λ x. Nat-ne_of_beq-eq_false
+  (Nat-land 1 (Nat-shift_right 2 0)) 1 (λ _. false) (≡ᵖ_elim {0} ℕ ℕ_coded (Nat-land 1 (Nat-shift_right
+  2 0)) 1 x))
+
+abbrev pub List-get?internal-sparse_cases_on_1 {ℓu_1 ℓu} : {α : Type ℓu} {motive : List {ℓu} α → Type ℓu_1}
+    (t : List {ℓu} α) (cons' : (head : α) → (tail : List {ℓu} α) → motive (List-cons-con head tail))
+    (else : El (Nat-HasNotBitᵖ 2 (List-ctor_idx {ℓu} {α = α} t)) → motive t) → motive t
+List-get?internal-sparse_cases_on_1 {α} {motive} t cons' else = (elim t as (λ t1. (El (Nat-HasNotBitᵖ 2 (List-ctor_idx {ℓu}
+  {α = α} t1)) → motive t1) → motive t1) [ List-nil-con ↦ λ else1. else1 (List-get?internal-sparse_cases_on_1-aux1 {ℓu_1, ℓu}
+  α) | List-cons-con head tail ↦ λ _. cons' head tail ]) else
+
+abbrev pub List-get?internal {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (as' : List {ℓu_1} α)
+    (i : ℕ) → Option {ℓu_1} α
+List-get?internal {α} ⦃cα⦄ as' i =
+  let s1 = Option {ℓu_1} α in
+  let s2 = ℕ → s1 in
+  let s3 = Π_coded' {0, ℓu_1} ℕ (λ _. s1) ℕ_coded (λ _. Option-coded {ℓu_1} {α = α} ⦃cα = cα⦄) in
+  (elim as' as (λ t. PProd {ℓu_1, ℓu_1} s2 (List-Below {ℓu_1, ℓu_1} {α = α} {motive = λ _. s2} ⦃cmotive = λ _. s3⦄
+  t)) [ List-nil-con ↦ record { fst = λ x. List-get?internal-sparse_cases_on_1 {ℓu_1, ℓu_1} {α = α} {motive = λ as'1. List-Below {ℓu_1, ℓu_1}
+  {α = α} {motive = λ _. s2} ⦃cmotive = λ _. s3⦄ as'1 → s1} List-nil-con (λ head tail. elim x as (λ _. List-Below {ℓu_1, ℓu_1}
+  {α = α} {motive = λ _. s2} ⦃cmotive = λ _. s3⦄ (List-cons-con head tail) → s1) [ zero ↦ λ _. Option-some-con
+  head | suc x1 ↦ λ x2. x2.fst x1 ]) (λ _ _. Option-none-con) (PUnit-unit {ℓu_1}); snd = PUnit-unit {ℓu_1} }
+  | List-cons-con head (tail → tail_ih) ↦ record { fst = λ x. List-get?internal-sparse_cases_on_1 {ℓu_1, ℓu_1}
+  {α = α} {motive = λ as'1. List-Below {ℓu_1, ℓu_1} {α = α} {motive = λ _. s2} ⦃cmotive = λ _. s3⦄
+  as'1 → s1} (List-cons-con head tail) (λ head1 tail1. elim x as (λ _. List-Below {ℓu_1, ℓu_1} {α = α}
+  {motive = λ _. s2} ⦃cmotive = λ _. s3⦄ (List-cons-con head1 tail1) → s1) [ zero ↦ λ _. Option-some-con
+  head1 | suc x1 ↦ λ x2. x2.fst x1 ]) (λ _ _. Option-none-con) tail_ih; snd = tail_ih } ]).fst i
+
+abbrev pub List-get!internal {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : Inhabited {ℓu_1}
+    α⦄ (as' : List {ℓu_1} α) (i : ℕ) → α
+List-get!internal {α} ⦃cα⦄ ⦃i1⦄ as' i =
+  let s1 = ℕ → α in
+  let s2 = Π_coded' {0, ℓu_1} ℕ (λ _. α) ℕ_coded (λ _. cα) in
+  let s3 : Char = Char-of_nat 110 in
+  let s4 : Char = Char-of_nat 105 in
+  let s5 : Char = Char-of_nat 116 in
+  let s6 : Char = Char-of_nat 101 in
+  let s7 : Char = Char-of_nat 108 in
+  let s8 : α = panic_with_pos_with_decl {ℓu_1} {α = α} ⦃i1 = i1⦄ (String-of_list (List-cons-con (Char-of_nat
+  73) (List-cons-con s3 (List-cons-con s4 (List-cons-con s5 (List-cons-con (Char-of_nat 46) (List-cons-con (Char-of_nat
+  71) (List-cons-con s6 (List-cons-con s5 (List-cons-con (Char-of_nat 69) (List-cons-con s7 (List-cons-con s6 (List-cons-con
+  (Char-of_nat 109) List-nil-con))))))))))))) (String-of_list (List-cons-con (Char-of_nat 76) (List-cons-con s4
+  (List-cons-con (Char-of_nat 115) (List-cons-con s5 (List-cons-con (Char-of_nat 46) (List-cons-con (Char-of_nat
+  103) (List-cons-con s6 (List-cons-con s5 (List-cons-con (Char-of_nat 33) (List-cons-con (Char-of_nat 73) (List-cons-con
+  s3 (List-cons-con s5 (List-cons-con s6 (List-cons-con (Char-of_nat 114) (List-cons-con s3 (List-cons-con (Char-of_nat
+  97) (List-cons-con s7 List-nil-con)))))))))))))))))) 333 18 (String-of_list (List-cons-con s4 (List-cons-con s3
+  (List-cons-con (Char-of_nat 118) (List-cons-con (Char-of_nat 97) (List-cons-con s7 (List-cons-con s4 (List-cons-con
+  (Char-of_nat 100) (List-cons-con (Char-of_nat 32) (List-cons-con s4 (List-cons-con s3 (List-cons-con (Char-of_nat
+  100) (List-cons-con s6 (List-cons-con (Char-of_nat 120) List-nil-con)))))))))))))) in
+  (elim as' as (λ t. PProd {ℓu_1, ℓu_1} s1 (List-Below {ℓu_1, ℓu_1} {α = α} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄
+  t)) [ List-nil-con ↦ record { fst = λ x. List-get?internal-sparse_cases_on_1 {ℓu_1, ℓu_1} {α = α} {motive = λ x1. List-Below {ℓu_1, ℓu_1}
+  {α = α} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ x1 → α} List-nil-con (λ head tail. elim x as (λ _. List-Below {ℓu_1, ℓu_1}
+  {α = α} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (List-cons-con head tail) → α) [ zero ↦ λ _. head
+  | suc x1 ↦ λ x2. x2.fst x1 ]) (λ _ _. s8) (PUnit-unit {ℓu_1}); snd = PUnit-unit {ℓu_1} } | List-cons-con head (tail → tail_ih) ↦ record {
+  fst = λ x. List-get?internal-sparse_cases_on_1 {ℓu_1, ℓu_1} {α = α} {motive = λ x1. List-Below {ℓu_1, ℓu_1}
+  {α = α} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ x1 → α} (List-cons-con head tail) (λ head1 tail1. elim x as
+  (λ _. List-Below {ℓu_1, ℓu_1} {α = α} {motive = λ _. s1} ⦃cmotive = λ _. s2⦄ (List-cons-con head1
+  tail1) → α) [ zero ↦ λ _. head1 | suc x1 ↦ λ x2. x2.fst x1 ]) (λ _ _. s8) tail_ih; snd = tail_ih } ]).fst
+  i
+
+abbrev pub List-inst_get_elem?nat_lt_length {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ → GetElem? {ℓu_1, 0, ℓu_1}
+    (List {ℓu_1} α) ℕ α (λ as' i. (inst_lt_nat).lt i (List-length {ℓu_1} {α = α} as'))
+List-inst_get_elem?nat_lt_length {α} ⦃cα⦄ = record { to_get_elem = List-inst_get_elem_nat_lt_length {ℓu_1}
+  {α = α} ⦃cα = cα⦄; get_elem? = List-get?internal {ℓu_1} {α = α} ⦃cα = cα⦄; get_elem! = λ inst. List-get!internal {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = inst⦄ }
+
+abbrev pub List-get_elem?-eq-get_elem {ℓu_1} :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (α : Type ℓu_1) →
+    let s2 = List-length {ℓu_1} {α = α} in
+    let s3 = Option {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s4 = List-get?internal {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s5 : (l1 : List {ℓu_1} α) → (i1 : ℕ) → El ((inst_lt_nat).lt i1 (s2 l1)) → α = (List-inst_get_elem_nat_lt_length {ℓu_1}
+    {α = α} ⦃cα = cα⦄).get_elem in
+    (l : List {ℓu_1} α) → (i : ℕ) → (h : s1 i (s2 l)) → ◌≡◌ {ℓu_1} {A = s3} (s4 l i) (Option-some-con
+    (s5 l i h.out))
+List-get_elem?-eq-get_elem =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ α.
+  let s2 = List-length {ℓu_1} {α = α} in
+  let s3 = Option {ℓu_1} α in
+  λ cα.
+  let s4 = List-get?internal {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s5 : (l1 : List {ℓu_1} α) → (i1 : ℕ) → El ((inst_lt_nat).lt i1 (s2 l1)) → α = (List-inst_get_elem_nat_lt_length {ℓu_1}
+  {α = α} ⦃cα = cα⦄).get_elem in
+  λ l. λ i. λ h.
+  let s6 : ℕ = s2 List-nil-con in
+  List-rec {ℓu_1, ℓu_1} {α = α} {motive = λ l1. (i1 : ℕ) → (h1 : s1 i1 (s2 l1)) → ◌≡◌ {ℓu_1}
+  {A = s3} (s4 l1 i1) (Option-some-con (s5 l1 i1 h1.out))} (λ i1 h1.
+  let s7 : s3 = s4 List-nil-con i1 in
+  let s8 : Ω = (inst_lt_nat).lt i1 s6 in
+  let s9 = El s8 in
+  let s10 : Coded {0} s9 = El-coded' s8 in
+  let s11 : Ω = Nat-Leᵖ (suc i1) s6 in
+  let s12 : Ω = Nat-Leᵖ (suc i1) (suc i1) in
+  let s13 : s3 = Option-some-con (s5 List-nil-con i1 h1.out) in
+  let s14 = El (HEqᵖ {0} {α = s9} ⦃c = s10⦄ h1.out {β = El s11} ⦃d = El-coded' s11⦄ h1.out) in
+  let s15 : Ω = Eqᵖ {ℓu_1} s3 s7 s13 in
+  let s16 : Ω = Allᵖ {0} (El (HEqᵖ {0} {α = s9} ⦃c = s10⦄ h1.out {β = El s12} ⦃d = El-coded' s12⦄
+  (Nat-Le-refl {n = suc i1}).out)) (λ _. s15) in
+  ≡ᵖ_elim {ℓu_1} s3 (Option-coded {ℓu_1} {α = α} ⦃cα = cα⦄) s7 s13 (∀ᵖ_elim {0} s14 (λ _. s15)
+  (∀ᵖ_elim {0} (El (Eqᵖ {0} ℕ s6 s6)) (λ _. Allᵖ {0} s14 (λ _. s15)) (Nat-Le-cases_on (suc i1) (λ a t. Allᵖ {0}
+  (El (Eqᵖ {0} ℕ s6 a)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s9} ⦃c = s10⦄ h1.out {β = El (Nat-Leᵖ
+  (suc i1) a)} ⦃d = El-coded' (Nat-Leᵖ (suc i1) a)⦄ t)) (λ _. s15))) s6 (record { out = h1.out }) (∀ᵖ_intro {0}
+  (El (Eqᵖ {0} ℕ s6 (suc i1))) (λ _. s16) (λ h2. void {0} (El s16) (⊥ᵖ_elim (no_confusion_of_nat {0} {α = ℕ}
+  Nat-ctor_idx {a = 0} {b = suc i1} (≡ᵖ_elim {0} ℕ ℕ_coded 0 (suc i1) h2))))) (λ a a1.
+  let s17 : Ω = Nat-Leᵖ (suc i1) (suc a) in
+  let s18 : Ω = Allᵖ {0} (El (HEqᵖ {0} {α = s9} ⦃c = s10⦄ h1.out {β = El s17} ⦃d = El-coded' s17⦄
+  (Nat-Le-step {n = suc i1} {m = a} a1).out)) (λ _. s15) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ s6 (suc a))) (λ _. s18) (λ h2. void {0} (El s18) (⊥ᵖ_elim (no_confusion_of_nat {0}
+  {α = ℕ} Nat-ctor_idx {a = 0} {b = suc a} (≡ᵖ_elim {0} ℕ ℕ_coded 0 (suc a) h2)))))) (≡ᵖ_intro {0}
+  ℕ s6 s6 (λ _. s6))) (HEq-refl {0} {α = s9} ⦃cα = s10⦄ h1.out))) (λ a l1 ih i1 h1.
+  let s7 : ℕ = s2 (List-cons-con a l1) in
+  Nat-cases_aux_on {ℓu_1} {motive = λ a1. ◌≡◌ {0} {A = ℕ} i1 a1 → ◌≡◌ {ℓu_1} {A = s3} (s4 (List-cons-con
+  a l1) i1) (Option-some-con (s5 (List-cons-con a l1) i1 h1.out))} i1 (λ h2. (coe 1 0 (i2. (h3 : s1 (h2 i2) s7) →
+  ◌≡◌ {ℓu_1} {A = s3} (s4 (List-cons-con a l1) (h2 i2)) (Option-some-con (s5 (List-cons-con a l1) (h2 i2)
+  h3.out))) (λ _ _. s4 (List-cons-con a l1) 0)) h1) (λ a1 h2. (coe 1 0 (i2. (h3 : s1 (h2 i2) s7) → ◌≡◌ {ℓu_1}
+  {A = s3} (s4 (List-cons-con a l1) (h2 i2)) (Option-some-con (s5 (List-cons-con a l1) (h2 i2) h3.out))) (λ h3. ih
+  a1 (record { out = (List-get-proof_1 {ℓu_1} α a l1 a1 h3).out }))) h1) (λ _. i1)) l i h
+
+abbrev pub List-get_elem?-eq-none_iff-simp_1_3 : (m : ℕ) → (k : ℕ) →
+    let s1 : Ω = (inst_le_nat).le m k in
+    (n : ℕ) →
+    let s2 : Ω = (inst_le_nat).le (Nat-add m n) (Nat-add k n) in
+    ◌≡◌ {0} {A = Ω} s2 s1
+List-get_elem?-eq-none_iff-simp_1_3 = λ m. λ k.
+  let s1 : Ω = (inst_le_nat).le m k in
+  λ n.
+  let s2 : Ω = (inst_le_nat).le (Nat-add m n) (Nat-add k n) in
+  let s3 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  let s4 : ◌↔◌ {0, 0} (s3 (Nat-add m n) (Nat-add k n)) (s3 m k) = Nat-add-le-add_iff_right m k n in
+  propext {a = s2} {b = s1} (λ x. (s4.0 (record { out = x })).out, λ x. (s4.1 (record { out = x })).out)
+
+abbrev pub List-get_elem?-eq-none_iff-f {ℓu_1} :
+    let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+    let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (α : Type ℓu_1) →
+    let s3 = Option {ℓu_1} α in
+    let s4 = List-length {ℓu_1} {α = α} in
+    (cα : Coded {ℓu_1} α) →
+    let s5 = List-get?internal {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (l : List {ℓu_1} α) → (f : List-Below {0, ℓu_1} {α = α} {motive = λ l1. El (Allᵖ {0} ℕ (λ i1. Iffᵖ
+    (Eqᵖ {ℓu_1} s3 (s5 l1 i1) Option-none-con) (s1 (s4 l1) i1)))} ⦃cmotive = λ l1. El-coded' (Allᵖ {0}
+    ℕ (λ i1. Iffᵖ (Eqᵖ {ℓu_1} s3 (s5 l1 i1) Option-none-con) (s1 (s4 l1) i1)))⦄ l) → (i : ℕ) →
+    ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = s3} (s5 l i) Option-none-con) (s2 (s4 l) i)
+List-get_elem?-eq-none_iff-f =
+  let s1 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ α.
+  let s3 = Option {ℓu_1} α in
+  let s4 = List-length {ℓu_1} {α = α} in
+  λ cα.
+  let s5 = List-get?internal {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ l. λ f. λ i.
+  let s6 : Coded {ℓu_1} s3 = Option-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s7 : s3 = s5 List-nil-con i in
+  let s8 : Ω = Eqᵖ {ℓu_1} s3 s7 Option-none-con in
+  let s9 : Ω = s1 (s4 List-nil-con) i in
+  let s10 = coe 1 0 (i1. El (Iffᵖ s8 (Nat-zero-le-simp_1 i i1))) (coe 1 0 (i1. El (iff_true s8 i1)) (≡ᵖ_intro {ℓu_1}
+  s3 s7 Option-none-con (λ _. s7))) in
+  List-cases_on {ℓu_1, ℓu_1} {α = α} {motive = λ l1. List-Below {0, ℓu_1} {α = α} {motive = λ l2. El
+  (Allᵖ {0} ℕ (λ i1. Iffᵖ (Eqᵖ {ℓu_1} s3 (s5 l2 i1) Option-none-con) (s1 (s4 l2) i1)))} ⦃cmotive = λ l2. El-coded'
+  (Allᵖ {0} ℕ (λ i1. Iffᵖ (Eqᵖ {ℓu_1} s3 (s5 l2 i1) Option-none-con) (s1 (s4 l2) i1)))⦄ l1 → ◌↔◌ {ℓu_1, 0}
+  (◌≡◌ {ℓu_1} {A = s3} (s5 l1 i) Option-none-con) (s2 (s4 l1) i)} l (λ _. (λ x. record { out = ↔ᵖ_mp
+  s8 s9 s10 (≡ᵖ_intro {ℓu_1} s3 s7 Option-none-con x) }, λ x. ≡ᵖ_elim {ℓu_1} s3 s6 s7 Option-none-con
+  (↔ᵖ_mpr s8 s9 s10 x.out))) (λ head l1 x.
+  let s11 : ℕ = s4 (List-cons-con head l1) in
+  let s12 : s3 = s5 (List-cons-con head l1) 0 in
+  let s13 : Ω = Eqᵖ {ℓu_1} s3 s12 Option-none-con in
+  let s14 : Ω = s1 s11 0 in
+  let s15 : ℕ = s4 l1 in
+  let s16 : ℕ = Nat-add s15 1 in
+  let s17 = coe 1 0 (i1. El (Iffᵖ ((coe 0 1 (i2. ◌≡◌ {0} {A = Ω} s13 (eq_false {p = Eqᵖ {ℓu_1} s3 (Option-some-con
+  head) Option-none-con} (λ h. ⊥ᵖ_elim (no_confusion_of_nat {ℓu_1} {α = s3} (Option-ctor_idx {ℓu_1} {α = α})
+  {a = Option-some-con head} {b = Option-none-con} (≡ᵖ_elim {ℓu_1} s3 s6 (Option-some-con head) Option-none-con
+  h))) i2)) (λ i2. Eqᵖ {ℓu_1} s3 (List-get_elem?-eq-get_elem {ℓu_1} α cα (List-cons-con head l1) 0 (record {
+  out = coe 1 0 (i3. El (Nat-zero-lt-succ-simp_1 s15 i3)) ⊤ᵖ_intro }) i2) Option-none-con)) i1) ((coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} (s1 s16 0) (eq_false {p = Eqᵖ {0} ℕ s16 0} (λ h. ⊥ᵖ_elim (no_confusion_of_nat {0} {α = ℕ}
+  Nat-ctor_idx {a = s16} {b = 0} (≡ᵖ_elim {0} ℕ ℕ_coded s16 0 h))) i2)) (Nat-le-zero-eq s16)) i1))) (coe 1 0 (i1. El
+  (iff_self Falseᵖ i1)) ⊤ᵖ_intro) in
+  Nat-cases_aux_on {ℓu_1} {motive = λ a. ◌≡◌ {0} {A = ℕ} i a → ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1}
+  {A = s3} (s5 (List-cons-con head l1) i) Option-none-con) (s2 s11 i)} i (λ h. coe 1 0 (i1. ◌↔◌ {ℓu_1, 0}
+  (◌≡◌ {ℓu_1} {A = s3} (s5 (List-cons-con head l1) (h i1)) Option-none-con) (s2 s11 (h i1))) (λ x1. record {
+  out = ↔ᵖ_mp s13 s14 s17 (≡ᵖ_intro {ℓu_1} s3 s12 Option-none-con x1) }, λ x1. ≡ᵖ_elim {ℓu_1} s3
+  s6 s12 Option-none-con (↔ᵖ_mpr s13 s14 s17 x1.out))) (λ i1 h.
+  let s18 : s3 = s5 (List-cons-con head l1) (Nat-add i1 1) in
+  let s19 : Ω = Eqᵖ {ℓu_1} s3 s18 Option-none-con in
+  let s20 : Ω = s1 s11 (Nat-add i1 1) in
+  let s21 = coe 1 0 (i2. El (Iffᵖ s19 (List-get_elem?-eq-none_iff-simp_1_3 s15 i1 1 i2))) (∀ᵖ_elim {0} ℕ
+  (λ a. Iffᵖ (Eqᵖ {ℓu_1} s3 (s5 l1 a) Option-none-con) (s1 s15 a)) x.fst i1) in
+  coe 1 0 (i2. ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = s3} (s5 (List-cons-con head l1) (h i2)) Option-none-con)
+  (s2 s11 (h i2))) (λ x1. record { out = ↔ᵖ_mp s19 s20 s21 (≡ᵖ_intro {ℓu_1} s3 s18 Option-none-con x1) },
+  λ x1. ≡ᵖ_elim {ℓu_1} s3 s6 s18 Option-none-con (↔ᵖ_mpr s19 s20 s21 x1.out))) (λ _. i)) f
+
+abbrev pub List-get_elem?-eq-none_iff {ℓu_1} :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (α : Type ℓu_1) →
+    let s2 = Option {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 = List-get?internal {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (l : List {ℓu_1} α) →
+    let s4 : ℕ = List-length {ℓu_1} {α = α} l in
+    (i : ℕ) →
+    let s5 : s2 = s3 l i in
+    ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = s2} s5 Option-none-con) (s1 s4 i)
+List-get_elem?-eq-none_iff =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ α.
+  let s2 = Option {ℓu_1} α in
+  λ cα.
+  let s3 = List-get?internal {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ l.
+  let s4 : ℕ = List-length {ℓu_1} {α = α} l in
+  λ i.
+  let s5 : s2 = s3 l i in
+  let s6 : ℕ → ℕ → Ω = (inst_le_nat).le in
+  let s7 : Coded {ℓu_1} s2 = Option-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s8 : Ω = Eqᵖ {ℓu_1} s2 s5 Option-none-con in
+  let s9 : Ω = s6 s4 i in
+  let s10 : El (Iffᵖ s8 s9) = ∀ᵖ_elim {0} ℕ (λ i1. Iffᵖ (Eqᵖ {ℓu_1} s2 (s3 l i1) Option-none-con)
+  (s6 s4 i1)) (List-brec_on {0, ℓu_1} {α = α} {motive = λ l1. El (Allᵖ {0} ℕ (λ i1. Iffᵖ (Eqᵖ {ℓu_1}
+  s2 (s3 l1 i1) Option-none-con) (s6 (List-length {ℓu_1} {α = α} l1) i1)))} ⦃cmotive = λ l1. El-coded' (Allᵖ {0}
+  ℕ (λ i1. Iffᵖ (Eqᵖ {ℓu_1} s2 (s3 l1 i1) Option-none-con) (s6 (List-length {ℓu_1} {α = α} l1) i1)))⦄
+  l (λ t f.
+  let s11 : ℕ = List-length {ℓu_1} {α = α} t in
+  ∀ᵖ_intro {0} ℕ (λ i1. Iffᵖ (Eqᵖ {ℓu_1} s2 (s3 t i1) Option-none-con) (s6 s11 i1)) (λ i1.
+  let s12 : s2 = s3 t i1 in
+  let s13 = (let a : (l1 : List {ℓu_1} α) → List-Below {0, ℓu_1} {α = α} {motive = λ l2. El (Allᵖ {0}
+  ℕ (λ i2. Iffᵖ (Eqᵖ {ℓu_1} s2 (s3 l2 i2) Option-none-con) (s6 (List-length {ℓu_1} {α = α} l2) i2)))}
+  ⦃cmotive = λ l2. El-coded' (Allᵖ {0} ℕ (λ i2. Iffᵖ (Eqᵖ {ℓu_1} s2 (s3 l2 i2) Option-none-con) (s6
+  (List-length {ℓu_1} {α = α} l2) i2)))⦄ l1 → (i2 : ℕ) → ◌↔◌ {ℓu_1, 0} (◌≡◌ {ℓu_1} {A = s2}
+  (s3 l1 i2) Option-none-con) (s1 (List-length {ℓu_1} {α = α} l1) i2) = λ l1 f1 i2. List-get_elem?-eq-none_iff-f {ℓu_1}
+  α cα l1 f1 i2 in a) t f i1 in
+  ↔ᵖ_intro (Eqᵖ {ℓu_1} s2 s12 Option-none-con) (s6 s11 i1) (λ x. (s13.0 (≡ᵖ_elim {ℓu_1} s2 s7 s12
+  Option-none-con x)).out) (λ x. ≡ᵖ_intro {ℓu_1} s2 s12 Option-none-con (s13.1 (record { out = x }))))))
+  i in
+  (λ x. record { out = ↔ᵖ_mp s8 s9 s10 (≡ᵖ_intro {ℓu_1} s2 s5 Option-none-con x) }, λ x. ≡ᵖ_elim {ℓu_1}
+  s2 s7 s5 Option-none-con (↔ᵖ_mpr s8 s9 s10 x.out))
+
+abbrev pub List-get_elem?-eq-none_iff-simp_1 {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Option {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) → (l : List {ℓu_1} α) → (i : ℕ) →
+    let s2 : s1 = List-get?internal {ℓu_1} {α = α} ⦃cα = cα⦄ l i in
+    let s3 : Ω = Eqᵖ {ℓu_1} s1 s2 Option-none-con in
+    let s4 : Ω = (inst_le_nat).le (List-length {ℓu_1} {α = α} l) i in
+    ◌≡◌ {0} {A = Ω} s3 s4
+List-get_elem?-eq-none_iff-simp_1 = λ α.
+  let s1 = Option {ℓu_1} α in
+  λ cα. λ l. λ i.
+  let s2 : s1 = List-get?internal {ℓu_1} {α = α} ⦃cα = cα⦄ l i in
+  let s3 : Ω = Eqᵖ {ℓu_1} s1 s2 Option-none-con in
+  let s4 : Ω = (inst_le_nat).le (List-length {ℓu_1} {α = α} l) i in
+  propext {a = s3} {b = s4} (λ x. ((List-get_elem?-eq-none_iff {ℓu_1} α cα l i).0 (≡ᵖ_elim {ℓu_1} s1
+  (Option-coded {ℓu_1} {α = α} ⦃cα = cα⦄) s2 Option-none-con x)).out, λ x. ≡ᵖ_intro {ℓu_1} s1 s2
+  Option-none-con ((List-get_elem?-eq-none_iff {ℓu_1} α cα l i).1 (record { out = x })))
+
+abbrev pub GetElem?-match_1 {ℓu_1 ℓu_2} : (elem : Type ℓu_1) (motive : Option {ℓu_1} elem → Type ℓu_2)
+    (x : Option {ℓu_1} elem) (h_1 : (val : elem) → motive (Option-some-con val)) (h_2 : PUnit {0} → motive
+    Option-none-con) → motive x
+GetElem?-match_1 elem motive x h_1 h_2 = Option-cases_on {ℓu_2, ℓu_1} {α = elem} {motive = motive} x (h_2 Unit-unit)
+  h_1
+
+pub record LawfulGetElem {ℓu ℓv ℓw} (cont : Type ℓu) (idx : Type ℓv) (elem : Type ℓw) (dom : cont →
+    idx → Ω) ⦃ge : GetElem? {ℓu, ℓv, ℓw} cont idx elem dom⦄ : Type (ℓu ⊔ ℓv ⊔ ℓw) where
+  pub get_elem?_def : (c : cont) → (i : idx) → (inst : Decidable (dom c i)) → El (Eqᵖ {ℓw} (Option {ℓw}
+      elem) (ge.get_elem? c i) (dite' {ℓw} {α = Option {ℓw} elem} (dom c i) ⦃h = inst⦄ (λ h. Option-some-con
+      (ge.to_get_elem.get_elem c i h)) (λ _. Option-none-con)))
+  pub get_elem!_def : (inst : Inhabited {ℓw} elem) → (c : cont) → (i : idx) → El (Eqᵖ {ℓw} elem (ge.get_elem!
+      inst c i) (GetElem?-match_1 {ℓw, ℓw} elem (λ _. elem) (ge.get_elem? c i) (λ e. e) (λ _. inst.default)))
+
+abbrev pub LawfulGetElem-mk {ℓu ℓv ℓw} : {cont : Type ℓu} {idx : Type ℓv} {elem : Type ℓw} {dom : cont →
+    idx → Ω} ⦃ge : GetElem? {ℓu, ℓv, ℓw} cont idx elem dom⦄ (getElem?_def : (c : cont) → (i : idx) →
+    (inst : Decidable (dom c i)) → El (Eqᵖ {ℓw} (Option {ℓw} elem) (ge.get_elem? c i) (dite' {ℓw} {α = Option {ℓw}
+    elem} (dom c i) ⦃h = inst⦄ (λ h. Option-some-con (ge.to_get_elem.get_elem c i h)) (λ _. Option-none-con))))
+    (getElem!_def : (inst : Inhabited {ℓw} elem) → (c : cont) → (i : idx) → El (Eqᵖ {ℓw} elem (ge.get_elem!
+    inst c i) (GetElem?-match_1 {ℓw, ℓw} elem (λ _. elem) (ge.get_elem? c i) (λ e. e) (λ _. inst.default)))) →
+    LawfulGetElem {ℓu, ℓv, ℓw} cont idx elem dom ⦃ge = ge⦄
+LawfulGetElem-mk {cont} {idx} {elem} {dom} ⦃ge⦄ getElem?_def getElem!_def = record { get_elem?_def = getElem?_def;
+  get_elem!_def = getElem!_def }
+
+abbrev pub List-inst_lawful_get_elem_nat_lt_length {ℓu_1} :
+    let s1 = (inst_lt_nat).lt in
+    (α : Type ℓu_1) →
+    let s2 = List {ℓu_1} α in
+    let s3 = List-length {ℓu_1} {α = α} in
+    let s4 : s2 → ℕ → Ω = λ as' i. s1 i (s3 as') in
+    (cα : Coded {ℓu_1} α) →
+    let s5 : GetElem? {ℓu_1, 0, ℓu_1} s2 ℕ α s4 = List-inst_get_elem?nat_lt_length {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    LawfulGetElem {ℓu_1, 0, ℓu_1} s2 ℕ α s4 ⦃ge = s5⦄
+List-inst_lawful_get_elem_nat_lt_length =
+  let s1 = (inst_lt_nat).lt in
+  λ α.
+  let s2 = List {ℓu_1} α in
+  let s3 = List-length {ℓu_1} {α = α} in
+  let s4 : s2 → ℕ → Ω = λ as' i. s1 i (s3 as') in
+  λ cα.
+  let s5 : GetElem? {ℓu_1, 0, ℓu_1} s2 ℕ α s4 = List-inst_get_elem?nat_lt_length {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s6 = Option {ℓu_1} α in
+  let s7 = List-get?internal {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s8 : (as' : s2) → (i : ℕ) → El (s1 i (s3 as')) → α = (List-inst_get_elem_nat_lt_length {ℓu_1} {α = α}
+  ⦃cα = cα⦄).get_elem in
+  let s9 : Coded {ℓu_1} s6 = Option-coded {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  LawfulGetElem-mk {ℓu_1, 0, ℓu_1} {cont = s2} {idx = ℕ} {elem = α} {dom = s4} ⦃ge = s5⦄ (λ as' i h.
+  let s10 : ℕ = s3 as' in
+  let s11 : s6 = s7 as' i in
+  let s12 : Ω = s1 i s10 in
+  by_cases {0, 0} (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ i s10) (λ x _ _. x) (El (Eqᵖ {ℓu_1} s6 s11
+  (dite' {ℓu_1} {α = s6} s12 ⦃h = h⦄ (λ h1. Option-some-con (s8 as' i h1)) (λ _. Option-none-con)))) (λ h1.
+  let s13 : s6 = Option-some-con (s8 as' i h1.out) in
+  coe 1 0 (i1. El (Eqᵖ {ℓu_1} s6 s11 (dite-eq_left {ℓu_1} s12 h h1.out s6 s9 (λ h2. Option-some-con (s8 as'
+  i h2)) (λ _. Option-none-con) i1))) (coe 1 0 (i1. El (Eqᵖ {ℓu_1} s6 (List-get_elem?-eq-get_elem {ℓu_1}
+  α cα as' i h1 i1) s13)) (≡ᵖ_intro {ℓu_1} s6 s13 s13 (λ _. s13)))) (λ h1. coe 1 0 (i1. El (Eqᵖ {ℓu_1}
+  s6 s11 (dite-eq_right {ℓu_1} s12 h (λ x. h1 (record { out = x })) s6 s9 (λ h2. Option-some-con (s8 as' i h2))
+  (λ _. Option-none-con) i1))) (coe 1 0 (i1. El (List-get_elem?-eq-none_iff-simp_1 {ℓu_1} α cα as' i i1)) (coe 0 1 (i1. El
+  (Nat-not_lt-simp_1 i s10 i1)) (¬ᵖ_intro s12 (λ x. h1 (record { out = x }))))))) (λ inst c i.
+  let s10 = List-get!internal {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = inst⦄ in
+  ≡ᵖ_intro {ℓu_1} α (s10 c i) (GetElem?-match_1 {ℓu_1, ℓu_1} α (λ _. α) (s7 c i) (λ e. e) (λ _. inst.default))
+  (List-rec {ℓu_1, ℓu_1} {α = α} {motive = λ as'. (i1 : ℕ) → ◌≡◌ {ℓu_1} {A = α} (s10 as' i1)
+  (GetElem?-match_1 {ℓu_1, ℓu_1} α (λ _. α) (s7 as' i1) (λ e. e) (λ _. inst.default))} (λ i1 _. s10 List-nil-con
+  i1) (λ a as' ih i1. Nat-cases_aux_on {ℓu_1} {motive = λ a1. ◌≡◌ {0} {A = ℕ} i1 a1 → ◌≡◌ {ℓu_1}
+  {A = α} (s10 (List-cons-con a as') i1) (GetElem?-match_1 {ℓu_1, ℓu_1} α (λ _. α) (s7 (List-cons-con a
+  as') i1) (λ e. e) (λ _. inst.default))} i1 (λ h. coe 1 0 (i2. ◌≡◌ {ℓu_1} {A = α} (s10 (List-cons-con
+  a as') (h i2)) (GetElem?-match_1 {ℓu_1, ℓu_1} α (λ _. α) (s7 (List-cons-con a as') (h i2)) (λ e. e) (λ _. inst.default)))
+  (λ _. s10 (List-cons-con a as') 0)) (λ a1 h. coe 1 0 (i2. ◌≡◌ {ℓu_1} {A = α} (s10 (List-cons-con a
+  as') (h i2)) (GetElem?-match_1 {ℓu_1, ℓu_1} α (λ _. α) (s7 (List-cons-con a as') (h i2)) (λ e. e) (λ _. inst.default)))
+  (ih a1)) (λ _. i1)) c i))
+
+abbrev pub get_elem?_pos {ℓu_1 ℓu_2 ℓu_3} : (cont : Type ℓu_1) → (idx : Type ℓu_2) → (elem : Type ℓu_3) →
+    let s1 = Option {ℓu_3} elem in
+    (celem : Coded {ℓu_3} elem) → (dom : cont → idx → Ω) → (i1 : GetElem? {ℓu_1, ℓu_2, ℓu_3} cont
+    idx elem dom) →
+    let s2 = i1.to_get_elem.get_elem in
+    (i2 : LawfulGetElem {ℓu_1, ℓu_2, ℓu_3} cont idx elem dom ⦃ge = i1⦄) → (c : cont) → (i : idx) →
+    (h : El (dom c i)) →
+    let s3 : elem = s2 c i h in
+    ◌≡◌ {ℓu_3} {A = s1} (i1.get_elem? c i) (Option-some-con s3)
+get_elem?_pos = λ cont. λ idx. λ elem.
+  let s1 = Option {ℓu_3} elem in
+  λ celem. λ dom. λ i1.
+  let s2 = i1.to_get_elem.get_elem in
+  λ i2. λ c. λ i. λ h.
+  let s3 : elem = s2 c i h in
+  let s4 : Coded {ℓu_3} s1 = Option-coded {ℓu_3} {α = elem} ⦃cα = celem⦄ in
+  let s5 : Decidable (dom c i) = Decidable-is_true {p = dom c i} h in
+  coe 1 0 (i3. ◌≡◌ {ℓu_3} {A = s1} (≡ᵖ_elim {ℓu_3} s1 s4 (i1.get_elem? c i) (dite' {ℓu_3} {α = s1}
+  (dom c i) ⦃h = s5⦄ (λ h1. Option-some-con (s2 c i h1)) (λ _. Option-none-con)) (i2.get_elem?_def c i s5)
+  i3) (Option-some-con s3)) (dite-eq_left {ℓu_3} (dom c i) s5 h s1 s4 (λ h1. Option-some-con (s2 c i h1)) (λ _. Option-none-con))

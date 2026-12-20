@@ -1,0 +1,62 @@
+from Vg.Base.Data use Bool, Prod, true
+from Vg.Base.Explicit use Andᵖ, Eqᵖ, ∧ᵖ_left, ∧ᵖ_right, ≡ᵖ_elim, ≡ᵖ_intro
+from Vg.Base.Iter use Coded
+from Vg.Base.Primitives use And-intro
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Core use BEq-rfl, LawfulBEq, LawfulBEq-mk, ReflBEq, ReflBEq-mk, beq_iff_eq-simp_1, inst_b_eq_prod
+from Vg.Init.Prelude use BEq, Bool-and
+from Vg.Init.SimpLemmas use Bool-and_eq_true, Bool-and_self
+from std.Path use ◌≡◌
+
+abbrev pub Prod-inst_refl_b_eq {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (β : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} α β in
+    (i1 : BEq {ℓu_1} α) → (i2 : BEq {ℓu_2} β) →
+    let s2 : BEq {ℓu_1 ⊔ ℓu_2} s1 = inst_b_eq_prod {ℓu_1, ℓu_2} {α = α} {β = β} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    (i3 : ReflBEq {ℓu_1} α ⦃i1 = i1⦄) → (i4 : ReflBEq {ℓu_2} β ⦃i1 = i2⦄) → ReflBEq {ℓu_1 ⊔ ℓu_2}
+    s1 ⦃i1 = s2⦄
+Prod-inst_refl_b_eq = λ α. λ β.
+  let s1 = Prod {ℓu_1, ℓu_2} α β in
+  λ i1. λ i2.
+  let s2 : BEq {ℓu_1 ⊔ ℓu_2} s1 = inst_b_eq_prod {ℓu_1, ℓu_2} {α = α} {β = β} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  λ i3. λ i4. ReflBEq-mk {ℓu_1 ⊔ ℓu_2} {α = s1} ⦃i1 = s2⦄ (λ a. coe 1 0 (i.
+  let s3 = (let a1 : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} a (record { 0 = a.0; 1 = a.1 }) = λ _. a in a1) i in
+  El (Eqᵖ {0} Bool (s2.beq s3 s3) true)) (coe 1 0 (i. El (Eqᵖ {0} Bool ((coe 0 1 (i5. ◌≡◌ {0} {A = Bool}
+  (Bool-and (i1.beq a.0 a.0) (i2.beq a.1 a.1)) (Bool-and_self true i5)) (λ i5. Bool-and (BEq-rfl {ℓu_1} α i1
+  i3 a.0 i5) (BEq-rfl {ℓu_2} β i2 i4 a.1 i5))) i) true)) (≡ᵖ_intro {0} Bool true true (λ _. true))))
+
+abbrev pub Prod-inst_lawful_b_eq {ℓu_1 ℓu_2} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (β : Type ℓu_2) →
+    let s1 = Prod {ℓu_1, ℓu_2} α β in
+    (cβ : Coded {ℓu_2} β) → (i1 : BEq {ℓu_1} α) → (i2 : BEq {ℓu_2} β) →
+    let s2 : BEq {ℓu_1 ⊔ ℓu_2} s1 = inst_b_eq_prod {ℓu_1, ℓu_2} {α = α} {β = β} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+    (i3 : LawfulBEq {ℓu_1} α ⦃i1 = i1⦄) → (i4 : LawfulBEq {ℓu_2} β ⦃i1 = i2⦄) → LawfulBEq {ℓu_1 ⊔ ℓu_2}
+    s1 ⦃i1 = s2⦄
+Prod-inst_lawful_b_eq = λ α. λ cα. λ β.
+  let s1 = Prod {ℓu_1, ℓu_2} α β in
+  λ cβ. λ i1. λ i2.
+  let s2 : BEq {ℓu_1 ⊔ ℓu_2} s1 = inst_b_eq_prod {ℓu_1, ℓu_2} {α = α} {β = β} ⦃i1 = i1⦄ ⦃i2 = i2⦄ in
+  λ i3. λ i4. LawfulBEq-mk {ℓu_1 ⊔ ℓu_2} {α = s1} ⦃i1 = s2⦄ ⦃toReflBEq = Prod-inst_refl_b_eq {ℓu_1, ℓu_2}
+  α β i1 i2 i3.to_refl_b_eq i4.to_refl_b_eq⦄ (λ a b h.
+  let s3 : Bool = i1.beq a.0 b.0 in
+  let s4 : Ω = Eqᵖ {ℓu_1} α a.0 b.0 in
+  let s5 : Ω = Eqᵖ {ℓu_2} β a.1 b.1 in
+  let s6 : Ω = Eqᵖ {0} Bool s3 true in
+  let s7 : Bool = i2.beq a.1 b.1 in
+  let s8 : Ω = Eqᵖ {0} Bool s7 true in
+  ≡ᵖ_intro {ℓu_1 ⊔ ℓu_2} s1 a b ((coe 1 0 (i.
+  let s9 = (let a1 : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} a (record { 0 = a.0; 1 = a.1 }) = λ _. a in a1) i in
+  ◌≡◌ {0} {A = Bool} (Bool-and (i1.beq s9.0 b.0) (i2.beq s9.1 b.1)) true → ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+  {A = s1} s9 b) (λ h1. (coe 1 0 (i.
+  let s9 = (let a1 : ◌≡◌ {ℓu_1 ⊔ ℓu_2} {A = s1} b (record { 0 = b.0; 1 = b.1 }) = λ _. b in a1) i in
+  ◌≡◌ {0} {A = Bool} (Bool-and (i1.beq a.0 s9.0) (i2.beq a.1 s9.1)) true → ◌≡◌ {ℓu_1 ⊔ ℓu_2}
+  {A = s1} (record { 0 = a.0; 1 = a.1 }) s9) (λ h2 i.
+  let s9 : El (Andᵖ s6 s8) = coe 0 1 (i5. El (Bool-and_eq_true s3 s7 i5)) (≡ᵖ_intro {0} Bool (Bool-and s3
+  s7) true h2) in
+  let s10 : (El s4) × El s5 = And-intro {a = s4} {b = s5} (coe 0 1 (i5. El (beq_iff_eq-simp_1 {ℓu_1} α cα i1
+  i3 a.0 b.0 i5)) (∧ᵖ_left s6 s8 s9)) (coe 0 1 (i5. El (beq_iff_eq-simp_1 {ℓu_2} β cβ i2 i4 a.1 b.1 i5))
+  (∧ᵖ_right s6 s8 s9)) in
+  record { 0 = ≡ᵖ_elim {ℓu_1} α cα a.0 b.0 (i3.eq_of_beq a.0 b.0 (coe 1 0 (i5. ◌≡◌ {0} {A = Bool}
+  ((coe 0 1 (i6. ◌≡◌ {0} {A = Bool} s3 (BEq-rfl {ℓu_1} α i1 i3.to_refl_b_eq b.0 i6)) (λ i6. i1.beq (≡ᵖ_elim {ℓu_1}
+  α cα a.0 b.0 s10.0 i6) b.0)) i5) true) (λ _. true))) i; 1 = ≡ᵖ_elim {ℓu_2} β cβ a.1 b.1 (i4.eq_of_beq
+  a.1 b.1 (coe 1 0 (i5. ◌≡◌ {0} {A = Bool} ((coe 0 1 (i6. ◌≡◌ {0} {A = Bool} s7 (BEq-rfl {ℓu_2} β
+  i2 i4.to_refl_b_eq b.1 i6)) (λ i6. i2.beq (≡ᵖ_elim {ℓu_2} β cβ a.1 b.1 s10.1 i6) b.1)) i5) true) (λ _. true)))
+  i })) h1)) h))

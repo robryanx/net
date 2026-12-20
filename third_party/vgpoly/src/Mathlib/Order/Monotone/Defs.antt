@@ -1,0 +1,86 @@
+from Vg.Base.Explicit use Eqᵖ, ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro
+from Vg.Base.Iter use Coded
+from Vg.Base.Logic use Allᵖ
+from Vg.Base.Notation use LE, ◌<◌
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Data.Function use Injective
+from Vg.Mathlib.Data.Set.Defs use Set, Set-inst_membership
+from Vg.Mathlib.Order.Basic use LE-Le-lt_of_ne, LT-Lt-le, LT-Lt-ne
+from Vg.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder
+
+abbrev pub StrictMonoᵖ {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} ⦃i1 : Preorder {ℓu} α⦄ ⦃i2 : Preorder {ℓv}
+    β⦄ (f : α → β) → Ω
+StrictMonoᵖ {α} {β} ⦃i1⦄ ⦃i2⦄ f = Allᵖ {ℓu} α (λ a. Allᵖ {ℓu} α (λ b. Allᵖ {0} (El (i1.to_lt.lt
+  a b)) (λ _. i2.to_lt.lt (f a) (f b))))
+
+pub record StrictMono {ℓu ℓv} {α : Type ℓu} {β : Type ℓv} ⦃i1 : Preorder {ℓu} α⦄ ⦃i2 : Preorder {ℓv}
+    β⦄ (f : α → β) : Type 0 where
+  pub out : El (StrictMonoᵖ {ℓu, ℓv} {α = α} {β = β} ⦃i1 = i1⦄ ⦃i2 = i2⦄ f)
+
+abbrev pub StrictMono-imp {ℓu ℓv} : (α : Type ℓu) → (β : Type ℓv) → (i1 : Preorder {ℓu} α) →
+    (i2 : Preorder {ℓv} β) → (f : α → β) → (a : α) → (b : α) → (hf : StrictMono {ℓu, ℓv} {α = α}
+    {β = β} ⦃i1 = i1⦄ ⦃i2 = i2⦄ f) → (h : ◌<◌ {ℓu} {α = α} ⦃i = i1.to_lt⦄ a b) → ◌<◌ {ℓv}
+    {α = β} ⦃i = i2.to_lt⦄ (f a) (f b)
+StrictMono-imp = λ α. λ β. λ i1. λ i2. λ f. λ a. λ b. λ hf. λ h. record { out = ∀ᵖ_elim {0} (El (i1.to_lt.lt
+  a b)) (λ _. i2.to_lt.lt (f a) (f b)) (∀ᵖ_elim {ℓu} α (λ b1. Allᵖ {0} (El (i1.to_lt.lt a b1)) (λ _. i2.to_lt.lt
+  (f a) (f b1))) (∀ᵖ_elim {ℓu} α (λ a1. Allᵖ {ℓu} α (λ b1. Allᵖ {0} (El (i1.to_lt.lt a1 b1)) (λ _. i2.to_lt.lt
+  (f a1) (f b1)))) hf.out a) b) h.out }
+
+abbrev pub StrictMonoOnᵖ {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} ⦃i1 : Preorder {ℓu} α⦄ ⦃i2 : Preorder {ℓv}
+    β⦄ (f : α → β) (s : Set {ℓu} α) → Ω
+StrictMonoOnᵖ {α} {β} ⦃i1⦄ ⦃i2⦄ f s = Allᵖ {ℓu} α (λ a. Allᵖ {0} (El ((Set-inst_membership {ℓu}
+  {α = α}).mem s a)) (λ _. Allᵖ {ℓu} α (λ b. Allᵖ {0} (El ((Set-inst_membership {ℓu} {α = α}).mem
+  s b)) (λ _. Allᵖ {0} (El (i1.to_lt.lt a b)) (λ _. i2.to_lt.lt (f a) (f b))))))
+
+pub record StrictMonoOn {ℓu ℓv} {α : Type ℓu} {β : Type ℓv} ⦃i1 : Preorder {ℓu} α⦄ ⦃i2 : Preorder {ℓv}
+    β⦄ (f : α → β) (s : Set {ℓu} α) : Type 0 where
+  pub out : El (StrictMonoOnᵖ {ℓu, ℓv} {α = α} {β = β} ⦃i1 = i1⦄ ⦃i2 = i2⦄ f s)
+
+abbrev pub Monotoneᵖ {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} ⦃i1 : Preorder {ℓu} α⦄ ⦃i2 : Preorder {ℓv}
+    β⦄ (f : α → β) → Ω
+Monotoneᵖ {α} {β} ⦃i1⦄ ⦃i2⦄ f = Allᵖ {ℓu} α (λ a. Allᵖ {ℓu} α (λ b. Allᵖ {0} (El (i1.to_le.le
+  a b)) (λ _. i2.to_le.le (f a) (f b))))
+
+pub record Monotone {ℓu ℓv} {α : Type ℓu} {β : Type ℓv} ⦃i1 : Preorder {ℓu} α⦄ ⦃i2 : Preorder {ℓv}
+    β⦄ (f : α → β) : Type 0 where
+  pub out : El (Monotoneᵖ {ℓu, ℓv} {α = α} {β = β} ⦃i1 = i1⦄ ⦃i2 = i2⦄ f)
+
+abbrev pub Monotone-StrictMono_of_injective {ℓu ℓv} : (α : Type ℓu) → (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    (cβ : Coded {ℓv} β) → (i1 : Preorder {ℓu} α) → (i2 : PartialOrder {ℓv} β) →
+    let s1 : Preorder {ℓv} β = i2.to_preorder in
+    (f : α → β) → (h₁ : Monotone {ℓu, ℓv} {α = α} {β = β} ⦃i1 = i1⦄ ⦃i2 = s1⦄ f) → (h₂ : Injective {ℓu, ℓv}
+    {α = α} {β = β} f) → StrictMono {ℓu, ℓv} {α = α} {β = β} ⦃i1 = i1⦄ ⦃i2 = s1⦄ f
+Monotone-StrictMono_of_injective = λ α. λ cα. λ β. λ cβ. λ i1. λ i2.
+  let s1 : Preorder {ℓv} β = i2.to_preorder in
+  λ f. λ h₁. λ h₂.
+  let s2 : β → β → Ω = s1.to_lt.lt in
+  let s3 : LE {ℓv} β = s1.to_le in
+  record { out = ∀ᵖ_intro {ℓu} α (λ a. Allᵖ {ℓu} α (λ b. Allᵖ {0} (El (i1.to_lt.lt a b)) (λ _. s2
+  (f a) (f b)))) (λ x. ∀ᵖ_intro {ℓu} α (λ x1. Allᵖ {0} (El (i1.to_lt.lt x x1)) (λ _. s2 (f x) (f x1)))
+  (λ x1. ∀ᵖ_intro {0} (El (i1.to_lt.lt x x1)) (λ _. s2 (f x) (f x1)) (λ h. (LE-Le-lt_of_ne {ℓv} β cβ
+  i2 (f x) (f x1) (record { out = ∀ᵖ_elim {0} (El (i1.to_le.le x x1)) (λ _. s3.le (f x) (f x1)) (∀ᵖ_elim {ℓu}
+  α (λ x2. Allᵖ {0} (El (i1.to_le.le x x2)) (λ _. s3.le (f x) (f x2))) (∀ᵖ_elim {ℓu} α (λ a. Allᵖ {ℓu}
+  α (λ b. Allᵖ {0} (El (i1.to_le.le a b)) (λ _. s3.le (f a) (f b)))) h₁.out x) x1) (LT-Lt-le {ℓu} α i1
+  x x1 (record { out = h })).out }) (λ H'. LT-Lt-ne {ℓu} α i1 x x1 (record { out = h }) (≡ᵖ_elim {ℓu}
+  α cα x x1 (∀ᵖ_elim {0} (El (Eqᵖ {ℓv} β (f x) (f x1))) (λ _. Eqᵖ {ℓu} α x x1) (∀ᵖ_elim {ℓu}
+  α (λ x2. Allᵖ {0} (El (Eqᵖ {ℓv} β (f x) (f x2))) (λ _. Eqᵖ {ℓu} α x x2)) (∀ᵖ_elim {ℓu} α
+  (λ a. Allᵖ {ℓu} α (λ b. Allᵖ {0} (El (Eqᵖ {ℓv} β (f a) (f b))) (λ _. Eqᵖ {ℓu} α a b))) h₂.out
+  x) x1) (≡ᵖ_intro {ℓv} β (f x) (f x1) H'))))).out))) }
+
+abbrev pub StrictMono-StrictMonoOn {ℓu ℓv} : (α : Type ℓu) → (β : Type ℓv) → (i1 : Preorder {ℓu}
+    α) → (i2 : Preorder {ℓv} β) → (f : α → β) → (hf : StrictMono {ℓu, ℓv} {α = α} {β = β}
+    ⦃i1 = i1⦄ ⦃i2 = i2⦄ f) → (s : Set {ℓu} α) → StrictMonoOn {ℓu, ℓv} {α = α} {β = β} ⦃i1 = i1⦄
+    ⦃i2 = i2⦄ f s
+StrictMono-StrictMonoOn = λ α. λ β. λ i1. λ i2. λ f. λ hf. λ s.
+  let s2 : Set {ℓu} α → α → Ω = (Set-inst_membership {ℓu} {α = α}).mem in
+  let s3 = i1.to_lt.lt in
+  let s4 = i2.to_lt.lt in
+  record { out = ∀ᵖ_intro {ℓu} α (λ x. Allᵖ {0} (El (s2 s x)) (λ _. Allᵖ {ℓu} α (λ x1. Allᵖ {0}
+  (El (s2 s x1)) (λ _. Allᵖ {0} (El (s3 x x1)) (λ _. s4 (f x) (f x1)))))) (λ x. ∀ᵖ_intro {0} (El (s2 s
+  x)) (λ _. Allᵖ {ℓu} α (λ x1. Allᵖ {0} (El (s2 s x1)) (λ _. Allᵖ {0} (El (s3 x x1)) (λ _. s4 (f x)
+  (f x1))))) (λ _. ∀ᵖ_intro {ℓu} α (λ x1. Allᵖ {0} (El (s2 s x1)) (λ _. Allᵖ {0} (El (s3 x x1)) (λ _. s4
+  (f x) (f x1)))) (λ x1.
+  let s5 = El (s3 x x1) in
+  let s6 : Ω = s4 (f x) (f x1) in
+  ∀ᵖ_intro {0} (El (s2 s x1)) (λ _. Allᵖ {0} s5 (λ _. s6)) (λ _. ∀ᵖ_intro {0} s5 (λ _. s6) (λ a. (StrictMono-imp {ℓu, ℓv}
+  α β i1 i2 f x x1 hf (record { out = a })).out))))) }

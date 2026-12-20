@@ -1,0 +1,4 @@
+from Vg.Base.Data use ℕ
+
+pub record SizeOf {ℓu} (α : Type ℓu) : Type ℓu where
+  pub size_of : α → ℕ

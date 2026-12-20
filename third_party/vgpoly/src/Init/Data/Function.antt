@@ -1,0 +1,22 @@
+from Vg.Base.Explicit use Eqᵖ, ∀ᵖ_intro
+from Vg.Base.Logic use Allᵖ
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Prelude use id
+
+abbrev pub Injectiveᵖ {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} (f : α → β) → Ω
+Injectiveᵖ {α} {β} f = Allᵖ {ℓu_1} α (λ a₁. Allᵖ {ℓu_1} α (λ a₂. Allᵖ {0} (El (Eqᵖ {ℓu_2}
+  β (f a₁) (f a₂))) (λ _. Eqᵖ {ℓu_1} α a₁ a₂)))
+
+pub record Injective {ℓu_1 ℓu_2} {α : Type ℓu_1} {β : Type ℓu_2} (f : α → β) : Type 0 where
+  pub out : El (Injectiveᵖ {ℓu_1, ℓu_2} {α = α} {β = β} f)
+
+abbrev pub injective_id {ℓu_1} : (α : Type ℓu_1) →
+    let s1 : α → α = id {ℓu_1} {α = α} in
+    Injective {ℓu_1, ℓu_1} {α = α} {β = α} s1
+injective_id = λ α.
+  let s1 : α → α = id {ℓu_1} {α = α} in
+  record { out = ∀ᵖ_intro {ℓu_1} α (λ x. Allᵖ {ℓu_1} α (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu_1} α (s1
+  x) (s1 x1))) (λ _. Eqᵖ {ℓu_1} α x x1))) (λ x.
+  let s2 = s1 x in
+  ∀ᵖ_intro {ℓu_1} α (λ x1. Allᵖ {0} (El (Eqᵖ {ℓu_1} α s2 (s1 x1))) (λ _. Eqᵖ {ℓu_1} α x x1))
+  (λ x1. ∀ᵖ_intro {0} (El (Eqᵖ {ℓu_1} α s2 (s1 x1))) (λ _. Eqᵖ {ℓu_1} α x x1) (λ h. h))) }

@@ -1,0 +1,19 @@
+from Vg.Base.Prop use Ω
+from Vg.Init.Core use Subsingleton-elim, inst_subsingleton_decidable
+from Vg.Init.Prelude use Decidable, Decidable-coded, ite
+from std.Path use ◌≡◌
+
+abbrev pub ite-congr_simp {ℓu} : (α : Type ℓu) → (c : Ω) → (c' : Ω) → (e_c : ◌≡◌ {0} {A = Ω}
+    c c') → (h : Decidable c) → (h' : Decidable c') → (t : α) → (t' : α) → (e_t : ◌≡◌ {ℓu} {A = α}
+    t t') → (e : α) → (e' : α) → (e_e : ◌≡◌ {ℓu} {A = α} e e') → ◌≡◌ {ℓu} {A = α} (ite {ℓu}
+    {α = α} c ⦃h = h⦄ t e) (ite {ℓu} {α = α} c' ⦃h = h'⦄ t' e')
+ite-congr_simp = λ α. λ c. λ c'. λ e_c. λ h. λ h'. λ t. λ t'. λ e_t. λ e. λ e'. λ e_e. (coe 0 1 (i. (h1 : Decidable
+  c) → (h2 : Decidable (e_c i)) → (t1 : α) → (e1 : α) → ◌≡◌ {ℓu} {A = α} t1 e1 → (e'1 : α) →
+  (e2 : α) → ◌≡◌ {ℓu} {A = α} e'1 e2 → ◌≡◌ {ℓu} {A = α} (ite {ℓu} {α = α} c ⦃h = h1⦄
+  t1 e'1) (ite {ℓu} {α = α} (e_c i) ⦃h = h2⦄ e1 e2)) (λ h1 h2.
+  let s1 = ite {ℓu} {α = α} c ⦃h = h1⦄ in
+  coe 0 1 (i. (t1 : α) → (t'1 : α) → ◌≡◌ {ℓu} {A = α} t1 t'1 → (t2 : α) → (e1 : α) → ◌≡◌ {ℓu}
+  {A = α} t2 e1 → ◌≡◌ {ℓu} {A = α} (s1 t1 t2) (ite {ℓu} {α = α} c ⦃h = Subsingleton-elim {0} (Decidable
+  c) (Decidable-coded {p = c}) (inst_subsingleton_decidable c) h1 h2 i⦄ t'1 e1)) (λ t1 _ e_t1. coe 0 1 (i. (t2 : α) →
+  (e1 : α) → ◌≡◌ {ℓu} {A = α} t2 e1 → ◌≡◌ {ℓu} {A = α} (s1 t1 t2) (s1 (e_t1 i) e1)) (λ _ _ e_e1 i. s1
+  t1 (e_e1 i))))) h h' t t' e_t e e' e_e

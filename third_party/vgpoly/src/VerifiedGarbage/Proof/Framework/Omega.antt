@@ -1,0 +1,1073 @@
+from Vg.Base.Cases use by_contra, or_rec, path-prop
+from Vg.Base.Data use Bool, Bool-coded, true, ℕ, ℕ_coded
+from Vg.Base.Explicit use Eqᵖ, Falseᵖ, Orᵖ, ∨ᵖ_elim, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from Vg.Base.Int use ℤ, ℤ_coded
+from Vg.Base.Lemmas use Eq-symm, le_of_le_of_eq
+from Vg.Base.Nat use Nat-add, Nat-ble, Nat-mul, Nat-sub
+from Vg.Base.Notation use ◌<◌, ◌>ᵖ◌, ◌>◌, ◌≤◌
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Data.Cast use Nat-cast
+from Vg.Init.Data.Int.Basic use Int-add, Int-inst_decidable_eq, Int-inst_le_int, Int-mul, Int-neg, Int-sub, inst_nat_cast_int
+from Vg.Init.Data.Int.Lemmas use Int-nat_cast-add, Int-nat_cast-mul, Int-sub-eq-zero_of_eq
+from Vg.Init.Data.Int.Order use Int-add-one-le_of_lt, Int-sub_nonneg_of_le
+from Vg.Init.Data.List.Basic use List-decidable_b_all
+from Vg.Init.Data.Nat.Basic use Nat-add-le-add, Nat-add-mul, Nat-le_of_eq, Nat-le_of_not_lt, Nat-lt_or_gt_of_ne, Nat-mul-add, Nat-mul-le-mul_right, Nat-mul-one, Nat-mul_assoc
+from Vg.Init.Data.Nat.Gcd use Nat-gcd
+from Vg.Init.Data.Nat.Mod use Nat-lt_of_mul-lt-mul_left
+from Vg.Init.Omega.Coeffs use Coeffs-IsZero, Coeffs-IsZeroᵖ, Coeffs-of_list
+from Vg.Init.Omega.Constraint use Constraint, Constraint-add_equality_sat, Constraint-add_inequality_sat, Constraint-combine-sat', Constraint-is_impossible, Constraint-not_sat'_of_is_impossible, combo-sat', tidy-sat
+from Vg.Init.Omega.Int use Int-of_nat-le_of_le, Int-of_nat-lt_of_lt, Int-of_nat-sub_dichotomy
+from Vg.Init.Omega.LinearCombo use LinearCombo, LinearCombo-add, LinearCombo-add-eval, LinearCombo-coordinate, LinearCombo-coordinate-eval, LinearCombo-coordinate-eval_0, LinearCombo-coordinate-eval_1, LinearCombo-coordinate-eval_2, LinearCombo-coordinate-eval_3, LinearCombo-coordinate-eval_4, LinearCombo-coordinate-eval_5, LinearCombo-coordinate-eval_6, LinearCombo-coordinate-eval_7, LinearCombo-coordinate-eval_8, LinearCombo-coordinate-eval_9, LinearCombo-eval, LinearCombo-mul, LinearCombo-mul-eval, LinearCombo-sub, LinearCombo-sub-eval
+from Vg.Init.Prelude use List, List-cons-con, List-nil-con, Nat-le_of_ble-eq_true, Nat-lt_of_not_le, Nat-zero-le, Option-none-con, Option-some-con, inst_add_nat, inst_decidable_eq_bool, inst_decidable_or, inst_h_add, inst_h_mul, inst_le_nat, inst_lt_nat, inst_mul_nat, of_decide-eq_true
+from std.Logic use ◌∨₁◌
+from std.Path use ◌≡◌
+
+pub VG-Arith-mm-proof_1_2 : (a b x r s : ℕ) → (◌≡◌ {0} {A = ℕ} (Nat-add (Nat-add (Nat-mul a x) r) (Nat-add
+    (Nat-mul b x) s)) (Nat-add (Nat-add (Nat-mul a x) (Nat-mul b x)) (Nat-add r s)) → ⊥) → El Falseᵖ
+unfolding Nat-gcd
+VG-Arith-mm-proof_1_2 a b x r s =
+  let s2 : ℕ = Nat-mul a x in
+  let s3 : ℕ = Nat-add s2 r in
+  let s4 : ℕ = Nat-mul b x in
+  let s5 : ℕ = Nat-add s4 s in
+  let s6 : ℕ = Nat-add s3 s5 in
+  let s7 : ℕ = Nat-add s2 s4 in
+  let s8 : ℕ = Nat-add r s in
+  let s9 : ℕ = Nat-add s7 s8 in
+  let s10 = ℤ.of_nat 1 in
+  let s11 = ℤ.of_nat 0 in
+  let s12 : Constraint = record { lower_bound = Option-some-con s10; upper_bound = Option-some-con s11 } in
+  let s13 : Bool = Constraint-is_impossible s12 in
+  let s14 : ◌≡◌ {0} {A = Bool} s13 true = ≡ᵖ_elim {0} Bool Bool-coded s13 true (of_decide-eq_true (Eqᵖ {0}
+  Bool s13 true) (inst_decidable_eq_bool s13 true) (λ _. true)) in
+  let s15 = List {0} ℤ in
+  let s16 : s15 = List-cons-con s11 (List-cons-con s11 (List-cons-con s11 (List-cons-con s11 List-nil-con))) in
+  let s17 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s18 : ℤ = s17 x in
+  let s19 : ℤ = Int-mul (s17 a) s18 in
+  let s20 : ℤ = Int-mul (s17 b) s18 in
+  let s21 : ℤ = s17 r in
+  let s22 : ℤ = s17 s in
+  let s23 : s15 = List-cons-con s22 List-nil-con in
+  let s24 : s15 = List-cons-con s21 s23 in
+  let s25 : s15 = List-cons-con s20 s24 in
+  let s26 : s15 = Coeffs-of_list (List-cons-con s19 s25) in
+  let s27 : Constraint = record { lower_bound = Option-some-con s10; upper_bound = Option-none-con } in
+  let s28 : ℤ = Int-neg s10 in
+  let s29 : ℤ = s17 s9 in
+  let s30 : ℤ = s17 s6 in
+  let s31 : ℤ = Int-add s30 s10 in
+  let s32 : ℤ = Int-sub s29 s31 in
+  let s33 : s15 = List-cons-con s10 (List-cons-con s10 List-nil-con) in
+  let s34 : s15 = List-cons-con s10 (List-cons-con s10 s33) in
+  let s35 : LinearCombo = record { const = s11; coeffs = s34 } in
+  let s36 : LinearCombo = record { const = s10; coeffs = s34 } in
+  let s37 : LinearCombo = LinearCombo-sub s35 s36 in
+  let s38 : LinearCombo = record { const = s11; coeffs = s33 } in
+  let s39 : LinearCombo = record { const = s11; coeffs = List-cons-con s11 (List-cons-con s11 s33) } in
+  let s40 : LinearCombo = LinearCombo-add s38 s39 in
+  let s41 : ℤ = Int-add (s17 s7) (s17 s8) in
+  let s42 : LinearCombo = record { const = s11; coeffs = List-cons-con s10 List-nil-con } in
+  let s43 : s15 = List-cons-con s11 (List-cons-con s10 List-nil-con) in
+  let s44 : LinearCombo = record { const = s11; coeffs = s43 } in
+  let s45 : LinearCombo = LinearCombo-add s42 s44 in
+  let s46 : ℤ = s17 s2 in
+  let s47 : ℤ = s17 s4 in
+  let s48 : ℤ = Int-add s46 s47 in
+  let s49 = LinearCombo-coordinate 0 in
+  let s50 : ◌≡◌ {0} {A = ℤ} s46 s19 = Int-nat_cast-mul a x in
+  let s51 : ◌≡◌ {0} {A = ℤ} s46 (LinearCombo-eval s49 s26) = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s46 (LinearCombo-coordinate-eval_0
+  s19 s25 i)) s50 in
+  let s52 : LinearCombo = LinearCombo-coordinate 1 in
+  let s53 : ◌≡◌ {0} {A = ℤ} s47 s20 = Int-nat_cast-mul b x in
+  let s54 : ◌≡◌ {0} {A = ℤ} s47 (LinearCombo-eval s52 s26) = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s47 (LinearCombo-coordinate-eval_1
+  s19 s20 s24 i)) s53 in
+  let s55 : s15 = List-cons-con s11 s43 in
+  let s56 : LinearCombo = record { const = s11; coeffs = s55 } in
+  let s57 : LinearCombo = record { const = s11; coeffs = List-cons-con s11 s55 } in
+  let s58 : LinearCombo = LinearCombo-add s56 s57 in
+  let s59 : ℤ = Int-add s21 s22 in
+  let s60 = λ (a1 : ℤ) (b1 : ℤ). Eq-symm {0} {α = ℤ} {a = a1} {b = b1} in
+  let s61 : LinearCombo = LinearCombo-coordinate 2 in
+  let s62 : ℤ = LinearCombo-eval s61 s26 in
+  let s63 = LinearCombo-coordinate-eval_2 s19 s20 s21 s23 in
+  let s64 : LinearCombo = LinearCombo-coordinate 3 in
+  let s65 : ℤ = LinearCombo-eval s64 s26 in
+  let s66 = LinearCombo-coordinate-eval_3 s19 s20 s21 s22 List-nil-con in
+  let s67 : s15 = List-cons-con s10 s43 in
+  let s68 : LinearCombo = record { const = s11; coeffs = s67 } in
+  let s69 : LinearCombo = record { const = s11; coeffs = List-cons-con s11 s67 } in
+  let s70 : LinearCombo = LinearCombo-add s68 s69 in
+  let s71 : ℤ = Int-add (s17 s3) (s17 s5) in
+  let s72 : LinearCombo = LinearCombo-add s42 s56 in
+  let s73 : ℤ = Int-add s46 s21 in
+  let s74 : LinearCombo = LinearCombo-add s44 s57 in
+  let s75 : ℤ = Int-add s47 s22 in
+  let s76 : s15 = List-cons-con s20 s23 in
+  let s77 : s15 = List-cons-con s21 s76 in
+  let s78 : s15 = Coeffs-of_list (List-cons-con s19 s77) in
+  let s79 : ℤ = Int-add s29 s10 in
+  let s80 : ℤ = Int-sub s30 s79 in
+  let s81 : ◌≡◌ {0} {A = ℤ} s46 (LinearCombo-eval s49 s78) = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s46 (LinearCombo-coordinate-eval_0
+  s19 s77 i)) s50 in
+  let s82 : ℤ = LinearCombo-eval s52 s78 in
+  let s83 = LinearCombo-coordinate-eval_1 s19 s21 s76 in
+  let s84 : ◌≡◌ {0} {A = ℤ} s47 (LinearCombo-eval s61 s78) = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s47 (LinearCombo-coordinate-eval_2
+  s19 s21 s20 s23 i)) s53 in
+  let s85 : ℤ = LinearCombo-eval s64 s78 in
+  let s86 = LinearCombo-coordinate-eval_3 s19 s21 s20 s22 List-nil-con in
+  λ a1. or_rec {0, 0, 0} (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ s6 s9) (◌>◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+  s6 s9) (El Falseᵖ) (λ x1 _ _. x1) (Nat-lt_or_gt_of_ne s6 s9 a1) (λ h₁. ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible
+  s12 s14 s16 s26 (tidy-sat s27 s16 s26 (Constraint-add_inequality_sat s28 s16 s26 (record { out = (le_of_le_of_eq {0}
+  {α = ℤ} {a = s11} {b = s32} {c = LinearCombo-eval s37 s26} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le
+  s29 s31 (Int-add-one-le_of_lt s30 s29 (Int-of_nat-lt_of_lt s6 s9 h₁))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ}
+  s32 (LinearCombo-sub-eval s35 s36 s26 i)) (λ i. Int-sub ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add
+  s7 s8 i1) (LinearCombo-eval s40 s26)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s41 (LinearCombo-add-eval s38 s39
+  s26 i1)) (λ i1. Int-add ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s2 s4 i2) (LinearCombo-eval
+  s45 s26)) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} s48 (LinearCombo-add-eval s42 s44 s26 i2)) (λ i2. Int-add (s51
+  i2) (s54 i2)))) i1) ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add r s i2) (LinearCombo-eval s58 s26))
+  (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} s59 (LinearCombo-add-eval s56 s57 s26 i2)) (λ i2. Int-add (s60 s62 s21
+  s63 i2) (s60 s65 s22 s66 i2)))) i1)))) i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s31 (LinearCombo-add-eval s35
+  (record { const = s10; coeffs = List-nil-con }) s26 i1)) (λ i1. Int-add ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ}
+  (Int-nat_cast-add s3 s5 i2) (LinearCombo-eval s70 s26)) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} s71 (LinearCombo-add-eval
+  s68 s69 s26 i2)) (λ i2. Int-add ((coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s2 r i3) (LinearCombo-eval
+  s72 s26)) (coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} s73 (LinearCombo-add-eval s42 s56 s26 i3)) (λ i3. Int-add (s51
+  i3) (s60 s62 s21 s63 i3)))) i2) ((coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s4 s i3) (LinearCombo-eval
+  s74 s26)) (coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} s75 (LinearCombo-add-eval s44 s57 s26 i3)) (λ i3. Int-add (s54
+  i3) (s60 s65 s22 s66 i3)))) i2)))) i1) s10)) i)))).out }))))) (λ h₂. ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible
+  s12 s14 s16 s78 (tidy-sat s27 s16 s78 (Constraint-add_inequality_sat s28 s16 s78 (record { out = (le_of_le_of_eq {0}
+  {α = ℤ} {a = s11} {b = s80} {c = LinearCombo-eval s37 s78} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le
+  s30 s79 (Int-add-one-le_of_lt s29 s30 (Int-of_nat-lt_of_lt s9 s6 (record { out = h₂.out })))) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s80 (LinearCombo-sub-eval s35 s36 s78 i)) (λ i. Int-sub ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add
+  s3 s5 i1) (LinearCombo-eval s40 s78)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s71 (LinearCombo-add-eval s38 s39
+  s78 i1)) (λ i1. Int-add ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s2 r i2) (LinearCombo-eval s45
+  s78)) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} s73 (LinearCombo-add-eval s42 s44 s78 i2)) (λ i2. Int-add (s81 i2)
+  (s60 s82 s21 s83 i2)))) i1) ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s4 s i2) (LinearCombo-eval
+  s58 s78)) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} s75 (LinearCombo-add-eval s56 s57 s78 i2)) (λ i2. Int-add (s84
+  i2) (s60 s85 s22 s86 i2)))) i1)))) i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s79 (LinearCombo-add-eval s35 (record {
+  const = s10; coeffs = List-nil-con }) s78 i1)) (λ i1. Int-add ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add
+  s7 s8 i2) (LinearCombo-eval s70 s78)) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} s41 (LinearCombo-add-eval s68 s69
+  s78 i2)) (λ i2. Int-add ((coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s2 s4 i3) (LinearCombo-eval
+  s72 s78)) (coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} s48 (LinearCombo-add-eval s42 s56 s78 i3)) (λ i3. Int-add (s81
+  i3) (s84 i3)))) i2) ((coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add r s i3) (LinearCombo-eval s74 s78))
+  (coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} s59 (LinearCombo-add-eval s44 s57 s78 i3)) (λ i3. Int-add (s60 s82 s21
+  s83 i3) (s60 s85 s22 s86 i3)))) i2)))) i1) s10)) i)))).out })))))
+
+abbrev pub VG-Arith-pl :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (L₁ : ℕ) → (R₁ : ℕ) → (L₂ : ℕ) → (R₂ : ℕ) → (L : ℕ) → (R : ℕ) → (h₁ : s1 L₁
+    R₁) → (h₂ : s1 L₂ R₂) → (hl : ◌≡◌ {0} {A = ℕ} (Nat-add L₁ L₂) L) → (hr : ◌≡◌ {0}
+    {A = ℕ} (Nat-add R₁ R₂) R) → s1 L R
+VG-Arith-pl =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ L₁. λ R₁. λ L₂. λ R₂. λ L. λ R. λ h₁. λ h₂. λ hl. λ hr. coe 0 1 (i. s1 (hl i) R) (coe 0 1 (i. s1
+  (Nat-add L₁ L₂) (hr i)) (Nat-add-le-add L₁ R₁ L₂ R₂ h₁ h₂))
+
+pub VG-Arith-zs-proof_1_2 : (a b x r s : ℕ) (h : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ (Nat-add (Nat-mul
+    a x) r) (Nat-add (Nat-mul b x) s)) (this : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ (Nat-mul b x) (Nat-mul
+    a x)) → (◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ r s → ⊥) → El Falseᵖ
+unfolding Nat-gcd
+VG-Arith-zs-proof_1_2 a b x r s h this =
+  let s2 = ℤ.of_nat 0 in
+  let s3 = ℤ.of_nat 1 in
+  let s4 : ℤ = Int-neg s3 in
+  let s5 : Constraint = record { lower_bound = Option-some-con s2; upper_bound = Option-some-con s4 } in
+  let s6 : Bool = Constraint-is_impossible s5 in
+  let s7 = List {0} ℤ in
+  let s8 : s7 = List-cons-con s3 (List-cons-con s2 (List-cons-con s4 List-nil-con)) in
+  let s9 : s7 = List-cons-con s2 s8 in
+  let s10 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s11 : ℤ = s10 x in
+  let s12 : ℤ = Int-mul (s10 b) s11 in
+  let s13 : ℤ = s10 s in
+  let s14 : ℤ = Int-mul (s10 a) s11 in
+  let s15 : ℤ = s10 r in
+  let s16 : s7 = List-cons-con s15 List-nil-con in
+  let s17 : s7 = List-cons-con s14 s16 in
+  let s18 : s7 = List-cons-con s13 s17 in
+  let s19 : s7 = Coeffs-of_list (List-cons-con s12 s18) in
+  let s20 : Constraint = record { lower_bound = Option-some-con s2; upper_bound = Option-none-con } in
+  let s21 : s7 = List-cons-con s3 (List-cons-con s3 (List-cons-con s4 (List-cons-con s4 List-nil-con))) in
+  let s22 = λ (a1 : ℤ) (x1 : s7) (y : s7). Constraint-add_inequality_sat a1 x1 y in
+  let s23 : ℕ = Nat-mul b x in
+  let s24 : ℕ = Nat-add s23 s in
+  let s25 : ℤ = s10 s24 in
+  let s26 : ℕ = Nat-mul a x in
+  let s27 : ℕ = Nat-add s26 r in
+  let s28 : ℤ = s10 s27 in
+  let s29 : ℤ = Int-sub s25 s28 in
+  let s30 : s7 = List-cons-con s3 (List-cons-con s3 List-nil-con) in
+  let s31 : LinearCombo = record { const = s2; coeffs = s30 } in
+  let s32 : LinearCombo = record { const = s2; coeffs = List-cons-con s2 (List-cons-con s2 s30) } in
+  let s33 = λ (a1 : ℤ) (b1 : ℤ). Int-sub_nonneg_of_le a1 b1 in
+  let s34 : LinearCombo = record { const = s2; coeffs = List-cons-con s3 List-nil-con } in
+  let s35 : s7 = List-cons-con s2 (List-cons-con s3 List-nil-con) in
+  let s36 : LinearCombo = record { const = s2; coeffs = s35 } in
+  let s37 : ℤ = s10 s23 in
+  let s38 : ◌≡◌ {0} {A = ℤ} s37 (LinearCombo-eval (LinearCombo-coordinate 0) s19) = coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s37 (LinearCombo-coordinate-eval_0 s12 s18 i)) (Int-nat_cast-mul b x) in
+  let s39 = Eq-symm {0} {α = ℤ} {a = LinearCombo-eval (LinearCombo-coordinate 1) s19} {b = s13} in
+  let s40 = LinearCombo-coordinate-eval_1 s12 s13 s17 in
+  let s41 : s7 = List-cons-con s2 s35 in
+  let s42 : LinearCombo = record { const = s2; coeffs = s41 } in
+  let s43 : LinearCombo = record { const = s2; coeffs = List-cons-con s2 s41 } in
+  let s44 : ℤ = s10 s26 in
+  let s45 : ◌≡◌ {0} {A = ℤ} s44 (LinearCombo-eval (LinearCombo-coordinate 2) s19) = coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s44 (LinearCombo-coordinate-eval_2 s12 s13 s14 s16 i)) (Int-nat_cast-mul a x) in
+  let s46 = Eq-symm {0} {α = ℤ} {a = LinearCombo-eval (LinearCombo-coordinate 3) s19} {b = s15} in
+  let s47 = LinearCombo-coordinate-eval_3 s12 s13 s14 s15 List-nil-con in
+  let s48 : s7 = List-cons-con s4 s35 in
+  let s49 : ℤ = Int-sub s44 s37 in
+  let s50 : s7 = List-cons-con s2 s48 in
+  let s51 : ℤ = Int-add s13 s3 in
+  let s52 : ℤ = Int-sub s15 s51 in
+  let s53 : LinearCombo = record { const = s3; coeffs = s35 } in
+  λ a1. ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible s5 (≡ᵖ_elim {0} Bool Bool-coded s6 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s6 true) (inst_decidable_eq_bool s6 true) (λ _. true))) s9 s19 (Constraint-combine-sat' s20 (record {
+  lower_bound = Option-none-con; upper_bound = Option-some-con s4 }) s9 s19 (combo-sat' s20 (record { lower_bound = Option-none-con;
+  upper_bound = Option-some-con s2 }) s3 s21 s4 s8 s19 (s22 s2 s21 s19 (record { out = (le_of_le_of_eq {0} {α = ℤ}
+  {a = s2} {b = s29} {c = LinearCombo-eval (LinearCombo-sub s31 s32) s19} ⦃i = Int-inst_le_int⦄ (s33 s25 s28
+  (Int-of_nat-le_of_le s27 s24 h)) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s29 (LinearCombo-sub-eval s31 s32 s19 i))
+  (λ i. Int-sub ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s23 s i1) (LinearCombo-eval (LinearCombo-add
+  s34 s36) s19)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add s37 s13) (LinearCombo-add-eval s34 s36 s19 i1))
+  (λ i1. Int-add (s38 i1) (s39 s40 i1)))) i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s26 r i1)
+  (LinearCombo-eval (LinearCombo-add s42 s43) s19)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add s44 s15) (LinearCombo-add-eval
+  s42 s43 s19 i1)) (λ i1. Int-add (s45 i1) (s46 s47 i1)))) i)))).out })) (tidy-sat s20 s48 s19 (s22 s2 s48 s19
+  (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s2} {b = s49} {c = LinearCombo-eval (LinearCombo-sub s42 s34)
+  s19} ⦃i = Int-inst_le_int⦄ (s33 s44 s37 (Int-of_nat-le_of_le s23 s26 this)) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ}
+  s49 (LinearCombo-sub-eval s42 s34 s19 i)) (λ i. Int-sub (s45 i) (s38 i)))).out })))) (tidy-sat (record { lower_bound = Option-some-con
+  s3; upper_bound = Option-none-con }) s50 s19 (s22 s4 s50 s19 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s2}
+  {b = s52} {c = LinearCombo-eval (LinearCombo-sub s43 s53) s19} ⦃i = Int-inst_le_int⦄ (s33 s15 s51 (Int-add-one-le_of_lt
+  s13 s15 (Int-of_nat-lt_of_lt s r (Nat-lt_of_not_le r s a1)))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s52 (LinearCombo-sub-eval
+  s43 s53 s19 i)) (λ i. Int-sub (s46 s47 i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s51 (LinearCombo-add-eval s36
+  (record { const = s3; coeffs = List-nil-con }) s19 i1)) (λ i1. Int-add (s39 s40 i1) s3)) i)))).out })))))
+
+pub VG-Arith-ml-proof_1_2 : (a x r S : ℕ) → (◌≡◌ {0} {A = ℕ} (Nat-add (Nat-add (Nat-mul a x) r) S) (Nat-add
+    (Nat-mul a x) (Nat-add r S)) → ⊥) → El Falseᵖ
+unfolding Nat-gcd
+VG-Arith-ml-proof_1_2 a x r S =
+  let s1 : ℕ = Nat-mul a x in
+  let s2 : ℕ = Nat-add s1 r in
+  let s3 : ℕ = Nat-add s2 S in
+  let s4 : ℕ = Nat-add r S in
+  let s5 : ℕ = Nat-add s1 s4 in
+  let s6 = ℤ.of_nat 1 in
+  let s7 = ℤ.of_nat 0 in
+  let s8 : Constraint = record { lower_bound = Option-some-con s6; upper_bound = Option-some-con s7 } in
+  let s9 : Bool = Constraint-is_impossible s8 in
+  let s10 = List {0} ℤ in
+  let s11 : s10 = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 List-nil-con)) in
+  let s12 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s13 : ℤ = Int-mul (s12 a) (s12 x) in
+  let s14 : ℤ = s12 r in
+  let s15 : ℤ = s12 S in
+  let s16 : s10 = List-cons-con s15 List-nil-con in
+  let s17 : s10 = List-cons-con s14 s16 in
+  let s18 : s10 = Coeffs-of_list (List-cons-con s13 s17) in
+  let s19 = Constraint-not_sat'_of_is_impossible s8 (≡ᵖ_elim {0} Bool Bool-coded s9 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s9 true) (inst_decidable_eq_bool s9 true) (λ _. true))) s11 s18 in
+  let s20 = tidy-sat (record { lower_bound = Option-some-con s6; upper_bound = Option-none-con }) s11 s18 in
+  let s21 = Constraint-add_inequality_sat (Int-neg s6) s11 s18 in
+  let s22 : ℤ = s12 s5 in
+  let s23 : ℤ = s12 s3 in
+  let s24 : ℤ = Int-add s23 s6 in
+  let s25 : ℤ = Int-sub s22 s24 in
+  let s26 : s10 = List-cons-con s6 (List-cons-con s6 List-nil-con) in
+  let s27 : s10 = List-cons-con s6 s26 in
+  let s28 : LinearCombo = record { const = s7; coeffs = s27 } in
+  let s29 : LinearCombo = record { const = s6; coeffs = s27 } in
+  let s30 : ℤ = LinearCombo-eval (LinearCombo-sub s28 s29) s18 in
+  let s31 : LinearCombo = record { const = s7; coeffs = List-cons-con s6 List-nil-con } in
+  let s32 : LinearCombo = record { const = s7; coeffs = List-cons-con s7 s26 } in
+  let s33 : ℤ = LinearCombo-eval (LinearCombo-add s31 s32) s18 in
+  let s34 : ℤ = s12 s1 in
+  let s35 : ◌≡◌ {0} {A = ℤ} s34 (LinearCombo-eval (LinearCombo-coordinate 0) s18) = coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s34 (LinearCombo-coordinate-eval_0 s13 s17 i)) (Int-nat_cast-mul a x) in
+  let s36 : s10 = List-cons-con s7 (List-cons-con s6 List-nil-con) in
+  let s37 : LinearCombo = record { const = s7; coeffs = s36 } in
+  let s38 : LinearCombo = record { const = s7; coeffs = List-cons-con s7 s36 } in
+  let s39 = Eq-symm {0} {α = ℤ} {a = LinearCombo-eval (LinearCombo-coordinate 1) s18} {b = s14} in
+  let s40 = LinearCombo-coordinate-eval_1 s13 s14 s16 in
+  let s41 = Eq-symm {0} {α = ℤ} {a = LinearCombo-eval (LinearCombo-coordinate 2) s18} {b = s15} in
+  let s42 = LinearCombo-coordinate-eval_2 s13 s14 s15 List-nil-con in
+  let s43 : ◌≡◌ {0} {A = ℤ} s22 s33 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s1 s4 i) s33)
+  (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add s34 (s12 s4)) (LinearCombo-add-eval s31 s32 s18 i)) (λ i. Int-add
+  (s35 i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add r S i1) (LinearCombo-eval (LinearCombo-add s37
+  s38) s18)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add s14 s15) (LinearCombo-add-eval s37 s38 s18 i1)) (λ i1. Int-add
+  (s39 s40 i1) (s41 s42 i1)))) i))) in
+  let s44 : LinearCombo = record { const = s7; coeffs = s26 } in
+  let s45 : ℤ = LinearCombo-eval (LinearCombo-add s44 s38) s18 in
+  let s46 : ◌≡◌ {0} {A = ℤ} s23 s45 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s2 S i) s45)
+  (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add (s12 s2) s15) (LinearCombo-add-eval s44 s38 s18 i)) (λ i. Int-add
+  ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s1 r i1) (LinearCombo-eval (LinearCombo-add s31 s37)
+  s18)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add s34 s14) (LinearCombo-add-eval s31 s37 s18 i1)) (λ i1. Int-add
+  (s35 i1) (s39 s40 i1)))) i) (s41 s42 i))) in
+  let s47 : ℤ = Int-add s22 s6 in
+  let s48 : ℤ = Int-sub s23 s47 in
+  λ a1. or_rec {0, 0, 0} (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ s3 s5) (◌>◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+  s3 s5) (El Falseᵖ) (λ x1 _ _. x1) (Nat-lt_or_gt_of_ne s3 s5 a1) (λ h₁. ⊥ᵖ_intro (s19 (s20 (s21 (record {
+  out = (le_of_le_of_eq {0} {α = ℤ} {a = s7} {b = s25} {c = s30} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le
+  s22 s24 (Int-add-one-le_of_lt s23 s22 (Int-of_nat-lt_of_lt s3 s5 h₁))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ}
+  s25 (LinearCombo-sub-eval s28 s29 s18 i)) (λ i. Int-sub (s43 i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s24 (LinearCombo-add-eval
+  s28 (record { const = s6; coeffs = List-nil-con }) s18 i1)) (λ i1. Int-add (s46 i1) s6)) i)))).out }))))) (λ h₂. ⊥ᵖ_intro
+  (s19 (s20 (s21 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s7} {b = s48} {c = s30} ⦃i = Int-inst_le_int⦄
+  (Int-sub_nonneg_of_le s23 s47 (Int-add-one-le_of_lt s22 s23 (Int-of_nat-lt_of_lt s5 s3 (record { out = h₂.out }))))
+  (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s48 (LinearCombo-sub-eval s28 s29 s18 i)) (λ i. Int-sub (s46 i) ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℤ} s47 (LinearCombo-add-eval s28 (record { const = s6; coeffs = List-nil-con }) s18 i1)) (λ i1. Int-add
+  (s43 i1) s6)) i)))).out })))))
+
+pub VG-Arith-cut-proof_1_2 : (L R D X Y L' R' g kl kr q p : ℕ) (h : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄
+    L R) (hl : El (Eqᵖ {0} ℕ (Nat-add L D) X)) (hl' : El (Eqᵖ {0} ℕ (Nat-add (Nat-mul g L') kl) X)) (hr : El
+    (Eqᵖ {0} ℕ (Nat-add R D) Y)) (hr' : El (Eqᵖ {0} ℕ (Nat-add (Nat-mul g R') kr) Y)) (c : ◌≤◌ {0}
+    {α = ℕ} ⦃i = inst_le_nat⦄ (Nat-add (Nat-mul g q) kr) (Nat-add (Nat-add kl (Nat-mul g p)) (Nat-sub g 1)))
+    (hg : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ 1 g) → (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+    (Nat-add (Nat-mul g L') (Nat-mul g q)) (Nat-add (Nat-add (Nat-mul g R') (Nat-mul g p)) g) → ⊥) → El Falseᵖ
+unfolding Nat-gcd
+VG-Arith-cut-proof_1_2 L R D X Y L' R' g kl kr q p h hl hl' hr hr' c hg =
+  let s1 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s2 : ℕ = Nat-sub g 1 in
+  let s3 : ℤ = s1 s2 in
+  let s4 : ℤ = s1 g in
+  let s5 : ℤ = s1 1 in
+  let s6 : ℤ = Int-sub s4 s5 in
+  let s7 = ℤ.of_nat 0 in
+  let s8 = ℤ.of_nat 1 in
+  let s9 : Constraint = record { lower_bound = Option-some-con s8; upper_bound = Option-some-con s7 } in
+  let s10 : Bool = Constraint-is_impossible s9 in
+  let s11 : ◌≡◌ {0} {A = Bool} s10 true = ≡ᵖ_elim {0} Bool Bool-coded s10 true (of_decide-eq_true (Eqᵖ {0}
+  Bool s10 true) (inst_decidable_eq_bool s10 true) (λ _. true)) in
+  let s12 = List {0} ℤ in
+  let s13 : s12 = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 List-nil-con))) in
+  let s14 : s12 = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 s13)))))))) in
+  let s15 : ℤ = s1 R in
+  let s16 : ℤ = s1 L in
+  let s17 : ℤ = s1 D in
+  let s18 : ℤ = s1 X in
+  let s19 : ℤ = Int-mul s4 (s1 L') in
+  let s20 : ℤ = s1 kl in
+  let s21 : ℤ = s1 Y in
+  let s22 : ℤ = Int-mul s4 (s1 R') in
+  let s23 : ℤ = s1 kr in
+  let s24 : ℤ = Int-mul s4 (s1 p) in
+  let s25 : ℤ = Int-mul s4 (s1 q) in
+  let s26 : s12 = List-cons-con s3 (List-cons-con s25 (List-cons-con s4 List-nil-con)) in
+  let s27 : s12 = List-cons-con s24 s26 in
+  let s28 : s12 = List-cons-con s23 s27 in
+  let s29 : s12 = List-cons-con s22 s28 in
+  let s30 : s12 = List-cons-con s21 s29 in
+  let s31 : s12 = List-cons-con s20 s30 in
+  let s32 : s12 = List-cons-con s19 s31 in
+  let s33 : s12 = List-cons-con s18 s32 in
+  let s34 : s12 = List-cons-con s17 s33 in
+  let s35 : s12 = List-cons-con s16 s34 in
+  let s36 : s12 = Coeffs-of_list (List-cons-con s15 s35) in
+  let s37 = λ (s : Constraint) (x : s12) (y : s12). tidy-sat s x y in
+  let s38 : Constraint = record { lower_bound = Option-some-con s8; upper_bound = Option-none-con } in
+  let s39 : Constraint = record { lower_bound = Option-none-con; upper_bound = Option-some-con s7 } in
+  let s40 : ℤ = Int-neg s8 in
+  let s41 : s12 = List-cons-con s40 (List-cons-con s40 List-nil-con) in
+  let s42 : s12 = List-cons-con s8 (List-cons-con s7 s41) in
+  let s43 : Constraint = record { lower_bound = Option-some-con s7; upper_bound = Option-none-con } in
+  let s44 : s12 = List-cons-con s40 (List-cons-con s8 List-nil-con) in
+  let s45 : s12 = List-cons-con s8 (List-cons-con s40 List-nil-con) in
+  let s46 : s12 = List-cons-con s7 s45 in
+  let s47 : s12 = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s8 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s40 (List-cons-con s7 (List-cons-con s40 s46))))))))) in
+  let s48 : s12 = List-cons-con s7 (List-cons-con s40 List-nil-con) in
+  let s49 : s12 = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s8 s48)))))))))) in
+  let s50 : s12 = List-cons-con s8 s45 in
+  let s51 : s12 = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s8 (List-cons-con s7 (List-cons-con s7 (List-cons-con s40 s50)))))))) in
+  let s52 = λ (a : ℤ) (x : s12) (y : s12). Constraint-add_equality_sat a x y in
+  let s53 : s12 = List-cons-con s7 (List-cons-con s8 List-nil-con) in
+  let s54 : s12 = List-cons-con s7 s53 in
+  let s55 : s12 = List-cons-con s7 s54 in
+  let s56 : s12 = List-cons-con s7 s55 in
+  let s57 : s12 = List-cons-con s7 s56 in
+  let s58 : s12 = List-cons-con s7 s57 in
+  let s59 : s12 = List-cons-con s7 s58 in
+  let s60 : s12 = List-cons-con s7 s59 in
+  let s61 : s12 = List-cons-con s7 s60 in
+  let s62 : s12 = List-cons-con s7 s61 in
+  let s63 : LinearCombo = record { const = s7; coeffs = s62 } in
+  let s64 : s12 = List-cons-con s7 s62 in
+  let s65 : s12 = List-cons-con s7 s64 in
+  let s66 : LinearCombo = record { const = s40; coeffs = s65 } in
+  let s67 : ℤ = LinearCombo-eval (LinearCombo-sub s63 s66) s36 in
+  let s68 = λ (a : ℤ) (b : ℤ). Int-sub-eq-zero_of_eq a b in
+  let s69 = λ (a : ℤ) (b : ℤ). Eq-symm {0} {α = ℤ} {a = a} {b = b} in
+  let s70 : ℤ = Int-sub s3 s6 in
+  let s71 : ◌≡◌ {0} {A = ℤ} s3 (LinearCombo-eval (LinearCombo-coordinate 10) s36) = coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s3 (LinearCombo-coordinate-eval 10 s36 i)) (λ _. s3) in
+  let s72 : LinearCombo = record { const = s7; coeffs = s65 } in
+  let s73 : ◌≡◌ {0} {A = ℤ} s4 (LinearCombo-eval (LinearCombo-coordinate 12) s36) = coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s4 (LinearCombo-coordinate-eval 12 s36 i)) (λ _. s4) in
+  let s74 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s6 (LinearCombo-sub-eval s72 (record { const = s8; coeffs = List-nil-con })
+  s36 i)) (λ i. Int-sub (s73 i) s5) in
+  let s75 = λ (a : ℤ) (x : s12) (y : s12). Constraint-add_inequality_sat a x y in
+  let s76 : ℕ = Nat-mul g p in
+  let s77 : ℕ = Nat-add kl s76 in
+  let s78 : ℕ = Nat-add s77 s2 in
+  let s79 : ℤ = s1 s78 in
+  let s80 : ℕ = Nat-mul g q in
+  let s81 : ℕ = Nat-add s80 kr in
+  let s82 : ℤ = s1 s81 in
+  let s83 : ℤ = Int-sub s79 s82 in
+  let s84 : s12 = List-cons-con s8 (List-cons-con s8 List-nil-con) in
+  let s85 : s12 = List-cons-con s7 s84 in
+  let s86 : s12 = List-cons-con s7 (List-cons-con s7 s85) in
+  let s87 : LinearCombo = record { const = s7; coeffs = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s8 s86))))) } in
+  let s88 : s12 = List-cons-con s7 (List-cons-con s8 s54) in
+  let s89 : LinearCombo = record { const = s7; coeffs = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 s88)))))) } in
+  let s90 = λ (a : ℤ) (b : ℤ). Int-sub_nonneg_of_le a b in
+  let s91 = λ (L1 : ℕ) (R1 : ℕ). Int-of_nat-le_of_le L1 R1 in
+  let s92 : LinearCombo = record { const = s7; coeffs = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s8 s55))))) } in
+  let s93 : LinearCombo = record { const = s7; coeffs = s57 } in
+  let s94 : LinearCombo = record { const = s7; coeffs = s61 } in
+  let s95 : ℤ = s1 s76 in
+  let s96 : ℤ = LinearCombo-eval (LinearCombo-coordinate 5) s36 in
+  let s97 = LinearCombo-coordinate-eval_5 s15 s16 s17 s18 s19 s20 s30 in
+  let s98 : ◌≡◌ {0} {A = ℤ} s95 (LinearCombo-eval (LinearCombo-coordinate 9) s36) = coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s95 (LinearCombo-coordinate-eval_9 s15 s16 s17 s18 s19 s20 s21 s22 s23 s24 s26 i)) (Int-nat_cast-mul
+  g p) in
+  let s99 : LinearCombo = record { const = s7; coeffs = s64 } in
+  let s100 : LinearCombo = record { const = s7; coeffs = s60 } in
+  let s101 : ℤ = s1 s80 in
+  let s102 : ℤ = LinearCombo-eval (LinearCombo-coordinate 11) s36 in
+  let s103 : ◌≡◌ {0} {A = ℤ} s101 s102 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-mul g q i) s102)
+  (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s25 (LinearCombo-coordinate-eval 11 s36 i)) (λ _. s25)) in
+  let s104 : ℤ = LinearCombo-eval (LinearCombo-coordinate 8) s36 in
+  let s105 = LinearCombo-coordinate-eval_8 s15 s16 s17 s18 s19 s20 s21 s22 s23 s27 in
+  let s106 : ℕ = Nat-mul g L' in
+  let s107 : ℕ = Nat-add s106 s80 in
+  let s108 : ℤ = s1 s107 in
+  let s109 : ℕ = Nat-mul g R' in
+  let s110 : ℕ = Nat-add s109 s76 in
+  let s111 : ℕ = Nat-add s110 g in
+  let s112 : ℤ = s1 s111 in
+  let s113 : ℤ = Int-sub s108 s112 in
+  let s114 : LinearCombo = record { const = s7; coeffs = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s8 s58)))) } in
+  let s115 : LinearCombo = record { const = s7; coeffs = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s8 s88))))))) } in
+  let s116 : LinearCombo = record { const = s7; coeffs = s56 } in
+  let s117 : ℤ = s1 s106 in
+  let s118 : ◌≡◌ {0} {A = ℤ} s117 (LinearCombo-eval (LinearCombo-coordinate 4) s36) = coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s117 (LinearCombo-coordinate-eval_4 s15 s16 s17 s18 s19 s31 i)) (Int-nat_cast-mul g L') in
+  let s119 : s12 = List-cons-con s8 s53 in
+  let s120 : LinearCombo = record { const = s7; coeffs = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 s119)))))) } in
+  let s121 : LinearCombo = record { const = s7; coeffs = s59 } in
+  let s122 : ℤ = s1 s109 in
+  let s123 : ◌≡◌ {0} {A = ℤ} s122 (LinearCombo-eval (LinearCombo-coordinate 7) s36) = coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s122 (LinearCombo-coordinate-eval_7 s15 s16 s17 s18 s19 s20 s21 s22 s28 i)) (Int-nat_cast-mul g R') in
+  let s124 : Constraint = record { lower_bound = Option-some-con s7; upper_bound = Option-some-con s7 } in
+  let s125 : s12 = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s8 s41))) in
+  let s126 : s12 = List-cons-con s7 s50 in
+  let s127 : s12 = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s40 s84))) in
+  let s128 : s12 = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 s127)) in
+  let s129 : s12 = List-cons-con s7 s86 in
+  let s130 : LinearCombo = record { const = s7; coeffs = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 s129)) } in
+  let s131 : LinearCombo = record { const = s7; coeffs = s58 } in
+  let s132 : ℤ = LinearCombo-eval (LinearCombo-sub s130 s131) s36 in
+  let s133 : ℕ = Nat-add s109 kr in
+  let s134 : ℤ = s1 s133 in
+  let s135 : ℤ = Int-sub s134 s21 in
+  let s136 : ℤ = LinearCombo-eval (LinearCombo-coordinate 6) s36 in
+  let s137 = LinearCombo-coordinate-eval_6 s15 s16 s17 s18 s19 s20 s21 s29 in
+  let s138 : s12 = List-cons-con s7 (List-cons-con s7 s48) in
+  let s139 : s12 = List-cons-con s8 (List-cons-con s7 (List-cons-con s8 s138)) in
+  let s140 : LinearCombo = record { const = s7; coeffs = s119 } in
+  let s141 : ℤ = LinearCombo-eval (LinearCombo-sub s140 s131) s36 in
+  let s142 : ℤ = s1 (Nat-add R D) in
+  let s143 : ℤ = Int-sub s142 s21 in
+  let s144 : LinearCombo = record { const = s7; coeffs = List-cons-con s8 List-nil-con } in
+  let s145 : LinearCombo = record { const = s7; coeffs = s54 } in
+  let s146 : ℤ = LinearCombo-eval (LinearCombo-coordinate 0) s36 in
+  let s147 = LinearCombo-coordinate-eval_0 s15 s35 in
+  let s148 : ℤ = LinearCombo-eval (LinearCombo-coordinate 2) s36 in
+  let s149 = LinearCombo-coordinate-eval_2 s15 s16 s17 s33 in
+  let s150 : LinearCombo = record { const = s7; coeffs = s129 } in
+  let s151 : LinearCombo = record { const = s7; coeffs = s55 } in
+  let s152 : ℤ = LinearCombo-eval (LinearCombo-sub s150 s151) s36 in
+  let s153 : ℕ = Nat-add s106 kl in
+  let s154 : ℤ = s1 s153 in
+  let s155 : ℤ = Int-sub s154 s18 in
+  let s156 : ℤ = LinearCombo-eval (LinearCombo-coordinate 3) s36 in
+  let s157 = LinearCombo-coordinate-eval_3 s15 s16 s17 s18 s32 in
+  let s158 : LinearCombo = record { const = s7; coeffs = s85 } in
+  let s159 : ℤ = LinearCombo-eval (LinearCombo-sub s158 s151) s36 in
+  let s160 : ℤ = s1 (Nat-add L D) in
+  let s161 : ℤ = Int-sub s160 s18 in
+  let s162 : LinearCombo = record { const = s7; coeffs = s53 } in
+  let s163 : ℤ = LinearCombo-eval (LinearCombo-coordinate 1) s36 in
+  let s164 = LinearCombo-coordinate-eval_1 s15 s16 s34 in
+  let s165 : ℤ = Int-sub s15 s16 in
+  let s166 : s12 = List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 s138)))))))) in
+  let s167 : ℤ = Int-add s4 s8 in
+  let s168 : ℤ = Int-sub s5 s167 in
+  let s169 : LinearCombo = record { const = s8; coeffs = s65 } in
+  λ a. or_rec {0, 0, 0} ((◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ 1 g) × ◌≡◌ {0} {A = ℤ} s3 s6)
+  ((◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ g 1) × ◌≡◌ {0} {A = ℤ} s3 s7) (El Falseᵖ) (λ x _ _. x)
+  (Int-of_nat-sub_dichotomy g 1) (λ h₁. ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible s9 s11 s14 s36 (s37
+  s38 s14 s36 (combo-sat' s38 s39 s8 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s8 (List-cons-con s8 (List-cons-con s7 (List-cons-con s40 (List-cons-con s40 s13))))))))) s40 (List-cons-con s7
+  (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s8 s42))))) s36 (s37 (record { lower_bound = Option-none-con;
+  upper_bound = Option-some-con s40 }) (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s40 (List-cons-con s40 (List-cons-con s7 (List-cons-con s8 (List-cons-con s8 s13))))))))) s36 (combo-sat' s38
+  s43 s40 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s8 (List-cons-con s7 (List-cons-con s7 (List-cons-con s40 (List-cons-con s8 (List-cons-con s7 s44))))))))))) s40
+  s47 s36 (combo-sat' (record { lower_bound = Option-some-con s40; upper_bound = Option-some-con s40 }) s43 s40
+  s49 s8 s51 s36 (s52 s8 s49 s36 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s67 (s68 s3 s6 h₁.1 i)) (s69 s70 s67 (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s70 (LinearCombo-sub-eval s63 s66 s36 i)) (λ i. Int-sub (s71 i) (s74 i)))))) (s75 s7 s51 s36 (record {
+  out = (le_of_le_of_eq {0} {α = ℤ} {a = s7} {b = s83} {c = LinearCombo-eval (LinearCombo-sub s87 s89) s36} ⦃i = Int-inst_le_int⦄
+  (s90 s79 s82 (s91 s81 s78 c)) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s83 (LinearCombo-sub-eval s87 s89 s36 i)) (λ i. Int-sub
+  ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s77 s2 i1) (LinearCombo-eval (LinearCombo-add s92 s63)
+  s36)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add (s1 s77) s3) (LinearCombo-add-eval s92 s63 s36 i1)) (λ i1. Int-add
+  ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add kl s76 i2) (LinearCombo-eval (LinearCombo-add s93 s94)
+  s36)) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (Int-add s20 s95) (LinearCombo-add-eval s93 s94 s36 i2)) (λ i2. Int-add
+  (s69 s96 s20 s97 i2) (s98 i2)))) i1) (s71 i1)))) i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s80
+  kr i1) (LinearCombo-eval (LinearCombo-add s99 s100) s36)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add s101
+  s23) (LinearCombo-add-eval s99 s100 s36 i1)) (λ i1. Int-add (s103 i1) (s69 s104 s23 s105 i1)))) i)))).out })))
+  (s75 s7 s47 s36 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s7} {b = s113} {c = LinearCombo-eval (LinearCombo-sub
+  s114 s115) s36} ⦃i = Int-inst_le_int⦄ (s90 s108 s112 (s91 s111 s107 (Nat-le_of_not_lt s107 s111 a))) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s113 (LinearCombo-sub-eval s114 s115 s36 i)) (λ i. Int-sub ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add
+  s106 s80 i1) (LinearCombo-eval (LinearCombo-add s116 s99) s36)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add
+  s117 s101) (LinearCombo-add-eval s116 s99 s36 i1)) (λ i1. Int-add (s118 i1) (s103 i1)))) i) ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℤ} (Int-nat_cast-add s110 g i1) (LinearCombo-eval (LinearCombo-add s120 s72) s36)) (coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℤ} (Int-add (s1 s110) s4) (LinearCombo-add-eval s120 s72 s36 i1)) (λ i1. Int-add ((coe 1 0 (i2. ◌≡◌ {0}
+  {A = ℤ} (Int-nat_cast-add s109 s76 i2) (LinearCombo-eval (LinearCombo-add s121 s94) s36)) (coe 1 0 (i2. ◌≡◌ {0}
+  {A = ℤ} (Int-add s122 s95) (LinearCombo-add-eval s121 s94 s36 i2)) (λ i2. Int-add (s123 i2) (s98 i2)))) i1)
+  (s73 i1)))) i)))).out })))) (combo-sat' s124 s39 s8 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 s125)))
+  s8 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 s126))) s36 (s37 s124 s128 s36 (s52 s7 s128 s36 (coe 0 1 (i. ◌≡◌ {0}
+  {A = ℤ} s132 (s68 s134 s21 (λ i1. s1 (≡ᵖ_elim {0} ℕ ℕ_coded s133 Y hr' i1)) i)) (s69 s135 s132 (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s135 (LinearCombo-sub-eval s130 s131 s36 i)) (λ i. Int-sub ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add
+  s109 kr i1) (LinearCombo-eval (LinearCombo-add s121 s100) s36)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add
+  s122 s23) (LinearCombo-add-eval s121 s100 s36 i1)) (λ i1. Int-add (s123 i1) (s69 s104 s23 s105 i1)))) i) (s69
+  s136 s21 s137 i))))))) (s37 s43 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con s7 (List-cons-con
+  s40 s44))))) s36 (combo-sat' s124 s43 s40 s139 s8 (List-cons-con s8 (List-cons-con s7 s42)) s36 (s52 s7 s139 s36
+  (coe 0 1 (i. ◌≡◌ {0} {A = ℤ} s141 (s68 s142 s21 (λ i1. s1 (≡ᵖ_elim {0} ℕ ℕ_coded (Nat-add R D)
+  Y hr i1)) i)) (s69 s143 s141 (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s143 (LinearCombo-sub-eval s140 s131 s36 i))
+  (λ i. Int-sub ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add R D i1) (LinearCombo-eval (LinearCombo-add
+  s144 s145) s36)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add s15 s17) (LinearCombo-add-eval s144 s145 s36 i1))
+  (λ i1. Int-add (s69 s146 s15 s147 i1) (s69 s148 s17 s149 i1)))) i) (s69 s136 s21 s137 i)))))) (combo-sat' s124
+  s43 s8 s125 s8 (List-cons-con s8 s46) s36 (s37 s124 s127 s36 (s52 s7 s127 s36 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ}
+  s152 (s68 s154 s18 (λ i1. s1 (≡ᵖ_elim {0} ℕ ℕ_coded s153 X hl' i1)) i)) (s69 s155 s152 (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s155 (LinearCombo-sub-eval s150 s151 s36 i)) (λ i. Int-sub ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add
+  s106 kl i1) (LinearCombo-eval (LinearCombo-add s116 s93) s36)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add
+  s117 s20) (LinearCombo-add-eval s116 s93 s36 i1)) (λ i1. Int-add (s118 i1) (s69 s96 s20 s97 i1)))) i) (s69 s156
+  s18 s157 i))))))) (combo-sat' s124 s43 s8 s126 s8 s45 s36 (s52 s7 s126 s36 (coe 0 1 (i. ◌≡◌ {0} {A = ℤ}
+  s159 (s68 s160 s18 (λ i1. s1 (≡ᵖ_elim {0} ℕ ℕ_coded (Nat-add L D) X hl i1)) i)) (s69 s161 s159 (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s161 (LinearCombo-sub-eval s158 s151 s36 i)) (λ i. Int-sub ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add
+  L D i1) (LinearCombo-eval (LinearCombo-add s162 s145) s36)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add s16
+  s17) (LinearCombo-add-eval s162 s145 s36 i1)) (λ i1. Int-add (s69 s163 s16 s164 i1) (s69 s148 s17 s149 i1))))
+  i) (s69 s156 s18 s157 i)))))) (s75 s7 s45 s36 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s7} {b = s165}
+  {c = LinearCombo-eval (LinearCombo-sub s144 s162) s36} ⦃i = Int-inst_le_int⦄ (s90 s15 s16 (s91 L R h)) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℤ} s165 (LinearCombo-sub-eval s144 s162 s36 i)) (λ i. Int-sub (s69 s146 s15 s147 i) (s69 s163 s16 s164
+  i)))).out }))))))))))) (λ h₂. ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible s9 s11 s65 s36 (Constraint-combine-sat'
+  s39 s38 s65 s36 (s37 s43 s166 s36 (s75 s7 s166 s36 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s7} {b = s168}
+  {c = LinearCombo-eval (LinearCombo-sub (record { const = s8; coeffs = List-nil-con }) s169) s36} ⦃i = Int-inst_le_int⦄
+  (s90 s5 s167 (Int-add-one-le_of_lt s4 s5 (Int-of_nat-lt_of_lt g 1 h₂.0))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ}
+  s168 (LinearCombo-sub-eval (record { const = s8; coeffs = List-nil-con }) s169 s36 i)) (λ i. Int-sub s5 ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℤ} s167 (LinearCombo-add-eval s72 (record { const = s8; coeffs = List-nil-con }) s36 i1)) (λ i1. Int-add
+  (s73 i1) s8)) i)))).out }))) (s75 s40 s65 s36 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s7} {b = s6}
+  {c = LinearCombo-eval (LinearCombo-sub s72 (record { const = s8; coeffs = List-nil-con })) s36} ⦃i = Int-inst_le_int⦄
+  (s90 s4 s5 (s91 1 g hg)) s74).out })))))
+
+pub VG-Arith-cut-proof_1_3 : (L R D X Y L' R' g kl kr q p : ℕ) (this : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+    (Nat-add L' q) (Nat-add (Nat-add R' p) 1)) → (◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ (Nat-add L' q)
+    (Nat-add R' p) → ⊥) → El Falseᵖ
+unfolding Nat-gcd
+VG-Arith-cut-proof_1_3 L R D X Y L' R' g kl kr q p this =
+  let s1 = ℤ.of_nat 0 in
+  let s2 = ℤ.of_nat 1 in
+  let s3 : ℤ = Int-neg s2 in
+  let s4 : Constraint = record { lower_bound = Option-some-con s1; upper_bound = Option-some-con s3 } in
+  let s5 : Bool = Constraint-is_impossible s4 in
+  let s6 = List {0} ℤ in
+  let s7 : s6 = List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con
+  s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1
+  (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s2 (List-cons-con s2 (List-cons-con s3 (List-cons-con
+  s3 List-nil-con)))))))))))))))))) in
+  let s8 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s9 : ℤ = s8 g in
+  let s10 : ℤ = s8 L' in
+  let s11 : ℤ = s8 R' in
+  let s12 : ℤ = s8 p in
+  let s13 : ℤ = s8 q in
+  let s14 : ℕ = Nat-add R' p in
+  let s15 : ℕ = Nat-add s14 1 in
+  let s16 : ℤ = s8 s15 in
+  let s17 : ℕ = Nat-add L' q in
+  let s18 : ℤ = s8 s17 in
+  let s19 : s6 = Coeffs-of_list (List-cons-con (s8 R) (List-cons-con (s8 L) (List-cons-con (s8 D) (List-cons-con
+  (s8 X) (List-cons-con (Int-mul s9 s10) (List-cons-con (s8 kl) (List-cons-con (s8 Y) (List-cons-con (Int-mul s9
+  s11) (List-cons-con (s8 kr) (List-cons-con (Int-mul s9 s12) (List-cons-con (s8 (Nat-sub g 1)) (List-cons-con (Int-mul
+  s9 s13) (List-cons-con s9 (List-cons-con (Int-mul s9 s16) (List-cons-con (Int-mul s9 s18) (List-cons-con s11 (List-cons-con
+  s12 (List-cons-con s10 (List-cons-con s13 List-nil-con))))))))))))))))))) in
+  let s20 : s6 = List-cons-con s2 (List-cons-con s2 List-nil-con) in
+  let s21 : s6 = List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con
+  s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1
+  (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s3 (List-cons-con s3 s20)))))))))))))))) in
+  let s22 : ℤ = s8 s14 in
+  let s23 : ℤ = Int-add s22 s2 in
+  let s24 : ℤ = Int-sub s18 s23 in
+  let s25 : s6 = List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con
+  s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1
+  (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 s20)))))))))))))) in
+  let s26 : s6 = List-cons-con s1 (List-cons-con s1 s25) in
+  let s27 : LinearCombo = record { const = s1; coeffs = s26 } in
+  let s28 : LinearCombo = record { const = s2; coeffs = s25 } in
+  let s29 : s6 = List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con
+  s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s1
+  (List-cons-con s1 (List-cons-con s1 (List-cons-con s1 (List-cons-con s2 List-nil-con))))))))))))))) in
+  let s30 : s6 = List-cons-con s1 s29 in
+  let s31 : s6 = List-cons-con s1 s30 in
+  let s32 : LinearCombo = record { const = s1; coeffs = s31 } in
+  let s33 : LinearCombo = record { const = s1; coeffs = List-cons-con s1 s31 } in
+  let s34 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add L' q i) (LinearCombo-eval (LinearCombo-add s32
+  s33) s19)) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add s10 s13) (LinearCombo-add-eval s32 s33 s19 i)) (λ i. Int-add
+  ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s10 (LinearCombo-coordinate-eval 17 s19 i1)) (λ _. s10)) i) ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℤ} s13 (LinearCombo-coordinate-eval 18 s19 i1)) (λ _. s13)) i))) in
+  let s35 : LinearCombo = record { const = s1; coeffs = s25 } in
+  let s36 : LinearCombo = record { const = s1; coeffs = s29 } in
+  let s37 : LinearCombo = record { const = s1; coeffs = s30 } in
+  let s38 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add R' p i) (LinearCombo-eval (LinearCombo-add s36
+  s37) s19)) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add s11 s12) (LinearCombo-add-eval s36 s37 s19 i)) (λ i. Int-add
+  ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s11 (LinearCombo-coordinate-eval 15 s19 i1)) (λ _. s11)) i) ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℤ} s12 (LinearCombo-coordinate-eval 16 s19 i1)) (λ _. s12)) i))) in
+  let s39 : ℤ = Int-add s18 s2 in
+  let s40 : ℤ = Int-sub s16 s39 in
+  let s41 : LinearCombo = record { const = s2; coeffs = s26 } in
+  let s42 : ℤ = s8 1 in
+  λ a. ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible s4 (≡ᵖ_elim {0} Bool Bool-coded s5 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s5 true) (inst_decidable_eq_bool s5 true) (λ _. true))) s7 s19 (Constraint-combine-sat' (record {
+  lower_bound = Option-none-con; upper_bound = Option-some-con s3 }) (record { lower_bound = Option-some-con s1;
+  upper_bound = Option-none-con }) s7 s19 (tidy-sat (record { lower_bound = Option-some-con s2; upper_bound = Option-none-con })
+  s21 s19 (Constraint-add_inequality_sat s3 s21 s19 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s1} {b = s24}
+  {c = LinearCombo-eval (LinearCombo-sub s27 s28) s19} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le s18 s23 (Int-add-one-le_of_lt
+  s22 s18 (Int-of_nat-lt_of_lt s14 s17 (Nat-lt_of_not_le s17 s14 a)))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s24
+  (LinearCombo-sub-eval s27 s28 s19 i)) (λ i. Int-sub (s34 i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s23 (LinearCombo-add-eval
+  s35 (record { const = s2; coeffs = List-nil-con }) s19 i1)) (λ i1. Int-add (s38 i1) s2)) i)))).out }))) (Constraint-add_inequality_sat
+  s1 s7 s19 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s1} {b = s40} {c = LinearCombo-eval (LinearCombo-sub
+  s28 s41) s19} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le s16 s39 (Int-add-one-le_of_lt s18 s16 (Int-of_nat-lt_of_lt
+  s17 s15 this))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s40 (LinearCombo-sub-eval s28 s41 s19 i)) (λ i. Int-sub
+  ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s14 1 i1) (LinearCombo-eval (LinearCombo-add s35 (record {
+  const = s2; coeffs = List-nil-con })) s19)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add s22 s42) (LinearCombo-add-eval
+  s35 (record { const = s2; coeffs = List-nil-con }) s19 i1)) (λ i1. Int-add (s38 i1) s42))) i) ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℤ} s39 (LinearCombo-add-eval s27 (record { const = s2; coeffs = List-nil-con }) s19 i1)) (λ i1. Int-add
+  (s34 i1) s2)) i)))).out }))))
+
+abbrev pub VG-Arith-m : (a x r : ℕ) → ℕ
+VG-Arith-m a x r = Nat-add (Nat-mul a x) r
+
+pub VG-Arith-atm-proof_1_1 : (x : ℕ) → (◌≡◌ {0} {A = ℕ} x (Nat-add (Nat-mul 1 x) 0) → ⊥) → El
+    Falseᵖ
+unfolding Nat-gcd
+VG-Arith-atm-proof_1_1 x =
+  let s1 : ℕ = Nat-mul 1 x in
+  let s2 : ℕ = Nat-add s1 0 in
+  let s3 = ℤ.of_nat 1 in
+  let s4 = ℤ.of_nat 0 in
+  let s5 : Constraint = record { lower_bound = Option-some-con s3; upper_bound = Option-some-con s4 } in
+  let s6 : Bool = Constraint-is_impossible s5 in
+  let s7 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s8 : ℤ = s7 x in
+  let s9 : List {0} ℤ = Coeffs-of_list (List-cons-con s8 List-nil-con) in
+  let s10 = Constraint-not_sat'_of_is_impossible s5 (≡ᵖ_elim {0} Bool Bool-coded s6 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s6 true) (inst_decidable_eq_bool s6 true) (λ _. true))) (List-cons-con s4 List-nil-con) s9 in
+  let s11 = tidy-sat (record { lower_bound = Option-some-con s3; upper_bound = Option-none-con }) (List-cons-con
+  s4 List-nil-con) s9 in
+  let s12 : ℤ = Int-neg s3 in
+  let s13 : ℤ = s7 s2 in
+  let s14 : ℤ = Int-add s8 s3 in
+  let s15 : ℤ = Int-sub s13 s14 in
+  let s16 : LinearCombo = record { const = s4; coeffs = List-cons-con s3 List-nil-con } in
+  let s17 : LinearCombo = record { const = s3; coeffs = List-cons-con s3 List-nil-con } in
+  let s18 : ℤ = LinearCombo-eval (LinearCombo-sub s16 s17) s9 in
+  let s19 : ℤ = LinearCombo-eval (LinearCombo-add s16 (record { const = s4; coeffs = List-nil-con })) s9 in
+  let s20 : ℤ = s7 0 in
+  let s21 : ℤ = s7 1 in
+  let s22 : Ω = Coeffs-IsZeroᵖ List-nil-con in
+  let s23 : Ω = Coeffs-IsZeroᵖ (List-cons-con s3 List-nil-con) in
+  let s24 = Eq-symm {0} {α = ℤ} {a = LinearCombo-eval (LinearCombo-coordinate 0) s9} {b = s8} in
+  let s25 = LinearCombo-coordinate-eval_0 s8 List-nil-con in
+  let s26 : ◌≡◌ {0} {A = ℤ} s13 s19 = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add s1 0 i) s19)
+  (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} (Int-add (s7 s1) s20) (LinearCombo-add-eval s16 (record { const = s4; coeffs = List-nil-con })
+  s9 i)) (λ i. Int-add ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-mul 1 x i1) (LinearCombo-eval (LinearCombo-mul
+  (record { const = s3; coeffs = List-nil-con }) s16) s9)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-mul s21 s8)
+  (LinearCombo-mul-eval (record { const = s3; coeffs = List-nil-con }) s16 s9 (∨ᵖ_elim {0, 0} s22 s23 (Coeffs-IsZero
+  List-nil-con) (Coeffs-IsZero (List-cons-con s3 List-nil-con)) (λ x1. record { out = x1 }) (λ x1. record { out = x1 })
+  (of_decide-eq_true (Orᵖ s22 s23) (inst_decidable_or {p = s22} {q = s23} ⦃dp = List-decidable_b_all {0} {α = ℤ}
+  ⦃cα = ℤ_coded⦄ (λ x1. Eqᵖ {0} ℤ x1 s4) ⦃i1 = λ x1. Int-inst_decidable_eq x1 s4⦄ List-nil-con⦄
+  ⦃dq = List-decidable_b_all {0} {α = ℤ} ⦃cα = ℤ_coded⦄ (λ x1. Eqᵖ {0} ℤ x1 s4) ⦃i1 = λ x1. Int-inst_decidable_eq
+  x1 s4⦄ (List-cons-con s3 List-nil-con)⦄) (λ _. true))) i1)) (λ i1. Int-mul s21 (s24 s25 i1)))) i) s20)) in
+  let s27 : ℤ = Int-add s13 s3 in
+  let s28 : ℤ = Int-sub s8 s27 in
+  λ a. or_rec {0, 0, 0} (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ x s2) (◌>◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+  x s2) (El Falseᵖ) (λ x1 _ _. x1) (Nat-lt_or_gt_of_ne x s2 a) (λ h₁. ⊥ᵖ_intro (s10 (s11 (Constraint-add_inequality_sat
+  s12 (List-cons-con s4 List-nil-con) s9 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s4} {b = s15} {c = s18}
+  ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le s13 s14 (Int-add-one-le_of_lt s8 s13 (Int-of_nat-lt_of_lt x s2
+  h₁))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s15 (LinearCombo-sub-eval s16 s17 s9 i)) (λ i. Int-sub (s26 i) ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℤ} s14 (LinearCombo-add-eval s16 (record { const = s3; coeffs = List-nil-con }) s9 i1)) (λ i1. Int-add
+  (s24 s25 i1) s3)) i)))).out }))))) (λ h₂. ⊥ᵖ_intro (s10 (s11 (Constraint-add_inequality_sat s12 (List-cons-con
+  s4 List-nil-con) s9 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s4} {b = s28} {c = s18} ⦃i = Int-inst_le_int⦄
+  (Int-sub_nonneg_of_le s8 s27 (Int-add-one-le_of_lt s13 s8 (Int-of_nat-lt_of_lt s2 x (record { out = h₂.out }))))
+  (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s28 (LinearCombo-sub-eval s16 s17 s9 i)) (λ i. Int-sub (s24 s25 i) ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℤ} s27 (LinearCombo-add-eval s16 (record { const = s3; coeffs = List-nil-con }) s9 i1)) (λ i1. Int-add
+  (s26 i1) s3)) i)))).out })))))
+
+abbrev pub VG-Arith-atm : (x : ℕ) →
+    let s1 = ◌≡◌ {0} {A = ℕ} x (VG-Arith-m 1 x 0) in
+    s1
+VG-Arith-atm = λ x.
+  let s1 = ◌≡◌ {0} {A = ℕ} x (VG-Arith-m 1 x 0) in
+  by_contra {0} s1 (path-prop {0} ℕ ℕ_coded x (VG-Arith-m 1 x 0)) (λ x1. ⊥ᵖ_elim (VG-Arith-atm-proof_1_1
+  x x1))
+
+abbrev pub VG-Arith-fnlt :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (l : ℕ) → (r : ℕ) → (L : ℕ) → (R : ℕ) → (hl : ◌≡◌ {0} {A = ℕ} l L) → (hr : ◌≡◌ {0}
+    {A = ℕ} r R) → (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ l r → ⊥) → s1 R L
+VG-Arith-fnlt =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ l. λ r. λ L. λ R. λ hl. λ hr. λ h. coe 0 1 (i. s1 R (hl i)) (coe 0 1 (i. s1 (hr i) l) (Nat-le_of_not_lt
+  l r h))
+
+abbrev pub VG-Arith-sl : (x : ℕ) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ 0 (VG-Arith-m 1 x 0)
+VG-Arith-sl x = Nat-zero-le (VG-Arith-m 1 x 0)
+
+pub VG-Arith-zk-proof_1_1 : (k l : ℕ) (h : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ k l) (this : ◌≤◌ {0}
+    {α = ℕ} ⦃i = inst_le_nat⦄ (Nat-add l 1) k) → El Falseᵖ
+unfolding Nat-gcd
+VG-Arith-zk-proof_1_1 k l h this =
+  let s1 = ℤ.of_nat 0 in
+  let s2 = ℤ.of_nat 1 in
+  let s3 : ℤ = Int-neg s2 in
+  let s4 : Constraint = record { lower_bound = Option-some-con s1; upper_bound = Option-some-con s3 } in
+  let s5 : Bool = Constraint-is_impossible s4 in
+  let s6 = List {0} ℤ in
+  let s7 : s6 = List-cons-con s2 (List-cons-con s3 List-nil-con) in
+  let s8 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s9 : ℤ = s8 l in
+  let s10 : ℤ = s8 k in
+  let s11 : s6 = List-cons-con s10 List-nil-con in
+  let s12 : s6 = Coeffs-of_list (List-cons-con s9 s11) in
+  let s13 : s6 = List-cons-con s3 (List-cons-con s2 List-nil-con) in
+  let s14 : ℤ = s8 (Nat-add l 1) in
+  let s15 : ℤ = Int-sub s10 s14 in
+  let s16 : LinearCombo = record { const = s1; coeffs = List-cons-con s1 (List-cons-con s2 List-nil-con) } in
+  let s17 : LinearCombo = record { const = s2; coeffs = List-cons-con s2 List-nil-con } in
+  let s18 = Eq-symm {0} {α = ℤ} {a = LinearCombo-eval (LinearCombo-coordinate 1) s12} {b = s10} in
+  let s19 = LinearCombo-coordinate-eval_1 s9 s10 List-nil-con in
+  let s20 : LinearCombo = record { const = s1; coeffs = List-cons-con s2 List-nil-con } in
+  let s21 : ℤ = s8 1 in
+  let s22 = Eq-symm {0} {α = ℤ} {a = LinearCombo-eval (LinearCombo-coordinate 0) s12} {b = s9} in
+  let s23 = LinearCombo-coordinate-eval_0 s9 s11 in
+  let s24 : ℤ = Int-sub s9 s10 in
+  ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible s4 (≡ᵖ_elim {0} Bool Bool-coded s5 true (of_decide-eq_true
+  (Eqᵖ {0} Bool s5 true) (inst_decidable_eq_bool s5 true) (λ _. true))) s7 s12 (Constraint-combine-sat' (record {
+  lower_bound = Option-none-con; upper_bound = Option-some-con s3 }) (record { lower_bound = Option-some-con s1;
+  upper_bound = Option-none-con }) s7 s12 (tidy-sat (record { lower_bound = Option-some-con s2; upper_bound = Option-none-con })
+  s13 s12 (Constraint-add_inequality_sat s3 s13 s12 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s1} {b = s15}
+  {c = LinearCombo-eval (LinearCombo-sub s16 s17) s12} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le s10 s14 (Int-of_nat-le_of_le
+  (Nat-add l 1) k this)) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s15 (LinearCombo-sub-eval s16 s17 s12 i)) (λ i. Int-sub
+  (s18 s19 i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add l 1 i1) (LinearCombo-eval (LinearCombo-add
+  s20 (record { const = s2; coeffs = List-nil-con })) s12)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-add s9 s21)
+  (LinearCombo-add-eval s20 (record { const = s2; coeffs = List-nil-con }) s12 i1)) (λ i1. Int-add (s22 s23 i1)
+  s21))) i)))).out }))) (Constraint-add_inequality_sat s1 s7 s12 (record { out = (le_of_le_of_eq {0} {α = ℤ}
+  {a = s1} {b = s24} {c = LinearCombo-eval (LinearCombo-sub s20 s16) s12} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le
+  s9 s10 (Int-of_nat-le_of_le k l h)) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s24 (LinearCombo-sub-eval s20 s16 s12
+  i)) (λ i. Int-sub (s22 s23 i) (s18 s19 i)))).out }))))
+
+abbrev pub VG-Arith-fnle :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (l : ℕ) → (r : ℕ) → (L : ℕ) → (R : ℕ) → (R' : ℕ) → (hl : ◌≡◌ {0} {A = ℕ} l L) →
+    (hr : ◌≡◌ {0} {A = ℕ} r R) → (hm : ◌≡◌ {0} {A = ℕ} (Nat-add R 1) R') → (h : s1 l r → ⊥) →
+    s1 R' L
+VG-Arith-fnle =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ l. λ r. λ L. λ R. λ R'. λ hl. λ hr. λ hm. λ h. coe 0 1 (i. s1 R' (hl i)) ((coe 0 1 (i. ◌≡◌ {0}
+  {A = ℕ} (Nat-add (hr i) 1) R' → s1 R' l) (λ hm1. coe 0 1 (i. s1 (hm1 i) l) (record { out = (Nat-lt_of_not_le
+  l r h).out }))) hm)
+
+abbrev pub VG-Arith-fle : (l r L R : ℕ) (hl : ◌≡◌ {0} {A = ℕ} l L) (hr : ◌≡◌ {0} {A = ℕ} r R)
+    (h : ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ l r) → ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄
+    L R
+VG-Arith-fle l r L R hl hr h = coe 0 1 (i. ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ (hl i) R) (coe 0 1 (i. ◌≤◌ {0}
+  {α = ℕ} ⦃i = inst_le_nat⦄ l (hr i)) h)
+
+abbrev pub VG-Arith-sk : (c k : ℕ) → ◌≡◌ {0} {A = ℕ} ((inst_h_mul {0} {α = ℕ} ⦃i1 = inst_mul_nat⦄).h_mul
+    c k) (Nat-mul c k)
+VG-Arith-sk c k = λ _. Nat-mul c k
+
+abbrev pub VG-Arith-mm : (a : ℕ) → (b : ℕ) → (x : ℕ) → (r : ℕ) → (s : ℕ) →
+    let s2 : ℕ = Nat-add r s in
+    let s3 : ℕ = Nat-add (VG-Arith-m a x r) (VG-Arith-m b x s) in
+    (t : ℕ) → (h : ◌≡◌ {0} {A = ℕ} s2 t) → ◌≡◌ {0} {A = ℕ} s3 (VG-Arith-m (Nat-add a b) x
+    t)
+VG-Arith-mm = λ a. λ b. λ x. λ r. λ s.
+  let s2 : ℕ = Nat-add r s in
+  let s3 : ℕ = Nat-add (VG-Arith-m a x r) (VG-Arith-m b x s) in
+  λ t. λ h.
+  let s4 : ℕ = Nat-add (Nat-add (Nat-mul a x) r) (Nat-add (Nat-mul b x) s) in
+  let s5 : ℕ = Nat-add (Nat-add (Nat-mul a x) (Nat-mul b x)) s2 in
+  coe 0 1 (i. ◌≡◌ {0} {A = ℕ} s3 (VG-Arith-m (Nat-add a b) x (h i))) (coe 1 0 (i. ◌≡◌ {0} {A = ℕ}
+  s4 (Nat-add (Nat-add-mul a b x i) s2)) (by_contra {0} (◌≡◌ {0} {A = ℕ} s4 s5) (path-prop {0} ℕ ℕ_coded
+  s4 s5) (λ a1. ⊥ᵖ_elim (VG-Arith-mm-proof_1_2 a b x r s a1))))
+
+abbrev pub VG-Arith-feq1 :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (l : ℕ) → (r : ℕ) → (L : ℕ) → (R : ℕ) → (hl : ◌≡◌ {0} {A = ℕ} l L) → (hr : ◌≡◌ {0}
+    {A = ℕ} r R) → (h : ◌≡◌ {0} {A = ℕ} l r) → s1 L R
+VG-Arith-feq1 =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ l. λ r. λ L. λ R. λ hl. λ hr. λ h. coe 0 1 (i. s1 (hl i) R) (coe 0 1 (i. s1 l (hr i)) (Nat-le_of_eq l
+  r h))
+
+pub VG-Arith-mr-proof_1_2 : (R b y s : ℕ) → (◌≡◌ {0} {A = ℕ} (Nat-add R (Nat-add (Nat-mul b y) s)) (Nat-add
+    (Nat-mul b y) (Nat-add R s)) → ⊥) → El Falseᵖ
+unfolding Nat-gcd
+VG-Arith-mr-proof_1_2 R b y s =
+  let s2 : ℕ = Nat-mul b y in
+  let s3 : ℕ = Nat-add s2 s in
+  let s4 : ℕ = Nat-add R s3 in
+  let s5 : ℕ = Nat-add R s in
+  let s6 : ℕ = Nat-add s2 s5 in
+  let s7 = ℤ.of_nat 1 in
+  let s8 = ℤ.of_nat 0 in
+  let s9 : Constraint = record { lower_bound = Option-some-con s7; upper_bound = Option-some-con s8 } in
+  let s10 : Bool = Constraint-is_impossible s9 in
+  let s11 : ◌≡◌ {0} {A = Bool} s10 true = ≡ᵖ_elim {0} Bool Bool-coded s10 true (of_decide-eq_true (Eqᵖ {0}
+  Bool s10 true) (inst_decidable_eq_bool s10 true) (λ _. true)) in
+  let s12 = List {0} ℤ in
+  let s13 : s12 = List-cons-con s8 (List-cons-con s8 (List-cons-con s8 List-nil-con)) in
+  let s14 = Nat-cast {0} {R = ℤ} ⦃i1 = inst_nat_cast_int⦄ in
+  let s15 : ℤ = Int-mul (s14 b) (s14 y) in
+  let s16 : ℤ = s14 R in
+  let s17 : ℤ = s14 s in
+  let s18 : s12 = List-cons-con s17 List-nil-con in
+  let s19 : s12 = List-cons-con s16 s18 in
+  let s20 : s12 = Coeffs-of_list (List-cons-con s15 s19) in
+  let s21 : Constraint = record { lower_bound = Option-some-con s7; upper_bound = Option-none-con } in
+  let s22 : ℤ = Int-neg s7 in
+  let s23 : ℤ = s14 s6 in
+  let s24 : ℤ = s14 s4 in
+  let s25 : ℤ = Int-add s24 s7 in
+  let s26 : ℤ = Int-sub s23 s25 in
+  let s27 : s12 = List-cons-con s7 (List-cons-con s7 List-nil-con) in
+  let s28 : s12 = List-cons-con s7 s27 in
+  let s29 : LinearCombo = record { const = s8; coeffs = s28 } in
+  let s30 : LinearCombo = record { const = s7; coeffs = s28 } in
+  let s31 : LinearCombo = LinearCombo-sub s29 s30 in
+  let s32 : LinearCombo = record { const = s8; coeffs = List-cons-con s7 List-nil-con } in
+  let s33 : LinearCombo = record { const = s8; coeffs = List-cons-con s8 s27 } in
+  let s34 : LinearCombo = LinearCombo-add s32 s33 in
+  let s35 : ℤ = s14 s2 in
+  let s36 : ℤ = Int-add s35 (s14 s5) in
+  let s37 : LinearCombo = LinearCombo-coordinate 0 in
+  let s38 : ◌≡◌ {0} {A = ℤ} s35 s15 = Int-nat_cast-mul b y in
+  let s39 : ◌≡◌ {0} {A = ℤ} s35 (LinearCombo-eval s37 s20) = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s35 (LinearCombo-coordinate-eval_0
+  s15 s19 i)) s38 in
+  let s40 : s12 = List-cons-con s8 (List-cons-con s7 List-nil-con) in
+  let s41 : LinearCombo = record { const = s8; coeffs = s40 } in
+  let s42 : LinearCombo = record { const = s8; coeffs = List-cons-con s8 s40 } in
+  let s43 : LinearCombo = LinearCombo-add s41 s42 in
+  let s44 : ℤ = Int-add s16 s17 in
+  let s45 = λ (a : ℤ) (b1 : ℤ). Eq-symm {0} {α = ℤ} {a = a} {b = b1} in
+  let s46 : LinearCombo = LinearCombo-coordinate 1 in
+  let s47 : ℤ = LinearCombo-eval s46 s20 in
+  let s48 = LinearCombo-coordinate-eval_1 s15 s16 s18 in
+  let s49 : LinearCombo = LinearCombo-coordinate 2 in
+  let s50 : ℤ = LinearCombo-eval s49 s20 in
+  let s51 = LinearCombo-coordinate-eval_2 s15 s16 s17 List-nil-con in
+  let s52 : LinearCombo = record { const = s8; coeffs = List-cons-con s7 s40 } in
+  let s53 : LinearCombo = LinearCombo-add s41 s52 in
+  let s54 : ℤ = Int-add s16 (s14 s3) in
+  let s55 : LinearCombo = LinearCombo-add s32 s42 in
+  let s56 : ℤ = Int-add s35 s17 in
+  let s57 : s12 = List-cons-con s15 s18 in
+  let s58 : s12 = Coeffs-of_list (List-cons-con s16 s57) in
+  let s59 : ℤ = Int-add s23 s7 in
+  let s60 : ℤ = Int-sub s24 s59 in
+  let s61 : ℤ = LinearCombo-eval s37 s58 in
+  let s62 = LinearCombo-coordinate-eval_0 s16 s57 in
+  let s63 : ◌≡◌ {0} {A = ℤ} s35 (LinearCombo-eval s46 s58) = coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s35 (LinearCombo-coordinate-eval_1
+  s16 s15 s18 i)) s38 in
+  let s64 : ℤ = LinearCombo-eval s49 s58 in
+  let s65 = LinearCombo-coordinate-eval_2 s16 s15 s17 List-nil-con in
+  λ a. or_rec {0, 0, 0} (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ s4 s6) (◌>◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄
+  s4 s6) (El Falseᵖ) (λ x _ _. x) (Nat-lt_or_gt_of_ne s4 s6 a) (λ h₁. ⊥ᵖ_intro (Constraint-not_sat'_of_is_impossible
+  s9 s11 s13 s20 (tidy-sat s21 s13 s20 (Constraint-add_inequality_sat s22 s13 s20 (record { out = (le_of_le_of_eq {0}
+  {α = ℤ} {a = s8} {b = s26} {c = LinearCombo-eval s31 s20} ⦃i = Int-inst_le_int⦄ (Int-sub_nonneg_of_le s23
+  s25 (Int-add-one-le_of_lt s24 s23 (Int-of_nat-lt_of_lt s4 s6 h₁))) (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s26
+  (LinearCombo-sub-eval s29 s30 s20 i)) (λ i. Int-sub ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add
+  s2 s5 i1) (LinearCombo-eval s34 s20)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s36 (LinearCombo-add-eval s32 s33
+  s20 i1)) (λ i1. Int-add (s39 i1) ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add R s i2) (LinearCombo-eval
+  s43 s20)) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} s44 (LinearCombo-add-eval s41 s42 s20 i2)) (λ i2. Int-add (s45
+  s47 s16 s48 i2) (s45 s50 s17 s51 i2)))) i1)))) i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s25 (LinearCombo-add-eval
+  s29 (record { const = s7; coeffs = List-nil-con }) s20 i1)) (λ i1. Int-add ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ}
+  (Int-nat_cast-add R s3 i2) (LinearCombo-eval s53 s20)) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} s54 (LinearCombo-add-eval
+  s41 s52 s20 i2)) (λ i2. Int-add (s45 s47 s16 s48 i2) ((coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add
+  s2 s i3) (LinearCombo-eval s55 s20)) (coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} s56 (LinearCombo-add-eval s32 s42 s20
+  i3)) (λ i3. Int-add (s39 i3) (s45 s50 s17 s51 i3)))) i2)))) i1) s7)) i)))).out }))))) (λ h₂. ⊥ᵖ_intro
+  (Constraint-not_sat'_of_is_impossible s9 s11 s13 s58 (tidy-sat s21 s13 s58 (Constraint-add_inequality_sat s22
+  s13 s58 (record { out = (le_of_le_of_eq {0} {α = ℤ} {a = s8} {b = s60} {c = LinearCombo-eval s31 s58} ⦃i = Int-inst_le_int⦄
+  (Int-sub_nonneg_of_le s24 s59 (Int-add-one-le_of_lt s23 s24 (Int-of_nat-lt_of_lt s6 s4 (record { out = h₂.out }))))
+  (coe 1 0 (i. ◌≡◌ {0} {A = ℤ} s60 (LinearCombo-sub-eval s29 s30 s58 i)) (λ i. Int-sub ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = ℤ} (Int-nat_cast-add R s3 i1) (LinearCombo-eval s34 s58)) (coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s54 (LinearCombo-add-eval
+  s32 s33 s58 i1)) (λ i1. Int-add (s45 s61 s16 s62 i1) ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add
+  s2 s i2) (LinearCombo-eval s43 s58)) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} s56 (LinearCombo-add-eval s41 s42 s58
+  i2)) (λ i2. Int-add (s63 i2) (s45 s64 s17 s65 i2)))) i1)))) i) ((coe 1 0 (i1. ◌≡◌ {0} {A = ℤ} s59 (LinearCombo-add-eval
+  s29 (record { const = s7; coeffs = List-nil-con }) s58 i1)) (λ i1. Int-add ((coe 1 0 (i2. ◌≡◌ {0} {A = ℤ}
+  (Int-nat_cast-add s2 s5 i2) (LinearCombo-eval s53 s58)) (coe 1 0 (i2. ◌≡◌ {0} {A = ℤ} s36 (LinearCombo-add-eval
+  s41 s52 s58 i2)) (λ i2. Int-add (s63 i2) ((coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} (Int-nat_cast-add R s i3) (LinearCombo-eval
+  s55 s58)) (coe 1 0 (i3. ◌≡◌ {0} {A = ℤ} s44 (LinearCombo-add-eval s32 s42 s58 i3)) (λ i3. Int-add (s45
+  s61 s16 s62 i3) (s45 s64 s17 s65 i3)))) i2)))) i1) s7)) i)))).out })))))
+
+abbrev pub VG-Arith-mr : (R : ℕ) → (b : ℕ) → (y : ℕ) → (s : ℕ) →
+    let s2 : ℕ = Nat-add R (VG-Arith-m b y s) in
+    (t : ℕ) → (h : ◌≡◌ {0} {A = ℕ} (Nat-add R s) t) → ◌≡◌ {0} {A = ℕ} s2 (VG-Arith-m b y t)
+VG-Arith-mr = λ R. λ b. λ y. λ s.
+  let s2 : ℕ = Nat-add R (VG-Arith-m b y s) in
+  λ t. λ h.
+  let s3 : ℕ = VG-Arith-m b y (Nat-add R s) in
+  coe 0 1 (i. ◌≡◌ {0} {A = ℕ} s2 (VG-Arith-m b y (h i))) (by_contra {0} (◌≡◌ {0} {A = ℕ} s2 s3)
+  (path-prop {0} ℕ ℕ_coded s2 s3) (λ x. ⊥ᵖ_elim (VG-Arith-mr-proof_1_2 R b y s x)))
+
+abbrev pub VG-Arith-flt :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (l : ℕ) → (r : ℕ) → (L : ℕ) → (R : ℕ) → (L' : ℕ) →
+    let s2 = s1 L' R in
+    (hl : ◌≡◌ {0} {A = ℕ} l L) → (hr : ◌≡◌ {0} {A = ℕ} r R) → (hm : ◌≡◌ {0} {A = ℕ}
+    (Nat-add L 1) L') → (h : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ l r) → s2
+VG-Arith-flt =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ l. λ r. λ L. λ R. λ L'.
+  let s2 = s1 L' R in
+  λ hl. λ hr. λ hm. λ h. (coe 0 1 (i. ◌≡◌ {0} {A = ℕ} (Nat-add (hl i) 1) L' → s2) (λ hm1. coe 0 1 (i. s1
+  L' (hr i)) (coe 0 1 (i. s1 (hm1 i) r) (record { out = h.out })))) hm
+
+abbrev pub VG-Arith-cut :
+    let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (L : ℕ) → (R : ℕ) → (D : ℕ) → (X : ℕ) → (Y : ℕ) → (L' : ℕ) → (R' : ℕ) → (L'' : ℕ) →
+    (R'' : ℕ) → (g : ℕ) → (kl : ℕ) →
+    let s2 : ℕ = Nat-add (Nat-mul g L') kl in
+    (kr : ℕ) →
+    let s3 : ℕ = Nat-add (Nat-mul g R') kr in
+    (q : ℕ) →
+    let s4 : ℕ = Nat-add (Nat-mul g q) kr in
+    let s5 : ℕ = Nat-add L' q in
+    (p : ℕ) →
+    let s6 : ℕ = Nat-add (Nat-add kl (Nat-mul g p)) (Nat-sub g 1) in
+    let s7 : ℕ = Nat-add R' p in
+    (h : s1 L R) → (hl : ◌≡◌ {0} {A = ℕ} (Nat-add L D) X) → (hl' : ◌≡◌ {0} {A = ℕ} s2 X) →
+    (hr : ◌≡◌ {0} {A = ℕ} (Nat-add R D) Y) → (hr' : ◌≡◌ {0} {A = ℕ} s3 Y) → (c : ◌≡◌ {0}
+    {A = Bool} (Nat-ble s4 s6) true) → (hg : ◌≡◌ {0} {A = Bool} (Nat-ble 1 g) true) → (hml : ◌≡◌ {0}
+    {A = ℕ} s5 L'') → (hmr : ◌≡◌ {0} {A = ℕ} s7 R'') → s1 L'' R''
+VG-Arith-cut =
+  let s1 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ L. λ R. λ D. λ X. λ Y. λ L'. λ R'. λ L''. λ R''. λ g. λ kl.
+  let s2 : ℕ = Nat-add (Nat-mul g L') kl in
+  λ kr.
+  let s3 : ℕ = Nat-add (Nat-mul g R') kr in
+  λ q.
+  let s4 : ℕ = Nat-add (Nat-mul g q) kr in
+  let s5 : ℕ = Nat-add L' q in
+  λ p.
+  let s6 : ℕ = Nat-add (Nat-add kl (Nat-mul g p)) (Nat-sub g 1) in
+  let s7 : ℕ = Nat-add R' p in
+  λ h. λ hl. λ hl'. λ hr. λ hr'. λ c. λ hg. λ hml. λ hmr.
+  let s8 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s9 : ℕ = Nat-add s7 1 in
+  coe 0 1 (i. s1 (hml i) R'') (coe 0 1 (i. s1 s5 (hmr i)) (by_contra {0} (s1 s5 s7) (λ x _ _. x) (λ a. ⊥ᵖ_elim
+  (VG-Arith-cut-proof_1_3 L R D X Y L' R' g kl kr q p (Nat-lt_of_mul-lt-mul_left g s5 s9 (coe 1 0 (i. s8 (Nat-mul-add
+  g L' q i) ((coe 0 1 (i1. ◌≡◌ {0} {A = ℕ} (Nat-mul g s9) (Nat-add (Nat-mul-add g R' p i1) (Nat-mul-one
+  g i1))) (Nat-mul-add g s7 1)) i)) (by_contra {0} (s8 (Nat-add (Nat-mul g L') (Nat-mul g q)) (Nat-add (Nat-add
+  (Nat-mul g R') (Nat-mul g p)) g)) (λ x _ _. x) (λ a1. ⊥ᵖ_elim (VG-Arith-cut-proof_1_2 L R D X Y L' R' g
+  kl kr q p h (≡ᵖ_intro {0} ℕ (Nat-add L D) X hl) (≡ᵖ_intro {0} ℕ s2 X hl') (≡ᵖ_intro {0} ℕ (Nat-add
+  R D) Y hr) (≡ᵖ_intro {0} ℕ s3 Y hr') (Nat-le_of_ble-eq_true s4 s6 c) (Nat-le_of_ble-eq_true 1 g hg) a1)))))
+  a))))
+
+abbrev pub VG-Arith-sm : (c : ℕ) → (a : ℕ) → (x : ℕ) → (r : ℕ) →
+    let s1 : ℕ = Nat-mul c r in
+    let s2 : ℕ = Nat-mul c (VG-Arith-m a x r) in
+    (t : ℕ) → (h : ◌≡◌ {0} {A = ℕ} s1 t) → ◌≡◌ {0} {A = ℕ} s2 (VG-Arith-m (Nat-mul c a) x
+    t)
+VG-Arith-sm = λ c. λ a. λ x. λ r.
+  let s1 : ℕ = Nat-mul c r in
+  let s2 : ℕ = Nat-mul c (VG-Arith-m a x r) in
+  λ t. λ h. coe 0 1 (i. ◌≡◌ {0} {A = ℕ} s2 (VG-Arith-m (Nat-mul c a) x (h i))) (coe 1 0 (i. ◌≡◌ {0}
+  {A = ℕ} (Nat-mul-add c (Nat-mul a x) r i) (Nat-add (Nat-mul_assoc c a x i) s1)) (λ _. Nat-add (Nat-mul c (Nat-mul
+  a x)) s1))
+
+abbrev pub VG-Arith-kk : (k l : ℕ) → ◌≡◌ {0} {A = ℕ} ((inst_h_add {0} {α = ℕ} ⦃i1 = inst_add_nat⦄).h_add
+    k l) (Nat-add k l)
+VG-Arith-kk k l = λ _. Nat-add k l
+
+abbrev pub VG-Arith-ml : (a : ℕ) → (x : ℕ) → (r : ℕ) → (S : ℕ) →
+    let s1 : ℕ = Nat-add (VG-Arith-m a x r) S in
+    (t : ℕ) → (h : ◌≡◌ {0} {A = ℕ} (Nat-add r S) t) → ◌≡◌ {0} {A = ℕ} s1 (VG-Arith-m a x t)
+VG-Arith-ml = λ a. λ x. λ r. λ S.
+  let s1 : ℕ = Nat-add (VG-Arith-m a x r) S in
+  λ t. λ h.
+  let s2 : ℕ = VG-Arith-m a x (Nat-add r S) in
+  coe 0 1 (i. ◌≡◌ {0} {A = ℕ} s1 (VG-Arith-m a x (h i))) (by_contra {0} (◌≡◌ {0} {A = ℕ} s1 s2)
+  (path-prop {0} ℕ ℕ_coded s1 s2) (λ x1. ⊥ᵖ_elim (VG-Arith-ml-proof_1_2 a x r S x1)))
+
+abbrev pub VG-Arith-zs :
+    let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+    (a : ℕ) → (b : ℕ) → (x : ℕ) → (r : ℕ) → (s : ℕ) →
+    let s3 = s2 r s in
+    (c : ◌≡◌ {0} {A = Bool} (Nat-ble b a) true) → (h : s2 (VG-Arith-m a x r) (VG-Arith-m b x s)) → s3
+VG-Arith-zs =
+  let s2 = ◌≤◌ {0} {α = ℕ} ⦃i = inst_le_nat⦄ in
+  λ a. λ b. λ x. λ r. λ s.
+  let s3 = s2 r s in
+  λ c. λ h. by_contra {0} s3 (λ x1 _ _. x1) (λ a1. ⊥ᵖ_elim (VG-Arith-zs-proof_1_2 a b x r s h (Nat-mul-le-mul_right
+  b a x (Nat-le_of_ble-eq_true b a c)) a1))
+
+abbrev pub VG-Arith-zk : (k l : ℕ) (c : ◌≡◌ {0} {A = Bool} (Nat-ble (Nat-add l 1) k) true) (h : ◌≤◌ {0}
+    {α = ℕ} ⦃i = inst_le_nat⦄ k l) → ⊥
+VG-Arith-zk k l c h = ⊥ᵖ_elim (VG-Arith-zk-proof_1_1 k l h (Nat-le_of_ble-eq_true (Nat-add l 1) k c))
+
+abbrev pub ne_cases :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (l : ℕ) → (r : ℕ) →
+    let s2 = s1 l r in
+    let s3 = s1 r l in
+    (h : ◌≡◌ {0} {A = ℕ} l r → ⊥) → ◌∨₁◌ {0, 0} s2 s3
+ne_cases =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ l. λ r.
+  let s2 = s1 l r in
+  let s3 = s1 r l in
+  λ h.
+  let s4 : Ω = (inst_lt_nat).lt l r in
+  ∨ᵖ_elim {0, 0} s4 ((inst_lt_nat).lt r l) s2 s3 (λ x. record { out = x }) (λ x. record { out = x }) (∨ᵖ_intro {0, 0}
+  s4 (◌>ᵖ◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ l r) s2 (◌>◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ l r)
+  (λ x. x.out) (λ x. x.out) (Nat-lt_or_gt_of_ne l r h))
+
+abbrev pub VG-Arith-mu : (c : ℕ) → (c' : ℕ) → (t : ℕ) → (Ft : ℕ) → (F : ℕ) →
+    let s1 = ◌≡◌ {0} {A = ℕ} (Nat-mul c t) F in
+    (hc : ◌≡◌ {0} {A = ℕ} c c') → (ht : ◌≡◌ {0} {A = ℕ} t Ft) → (hm : ◌≡◌ {0} {A = ℕ}
+    (Nat-mul c' Ft) F) → s1
+VG-Arith-mu = λ c. λ c'. λ t. λ Ft. λ F.
+  let s1 = ◌≡◌ {0} {A = ℕ} (Nat-mul c t) F in
+  λ hc. λ ht. λ hm. (coe 0 1 (i. ◌≡◌ {0} {A = ℕ} (Nat-mul (hc i) Ft) F → s1) (λ hm1. (coe 0 1 (i. ◌≡◌ {0}
+  {A = ℕ} (Nat-mul c (ht i)) F → s1) (λ hm2. hm2)) hm1)) hm
+
+abbrev pub VG-Arith-ad : (s : ℕ) → (t : ℕ) → (Fs : ℕ) → (Ft : ℕ) → (F : ℕ) →
+    let s2 = ◌≡◌ {0} {A = ℕ} (Nat-add s t) F in
+    (hs : ◌≡◌ {0} {A = ℕ} s Fs) → (ht : ◌≡◌ {0} {A = ℕ} t Ft) → (hm : ◌≡◌ {0} {A = ℕ}
+    (Nat-add Fs Ft) F) → s2
+VG-Arith-ad = λ s. λ t. λ Fs. λ Ft. λ F.
+  let s2 = ◌≡◌ {0} {A = ℕ} (Nat-add s t) F in
+  λ hs. λ ht. λ hm. (coe 0 1 (i. ◌≡◌ {0} {A = ℕ} (Nat-add (hs i) Ft) F → s2) (λ hm1. (coe 0 1 (i. ◌≡◌ {0}
+  {A = ℕ} (Nat-add s (ht i)) F → s2) (λ hm2. hm2)) hm1)) hm

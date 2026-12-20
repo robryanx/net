@@ -1,0 +1,141 @@
+from Vg.Base.Cases use by_cases
+from Vg.Base.Explicit use Eqᵖ, Orᵖ, ∨ᵖ_elim, ∨ᵖ_intro
+from Vg.Base.Notation use LE, LT, Max, Min, ◌<◌, ◌≤◌
+from Vg.Base.Primitives use Or-inl, Or-inr
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Core use Or-symm
+from Vg.Init.Data.Ord.Basic use Ord, Ordering', compare_of_less_and_eq
+from Vg.Init.Prelude use DecidableEq, DecidableRel, Or-resolve_left, Or-resolve_right, ite
+from Vg.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder, lt_of_le_not_ge
+from std.Logic use ◌∨₁◌
+
+pub record LinearOrder {ℓu_2} (α : Type ℓu_2) : Type ℓu_2 where
+  pub to_partial_order : PartialOrder {ℓu_2} α
+  pub to_min : Min {ℓu_2} α
+  pub to_max : Max {ℓu_2} α
+  pub to_ord : Ord {ℓu_2} α
+  pub le_total : (a : α) → (b : α) → El (Orᵖ (to_partial_order.to_preorder.to_le.le a b) (to_partial_order.to_preorder.to_le.le
+      b a))
+  pub to_decidable_le : DecidableRel {ℓu_2, ℓu_2} {α = α} {β = α} to_partial_order.to_preorder.to_le.le
+  pub to_decidable_eq : DecidableEq {ℓu_2} α
+  pub to_decidable_lt : DecidableRel {ℓu_2, ℓu_2} {α = α} {β = α} to_partial_order.to_preorder.to_lt.lt
+  pub min_def : (a : α) → (b : α) → El (Eqᵖ {ℓu_2} α (to_min.min a b) (ite {ℓu_2} {α = α} (to_partial_order.to_preorder.to_le.le
+      a b) ⦃h = to_decidable_le a b⦄ a b))
+  pub max_def : (a : α) → (b : α) → El (Eqᵖ {ℓu_2} α (to_max.max a b) (ite {ℓu_2} {α = α} (to_partial_order.to_preorder.to_le.le
+      a b) ⦃h = to_decidable_le a b⦄ b a))
+  pub compare_eq_compare_of_less_and_eq : (a : α) → (b : α) → El (Eqᵖ {0} Ordering' (to_ord.compare a b)
+      (compare_of_less_and_eq {ℓu_2} {α = α} a b ⦃i1 = to_partial_order.to_preorder.to_lt⦄ ⦃i2 = to_decidable_lt
+      a b⦄ ⦃i3 = to_decidable_eq⦄))
+
+abbrev pub le_total {ℓu_1} : (α : Type ℓu_1) → (i1 : LinearOrder {ℓu_1} α) →
+    let s1 : LE {ℓu_1} α = i1.to_partial_order.to_preorder.to_le in
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s1⦄ in
+    (a : α) → (b : α) →
+    let s3 = s2 a b in
+    let s4 = s2 b a in
+    ◌∨₁◌ {0, 0} s3 s4
+le_total = λ α. λ i1.
+  let s1 : LE {ℓu_1} α = i1.to_partial_order.to_preorder.to_le in
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s1⦄ in
+  λ a. λ b.
+  let s3 = s2 a b in
+  let s4 = s2 b a in
+  ∨ᵖ_elim {0, 0} (s1.le a b) (s1.le b a) s3 s4 (λ x. record { out = x }) (λ x. record { out = x }) (i1.le_total
+  a b)
+
+abbrev pub le_of_not_ge {ℓu_1} : (α : Type ℓu_1) → (i1 : LinearOrder {ℓu_1} α) →
+    let s1 : LE {ℓu_1} α = i1.to_partial_order.to_preorder.to_le in
+    let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s1⦄ in
+    (a : α) → (b : α) →
+    let s3 = s2 a b in
+    let s4 = s2 b a in
+    (a' : s3 → ⊥) → s4
+le_of_not_ge = λ α. λ i1.
+  let s1 : LE {ℓu_1} α = i1.to_partial_order.to_preorder.to_le in
+  let s2 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s1⦄ in
+  λ a. λ b.
+  let s3 = s2 a b in
+  let s4 = s2 b a in
+  λ a'.
+  let s5 : Ω = s1.le a b in
+  let s6 : Ω = s1.le b a in
+  record { out = Or-resolve_left s5 s6 (∨ᵖ_elim {0, 0} s5 s6 (El s5) (El s6) (λ x. x) (λ x. x) (∨ᵖ_intro {0, 0}
+  s5 s6 s3 s4 (λ x. x.out) (λ x. x.out) (le_total {ℓu_1} α i1 a b))) (λ x. a' (record { out = x })) }
+
+abbrev pub lt_of_not_ge {ℓu_1} : (α : Type ℓu_1) → (i1 : LinearOrder {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+    (a : α) → (b : α) → (h : ◌≤◌ {ℓu_1} {α = α} ⦃i = s1.to_le⦄ b a → ⊥) → ◌<◌ {ℓu_1}
+    {α = α} ⦃i = s1.to_lt⦄ a b
+lt_of_not_ge = λ α. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  λ a. λ b. λ h. lt_of_le_not_ge {ℓu_1} α s1 a b (le_of_not_ge {ℓu_1} α i1 b a h) h
+
+abbrev pub lt_or_ge {ℓu_1} : (α : Type ℓu_1) → (i1 : LinearOrder {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+    let s2 : LT {ℓu_1} α = s1.to_lt in
+    let s3 : LE {ℓu_1} α = s1.to_le in
+    (a : α) → (b : α) →
+    let s4 = ◌<◌ {ℓu_1} {α = α} ⦃i = s2⦄ a b in
+    let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s3⦄ b a in
+    let s6 = ◌∨₁◌ {0, 0} s4 s5 in
+    s6
+lt_or_ge = λ α. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  let s2 : LT {ℓu_1} α = s1.to_lt in
+  let s3 : LE {ℓu_1} α = s1.to_le in
+  λ a. λ b.
+  let s4 = ◌<◌ {ℓu_1} {α = α} ⦃i = s2⦄ a b in
+  let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s3⦄ b a in
+  let s6 = ◌∨₁◌ {0, 0} s4 s5 in
+  let s7 : Ω = s2.lt a b in
+  let s8 : Ω = s3.le b a in
+  let s9 = El s7 in
+  let s10 = El s8 in
+  by_cases {0, 0} s5 (λ x _ _. x) s6 (λ x. ∨ᵖ_elim {0, 0} s7 s8 s4 s5 (λ x1. record { out = x1 }) (λ x1. record {
+  out = x1 }) (∨ᵖ_intro {0, 0} s7 s8 s9 s10 (λ x1. x1) (λ x1. x1) (Or-inr {a = s7} {b = s8} x.out))) (λ hba. ∨ᵖ_elim {0, 0}
+  s7 s8 s4 s5 (λ x. record { out = x }) (λ x. record { out = x }) (∨ᵖ_intro {0, 0} s7 s8 s9 s10 (λ x. x)
+  (λ x. x) (Or-inl {a = s7} {b = s8} (lt_of_not_ge {ℓu_1} α i1 a b hba).out)))
+
+abbrev pub le_or_gt {ℓu_1} : (α : Type ℓu_1) → (i1 : LinearOrder {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+    let s2 : LE {ℓu_1} α = s1.to_le in
+    let s3 : LT {ℓu_1} α = s1.to_lt in
+    (a : α) → (b : α) →
+    let s4 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ a b in
+    let s5 = ◌<◌ {ℓu_1} {α = α} ⦃i = s3⦄ b a in
+    ◌∨₁◌ {0, 0} s4 s5
+le_or_gt = λ α. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  let s2 : LE {ℓu_1} α = s1.to_le in
+  let s3 : LT {ℓu_1} α = s1.to_lt in
+  λ a. λ b.
+  let s4 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s2⦄ a b in
+  let s5 = ◌<◌ {ℓu_1} {α = α} ⦃i = s3⦄ b a in
+  let s6 : Ω = s2.le a b in
+  let s7 : Ω = s3.lt b a in
+  let s8 = El s6 in
+  let s9 = El s7 in
+  ∨ᵖ_elim {0, 0} s6 s7 s4 s5 (λ x. record { out = x }) (λ x. record { out = x }) (∨ᵖ_intro {0, 0} s6 s7
+  s8 s9 (λ x. x) (λ x. x) (Or-symm s7 s6 (∨ᵖ_elim {0, 0} s7 s6 s9 s8 (λ x. x) (λ x. x) (∨ᵖ_intro {0, 0}
+  s7 s6 s5 s4 (λ x. x.out) (λ x. x.out) (lt_or_ge {ℓu_1} α i1 b a)))))
+
+abbrev pub le_of_not_gt {ℓu_1} : (α : Type ℓu_1) → (i1 : LinearOrder {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+    let s2 : LT {ℓu_1} α = s1.to_lt in
+    let s3 : LE {ℓu_1} α = s1.to_le in
+    (a : α) → (b : α) →
+    let s4 = ◌<◌ {ℓu_1} {α = α} ⦃i = s2⦄ b a in
+    let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s3⦄ a b in
+    (h : s4 → ⊥) → s5
+le_of_not_gt = λ α. λ i1.
+  let s1 : Preorder {ℓu_1} α = i1.to_partial_order.to_preorder in
+  let s2 : LT {ℓu_1} α = s1.to_lt in
+  let s3 : LE {ℓu_1} α = s1.to_le in
+  λ a. λ b.
+  let s4 = ◌<◌ {ℓu_1} {α = α} ⦃i = s2⦄ b a in
+  let s5 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s3⦄ a b in
+  λ h.
+  let s6 : Ω = s3.le a b in
+  let s7 : Ω = s2.lt b a in
+  record { out = Or-resolve_right s6 s7 (∨ᵖ_elim {0, 0} s6 s7 (El s6) (El s7) (λ x. x) (λ x. x) (∨ᵖ_intro {0, 0}
+  s6 s7 s5 s4 (λ x. x.out) (λ x. x.out) (le_or_gt {ℓu_1} α i1 a b))) (λ x. h (record { out = x })) }

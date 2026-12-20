@@ -1,0 +1,6 @@
+pub mod CharZero
+pub mod Group
+pub mod GroupWithZero
+pub mod Order
+pub mod Regular
+pub mod Ring

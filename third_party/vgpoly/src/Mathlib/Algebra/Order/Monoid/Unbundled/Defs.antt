@@ -1,0 +1,79 @@
+from Vg.Base.Cases use or_rec
+from Vg.Base.Explicit use Prf-elim, Prf-intro, ∀ᵖ_elim, ∀ᵖ_intro
+from Vg.Base.Iter use Coded
+from Vg.Base.Logic use Allᵖ
+from Vg.Base.Notation use Add, LE, ◌<◌
+from Vg.Base.Prop use El, Ω, ⟪◌⟫
+from Vg.Mathlib.Order.Basic use LE-Le-eq_or_lt, LT-Lt-le
+from Vg.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder, le_rfl
+from std.Path use ◌≡◌
+
+abbrev pub Covariantᵖ {ℓu_1 ℓu_2} : (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N → N →
+    Ω) → Ω
+Covariantᵖ M N μ r = Allᵖ {ℓu_1} M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2} N (λ n₂. Allᵖ {0}
+  (El (r n₁ n₂)) (λ _. r (μ m n₁) (μ m n₂)))))
+
+pub record Covariant {ℓu_1 ℓu_2} (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N → N → Ω) : Type 0 where
+  pub out : El (Covariantᵖ {ℓu_1, ℓu_2} M N μ r)
+
+abbrev pub covariant_le_of_covariant_lt {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (N : Type ℓu_2) → (cN : Coded {ℓu_2}
+    N) → (μ : M → N → N) → (i1 : PartialOrder {ℓu_2} N) →
+    let s1 : Preorder {ℓu_2} N = i1.to_preorder in
+    let s2 : N → N → Ω = s1.to_lt.lt in
+    let s3 : N → N → Ω = s1.to_le.le in
+    (a : Covariant {ℓu_1, ℓu_2} M N μ s2) → Covariant {ℓu_1, ℓu_2} M N μ s3
+covariant_le_of_covariant_lt = λ M. λ N. λ cN. λ μ. λ i1.
+  let s1 : Preorder {ℓu_2} N = i1.to_preorder in
+  let s2 : N → N → Ω = s1.to_lt.lt in
+  let s3 : N → N → Ω = s1.to_le.le in
+  λ a. record { out = ∀ᵖ_intro {ℓu_1} M (λ m. Allᵖ {ℓu_2} N (λ n₁. Allᵖ {ℓu_2} N (λ b. Allᵖ {0}
+  (El (s3 n₁ b)) (λ _. s3 (μ m n₁) (μ m b))))) (λ a1. ∀ᵖ_intro {ℓu_2} N (λ b. Allᵖ {ℓu_2} N (λ c. Allᵖ {0}
+  (El (s3 b c)) (λ _. s3 (μ a1 b) (μ a1 c)))) (λ b. ∀ᵖ_intro {ℓu_2} N (λ c. Allᵖ {0} (El (s3 b c))
+  (λ _. s3 (μ a1 b) (μ a1 c))) (λ c.
+  let s4 : Ω = s3 (μ a1 b) (μ a1 c) in
+  ∀ᵖ_intro {0} (El (s3 b c)) (λ _. s4) (λ bc. or_rec {ℓu_2, 0, 0} (◌≡◌ {ℓu_2} {A = N} b c) (◌<◌ {ℓu_2}
+  {α = N} ⦃i = s1.to_lt⦄ b c) (El s4) (λ x _ _. x) (LE-Le-eq_or_lt {ℓu_2} N cN i1 b c (record { out = bc }))
+  (λ h. coe 0 1 (i. El (s3 (μ a1 b) (μ a1 (h i)))) (le_rfl {ℓu_2} N s1 (μ a1 b)).out) (λ bc1. (LT-Lt-le {ℓu_2}
+  N s1 (μ a1 b) (μ a1 c) (record { out = ∀ᵖ_elim {0} (El (s2 b c)) (λ _. s2 (μ a1 b) (μ a1 c)) (∀ᵖ_elim {ℓu_2}
+  N (λ c1. Allᵖ {0} (El (s2 b c1)) (λ _. s2 (μ a1 b) (μ a1 c1))) (∀ᵖ_elim {ℓu_2} N (λ b1. Allᵖ {ℓu_2}
+  N (λ c1. Allᵖ {0} (El (s2 b1 c1)) (λ _. s2 (μ a1 b1) (μ a1 c1)))) (∀ᵖ_elim {ℓu_1} M (λ m. Allᵖ {ℓu_2}
+  N (λ n₁. Allᵖ {ℓu_2} N (λ b1. Allᵖ {0} (El (s2 n₁ b1)) (λ _. s2 (μ m n₁) (μ m b1))))) a.out a1)
+  b) c) bc1.out })).out))))) }
+
+pub record CovariantClass {ℓu_1 ℓu_2} (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N → N →
+    Ω) : Type 0 where
+  pub elim' : Covariant {ℓu_1, ℓu_2} M N μ r
+
+unfoldable pub CovariantClassᵖ {ℓu_1 ℓu_2} : (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N →
+    N → Ω) → Ω
+CovariantClassᵖ M N μ r = ⟪◌⟫ {0} (CovariantClass {ℓu_1, ℓu_2} M N μ r)
+
+pub CovariantClass-enc {ℓu_1 ℓu_2} : (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N → N →
+    Ω) → CovariantClass {ℓu_1, ℓu_2} M N μ r → El (CovariantClassᵖ {ℓu_1, ℓu_2} M N μ r)
+unfolding CovariantClassᵖ
+CovariantClass-enc M N μ r = Prf-intro {0} (CovariantClass {ℓu_1, ℓu_2} M N μ r)
+
+pub CovariantClass-dec {ℓu_1 ℓu_2} : (M : Type ℓu_1) (N : Type ℓu_2) (μ : M → N → N) (r : N → N →
+    Ω) → El (CovariantClassᵖ {ℓu_1, ℓu_2} M N μ r) → CovariantClass {ℓu_1, ℓu_2} M N μ r
+unfolding CovariantClassᵖ
+CovariantClass-dec M N μ r = Prf-elim {0} (CovariantClass {ℓu_1, ℓu_2} M N μ r) (λ h _ _. h)
+
+abbrev pub CovariantClass-mk {ℓu_1 ℓu_2} : {M : Type ℓu_1} {N : Type ℓu_2} {μ : M → N → N} {r : N →
+    N → Ω} (elim' : Covariant {ℓu_1, ℓu_2} M N μ r) → CovariantClass {ℓu_1, ℓu_2} M N μ r
+CovariantClass-mk {M} {N} {μ} {r} elim' = record { elim' = elim' }
+
+abbrev pub AddLeftMonoᵖ {ℓu_1} : (M : Type ℓu_1) ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LE {ℓu_1} M⦄ → Ω
+AddLeftMonoᵖ M ⦃i1⦄ ⦃i2⦄ = CovariantClassᵖ {ℓu_1, ℓu_1} M M i1.add i2.le
+
+pub record AddLeftMono {ℓu_1} (M : Type ℓu_1) ⦃i1 : Add {ℓu_1} M⦄ ⦃i2 : LE {ℓu_1} M⦄ : Type 0 where
+  pub out : El (AddLeftMonoᵖ {ℓu_1} M ⦃i1 = i1⦄ ⦃i2 = i2⦄)
+
+abbrev pub CovariantClass-le_of_lt {ℓu_1 ℓu_2} : (M : Type ℓu_1) → (N : Type ℓu_2) → (cN : Coded {ℓu_2}
+    N) → (μ : M → N → N) → (i1 : PartialOrder {ℓu_2} N) →
+    let s1 : N → N → Ω = i1.to_preorder.to_le.le in
+    (i2 : CovariantClass {ℓu_1, ℓu_2} M N μ i1.to_preorder.to_lt.lt) → CovariantClass {ℓu_1, ℓu_2} M
+    N μ s1
+CovariantClass-le_of_lt = λ M. λ N. λ cN. λ μ. λ i1.
+  let s1 : N → N → Ω = i1.to_preorder.to_le.le in
+  λ i2. CovariantClass-mk {ℓu_1, ℓu_2} {M = M} {N = N} {μ = μ} {r = s1} (covariant_le_of_covariant_lt {ℓu_1, ℓu_2}
+  M N cN μ i1 i2.elim')

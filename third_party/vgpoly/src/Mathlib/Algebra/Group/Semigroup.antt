@@ -1,0 +1,50 @@
+from Vg.Base.Explicit use Eqᵖ, ≡ᵖ_elim
+from Vg.Base.Iter use Coded
+from Vg.Base.Notation use Add, Mul
+from Vg.Base.Prop use El
+from Vg.Mathlib.Algebra.Regular.Defs use IsAddLeftRegular
+from std.Path use ◌≡◌
+
+pub record Semigroup {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_mul : Mul {ℓu_2} G
+  pub mul_assoc : (a : G) → (b : G) → (c : G) → El (Eqᵖ {ℓu_2} G (to_mul.mul (to_mul.mul a b) c) (to_mul.mul
+      a (to_mul.mul b c)))
+
+pub record AddCommMagma {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_add : Add {ℓu_2} G
+  pub add_comm : (a : G) → (b : G) → El (Eqᵖ {ℓu_2} G (to_add.add a b) (to_add.add b a))
+
+pub record AddSemigroup {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_add : Add {ℓu_2} G
+  pub add_assoc : (a : G) → (b : G) → (c : G) → El (Eqᵖ {ℓu_2} G (to_add.add (to_add.add a b) c) (to_add.add
+      a (to_add.add b c)))
+
+pub record AddCommSemigroup {ℓu_2} (G : Type ℓu_2) : Type ℓu_2 where
+  pub to_add_semigroup : AddSemigroup {ℓu_2} G
+  pub add_comm : (a : G) → (b : G) → El (Eqᵖ {ℓu_2} G (to_add_semigroup.to_add.add a b) (to_add_semigroup.to_add.add
+      b a))
+
+abbrev pub AddCommSemigroup-to_add_comm_magma {ℓu_2} : {G : Type ℓu_2} ⦃self : AddCommSemigroup {ℓu_2} G⦄ →
+    AddCommMagma {ℓu_2} G
+AddCommSemigroup-to_add_comm_magma {G} ⦃self⦄ = record { to_add = self.to_add_semigroup.to_add; add_comm = self.add_comm }
+
+abbrev pub add_assoc {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : AddSemigroup {ℓu_1} G) (a b c : G) →
+    ◌≡◌ {ℓu_1} {A = G} (i1.to_add.add (i1.to_add.add a b) c) (i1.to_add.add a (i1.to_add.add b c))
+add_assoc G cG i1 a b c = ≡ᵖ_elim {ℓu_1} G cG (i1.to_add.add (i1.to_add.add a b) c) (i1.to_add.add a (i1.to_add.add
+  b c)) (i1.add_assoc a b c)
+
+abbrev pub add_comm {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : AddCommMagma {ℓu_1} G) (a b : G) →
+    ◌≡◌ {ℓu_1} {A = G} (i1.to_add.add a b) (i1.to_add.add b a)
+add_comm G cG i1 a b = ≡ᵖ_elim {ℓu_1} G cG (i1.to_add.add a b) (i1.to_add.add b a) (i1.add_comm a b)
+
+pub record IsLeftCancelAdd {ℓu_2} (G : Type ℓu_2) ⦃i1 : Add {ℓu_2} G⦄ : Type ℓu_2 where
+  pub add_left_cancel : (a : G) → IsAddLeftRegular {ℓu_2} {R = G} ⦃i1 = i1⦄ a
+
+abbrev pub IsLeftCancelAdd-mk {ℓu_2} : {G : Type ℓu_2} ⦃i1 : Add {ℓu_2} G⦄ (add_left_cancel : (a : G) →
+    IsAddLeftRegular {ℓu_2} {R = G} ⦃i1 = i1⦄ a) → IsLeftCancelAdd {ℓu_2} G ⦃i1 = i1⦄
+IsLeftCancelAdd-mk {G} ⦃i1⦄ add_left_cancel = record { add_left_cancel = add_left_cancel }
+
+abbrev pub mul_assoc {ℓu_1} : (G : Type ℓu_1) (cG : Coded {ℓu_1} G) (i1 : Semigroup {ℓu_1} G) (a b c : G) →
+    ◌≡◌ {ℓu_1} {A = G} (i1.to_mul.mul (i1.to_mul.mul a b) c) (i1.to_mul.mul a (i1.to_mul.mul b c))
+mul_assoc G cG i1 a b c = ≡ᵖ_elim {ℓu_1} G cG (i1.to_mul.mul (i1.to_mul.mul a b) c) (i1.to_mul.mul a (i1.to_mul.mul
+  b c)) (i1.mul_assoc a b c)

@@ -1,0 +1,213 @@
+from Vg.Base.Data use ℕ
+from Vg.Base.Explicit use El-coded', Eqᵖ, ≡ᵖ_elim, ≡ᵖ_intro
+from Vg.Base.Iter use Coded
+from Vg.Base.Nat use Nat-add
+from Vg.Base.Notation use Add, Mul, One, Pow, Zero
+from Vg.Base.Prop use El
+from Vg.Init.Core use Nat-add-zero
+from Vg.Init.Data.Nat.Basic use Nat-add_assoc, Nat-zero-add
+from Vg.Init.Prelude use Nat-Below, Nat-brec_on, Nat-cases_on
+from Vg.Mathlib.Algebra.Group.Semigroup use AddCommSemigroup, AddSemigroup, IsLeftCancelAdd, Semigroup, mul_assoc
+from std.Path use ◌≡◌
+
+pub record AddZeroClass {ℓu_2} (M : Type ℓu_2) : Type ℓu_2 where
+  pub to_zero : Zero {ℓu_2} M
+  pub to_add : Add {ℓu_2} M
+  pub zero_add : (a : M) → El (Eqᵖ {ℓu_2} M (to_add.add to_zero.zero a) a)
+  pub add_zero : (a : M) → El (Eqᵖ {ℓu_2} M (to_add.add a to_zero.zero) a)
+
+pub record NPow {ℓu_2} (M : Type ℓu_2) : Type ℓu_2 where
+  pub npow : ℕ → M → M
+
+abbrev pub NPow-to_pow {ℓu_2} : {M : Type ℓu_2} ⦃i1 : NPow {ℓu_2} M⦄ → Pow {ℓu_2, 0} M ℕ
+NPow-to_pow {M} ⦃i1⦄ = record { pow = λ x n. i1.npow n x }
+
+pub record Monoid {ℓu_2} (M : Type ℓu_2) : Type ℓu_2 where
+  pub to_one : One {ℓu_2} M
+  pub to_mul : Mul {ℓu_2} M
+  pub mul_assoc : (a : M) → (b : M) → (c : M) → El (Eqᵖ {ℓu_2} M (to_mul.mul (to_mul.mul a b) c) (to_mul.mul
+      a (to_mul.mul b c)))
+  pub one_mul : (a : M) → El (Eqᵖ {ℓu_2} M (to_mul.mul to_one.one a) a)
+  pub mul_one : (a : M) → El (Eqᵖ {ℓu_2} M (to_mul.mul a to_one.one) a)
+  pub to_n_pow : NPow {ℓu_2} M
+  pub npow_zero : (x : M) → El (Eqᵖ {ℓu_2} M (to_n_pow.npow 0 x) to_one.one)
+  pub npow_succ : (n : ℕ) → (x : M) → El (Eqᵖ {ℓu_2} M (to_n_pow.npow (Nat-add n 1) x) (to_mul.mul (to_n_pow.npow
+      n x) x))
+
+pub record MulOneClass {ℓu_2} (M : Type ℓu_2) : Type ℓu_2 where
+  pub to_one : One {ℓu_2} M
+  pub to_mul : Mul {ℓu_2} M
+  pub one_mul : (a : M) → El (Eqᵖ {ℓu_2} M (to_mul.mul to_one.one a) a)
+  pub mul_one : (a : M) → El (Eqᵖ {ℓu_2} M (to_mul.mul a to_one.one) a)
+
+abbrev pub Monoid-to_mul_one_class {ℓu_2} : {M : Type ℓu_2} ⦃self : Monoid {ℓu_2} M⦄ → MulOneClass {ℓu_2}
+    M
+Monoid-to_mul_one_class {M} ⦃self⦄ = record { to_one = self.to_one; to_mul = self.to_mul; one_mul = self.one_mul;
+  mul_one = self.mul_one }
+
+abbrev pub pow-zero {ℓu_2} : (M : Type ℓu_2) (cM : Coded {ℓu_2} M) (i1 : Monoid {ℓu_2} M) (a : M) → ◌≡◌ {ℓu_2}
+    {A = M} (i1.to_n_pow.npow 0 a) i1.to_one.one
+pow-zero M cM i1 a = ≡ᵖ_elim {ℓu_2} M cM (i1.to_n_pow.npow 0 a) i1.to_one.one (i1.npow_zero a)
+
+abbrev pub mul-one {ℓu_2} : (M : Type ℓu_2) (cM : Coded {ℓu_2} M) (i1 : MulOneClass {ℓu_2} M) (a : M) →
+    ◌≡◌ {ℓu_2} {A = M} (i1.to_mul.mul a i1.to_one.one) a
+mul-one M cM i1 a = ≡ᵖ_elim {ℓu_2} M cM (i1.to_mul.mul a i1.to_one.one) a (i1.mul_one a)
+
+abbrev pub pow-succ {ℓu_2} : (M : Type ℓu_2) (cM : Coded {ℓu_2} M) (i1 : Monoid {ℓu_2} M) (a : M) (n : ℕ) →
+    ◌≡◌ {ℓu_2} {A = M} (i1.to_n_pow.npow (Nat-add n 1) a) (i1.to_mul.mul (i1.to_n_pow.npow n a) a)
+pow-succ M cM i1 a n = ≡ᵖ_elim {ℓu_2} M cM (i1.to_n_pow.npow (Nat-add n 1) a) (i1.to_mul.mul (i1.to_n_pow.npow
+  n a) a) (i1.npow_succ n a)
+
+abbrev pub Monoid-to_semigroup {ℓu_2} : {M : Type ℓu_2} ⦃self : Monoid {ℓu_2} M⦄ → Semigroup {ℓu_2}
+    M
+Monoid-to_semigroup {M} ⦃self⦄ = record { to_mul = self.to_mul; mul_assoc = self.mul_assoc }
+
+abbrev pub pow-add-f {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : Monoid {ℓu_2} M) →
+    let s1 : ℕ → M → M = i1.to_n_pow.npow in
+    let s2 : M → M → M = i1.to_mul.mul in
+    (a : M) → (m : ℕ) →
+    let s3 : M = s1 m a in
+    (x : ℕ) → (f : Nat-Below {0} {motive = λ x1. El (Eqᵖ {ℓu_2} M (s1 (Nat-add m x1) a) (s2 s3 (s1 x1 a)))}
+    ⦃cmotive = λ x1. El-coded' (Eqᵖ {ℓu_2} M (s1 (Nat-add m x1) a) (s2 s3 (s1 x1 a)))⦄ x) → ◌≡◌ {ℓu_2}
+    {A = M} (s1 (Nat-add m x) a) (s2 s3 (s1 x a))
+pow-add-f = λ M. λ cM. λ i1.
+  let s1 : ℕ → M → M = i1.to_n_pow.npow in
+  let s2 : M → M → M = i1.to_mul.mul in
+  λ a. λ m.
+  let s3 : M = s1 m a in
+  λ x. λ f. Nat-cases_on {ℓu_2} {motive = λ x1. Nat-Below {0} {motive = λ x2. El (Eqᵖ {ℓu_2} M (s1 (Nat-add
+  m x2) a) (s2 s3 (s1 x2 a)))} ⦃cmotive = λ x2. El-coded' (Eqᵖ {ℓu_2} M (s1 (Nat-add m x2) a) (s2 s3 (s1
+  x2 a)))⦄ x1 → ◌≡◌ {ℓu_2} {A = M} (s1 (Nat-add m x1) a) (s2 s3 (s1 x1 a))} x (λ _. coe 1 0 (i. ◌≡◌ {ℓu_2}
+  {A = M} (s1 (Nat-add-zero m i) a) (s2 s3 (s1 0 a))) (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = M} s3 (s2 s3 (pow-zero {ℓu_2}
+  M cM i1 a i))) (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = M} s3 (mul-one {ℓu_2} M cM (Monoid-to_mul_one_class {ℓu_2}
+  {M = M} ⦃self = i1⦄) s3 i)) (λ _. s3)))) (λ x1 x2.
+  let s4 : M = s1 (Nat-add m (Nat-add x1 1)) a in
+  let s5 : M = s1 x1 a in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = M} s4 (s2 s3 (pow-succ {ℓu_2} M cM i1 a x1 i))) (coe 0 1 (i. ◌≡◌ {ℓu_2}
+  {A = M} s4 (mul_assoc {ℓu_2} M cM (Monoid-to_semigroup {ℓu_2} {M = M} ⦃self = i1⦄) s3 s5 a i)) (coe 0 1 (i. ◌≡◌ {ℓu_2}
+  {A = M} s4 (s2 (≡ᵖ_elim {ℓu_2} M cM (s1 (Nat-add m x1) a) (s2 s3 s5) x2.fst i) a)) (coe 0 1 (i. ◌≡◌ {ℓu_2}
+  {A = M} s4 (pow-succ {ℓu_2} M cM i1 a (Nat-add m x1) i)) (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = M} s4 (s1 (Nat-add_assoc
+  m x1 1 i) a)) (λ _. s4)))))) f
+
+pub record NSMul {ℓu_2} (M : Type ℓu_2) : Type ℓu_2 where
+  pub nsmul : ℕ → M → M
+
+pub record AddMonoid {ℓu_2} (M : Type ℓu_2) : Type ℓu_2 where
+  pub to_zero : Zero {ℓu_2} M
+  pub to_add : Add {ℓu_2} M
+  pub add_assoc : (a : M) → (b : M) → (c : M) → El (Eqᵖ {ℓu_2} M (to_add.add (to_add.add a b) c) (to_add.add
+      a (to_add.add b c)))
+  pub zero_add : (a : M) → El (Eqᵖ {ℓu_2} M (to_add.add to_zero.zero a) a)
+  pub add_zero : (a : M) → El (Eqᵖ {ℓu_2} M (to_add.add a to_zero.zero) a)
+  pub to_ns_mul : NSMul {ℓu_2} M
+  pub nsmul_zero : (x : M) → El (Eqᵖ {ℓu_2} M (to_ns_mul.nsmul 0 x) to_zero.zero)
+  pub nsmul_succ : (n : ℕ) → (x : M) → El (Eqᵖ {ℓu_2} M (to_ns_mul.nsmul (Nat-add n 1) x) (to_add.add
+      (to_ns_mul.nsmul n x) x))
+
+pub record AddCommMonoid {ℓu_2} (M : Type ℓu_2) : Type ℓu_2 where
+  pub to_add_monoid : AddMonoid {ℓu_2} M
+  pub add_comm : (a : M) → (b : M) → El (Eqᵖ {ℓu_2} M (to_add_monoid.to_add.add a b) (to_add_monoid.to_add.add
+      b a))
+
+pub record AddCancelCommMonoid {ℓu_2} (M : Type ℓu_2) : Type ℓu_2 where
+  pub to_add_comm_monoid : AddCommMonoid {ℓu_2} M
+  pub to_is_left_cancel_add : IsLeftCancelAdd {ℓu_2} M ⦃i1 = to_add_comm_monoid.to_add_monoid.to_add⦄
+
+pub record CommMonoid {ℓu_2} (M : Type ℓu_2) : Type ℓu_2 where
+  pub to_monoid : Monoid {ℓu_2} M
+  pub mul_comm : (a : M) → (b : M) → El (Eqᵖ {ℓu_2} M (to_monoid.to_mul.mul a b) (to_monoid.to_mul.mul b
+      a))
+
+abbrev pub one-mul {ℓu_2} : (M : Type ℓu_2) (cM : Coded {ℓu_2} M) (i1 : MulOneClass {ℓu_2} M) (a : M) →
+    ◌≡◌ {ℓu_2} {A = M} (i1.to_mul.mul i1.to_one.one a) a
+one-mul M cM i1 a = ≡ᵖ_elim {ℓu_2} M cM (i1.to_mul.mul i1.to_one.one a) a (i1.one_mul a)
+
+abbrev pub pow-one {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : Monoid {ℓu_2} M) → (a : M) →
+    ◌≡◌ {ℓu_2} {A = M} (i1.to_n_pow.npow 1 a) a
+pow-one = λ M. λ cM. λ i1. λ a. coe 1 0 (i. ◌≡◌ {ℓu_2} {A = M} (pow-succ {ℓu_2} M cM i1 a 0 i) a)
+  (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = M} (i1.to_mul.mul (pow-zero {ℓu_2} M cM i1 a i) a) a) (one-mul {ℓu_2}
+  M cM (Monoid-to_mul_one_class {ℓu_2} {M = M} ⦃self = i1⦄) a))
+
+abbrev pub pow-succ'-f {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : Monoid {ℓu_2} M) →
+    let s1 : ℕ → M → M = i1.to_n_pow.npow in
+    let s2 : M → M → M = i1.to_mul.mul in
+    (a : M) → (x : ℕ) → (f : Nat-Below {0} {motive = λ x1. El (Eqᵖ {ℓu_2} M (s1 (Nat-add x1 1) a) (s2
+    a (s1 x1 a)))} ⦃cmotive = λ x1. El-coded' (Eqᵖ {ℓu_2} M (s1 (Nat-add x1 1) a) (s2 a (s1 x1 a)))⦄ x) →
+    ◌≡◌ {ℓu_2} {A = M} (s1 (Nat-add x 1) a) (s2 a (s1 x a))
+pow-succ'-f = λ M. λ cM. λ i1.
+  let s1 : ℕ → M → M = i1.to_n_pow.npow in
+  let s2 : M → M → M = i1.to_mul.mul in
+  λ a. λ x. λ f. Nat-cases_on {ℓu_2} {motive = λ x1. Nat-Below {0} {motive = λ x2. El (Eqᵖ {ℓu_2} M (s1
+  (Nat-add x2 1) a) (s2 a (s1 x2 a)))} ⦃cmotive = λ x2. El-coded' (Eqᵖ {ℓu_2} M (s1 (Nat-add x2 1) a) (s2
+  a (s1 x2 a)))⦄ x1 → ◌≡◌ {ℓu_2} {A = M} (s1 (Nat-add x1 1) a) (s2 a (s1 x1 a))} x (λ _. coe 1 0 (i. ◌≡◌ {ℓu_2}
+  {A = M} ((coe 0 1 (i2. ◌≡◌ {ℓu_2} {A = M} (s1 (Nat-add 0 1) a) (pow-one {ℓu_2} M cM i1 a i2)) (λ i2. (NPow-to_pow {ℓu_2}
+  {M = M} ⦃i1 = i1.to_n_pow⦄).pow a (Nat-zero-add 1 i2))) i) ((coe 0 1 (i2. ◌≡◌ {ℓu_2} {A = M} (s2 a
+  (s1 0 a)) (mul-one {ℓu_2} M cM (Monoid-to_mul_one_class {ℓu_2} {M = M} ⦃self = i1⦄) a i2)) (λ i2. s2
+  a (pow-zero {ℓu_2} M cM i1 a i2))) i)) (λ _. a)) (λ x1 x2.
+  let s3 : ℕ = Nat-add x1 1 in
+  let s4 : M = s1 x1 a in
+  let s5 : M = s2 a (s2 s4 a) in
+  coe 1 0 (i. ◌≡◌ {ℓu_2} {A = M} (s1 (Nat-add s3 1) a) (s2 a (pow-succ {ℓu_2} M cM i1 a x1 i))) (coe 1 0 (i. ◌≡◌ {ℓu_2}
+  {A = M} (pow-succ {ℓu_2} M cM i1 a s3 i) s5) (coe 1 0 (i. ◌≡◌ {ℓu_2} {A = M} (s2 (≡ᵖ_elim {ℓu_2}
+  M cM (s1 s3 a) (s2 a s4) x2.fst i) a) s5) (mul_assoc {ℓu_2} M cM (Monoid-to_semigroup {ℓu_2} {M = M} ⦃self = i1⦄)
+  a s4 a)))) f
+
+abbrev pub pow-succ' {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : Monoid {ℓu_2} M) →
+    let s1 : ℕ → M → M = i1.to_n_pow.npow in
+    let s2 = i1.to_mul.mul in
+    (a : M) → (n : ℕ) →
+    let s3 : M = s1 (Nat-add n 1) a in
+    let s4 : M = s2 a (s1 n a) in
+    ◌≡◌ {ℓu_2} {A = M} s3 s4
+pow-succ' = λ M. λ cM. λ i1.
+  let s1 : ℕ → M → M = i1.to_n_pow.npow in
+  let s2 = i1.to_mul.mul in
+  λ a. λ n.
+  let s3 : M = s1 (Nat-add n 1) a in
+  let s4 : M = s2 a (s1 n a) in
+  ≡ᵖ_elim {ℓu_2} M cM s3 s4 (Nat-brec_on {0} {motive = λ n1. El (Eqᵖ {ℓu_2} M (s1 (Nat-add n1 1) a) (s2
+  a (s1 n1 a)))} ⦃cmotive = λ n1. El-coded' (Eqᵖ {ℓu_2} M (s1 (Nat-add n1 1) a) (s2 a (s1 n1 a)))⦄ n (λ n1 x. ≡ᵖ_intro {ℓu_2}
+  M (s1 (Nat-add n1 1) a) (s2 a (s1 n1 a)) (pow-succ'-f {ℓu_2} M cM i1 a n1 x)))
+
+abbrev pub AddMonoid-to_add_zero_class {ℓu_2} : {M : Type ℓu_2} ⦃self : AddMonoid {ℓu_2} M⦄ → AddZeroClass {ℓu_2}
+    M
+AddMonoid-to_add_zero_class {M} ⦃self⦄ = record { to_zero = self.to_zero; to_add = self.to_add; zero_add = self.zero_add;
+  add_zero = self.add_zero }
+
+abbrev pub pow-add {ℓu_2} : (M : Type ℓu_2) → (cM : Coded {ℓu_2} M) → (i1 : Monoid {ℓu_2} M) →
+    let s1 : ℕ → M → M = i1.to_n_pow.npow in
+    let s2 = i1.to_mul.mul in
+    (a : M) → (m : ℕ) →
+    let s3 = s1 m a in
+    (n : ℕ) →
+    let s4 : M = s1 (Nat-add m n) a in
+    let s5 : M = s2 s3 (s1 n a) in
+    ◌≡◌ {ℓu_2} {A = M} s4 s5
+pow-add = λ M. λ cM. λ i1.
+  let s1 : ℕ → M → M = i1.to_n_pow.npow in
+  let s2 = i1.to_mul.mul in
+  λ a. λ m.
+  let s3 = s1 m a in
+  λ n.
+  let s4 : M = s1 (Nat-add m n) a in
+  let s5 : M = s2 s3 (s1 n a) in
+  ≡ᵖ_elim {ℓu_2} M cM s4 s5 (Nat-brec_on {0} {motive = λ n1. El (Eqᵖ {ℓu_2} M (s1 (Nat-add m n1) a) (s2
+  s3 (s1 n1 a)))} ⦃cmotive = λ n1. El-coded' (Eqᵖ {ℓu_2} M (s1 (Nat-add m n1) a) (s2 s3 (s1 n1 a)))⦄ n
+  (λ n1 f. ≡ᵖ_intro {ℓu_2} M (s1 (Nat-add m n1) a) (s2 s3 (s1 n1 a)) (pow-add-f {ℓu_2} M cM i1 a m n1 f)))
+
+abbrev pub zero-add {ℓu_2} : (M : Type ℓu_2) (cM : Coded {ℓu_2} M) (i1 : AddZeroClass {ℓu_2} M) (a : M) →
+    ◌≡◌ {ℓu_2} {A = M} (i1.to_add.add i1.to_zero.zero a) a
+zero-add M cM i1 a = ≡ᵖ_elim {ℓu_2} M cM (i1.to_add.add i1.to_zero.zero a) a (i1.zero_add a)
+
+abbrev pub AddMonoid-to_add_semigroup {ℓu_2} : {M : Type ℓu_2} ⦃self : AddMonoid {ℓu_2} M⦄ → AddSemigroup {ℓu_2}
+    M
+AddMonoid-to_add_semigroup {M} ⦃self⦄ = record { to_add = self.to_add; add_assoc = self.add_assoc }
+
+abbrev pub add-zero {ℓu_2} : (M : Type ℓu_2) (cM : Coded {ℓu_2} M) (i1 : AddZeroClass {ℓu_2} M) (a : M) →
+    ◌≡◌ {ℓu_2} {A = M} (i1.to_add.add a i1.to_zero.zero) a
+add-zero M cM i1 a = ≡ᵖ_elim {ℓu_2} M cM (i1.to_add.add a i1.to_zero.zero) a (i1.add_zero a)
+
+abbrev pub AddCommMonoid-to_add_comm_semigroup {ℓu_2} : {M : Type ℓu_2} ⦃self : AddCommMonoid {ℓu_2} M⦄ →
+    AddCommSemigroup {ℓu_2} M
+AddCommMonoid-to_add_comm_semigroup {M} ⦃self⦄ = record { to_add_semigroup = record { to_add = self.to_add_monoid.to_add;
+  add_assoc = self.to_add_monoid.add_assoc }; add_comm = self.add_comm }

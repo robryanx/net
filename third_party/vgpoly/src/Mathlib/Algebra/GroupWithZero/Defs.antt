@@ -1,0 +1,16 @@
+from Vg.Base.Explicit use Eqᵖ
+from Vg.Base.Notation use Mul, Zero
+from Vg.Base.Prop use El
+from Vg.Mathlib.Algebra.Group.Monoid use MulOneClass
+
+pub record MulZeroOneClass {ℓu} (M₀ : Type ℓu) : Type ℓu where
+  pub to_mul_one_class : MulOneClass {ℓu} M₀
+  pub to_zero : Zero {ℓu} M₀
+  pub zero_mul : (a : M₀) → El (Eqᵖ {ℓu} M₀ (to_mul_one_class.to_mul.mul to_zero.zero a) to_zero.zero)
+  pub mul_zero : (a : M₀) → El (Eqᵖ {ℓu} M₀ (to_mul_one_class.to_mul.mul a to_zero.zero) to_zero.zero)
+
+pub record MulZeroClass {ℓu} (M₀ : Type ℓu) : Type ℓu where
+  pub to_mul : Mul {ℓu} M₀
+  pub to_zero : Zero {ℓu} M₀
+  pub zero_mul : (a : M₀) → El (Eqᵖ {ℓu} M₀ (to_mul.mul to_zero.zero a) to_zero.zero)
+  pub mul_zero : (a : M₀) → El (Eqᵖ {ℓu} M₀ (to_mul.mul a to_zero.zero) to_zero.zero)

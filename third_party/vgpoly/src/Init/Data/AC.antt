@@ -1,0 +1,1363 @@
+from Vg.Base.Cases use by_cases, path-prop, void
+from Vg.Base.Codes use U
+from Vg.Base.Data use Bool, Bool-coded, false, true, ℕ, ℕ_coded
+from Vg.Base.Explicit use Eqᵖ, Falseᵖ, Notᵖ, Trueᵖ, ¬ᵖ_intro, Π_coded', Σ_coded', ∀ᵖ_elim, ∀ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from Vg.Base.Inductive use ind_field, same_field, same_refl
+from Vg.Base.Iter use Coded
+from Vg.Base.Lemmas use Eq-symm, eq_false, eq_self, no_confusion_of_nat, of_eq_true
+from Vg.Base.Logic use Allᵖ, ◌≢ᵖ◌
+from Vg.Base.Nat use Nat-shift_right
+from Vg.Base.Notation use ◌<◌
+from Vg.Base.Primitives use Eq-ndrec
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Core use Associative, Commutative, Commutative-dec, Commutativeᵖ, IdempotentOp, IdempotentOp-dec, IdempotentOpᵖ, LawfulIdentity, LawfulIdentity-dec, LawfulIdentityᵖ, imp_false-simp_1, inst_inhabited_true, ite-eq_left, ite-eq_right
+from Vg.Init.Data.List.Basic use List-inst_lawful_b_eq
+from Vg.Init.Data.Nat.Basic use Nat-inst_lawful_b_eq
+from Vg.Init.Data.Nat.Bitwise.Basic use Nat-HasNotBit, Nat-HasNotBitᵖ, Nat-bitwise, Nat-land
+from Vg.Init.Data.Option.Basic use Option-is_some, Option-is_some-match_1
+from Vg.Init.GetElem use List-get?internal
+from Vg.Init.Prelude use BEq, Bool-cases_on, Bool-ctor_idx, Decidable, List, List-Below, List-append, List-beq, List-brec_on-eq, List-brec_on-go, List-cases_on, List-coded, List-cons-con, List-ctor_idx, List-nil-con, List-rec, Nat-dec_lt, Nat-eq_of_beq-eq_true, Nat-ne_of_beq-eq_false, Option, Option-cases_on, Option-coded, Option-get_d, Option-none-con, Option-some-con, PLift-⁰, PLift-⁰-coded, PProd, PProd-coded, PUnit, PUnit-coded, PUnit-unit, Unit-unit, inst_b_eq_of_decidable_eq, inst_decidable_eq_bool, inst_decidable_eq_nat, inst_lt_nat, inst_nonempty_of_inhabited, ite
+from Vg.Init.PropLemmas use forall_const-simp_1
+from Vg.Init.SimpLemmas use ite-eq_left_of_eq_true, ite-eq_right_of_eq_false, not_false_eq_true, not_true_eq_false
+from std.Path use ◌≡◌
+
+pub record ContextInformation {ℓu} (α : Type ℓu) : Type ℓu where
+  pub is_neutral : α → ℕ → Bool
+  pub is_comm : α → Bool
+  pub is_idem : α → Bool
+
+pub eval_list-sparse_cases_on_1-aux1 {ℓu_1 ℓu} : (α : Type ℓu) (head : α) (tail : List {ℓu} α) → El
+    (Nat-HasNotBitᵖ 1 (List-ctor_idx {ℓu} {α = α} (List-cons-con head tail)))
+unfolding Nat-bitwise
+eval_list-sparse_cases_on_1-aux1 α head tail = ¬ᵖ_intro (Eqᵖ {0} ℕ (Nat-land 1 (Nat-shift_right 1 1)) 1)
+  (λ x. Nat-ne_of_beq-eq_false (Nat-land 1 (Nat-shift_right 1 1)) 1 (λ _. false) (≡ᵖ_elim {0} ℕ ℕ_coded
+  (Nat-land 1 (Nat-shift_right 1 1)) 1 x))
+
+abbrev pub eval_list-sparse_cases_on_1 {ℓu_1 ℓu} : {α : Type ℓu} {motive : List {ℓu} α → Type ℓu_1}
+    (t : List {ℓu} α) (nil' : motive List-nil-con) (else : El (Nat-HasNotBitᵖ 1 (List-ctor_idx {ℓu} {α = α}
+    t)) → motive t) → motive t
+eval_list-sparse_cases_on_1 {α} {motive} t nil' else = (elim t as (λ t1. (El (Nat-HasNotBitᵖ 1 (List-ctor_idx {ℓu}
+  {α = α} t1)) → motive t1) → motive t1) [ List-nil-con ↦ λ _. nil' | List-cons-con head tail ↦ λ else1. else1
+  (eval_list-sparse_cases_on_1-aux1 {ℓu_1, ℓu} α head tail) ]) else
+
+abbrev pub remove_neutrals-match_1 {ℓu_1} : (motive : List {0} ℕ → Type ℓu_1) (x : List {0} ℕ) (h_1 : PUnit {0} →
+    motive List-nil-con) (h_2 : (x1 : List {0} ℕ) → motive x1) → motive x
+remove_neutrals-match_1 motive x h_1 h_2 = eval_list-sparse_cases_on_1 {ℓu_1, 0} {α = ℕ} {motive = motive}
+  x (h_1 Unit-unit) (λ _. h_2 x)
+
+abbrev pub remove_neutrals-loop-match_1 {ℓu_1} : (motive : Bool → Type ℓu_1) (x : Bool) (h_1 : PUnit {0} →
+    motive true) (h_2 : PUnit {0} → motive false) → motive x
+remove_neutrals-loop-match_1 motive x h_1 h_2 = Bool-cases_on {ℓu_1} {motive = motive} x (h_2 Unit-unit) (h_1
+  Unit-unit)
+
+abbrev pub remove_neutrals-loop {ℓu_1} : {α : Type ℓu_1} ⦃info : ContextInformation {ℓu_1} α⦄ (ctx : α)
+    (a : List {0} ℕ) → List {0} ℕ
+remove_neutrals-loop {α} ⦃info⦄ ctx a = (elim a as (λ t. PProd {0, 0} (List {0} ℕ) (List-Below {0, 0} {α = ℕ}
+  {motive = λ _. List {0} ℕ} ⦃cmotive = λ _. List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄⦄ t)) [ List-nil-con ↦ record {
+  fst = List-nil-con; snd = PUnit-unit {0} } | List-cons-con head (tail → tail_ih) ↦ record { fst = elim (info.is_neutral
+  ctx head) as (λ _. List {0} ℕ) [ false ↦ List-cons-con head tail_ih.fst | true ↦ tail_ih.fst ]; snd = tail_ih } ]).fst
+
+abbrev pub remove_neutrals {ℓu_1} : {α : Type ℓu_1} ⦃info : ContextInformation {ℓu_1} α⦄ (ctx : α)
+    (a : List {0} ℕ) → List {0} ℕ
+remove_neutrals {α} ⦃info⦄ ctx a = elim a as (λ _. List {0} ℕ) [ List-nil-con ↦ List-nil-con | List-cons-con head tail ↦
+  let s1 : List {0} ℕ = remove_neutrals-loop {ℓu_1} {α = α} ⦃info = info⦄ ctx (List-cons-con head tail) in
+  eval_list-sparse_cases_on_1 {0, 0} {α = ℕ} {motive = λ _. List {0} ℕ} s1 (List-cons-con head List-nil-con)
+  (λ _. s1) ]
+
+pub remove_neutrals-match_1-splitter-sparse_cases_on_2-aux1 {ℓu_1 ℓu} : (α : Type ℓu) (head : α) (tail : List {ℓu}
+    α) → El (Nat-HasNotBitᵖ 1 (List-ctor_idx {ℓu} {α = α} (List-cons-con head tail)))
+unfolding Nat-bitwise
+remove_neutrals-match_1-splitter-sparse_cases_on_2-aux1 α head tail = ¬ᵖ_intro (Eqᵖ {0} ℕ (Nat-land 1 (Nat-shift_right
+  1 1)) 1) (λ x. Nat-ne_of_beq-eq_false (Nat-land 1 (Nat-shift_right 1 1)) 1 (λ _. false) (≡ᵖ_elim {0} ℕ
+  ℕ_coded (Nat-land 1 (Nat-shift_right 1 1)) 1 x))
+
+abbrev pub remove_neutrals-match_1-splitter-sparse_cases_on_2 {ℓu_1 ℓu} : {α : Type ℓu} {motive : List {ℓu}
+    α → Type ℓu_1} (t : List {ℓu} α) (nil' : motive List-nil-con) (else : El (Nat-HasNotBitᵖ 1 (List-ctor_idx {ℓu}
+    {α = α} t)) → motive t) → motive t
+remove_neutrals-match_1-splitter-sparse_cases_on_2 {α} {motive} t nil' else = (elim t as (λ t1. (El (Nat-HasNotBitᵖ
+  1 (List-ctor_idx {ℓu} {α = α} t1)) → motive t1) → motive t1) [ List-nil-con ↦ λ _. nil' | List-cons-con head tail ↦ λ else1. else1
+  (remove_neutrals-match_1-splitter-sparse_cases_on_2-aux1 {ℓu_1, ℓu} α head tail) ]) else
+
+pub data Lean-Data-AC-Expr : Type 0 where
+  Expr-var-con : ℕ → Lean-Data-AC-Expr
+  Expr-op-con : Lean-Data-AC-Expr → Lean-Data-AC-Expr → Lean-Data-AC-Expr
+
+abbrev pub Lean-Data-AC-Expr-rec {ℓu} : {motive : Lean-Data-AC-Expr → Type ℓu} (var : (x : ℕ) → motive
+    (Expr-var-con x)) (op : (t : Lean-Data-AC-Expr) → (rhs : Lean-Data-AC-Expr) → motive t → motive rhs →
+    motive (Expr-op-con t rhs)) (t : Lean-Data-AC-Expr) → motive t
+Lean-Data-AC-Expr-rec {motive} var op t = elim t as (λ t1. motive t1) [ Expr-var-con x ↦ var x | Expr-op-con (t1 → lhs_ih) (rhs → rhs_ih) ↦ op
+  t1 rhs lhs_ih rhs_ih ]
+
+pub record EvalInformation {ℓu ℓv} (α : Type ℓu) (β : Type ℓv) : Type (ℓu ⊔ ℓv) where
+  pub arbitrary : α → β
+  pub eval_op : α → β → β → β
+  pub eval_var : α → ℕ → β
+
+pub record Variable {ℓu} {α : Type ℓu} (op : α → α → α) : Type (ℓu + 1) where
+  pub value : α
+  pub neutral : Option {0} (PLift-⁰ (LawfulIdentityᵖ {ℓu} {α = α} op value))
+
+abbrev pub Variable-coded {ℓu} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {op : α → α → α} → Coded {ℓu + 1}
+    (Variable {ℓu} {α = α} op)
+Variable-coded {α} ⦃cα⦄ {op} =
+  let s1 = LawfulIdentityᵖ {ℓu} {α = α} in
+  let s2 = (value : α) × Option {0} (PLift-⁰ (s1 op value)) in
+  let s3 = Σ_coded' {ℓu, 0} α (λ value. Option {0} (PLift-⁰ (s1 op value))) cα (λ value.
+  let s4 = s1 op value in
+  Option-coded {0} {α = PLift-⁰ s4} ⦃cα = PLift-⁰-coded {α = s4}⦄) in
+  let s4 = Variable {ℓu} {α = α} op in
+  record { code = λ s. ind_field {ℓu, ℓu + 1} s2 s3 (s.value, s.neutral); inj = λ s t p. J {ℓu, ℓu + 1}
+  s2 (s.value, s.neutral) (λ w _. Id {ℓu + 1} s4 s (record { value = w.0; neutral = w.1 })) (same_refl {ℓu + 1}
+  s4 s) (t.value, t.neutral) (same_field {ℓu, ℓu + 1} s2 s3 (s.value, s.neutral) (t.value, t.neutral) p) }
+
+pub record Context {ℓu} (α : Type ℓu) : Type (ℓu + 1) where
+  pub op : α → α → α
+  pub assoc : Associative {ℓu} {α = α} op
+  pub comm : Option {0} (PLift-⁰ (Commutativeᵖ {ℓu} {α = α} op))
+  pub idem : Option {0} (PLift-⁰ (IdempotentOpᵖ {ℓu} {α = α} op))
+  pub vars : List {ℓu + 1} (Variable {ℓu} {α = α} op)
+  pub arbitrary : α
+
+abbrev pub Context-eval_list-merge_idem-match_1_4 {ℓu_1} : (α : Type ℓu_1) → (ctx : Context {ℓu_1} α) →
+    let s1 = PLift-⁰ (IdempotentOpᵖ {ℓu_1} {α = α} ctx.op) in
+    let s2 = Option {0} s1 in
+    (motive : s2 → Ω) → (x : s2) → (h_1 : ◌≡◌ {0} {A = s2} x Option-none-con → El (motive Option-none-con)) →
+    (h_2 : (val : s1) → ◌≡◌ {0} {A = s2} x (Option-some-con val) → El (motive (Option-some-con val))) →
+    El (motive x)
+Context-eval_list-merge_idem-match_1_4 = λ α. λ ctx.
+  let s1 = PLift-⁰ (IdempotentOpᵖ {ℓu_1} {α = α} ctx.op) in
+  let s2 = Option {0} s1 in
+  λ motive. λ x. λ h_1. λ h_2. Option-cases_on {0, 0} {α = s1} {motive = λ x1. ◌≡◌ {0} {A = s2} x x1 →
+  El (motive x1)} x h_1 h_2 (λ _. x)
+
+abbrev pub Lean-Data-AC-Expr-Below {ℓu} : {motive : Lean-Data-AC-Expr → Type ℓu} ⦃cmotive : (t : Lean-Data-AC-Expr) →
+    Coded {ℓu} (motive t)⦄ (t : Lean-Data-AC-Expr) → Type ℓu
+Lean-Data-AC-Expr-Below {motive} ⦃cmotive⦄ t = (Lean-Data-AC-Expr-rec {ℓu + 1} {motive = λ _. U {ℓu}} (λ _. record {
+  carrier = PUnit {ℓu}; coded = PUnit-coded {ℓu} }) (λ t1 rhs lhs_ih rhs_ih.
+  let s1 = PProd {ℓu, ℓu} (motive t1) lhs_ih.carrier in
+  let s2 = PProd {ℓu, ℓu} (motive rhs) rhs_ih.carrier in
+  record { carrier = PProd {ℓu, ℓu} s1 s2; coded = PProd-coded {ℓu, ℓu} {α = s1} ⦃cα = PProd-coded {ℓu, ℓu}
+  {α = motive t1} ⦃cα = cmotive t1⦄ {β = lhs_ih.carrier} ⦃cβ = lhs_ih.coded⦄⦄ {β = s2} ⦃cβ = PProd-coded {ℓu, ℓu}
+  {α = motive rhs} ⦃cα = cmotive rhs⦄ {β = rhs_ih.carrier} ⦃cβ = rhs_ih.coded⦄⦄ }) t).carrier
+
+abbrev pub remove_neutrals-loop-match_1-splitter {ℓu_1} : (motive : Bool → Type ℓu_1) (x : Bool) (h_1 : PUnit {0} →
+    motive true) (h_2 : PUnit {0} → motive false) → motive x
+remove_neutrals-loop-match_1-splitter motive x h_1 h_2 = remove_neutrals-loop-match_1 {ℓu_1} motive x h_1 h_2
+
+abbrev pub insert : (x : ℕ) (a : List {0} ℕ) → List {0} ℕ
+insert x a = (elim a as (λ t. PProd {0, 0} (List {0} ℕ) (List-Below {0, 0} {α = ℕ} {motive = λ _. List {0}
+  ℕ} ⦃cmotive = λ _. List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄⦄ t)) [ List-nil-con ↦ record { fst = List-cons-con
+  x List-nil-con; snd = PUnit-unit {0} } | List-cons-con head (tail → tail_ih) ↦ record { fst = ite {0} {α = List {0}
+  ℕ} ((inst_lt_nat).lt x head) ⦃h = Nat-dec_lt x head⦄ (List-cons-con x (List-cons-con head tail)) (List-cons-con
+  head tail_ih.fst); snd = tail_ih } ]).fst
+
+pub eval_list-match_1-splitter-sparse_cases_on_3-aux1 {ℓu_1 ℓu} : (α : Type ℓu) (head : α) (tail : List {ℓu}
+    α) → El (Nat-HasNotBitᵖ 1 (List-ctor_idx {ℓu} {α = α} (List-cons-con head tail)))
+unfolding Nat-bitwise
+eval_list-match_1-splitter-sparse_cases_on_3-aux1 α head tail = ¬ᵖ_intro (Eqᵖ {0} ℕ (Nat-land 1 (Nat-shift_right
+  1 1)) 1) (λ x. Nat-ne_of_beq-eq_false (Nat-land 1 (Nat-shift_right 1 1)) 1 (λ _. false) (≡ᵖ_elim {0} ℕ
+  ℕ_coded (Nat-land 1 (Nat-shift_right 1 1)) 1 x))
+
+abbrev pub eval_list-match_1-splitter-sparse_cases_on_3 {ℓu_1 ℓu} : {α : Type ℓu} {motive : List {ℓu} α →
+    Type ℓu_1} (t : List {ℓu} α) (nil' : motive List-nil-con) (else : El (Nat-HasNotBitᵖ 1 (List-ctor_idx {ℓu}
+    {α = α} t)) → motive t) → motive t
+eval_list-match_1-splitter-sparse_cases_on_3 {α} {motive} t nil' else = (elim t as (λ t1. (El (Nat-HasNotBitᵖ
+  1 (List-ctor_idx {ℓu} {α = α} t1)) → motive t1) → motive t1) [ List-nil-con ↦ λ _. nil' | List-cons-con head tail ↦ λ else1. else1
+  (eval_list-match_1-splitter-sparse_cases_on_3-aux1 {ℓu_1, ℓu} α head tail) ]) else
+
+abbrev pub Lean-Data-AC-eval {ℓu ℓu_1} : {α : Type ℓu_1} (β : Type ℓu) ⦃cβ : Coded {ℓu} β⦄ ⦃i1 : EvalInformation {ℓu_1, ℓu}
+    α β⦄ (ctx : α) (ex : Lean-Data-AC-Expr) → β
+Lean-Data-AC-eval {α} β ⦃cβ⦄ ⦃i1⦄ ctx ex = (elim ex as (λ t. PProd {ℓu, ℓu} β (Lean-Data-AC-Expr-Below {ℓu}
+  {motive = λ _. β} ⦃cmotive = λ _. cβ⦄ t)) [ Expr-var-con x ↦ record { fst = i1.eval_var ctx x; snd = PUnit-unit {ℓu} }
+  | Expr-op-con (t → lhs_ih) (rhs → rhs_ih) ↦ record { fst = i1.eval_op ctx lhs_ih.fst rhs_ih.fst; snd = record {
+  fst = lhs_ih; snd = rhs_ih } } ]).fst
+
+abbrev pub eval_list-match_1 {ℓu_1} : (motive : List {0} ℕ → Type ℓu_1) (x : List {0} ℕ) (h_1 : PUnit {0} →
+    motive List-nil-con) (h_2 : (x1 : ℕ) → motive (List-cons-con x1 List-nil-con)) (h_3 : (x1 : ℕ) → (as' : List {0}
+    ℕ) → motive (List-cons-con x1 as')) → motive x
+eval_list-match_1 motive x h_1 h_2 h_3 = List-cases_on {ℓu_1, 0} {α = ℕ} {motive = motive} x (h_1 Unit-unit)
+  (λ head tail. eval_list-sparse_cases_on_1 {ℓu_1, 0} {α = ℕ} {motive = λ tail1. motive (List-cons-con head
+  tail1)} tail (h_2 head) (λ _. h_3 head tail))
+
+abbrev pub eval_list-f {ℓu ℓu_1} : {α : Type ℓu_1} (β : Type ℓu) ⦃cβ : Coded {ℓu} β⦄ ⦃i1 : EvalInformation {ℓu_1, ℓu}
+    α β⦄ (ctx : α) (x : List {0} ℕ) (f : List-Below {ℓu, 0} {α = ℕ} {motive = λ _. β} ⦃cmotive = λ _. cβ⦄
+    x) → β
+eval_list-f {α} β ⦃cβ⦄ ⦃i1⦄ ctx x f = (elim x as (λ x1. List-Below {ℓu, 0} {α = ℕ} {motive = λ _. β}
+  ⦃cmotive = λ _. cβ⦄ x1 → β) [ List-nil-con ↦ λ _. i1.arbitrary ctx | List-cons-con head tail ↦ eval_list-sparse_cases_on_1 {ℓu, 0}
+  {α = ℕ} {motive = λ tail1. List-Below {ℓu, 0} {α = ℕ} {motive = λ _. β} ⦃cmotive = λ _. cβ⦄ (List-cons-con
+  head tail1) → β} tail (λ _. i1.eval_var ctx head) (λ _ x1. i1.eval_op ctx (i1.eval_var ctx head) x1.fst) ])
+  f
+
+abbrev pub eval_list {ℓu ℓu_1} : {α : Type ℓu_1} (β : Type ℓu) ⦃cβ : Coded {ℓu} β⦄ ⦃i1 : EvalInformation {ℓu_1, ℓu}
+    α β⦄ (ctx : α) (a : List {0} ℕ) → β
+eval_list {α} β ⦃cβ⦄ ⦃i1⦄ ctx a = (elim a as (λ x. PProd {ℓu, ℓu} β (List-Below {ℓu, 0} {α = ℕ}
+  {motive = λ _. β} ⦃cmotive = λ _. cβ⦄ x)) [ List-nil-con ↦ record { fst = i1.arbitrary ctx; snd = PUnit-unit {ℓu} }
+  | List-cons-con head (tail → tail_ih) ↦ record { fst = eval_list-sparse_cases_on_1 {ℓu, 0} {α = ℕ} {motive = λ tail1. List-Below {ℓu, 0}
+  {α = ℕ} {motive = λ _. β} ⦃cmotive = λ _. cβ⦄ (List-cons-con head tail1) → β} tail (λ _. i1.eval_var
+  ctx head) (λ _ x. i1.eval_op ctx (i1.eval_var ctx head) x.fst) tail_ih; snd = tail_ih } ]).fst
+
+pub eval_list-match_1-splitter-aux1 {ℓu_1} : (tail : List {0} ℕ) (h : El (Nat-HasNotBitᵖ 1 (List-ctor_idx {0}
+    {α = ℕ} tail))) → El (Allᵖ {0} (El (Eqᵖ {0} (List {0} ℕ) tail List-nil-con)) (λ _. Falseᵖ))
+unfolding Nat-bitwise
+eval_list-match_1-splitter-aux1 tail h =
+  let s1 = List-ctor_idx {0} {α = ℕ} in
+  let s2 = Nat-land 1 (Nat-shift_right 1 0) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} (List {0} ℕ) tail List-nil-con)) (λ _. Falseᵖ) (λ tail_eq. ⊥ᵖ_intro
+  ((coe 1 0 (i. Nat-HasNotBit 1 (s1 (≡ᵖ_elim {0} (List {0} ℕ) (List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄)
+  tail List-nil-con tail_eq i)) → ⊥) (λ h1. ⊥ᵖ_elim (∀ᵖ_elim {0} (El (Eqᵖ {0} ℕ (Nat-land 1 (Nat-shift_right
+  1 (s1 List-nil-con))) 1)) (λ _. Falseᵖ) h1.out (≡ᵖ_intro {0} ℕ s2 1 (Nat-eq_of_beq-eq_true s2 1 (λ _. true))))))
+  (record { out = h })))
+
+abbrev pub eval_list-match_1-splitter {ℓu_1} : (motive : List {0} ℕ → Type ℓu_1) (x : List {0} ℕ) (h_1 : PUnit {0} →
+    motive List-nil-con) (h_2 : (x1 : ℕ) → motive (List-cons-con x1 List-nil-con)) (h_3 : (x1 : ℕ) → (xs : List {0}
+    ℕ) → El (Allᵖ {0} (El (Eqᵖ {0} (List {0} ℕ) xs List-nil-con)) (λ _. Falseᵖ)) → motive (List-cons-con
+    x1 xs)) → motive x
+eval_list-match_1-splitter motive x h_1 h_2 h_3 = elim x as (λ x1. motive x1) [ List-nil-con ↦ h_1 Unit-unit
+  | List-cons-con head tail ↦ eval_list-match_1-splitter-sparse_cases_on_3 {ℓu_1, 0} {α = ℕ} {motive = λ tail1. motive
+  (List-cons-con head tail1)} tail (h_2 head) (λ h. h_3 head tail (eval_list-match_1-splitter-aux1 {ℓu_1} tail
+  h)) ]
+
+pub eval_list-sparse_cases_on_1-else_eq {ℓu_1 ℓu} : (α : Type ℓu) (motive : List {ℓu} α → Type ℓu_1)
+    (t : List {ℓu} α) (nil' : motive List-nil-con) (else : El (Nat-HasNotBitᵖ 1 (List-ctor_idx {ℓu} {α = α}
+    t)) → motive t) (h : Nat-HasNotBit 1 (List-ctor_idx {ℓu} {α = α} t)) → ◌≡◌ {ℓu_1} {A = motive
+    t} (eval_list-sparse_cases_on_1 {ℓu_1, ℓu} {α = α} {motive = motive} t nil' else) (else h.out)
+unfolding Nat-bitwise
+eval_list-sparse_cases_on_1-else_eq α motive t nil' else h =
+  let s1 = List-ctor_idx {ℓu} {α = α} in
+  let s2 : ℕ = s1 t in
+  let s3 : ℕ = Nat-land 1 (Nat-shift_right 1 0) in
+  List-cases_on {ℓu_1, ℓu} {α = α} {motive = λ x.
+  let s4 : ℕ = s1 x in
+  (else1 : El (Nat-HasNotBitᵖ 1 s4) → motive x) → (h1 : Nat-HasNotBit 1 s4) → ◌≡◌ {0} {A = ℕ} s2
+  s4 → ◌≡◌ {ℓu_1} {A = motive x} (eval_list-sparse_cases_on_1 {ℓu_1, ℓu} {α = α} {motive = motive}
+  x nil' else1) (else1 h1.out)} t (λ else1 h1 hidx.
+  let s4 = ◌≡◌ {ℓu_1} {A = motive List-nil-con} (eval_list-sparse_cases_on_1 {ℓu_1, ℓu} {α = α} {motive = motive}
+  List-nil-con nil' else1) (else1 h1.out) in
+  (coe 1 0 (i. Nat-HasNotBit 1 (hidx i) → s4) (λ h2. void {ℓu_1} s4 (⊥ᵖ_elim (∀ᵖ_elim {0} (El (Eqᵖ {0}
+  ℕ (Nat-land 1 (Nat-shift_right 1 (s1 List-nil-con))) 1)) (λ _. Falseᵖ) h2.out (≡ᵖ_intro {0} ℕ s3 1
+  (Nat-eq_of_beq-eq_true s3 1 (λ _. true))))))) h) (λ head tail else1 _ _ _. eval_list-sparse_cases_on_1 {ℓu_1, ℓu}
+  {α = α} {motive = motive} (List-cons-con head tail) nil' else1) else h (λ _. s2)
+
+pub eval_list-match_1-eq_3 {ℓu_1} : (motive : List {0} ℕ → Type ℓu_1) (x : ℕ) (xs : List {0} ℕ) (h_1 : PUnit {0} →
+    motive List-nil-con) (h_2 : (x1 : ℕ) → motive (List-cons-con x1 List-nil-con)) (h_3 : (x1 : ℕ) → (xs1 : List {0}
+    ℕ) → motive (List-cons-con x1 xs1)) (x' : ◌≡◌ {0} {A = List {0} ℕ} xs List-nil-con → ⊥) →
+    ◌≡◌ {ℓu_1} {A = motive (List-cons-con x xs)} (eval_list-match_1 {ℓu_1} motive (List-cons-con x xs)
+    h_1 h_2 h_3) (h_3 x xs)
+unfolding Nat-bitwise
+eval_list-match_1-eq_3 motive x xs h_1 h_2 h_3 x' =
+  let s1 : ℕ = Nat-land 1 (Nat-shift_right 1 1) in
+  eval_list-match_1-splitter-sparse_cases_on_3 {ℓu_1, 0} {α = ℕ} {motive = λ x1. (◌≡◌ {0} {A = List {0}
+  ℕ} x1 List-nil-con → ⊥) → ◌≡◌ {ℓu_1} {A = motive (List-cons-con x x1)} (eval_list-sparse_cases_on_1 {ℓu_1, 0}
+  {α = ℕ} {motive = λ xs1. motive (List-cons-con x xs1)} x1 (h_2 x) (λ _. h_3 x x1)) (h_3 x x1)} xs (λ x1. void {ℓu_1}
+  (◌≡◌ {ℓu_1} {A = motive (List-cons-con x List-nil-con)} (List-rec {ℓu_1, 0} {α = ℕ} {motive = λ xs1.
+  let s2 = motive (List-cons-con x xs1) in
+  (El (Nat-HasNotBitᵖ 1 (List-ctor_idx {0} {α = ℕ} xs1)) → s2) → s2} (λ _. h_2 x) (λ _ _ _ else. else
+  (¬ᵖ_intro (Eqᵖ {0} ℕ s1 1) (λ x2. Nat-ne_of_beq-eq_false s1 1 (λ _. false) (≡ᵖ_elim {0} ℕ ℕ_coded
+  s1 1 x2)))) List-nil-con (λ _. h_3 x List-nil-con)) (h_3 x List-nil-con)) (x1 (λ _. List-nil-con))) (λ h _. eval_list-sparse_cases_on_1-else_eq {ℓu_1, 0}
+  ℕ (λ xs1. motive (List-cons-con x xs1)) xs (h_2 x) (λ _. h_3 x xs) (record { out = h })) x'
+
+abbrev pub eval_list-eq_def {ℓu ℓu_1} :
+    let s1 = List {0} ℕ in
+    (α : Type ℓu_1) → (β : Type ℓu) → (cβ : Coded {ℓu} β) → (i1 : EvalInformation {ℓu_1, ℓu}
+    α β) →
+    let s2 = eval_list {ℓu, ℓu_1} {α = α} β ⦃cβ = cβ⦄ ⦃i1 = i1⦄ in
+    let s3 = i1.eval_var in
+    (ctx : α) →
+    let s4 : β = i1.arbitrary ctx in
+    let s5 : ℕ → β = s3 ctx in
+    let s6 : ℕ → s1 → β = λ x1 xs. i1.eval_op ctx (s3 ctx x1) (s2 ctx xs) in
+    (x : s1) →
+    let s7 : β = eval_list-match_1 {ℓu} (λ _. β) x (λ _. s4) s5 s6 in
+    ◌≡◌ {ℓu} {A = β} (s2 ctx x) s7
+eval_list-eq_def =
+  let s1 = List {0} ℕ in
+  λ α. λ β. λ cβ. λ i1.
+  let s2 = eval_list {ℓu, ℓu_1} {α = α} β ⦃cβ = cβ⦄ ⦃i1 = i1⦄ in
+  let s3 = i1.eval_var in
+  λ ctx.
+  let s4 : β = i1.arbitrary ctx in
+  let s5 : ℕ → β = s3 ctx in
+  let s6 : ℕ → s1 → β = λ x1 xs. i1.eval_op ctx (s3 ctx x1) (s2 ctx xs) in
+  λ x.
+  let s7 : β = eval_list-match_1 {ℓu} (λ _. β) x (λ _. s4) s5 s6 in
+  let s8 : U {ℓu} = record { carrier = PUnit {ℓu}; coded = PUnit-coded {ℓu} } in
+  let s9 : ℕ → s1 → U {ℓu} → U {ℓu} = λ _ _ tail_ih. record { carrier = PProd {ℓu, ℓu} β tail_ih.carrier;
+  coded = PProd-coded {ℓu, ℓu} {α = β} ⦃cα = cβ⦄ {β = tail_ih.carrier} ⦃cβ = tail_ih.coded⦄ } in
+  let s10 : (x1 : s1) → List-Below {ℓu, 0} {α = ℕ} {motive = λ _. β} ⦃cmotive = λ _. cβ⦄ x1 → β = eval_list-f {ℓu, ℓu_1}
+  {α = α} β ⦃cβ = cβ⦄ ⦃i1 = i1⦄ ctx in
+  let s11 : (a : ℕ) → (xs : s1) → (List-rec {ℓu + 1, 0} {α = ℕ} {motive = λ _. U {ℓu}} s8 s9 (List-cons-con
+  a xs)).carrier → β = λ x1 _ x2. i1.eval_op ctx (s3 ctx x1) x2.fst in
+  let s12 : β = eval_list-match_1 {ℓu} (λ x1. (List-rec {ℓu + 1, 0} {α = ℕ} {motive = λ _. U {ℓu}} s8
+  s9 x1).carrier → β) x (λ _ _. s4) (λ x1 _. s3 ctx x1) s11 (List-brec_on-go {ℓu, 0} {α = ℕ} {motive = λ _. β}
+  ⦃cmotive = λ _. cβ⦄ x s10).snd in
+  coe 1 0 (i. ◌≡◌ {ℓu} {A = β} (List-brec_on-eq {ℓu, 0} ℕ (λ _. β) (λ _. cβ) x s10 i) s7) (eval_list-match_1-splitter {ℓu}
+  (λ xs. ◌≡◌ {0} {A = s1} x xs → ◌≡◌ {ℓu} {A = β} s12 s7) x (λ _ h. ≡ᵖ_elim {ℓu} β cβ
+  s12 s7 (coe 1 0 (i. El (Eqᵖ {ℓu} β (eval_list-match_1 {ℓu} (λ x1. (List-rec {ℓu + 1, 0} {α = ℕ} {motive = λ _. U {ℓu}}
+  s8 s9 x1).carrier → β) (h i) (λ _ _. s4) (λ x1 _. s3 ctx x1) s11 (List-brec_on-go {ℓu, 0} {α = ℕ} {motive = λ _. β}
+  ⦃cmotive = λ _. cβ⦄ (h i) s10).snd) (eval_list-match_1 {ℓu} (λ _. β) (h i) (λ _. s4) s5 s6))) (≡ᵖ_intro {ℓu}
+  β (eval_list-match_1 {ℓu} (λ x1. (List-rec {ℓu + 1, 0} {α = ℕ} {motive = λ _. U {ℓu}} s8 s9 x1).carrier →
+  β) List-nil-con (λ _ _. s4) (λ x1 _. s3 ctx x1) s11 (List-brec_on-go {ℓu, 0} {α = ℕ} {motive = λ _. β}
+  ⦃cmotive = λ _. cβ⦄ List-nil-con s10).snd) (eval_list-match_1 {ℓu} (λ _. β) List-nil-con (λ _. s4)
+  s5 s6) (λ _. s4)))) (λ x_1 h. ≡ᵖ_elim {ℓu} β cβ s12 s7 (coe 1 0 (i. El (Eqᵖ {ℓu} β (eval_list-match_1 {ℓu}
+  (λ x1. (List-rec {ℓu + 1, 0} {α = ℕ} {motive = λ _. U {ℓu}} s8 s9 x1).carrier → β) (h i) (λ _ _. s4)
+  (λ x1 _. s3 ctx x1) s11 (List-brec_on-go {ℓu, 0} {α = ℕ} {motive = λ _. β} ⦃cmotive = λ _. cβ⦄ (h
+  i) s10).snd) (eval_list-match_1 {ℓu} (λ _. β) (h i) (λ _. s4) s5 s6))) (≡ᵖ_intro {ℓu} β (eval_list-match_1 {ℓu}
+  (λ x1. (List-rec {ℓu + 1, 0} {α = ℕ} {motive = λ _. U {ℓu}} s8 s9 x1).carrier → β) (List-cons-con
+  x_1 List-nil-con) (λ _ _. s4) (λ x1 _. s3 ctx x1) s11 (List-brec_on-go {ℓu, 0} {α = ℕ} {motive = λ _. β}
+  ⦃cmotive = λ _. cβ⦄ (List-cons-con x_1 List-nil-con) s10).snd) (eval_list-match_1 {ℓu} (λ _. β) (List-cons-con
+  x_1 List-nil-con) (λ _. s4) s5 s6) (λ _. s3 ctx x_1)))) (λ x_1 xs x_2 h.
+  let s13 : (List-rec {ℓu + 1, 0} {α = ℕ} {motive = λ _. U {ℓu}} s8 s9 (List-cons-con x_1 xs)).carrier = (List-brec_on-go {ℓu, 0}
+  {α = ℕ} {motive = λ _. β} ⦃cmotive = λ _. cβ⦄ (List-cons-con x_1 xs) s10).snd in
+  let s14 : β = i1.eval_op ctx (s3 ctx x_1) s13.fst in
+  let s15 : ◌≡◌ {0} {A = s1} xs List-nil-con → ⊥ = λ tail_eq. ⊥ᵖ_elim (∀ᵖ_elim {0} (El (Eqᵖ {0}
+  s1 xs List-nil-con)) (λ _. Falseᵖ) x_2 (≡ᵖ_intro {0} s1 xs List-nil-con tail_eq)) in
+  ≡ᵖ_elim {ℓu} β cβ s12 s7 (coe 1 0 (i. El (Eqᵖ {ℓu} β (eval_list-match_1 {ℓu} (λ x1. (List-rec {ℓu + 1, 0}
+  {α = ℕ} {motive = λ _. U {ℓu}} s8 s9 x1).carrier → β) (h i) (λ _ _. s4) (λ x1 _. s3 ctx x1) s11 (List-brec_on-go {ℓu, 0}
+  {α = ℕ} {motive = λ _. β} ⦃cmotive = λ _. cβ⦄ (h i) s10).snd) (eval_list-match_1 {ℓu} (λ _. β)
+  (h i) (λ _. s4) s5 s6))) (coe 1 0 (i. El (Eqᵖ {ℓu} β (eval_list-match_1-eq_3 {ℓu} (λ x1. (List-rec {ℓu + 1, 0}
+  {α = ℕ} {motive = λ _. U {ℓu}} s8 s9 x1).carrier → β) x_1 xs (λ _ _. s4) (λ x1 _. s3 ctx x1) s11 s15
+  i s13) (eval_list-match_1-eq_3 {ℓu} (λ _. β) x_1 xs (λ _. s4) s5 s6 s15 i))) (≡ᵖ_intro {ℓu} β s14
+  (i1.eval_op ctx (s3 ctx x_1) (s2 ctx xs)) (λ _. s14))))) (λ _. x))
+
+abbrev pub eval_list-eq_3 {ℓu ℓu_1} : (α : Type ℓu_1) → (β : Type ℓu) → (cβ : Coded {ℓu} β) →
+    (i1 : EvalInformation {ℓu_1, ℓu} α β) →
+    let s1 = eval_list {ℓu, ℓu_1} {α = α} β ⦃cβ = cβ⦄ ⦃i1 = i1⦄ in
+    (ctx : α) → (x_1 : ℕ) → (xs : List {0} ℕ) →
+    let s2 : β = s1 ctx (List-cons-con x_1 xs) in
+    (x_2 : ◌≡◌ {0} {A = List {0} ℕ} xs List-nil-con → ⊥) → ◌≡◌ {ℓu} {A = β} s2 (i1.eval_op
+    ctx (i1.eval_var ctx x_1) (s1 ctx xs))
+eval_list-eq_3 = λ α. λ β. λ cβ. λ i1.
+  let s1 = eval_list {ℓu, ℓu_1} {α = α} β ⦃cβ = cβ⦄ ⦃i1 = i1⦄ in
+  λ ctx. λ x_1. λ xs.
+  let s2 : β = s1 ctx (List-cons-con x_1 xs) in
+  λ x_2. coe 0 1 (i. ◌≡◌ {ℓu} {A = β} s2 (eval_list-match_1-eq_3 {ℓu} (λ _. β) x_1 xs (λ _. i1.arbitrary
+  ctx) (i1.eval_var ctx) (λ x_1_1 xs1. i1.eval_op ctx (i1.eval_var ctx x_1_1) (s1 ctx xs1)) x_2 i)) (eval_list-eq_def {ℓu, ℓu_1}
+  α β cβ i1 ctx (List-cons-con x_1 xs))
+
+abbrev pub sort-loop : (a a' : List {0} ℕ) → List {0} ℕ
+sort-loop a a' =
+  let s1 = List {0} ℕ in
+  let s2 = s1 → s1 in
+  let s3 : Coded {0} s1 = List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄ in
+  (elim a' as (λ x. PProd {0, 0} s2 (List-Below {0, 0} {α = ℕ} {motive = λ _. s2} ⦃cmotive = λ _. Π_coded' {0, 0}
+  s1 (λ _. s1) s3 (λ _. s3)⦄ x)) [ List-nil-con ↦ record { fst = λ a1. a1; snd = PUnit-unit {0} } | List-cons-con head (tail → tail_ih) ↦ record {
+  fst = λ a1. tail_ih.fst (insert head a1); snd = tail_ih } ]).fst a
+
+abbrev pub insert_non_empty :
+    let s1 = List {0} ℕ in
+    (x : ℕ) → (xs : s1) → ◌≡◌ {0} {A = s1} (insert x xs) List-nil-con → ⊥
+insert_non_empty =
+  let s1 = List {0} ℕ in
+  λ x. λ xs.
+  let s2 = s1 → ℕ in
+  let s3 = λ (f : s2) (xs1 : s1) (xs2 : s1). no_confusion_of_nat {0} {α = s1} f {a = xs1} {b = xs2} in
+  let s4 : s2 = List-ctor_idx {0} {α = ℕ} in
+  let s5 : Coded {0} s1 = List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄ in
+  List-rec {0, 0} {α = ℕ} {motive = λ xs1. ◌≡◌ {0} {A = s1} (insert x xs1) List-nil-con → ⊥} (λ x1. ⊥ᵖ_elim
+  (s3 s4 (List-cons-con x List-nil-con) List-nil-con x1)) (λ x1 xs1 _.
+  let s6 : Ω = (inst_lt_nat).lt x x1 in
+  by_cases {0, 0} (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ x x1) (λ x2 _ _. x2) (◌≡◌ {0} {A = s1} (insert
+  x (List-cons-con x1 xs1)) List-nil-con → ⊥) (λ h x2. ⊥ᵖ_elim (s3 s4 (List-cons-con x (List-cons-con x1
+  xs1)) List-nil-con (coe 0 1 (i. ◌≡◌ {0} {A = s1} (ite-eq_left {0} s6 (Nat-dec_lt x x1) h.out s1 s5 (List-cons-con
+  x (List-cons-con x1 xs1)) (List-cons-con x1 (insert x xs1)) i) List-nil-con) x2))) (λ h x2. ⊥ᵖ_elim (s3 s4
+  (List-cons-con x1 (insert x xs1)) List-nil-con (coe 0 1 (i. ◌≡◌ {0} {A = s1} (ite-eq_right {0} s6 (Nat-dec_lt
+  x x1) (λ x3. h (record { out = x3 })) s1 s5 (List-cons-con x (List-cons-con x1 xs1)) (List-cons-con x1 (insert
+  x xs1)) i) List-nil-con) x2)))) xs
+
+abbrev pub Context-var {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ (ctx : Context {ℓu_1} α) (idx : ℕ) →
+    Variable {ℓu_1} {α = α} ctx.op
+Context-var {α} ⦃cα⦄ ctx idx = Option-get_d {ℓu_1 + 1} {α = Variable {ℓu_1} {α = α} ctx.op} (List-get?internal {ℓu_1 + 1}
+  {α = Variable {ℓu_1} {α = α} ctx.op} ⦃cα = Variable-coded {ℓu_1} {α = α} ⦃cα = cα⦄ {op = ctx.op}⦄
+  ctx.vars idx) (record { value = ctx.arbitrary; neutral = Option-none-con })
+
+abbrev pub inst_eval_information_context {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ → EvalInformation {ℓu_1 + 1, ℓu_1}
+    (Context {ℓu_1} α) α
+inst_eval_information_context {α} ⦃cα⦄ = record { arbitrary = λ a. a.arbitrary; eval_op = λ a. a.op; eval_var = λ a idx. (Context-var {ℓu_1}
+  {α = α} ⦃cα = cα⦄ a idx).value }
+
+abbrev pub List-two_step_induction {ℓu} : {motive : List {0} ℕ → Type ℓu} (l : List {0} ℕ) (empty : motive
+    List-nil-con) (single : (a : ℕ) → motive (List-cons-con a List-nil-con)) (step : (a : ℕ) → (b : ℕ) →
+    (l1 : List {0} ℕ) → motive (List-cons-con b l1) → motive (List-cons-con a (List-cons-con b l1))) → motive
+    l
+List-two_step_induction {motive} l empty single step =
+  let s1 = List {0} ℕ in
+  let s2 : Coded {0} s1 = List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄ in
+  elim l as (λ x. motive x) [ List-nil-con ↦ empty | List-cons-con head (tail → tail_ih) ↦ (elim tail as
+  (λ x. El (Eqᵖ {0} s1 tail x) → motive (List-cons-con head tail)) [ List-nil-con ↦ λ h. Eq-ndrec {ℓu, 0}
+  {α = s1} ⦃cα = s2⦄ {a = List-nil-con} {motive = λ tail1. motive tail1 → motive (List-cons-con head tail1)}
+  (λ _. single head) {b = tail} (≡ᵖ_intro {0} s1 List-nil-con tail (Eq-symm {0} {α = s1} {a = tail} {b = List-nil-con}
+  (≡ᵖ_elim {0} s1 s2 tail List-nil-con h))) tail_ih | List-cons-con head1 tail1 ↦ λ h. Eq-ndrec {ℓu, 0}
+  {α = s1} ⦃cα = s2⦄ {a = List-cons-con head1 tail1} {motive = λ tail2. motive tail2 → motive (List-cons-con
+  head tail2)} (λ tail_ih1. step head head1 tail1 tail_ih1) {b = tail} (≡ᵖ_intro {0} s1 (List-cons-con head1
+  tail1) tail (Eq-symm {0} {α = s1} {a = tail} {b = List-cons-con head1 tail1} (≡ᵖ_elim {0} s1 s2 tail (List-cons-con
+  head1 tail1) h))) tail_ih ]) (≡ᵖ_intro {0} s1 tail tail (λ _. tail)) ]
+
+abbrev pub Context-eval_list-append {ℓu_1} :
+    let s1 = List {0} ℕ in
+    let s2 = List-append {0} {α = ℕ} ⦃cα = ℕ_coded⦄ in
+    (α : Type ℓu_1) →
+    let s3 = Context {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s4 : EvalInformation {ℓu_1 + 1, ℓu_1} s3 α = inst_eval_information_context {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s5 = eval_list {ℓu_1, ℓu_1 + 1} {α = s3} α ⦃cβ = cα⦄ ⦃i1 = s4⦄ in
+    (ctx : s3) → (l : s1) → (r : s1) →
+    let s6 : α = s5 ctx r in
+    (h₁ : ◌≡◌ {0} {A = s1} l List-nil-con → ⊥) → (h₂ : ◌≡◌ {0} {A = s1} r List-nil-con →
+    ⊥) → ◌≡◌ {ℓu_1} {A = α} (s5 ctx (s2 l r)) (ctx.op (s5 ctx l) s6)
+Context-eval_list-append =
+  let s1 = List {0} ℕ in
+  let s2 = List-append {0} {α = ℕ} ⦃cα = ℕ_coded⦄ in
+  λ α.
+  let s3 = Context {ℓu_1} α in
+  λ cα.
+  let s4 : EvalInformation {ℓu_1 + 1, ℓu_1} s3 α = inst_eval_information_context {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s5 = eval_list {ℓu_1, ℓu_1 + 1} {α = s3} α ⦃cβ = cα⦄ ⦃i1 = s4⦄ in
+  λ ctx. λ l. λ r.
+  let s6 : α = s5 ctx r in
+  λ h₁. λ h₂.
+  let s7 : Coded {0} s1 = List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄ in
+  let s8 = s1 → ℕ in
+  let s9 = λ (f : s8) (a : s1) (l1 : s1). no_confusion_of_nat {0} {α = s1} f {a = a} {b = l1} in
+  let s10 : s8 = List-ctor_idx {0} {α = ℕ} in
+  let s11 : α = s5 ctx List-nil-con in
+  List-two_step_induction {ℓu_1} {motive = λ l1. (◌≡◌ {0} {A = s1} l1 List-nil-con → ⊥) → ◌≡◌ {ℓu_1}
+  {A = α} (s5 ctx (s2 l1 r)) (ctx.op (s5 ctx l1) s6)} l (λ h₁1. void {ℓu_1} (◌≡◌ {ℓu_1} {A = α} (s5
+  ctx (s2 List-nil-con r)) (ctx.op s11 s6)) (⊥ᵖ_elim (coe 0 1 (i. El (not_true_eq_false i)) (∀ᵖ_intro {0}
+  (El Trueᵖ) (λ _. Falseᵖ) (λ x. ⊥ᵖ_intro (h₁1 (≡ᵖ_elim {0} s1 s7 List-nil-con List-nil-con (coe 1 0 (i. El
+  (eq_self {0} {α = s1} List-nil-con i)) x)))))))) (λ x _.
+  let s12 : α = s5 ctx (List-cons-con x List-nil-con) in
+  List-cases_on {ℓu_1, 0} {α = ℕ} {motive = λ t. ◌≡◌ {0} {A = s1} r t → ◌≡◌ {ℓu_1} {A = α}
+  (s5 ctx (s2 (List-cons-con x List-nil-con) r)) (ctx.op s12 s6)} r (λ h. (coe 1 0 (i. (◌≡◌ {0} {A = s1}
+  (h i) List-nil-con → ⊥) → ◌≡◌ {ℓu_1} {A = α} (s5 ctx (s2 (List-cons-con x List-nil-con) (h i)))
+  (ctx.op s12 (s5 ctx (h i)))) (λ h₂1. void {ℓu_1} (◌≡◌ {ℓu_1} {A = α} (s5 ctx (s2 (List-cons-con
+  x List-nil-con) List-nil-con)) (ctx.op s12 s11)) (⊥ᵖ_elim (coe 0 1 (i. El (not_true_eq_false i)) (∀ᵖ_intro {0}
+  (El Trueᵖ) (λ _. Falseᵖ) (λ x1. ⊥ᵖ_intro (h₂1 (≡ᵖ_elim {0} s1 s7 List-nil-con List-nil-con (coe 1 0 (i. El
+  (eq_self {0} {α = s1} List-nil-con i)) x1))))))))) h₂) (λ head tail h.
+  let s13 : α = ctx.op (Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx x).value (s5 ctx (List-cons-con head
+  tail)) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s5 ctx (s2 (List-cons-con x List-nil-con) (h i))) (ctx.op s12 (s5 ctx
+  (h i)))) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (eval_list-eq_3 {ℓu_1, ℓu_1 + 1} s3 α cα s4 ctx x (List-cons-con
+  head tail) (λ tail_eq. ⊥ᵖ_elim (s9 s10 (List-cons-con head tail) List-nil-con tail_eq)) i) s13) (λ _. s13)))
+  (λ _. r)) (λ x y ys ih _.
+  let s12 : α = (Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx x).value in
+  let s13 : s1 = List-cons-con y (s2 ys r) in
+  let s14 : α = s5 ctx (List-cons-con y ys) in
+  let s15 : α = ctx.op (ctx.op s12 s14) s6 in
+  let s16 : α = s5 ctx s13 in
+  let s17 : α = ctx.op s14 s6 in
+  let s18 : Ω = Eqᵖ {ℓu_1} α s16 s17 in
+  let s19 : α = ctx.op s12 s17 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (eval_list-eq_3 {ℓu_1, ℓu_1 + 1} s3 α cα s4 ctx x s13 (λ tail_eq. ⊥ᵖ_elim
+  (s9 s10 s13 List-nil-con tail_eq)) i) s15) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (ctx.op s12 (≡ᵖ_elim {ℓu_1}
+  α cα s16 s17 (coe 0 1 (i1. El (forall_const-simp_1 {0} s18 (El Trueᵖ) (inst_nonempty_of_inhabited {0} (El
+  Trueᵖ) inst_inhabited_true) i1)) (∀ᵖ_intro {0} (El Trueᵖ) (λ _. s18) (λ x1. ≡ᵖ_intro {ℓu_1} α
+  (s5 ctx (s2 (List-cons-con y ys) r)) s17 (ih (λ x2. ⊥ᵖ_elim (∀ᵖ_elim {0} (El Falseᵖ) (λ _. Falseᵖ)
+  (coe 1 0 (i1. El (not_false_eq_true i1)) x1) (void {0} (El Falseᵖ) (⊥ᵖ_elim (s9 s10 (List-cons-con y ys)
+  List-nil-con x2))))))))) i)) s15) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} s19 (≡ᵖ_elim {ℓu_1} α cα s15
+  s19 (ctx.assoc.assoc s12 s14 s6) i)) (λ _. s19)))) h₁
+
+abbrev pub Context-eval_list-insert {ℓu_1} :
+    let s1 = List {0} ℕ in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = eval_list {ℓu_1, ℓu_1 + 1} {α = Context {ℓu_1} α} α ⦃cβ = cα⦄ ⦃i1 = inst_eval_information_context {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    (ctx : Context {ℓu_1} α) → (h : Commutative {ℓu_1} {α = α} ctx.op) → (x : ℕ) → (xs : s1) →
+    ◌≡◌ {ℓu_1} {A = α} (s2 ctx (insert x xs)) (s2 ctx (List-cons-con x xs))
+Context-eval_list-insert =
+  let s1 = List {0} ℕ in
+  λ α. λ cα.
+  let s2 = eval_list {ℓu_1, ℓu_1 + 1} {α = Context {ℓu_1} α} α ⦃cβ = cα⦄ ⦃i1 = inst_eval_information_context {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  λ ctx. λ h. λ x. λ xs.
+  let s3 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s4 : Coded {0} s1 = List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄ in
+  let s5 : α = (Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx x).value in
+  List-two_step_induction {ℓu_1} {motive = λ xs1. ◌≡◌ {ℓu_1} {A = α} (s2 ctx (insert x xs1)) (s2 ctx
+  (List-cons-con x xs1))} xs (λ _. s2 ctx (insert x List-nil-con)) (λ a.
+  let s6 : α = s2 ctx (List-cons-con x (List-cons-con a List-nil-con)) in
+  let s7 : Ω = (inst_lt_nat).lt x a in
+  let s8 : α = (Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx a).value in
+  let s9 : α = ctx.op s5 s8 in
+  by_cases {0, ℓu_1} (s3 x a) (λ x1 _ _. x1) (◌≡◌ {ℓu_1} {A = α} (s2 ctx (insert x (List-cons-con a
+  List-nil-con))) s6) (λ h1 i. s2 ctx (ite-eq_left {0} s7 (Nat-dec_lt x a) h1.out s1 s4 (List-cons-con x (List-cons-con
+  a List-nil-con)) (List-cons-con a (List-cons-con x List-nil-con)) i)) (λ h1. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α}
+  (s2 ctx (ite-eq_right {0} s7 (Nat-dec_lt x a) (λ x1. h1 (record { out = x1 })) s1 s4 (List-cons-con x (List-cons-con
+  a List-nil-con)) (List-cons-con a (List-cons-con x List-nil-con)) i)) s6) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α}
+  (≡ᵖ_elim {ℓu_1} α cα (s2 ctx (List-cons-con a (List-cons-con x List-nil-con))) s9 (h.comm s8 s5) i) s9)
+  (λ _. s9)))) (λ a z zs ih.
+  let s6 : Ω = (inst_lt_nat).lt x a in
+  let s7 : α = (Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx a).value in
+  let s8 : Ω = (inst_lt_nat).lt x z in
+  let s9 : Decidable s8 = Nat-dec_lt x z in
+  let s10 : α = s2 ctx (List-cons-con x (List-cons-con a (List-cons-con z zs))) in
+  let s11 : s1 = List-cons-con a (ite {0} {α = s1} s8 ⦃h = s9⦄ (List-cons-con x (List-cons-con z zs)) (List-cons-con
+  z (insert x zs))) in
+  let s12 : α = s2 ctx (List-cons-con z zs) in
+  let s13 : α = ctx.op s5 s12 in
+  let s14 : α = ctx.op s13 s7 in
+  let s15 : α = ctx.op s7 s12 in
+  let s16 : α = ctx.op s5 s15 in
+  let s17 : α = ctx.op s12 s7 in
+  let s18 : ◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con a (List-cons-con x (List-cons-con z zs)))) s10 = coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (≡ᵖ_elim {ℓu_1} α cα (ctx.op s7 s13) s14 (h.comm s7 s13) i) s16) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (≡ᵖ_elim {ℓu_1} α cα s14 (ctx.op s5 s17) (ctx.assoc.assoc s5 s12 s7) i) s16) (λ i. ctx.op s5
+  (≡ᵖ_elim {ℓu_1} α cα s17 s15 (h.comm s12 s7) i))) in
+  by_cases {0, ℓu_1} (s3 x a) (λ x1 _ _. x1) (◌≡◌ {ℓu_1} {A = α} (s2 ctx (insert x (List-cons-con a
+  (List-cons-con z zs)))) s10) (λ h1 i. s2 ctx (ite-eq_left {0} s6 (Nat-dec_lt x a) h1.out s1 s4 (List-cons-con
+  x (List-cons-con a (List-cons-con z zs))) s11 i)) (λ h1. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s2 ctx (ite-eq_right {0}
+  s6 (Nat-dec_lt x a) (λ x1. h1 (record { out = x1 })) s1 s4 (List-cons-con x (List-cons-con a (List-cons-con z
+  zs))) s11 i)) s10) (by_cases {0, ℓu_1} (s3 x z) (λ x1 _ _. x1) (◌≡◌ {ℓu_1} {A = α} (s2 ctx s11) s10)
+  (λ h2. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con a (ite-eq_left {0} s8 s9 h2.out s1 s4 (List-cons-con
+  x (List-cons-con z zs)) (List-cons-con z (insert x zs)) i))) s10) s18) (λ h2. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (s2 ctx (List-cons-con a (ite-eq_right {0} s8 s9 (λ x1. h2 (record { out = x1 })) s1 s4 (List-cons-con
+  x (List-cons-con z zs)) (List-cons-con z (insert x zs)) i))) s10) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (ctx.op
+  s7 ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} (s2 ctx (ite-eq_right_of_eq_false {0} s1 s4 s8 s9 (List-cons-con
+  x (List-cons-con z zs)) (List-cons-con z (insert x zs)) (eq_false {p = s8} (λ x1. h2 (record { out = x1 })))
+  i1)) s13) ih) i)) s16) s18)))))
+
+abbrev pub Context-eval_list-sort_congr {ℓu_1} :
+    let s1 = List {0} ℕ in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = eval_list {ℓu_1, ℓu_1 + 1} {α = Context {ℓu_1} α} α ⦃cβ = cα⦄ ⦃i1 = inst_eval_information_context {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    (a : s1) → (b : s1) → (c : s1) → (ctx : Context {ℓu_1} α) → (h : Commutative {ℓu_1} {α = α} ctx.op) →
+    (h₂ : ◌≡◌ {ℓu_1} {A = α} (s2 ctx a) (s2 ctx b)) → (h₃ : ◌≡◌ {0} {A = s1} a List-nil-con →
+    ⊥) → (h₄ : ◌≡◌ {0} {A = s1} b List-nil-con → ⊥) → ◌≡◌ {ℓu_1} {A = α} (s2 ctx (sort-loop
+    a c)) (s2 ctx (sort-loop b c))
+Context-eval_list-sort_congr =
+  let s1 = List {0} ℕ in
+  λ α. λ cα.
+  let s2 = eval_list {ℓu_1, ℓu_1 + 1} {α = Context {ℓu_1} α} α ⦃cβ = cα⦄ ⦃i1 = inst_eval_information_context {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  λ a. λ b. λ c. λ ctx. λ h. λ h₂. λ h₃. λ h₄.
+  let s3 : Ω = ◌≢ᵖ◌ {0} {A = s1} List-nil-con List-nil-con in
+  let s4 = El s3 in
+  let s5 : Ω = Notᵖ s3 in
+  let s6 : Ω = Eqᵖ {0} s1 List-nil-con List-nil-con in
+  let s7 = of_eq_true {p = s5} (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s5 (not_false_eq_true i)) (λ i. Notᵖ ((coe 0 1 (i1. ◌≡◌ {0}
+  {A = Ω} (Notᵖ s6) (not_true_eq_false i1)) (λ i1. Notᵖ (eq_self {0} {α = s1} List-nil-con i1))) i))) in
+  let s8 : Coded {0} s1 = List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄ in
+  List-rec {ℓu_1, 0} {α = ℕ} {motive = λ c1. (a1 : s1) → (b1 : s1) → ◌≡◌ {ℓu_1} {A = α} (s2 ctx
+  a1) (s2 ctx b1) → (◌≡◌ {0} {A = s1} a1 List-nil-con → ⊥) → (◌≡◌ {0} {A = s1} b1 List-nil-con →
+  ⊥) → ◌≡◌ {ℓu_1} {A = α} (s2 ctx (sort-loop a1 c1)) (s2 ctx (sort-loop b1 c1))} (λ _ a1 h₂1 _ _.
+  let s9 : α = s2 ctx a1 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (h₂1 i) s9) (λ _. s9)) (λ c1 _ ih a1 b1 h₂1 h₃1 h₄1.
+  let s9 : α = s2 ctx (List-cons-con c1 List-nil-con) in
+  let s10 : α = (Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx c1).value in
+  let s11 : α = s2 ctx (List-cons-con c1 b1) in
+  ih (insert c1 a1) (insert c1 b1) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (Context-eval_list-insert {ℓu_1} α
+  cα ctx h c1 a1 i) (Context-eval_list-insert {ℓu_1} α cα ctx h c1 b1 i)) (List-cases_on {ℓu_1, 0} {α = ℕ}
+  {motive = λ t. ◌≡◌ {0} {A = s1} a1 t → ◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con c1 a1)) s11}
+  a1 (λ h1. (coe 1 0 (i. (◌≡◌ {0} {A = s1} (h1 i) List-nil-con → ⊥) → ◌≡◌ {ℓu_1} {A = α} (s2
+  ctx (List-cons-con c1 (h1 i))) s11) (λ h₃2. void {ℓu_1} (◌≡◌ {ℓu_1} {A = α} s9 s11) (⊥ᵖ_elim
+  (∀ᵖ_elim {0} s4 (λ _. Falseᵖ) s7 (¬ᵖ_intro s6 (λ x. h₃2 (≡ᵖ_elim {0} s1 s8 List-nil-con List-nil-con
+  x))))))) h₃1) (λ a2 x h1.
+  let s12 : α = s2 ctx (List-cons-con c1 (List-cons-con a2 x)) in
+  (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s2 ctx (h1 i)) (s2 ctx b1) → ◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con
+  c1 (h1 i))) s11) (λ x1. List-cases_on {ℓu_1, 0} {α = ℕ} {motive = λ t. ◌≡◌ {0} {A = s1} b1 t →
+  ◌≡◌ {ℓu_1} {A = α} s12 s11} b1 (λ h2. (coe 1 0 (i. (◌≡◌ {0} {A = s1} (h2 i) List-nil-con → ⊥) →
+  ◌≡◌ {ℓu_1} {A = α} s12 (s2 ctx (List-cons-con c1 (h2 i)))) (λ x2. void {ℓu_1} (◌≡◌ {ℓu_1}
+  {A = α} s12 s9) (⊥ᵖ_elim (∀ᵖ_elim {0} s4 (λ _. Falseᵖ) s7 (¬ᵖ_intro s6 (λ x3. x2 (≡ᵖ_elim {0}
+  s1 s8 List-nil-con List-nil-con x3))))))) h₄1) (λ b2 x2 h2.
+  let s13 : α = ctx.op s10 (s2 ctx (List-cons-con b2 x2)) in
+  (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con a2 x)) (s2 ctx (h2 i)) → ◌≡◌ {ℓu_1}
+  {A = α} s12 (s2 ctx (List-cons-con c1 (h2 i)))) (λ h₂2. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (ctx.op s10
+  (h₂2 i)) s13) (λ _. s13))) x1) (λ _. b1))) h₂1) (λ _. a1))) (insert_non_empty c1 a1) (insert_non_empty
+  c1 b1)) c a b h₂ h₃ h₄
+
+abbrev pub Context-eval_list-sort-loop_swap-simp_1_4 : (x : ℕ) → (xs : List {0} ℕ) →
+    let s1 : Ω = Eqᵖ {0} (List {0} ℕ) (insert x xs) List-nil-con in
+    ◌≡◌ {0} {A = Ω} s1 Falseᵖ
+Context-eval_list-sort-loop_swap-simp_1_4 = λ x. λ xs.
+  let s1 : Ω = Eqᵖ {0} (List {0} ℕ) (insert x xs) List-nil-con in
+  eq_false {p = s1} (λ x1. insert_non_empty x xs (≡ᵖ_elim {0} (List {0} ℕ) (List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄)
+  (insert x xs) List-nil-con x1))
+
+abbrev pub Context-eval_list-sort-loop_swap {ℓu_1} :
+    let s1 = List {0} ℕ in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = eval_list {ℓu_1, ℓu_1 + 1} {α = Context {ℓu_1} α} α ⦃cβ = cα⦄ ⦃i1 = inst_eval_information_context {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    (y : ℕ) → (ctx : Context {ℓu_1} α) → (h : Commutative {ℓu_1} {α = α} ctx.op) → (xs : s1) →
+    (ys : s1) → ◌≡◌ {ℓu_1} {A = α} (s2 ctx (sort-loop xs (List-cons-con y ys))) (s2 ctx (sort-loop (List-cons-con
+    y xs) ys))
+Context-eval_list-sort-loop_swap =
+  let s1 = List {0} ℕ in
+  λ α. λ cα.
+  let s2 = eval_list {ℓu_1, ℓu_1 + 1} {α = Context {ℓu_1} α} α ⦃cβ = cα⦄ ⦃i1 = inst_eval_information_context {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  λ y. λ ctx. λ h. λ xs. λ ys.
+  let s3 = λ (x : ℕ) (xs1 : s1). Context-eval_list-sort-loop_swap-simp_1_4 x xs1 in
+  List-rec {ℓu_1, 0} {α = ℕ} {motive = λ ys1. (y1 : ℕ) → (ys2 : s1) → ◌≡◌ {ℓu_1} {A = α} (s2
+  ctx (sort-loop ys2 (List-cons-con y1 ys1))) (s2 ctx (sort-loop (List-cons-con y1 ys2) ys1))} (λ y1 ys1.
+  let s4 : α = s2 ctx (List-cons-con y1 ys1) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (Context-eval_list-insert {ℓu_1} α cα ctx h y1 ys1 i) s4) (λ _. s4))
+  (λ y1 ys1 _ y2 xs1.
+  let s4 : α = (Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx y1).value in
+  let s5 : α = s2 ctx (List-cons-con y1 (List-cons-con y2 xs1)) in
+  let s6 : Ω = Eqᵖ {0} s1 (insert y2 xs1) List-nil-con in
+  let s7 : Ω = Notᵖ s6 in
+  let s8 : α = ctx.op s4 (s2 ctx (List-cons-con y2 xs1)) in
+  Context-eval_list-sort_congr {ℓu_1} α cα (insert y1 (insert y2 xs1)) (insert y1 (List-cons-con y2 xs1)) ys1
+  ctx h (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (Context-eval_list-insert {ℓu_1} α cα ctx h y1 (insert y2 xs1)
+  i) (Context-eval_list-insert {ℓu_1} α cα ctx h y1 (List-cons-con y2 xs1) i)) (List-cases_on {ℓu_1, 0} {α = ℕ}
+  {motive = λ t. ◌≡◌ {0} {A = s1} (insert y2 xs1) t → ◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con
+  y1 (insert y2 xs1))) s5} (insert y2 xs1) (λ h1. (coe 1 0 (i. ◌≡◌ {0} {A = s1} (insert y2 xs1) (h1 i) →
+  ◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con y1 (h1 i))) s5) (λ h2. void {ℓu_1} (◌≡◌ {ℓu_1} {A = α}
+  (s2 ctx (List-cons-con y1 List-nil-con)) s5) (⊥ᵖ_elim (∀ᵖ_elim {0} (El s6) (λ _. Falseᵖ) (of_eq_true
+  {p = s7} (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s7 (not_false_eq_true i)) (λ i. Notᵖ (s3 y2 xs1 i)))) (≡ᵖ_intro {0}
+  s1 (insert y2 xs1) List-nil-con h2))))) (λ _. insert y2 xs1)) (λ head tail h1. (coe 1 0 (i. ◌≡◌ {0} {A = s1}
+  (insert y2 xs1) (h1 i) → ◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con y1 (h1 i))) s5) (λ h2. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (ctx.op s4 ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con head tail)) (Context-eval_list-insert {ℓu_1}
+  α cα ctx h y2 xs1 i1)) (λ i1. s2 ctx (Eq-symm {0} {α = s1} {a = insert y2 xs1} {b = List-cons-con head tail}
+  h2 i1))) i)) s8) (λ _. s8))) (λ _. insert y2 xs1)) (λ _. insert y2 xs1))) (λ x. ⊥ᵖ_elim (coe 0 1 (i. El
+  (s3 y1 (insert y2 xs1) i)) (≡ᵖ_intro {0} s1 (insert y1 (insert y2 xs1)) List-nil-con x))) (λ x. ⊥ᵖ_elim
+  (coe 0 1 (i. El (s3 y1 (List-cons-con y2 xs1) i)) (≡ᵖ_intro {0} s1 (insert y1 (List-cons-con y2 xs1)) List-nil-con
+  x)))) ys y xs
+
+abbrev pub eval_list-eq_2 {ℓu ℓu_1} : (α : Type ℓu_1) (β : Type ℓu) (cβ : Coded {ℓu} β) (i1 : EvalInformation {ℓu_1, ℓu}
+    α β) (ctx : α) (x_1 : ℕ) → ◌≡◌ {ℓu} {A = β} (eval_list {ℓu, ℓu_1} {α = α} β ⦃cβ = cβ⦄
+    ⦃i1 = i1⦄ ctx (List-cons-con x_1 List-nil-con)) (i1.eval_var ctx x_1)
+eval_list-eq_2 α β cβ i1 ctx x_1 = λ _. eval_list {ℓu, ℓu_1} {α = α} β ⦃cβ = cβ⦄ ⦃i1 = i1⦄
+  ctx (List-cons-con x_1 List-nil-con)
+
+abbrev pub inst_context_information_context {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ → ContextInformation {ℓu_1 + 1}
+    (Context {ℓu_1} α)
+inst_context_information_context {α} ⦃cα⦄ = record { is_neutral = λ ctx x.
+  let s1 : Variable {ℓu_1} {α = α} ctx.op = Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx x in
+  Option-is_some {0} {α = PLift-⁰ (LawfulIdentityᵖ {ℓu_1} {α = α} ctx.op s1.value)} s1.neutral; is_comm = λ ctx. Option-is_some {0}
+  {α = PLift-⁰ (Commutativeᵖ {ℓu_1} {α = α} ctx.op)} ctx.comm; is_idem = λ ctx. Option-is_some {0} {α = PLift-⁰
+  (IdempotentOpᵖ {ℓu_1} {α = α} ctx.op)} ctx.idem }
+
+pub remove_neutrals-match_1-splitter-aux1 {ℓu_1} : (x : List {0} ℕ) (h : El (Nat-HasNotBitᵖ 1 (List-ctor_idx {0}
+    {α = ℕ} x))) → El (Allᵖ {0} (El (Eqᵖ {0} (List {0} ℕ) x List-nil-con)) (λ _. Falseᵖ))
+unfolding Nat-bitwise
+remove_neutrals-match_1-splitter-aux1 x h =
+  let s1 = List-ctor_idx {0} {α = ℕ} in
+  let s2 = Nat-land 1 (Nat-shift_right 1 0) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} (List {0} ℕ) x List-nil-con)) (λ _. Falseᵖ) (λ x1. ⊥ᵖ_intro ((coe 1 0 (i. Nat-HasNotBit
+  1 (s1 (≡ᵖ_elim {0} (List {0} ℕ) (List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄) x List-nil-con x1 i)) →
+  ⊥) (λ h1. ⊥ᵖ_elim (∀ᵖ_elim {0} (El (Eqᵖ {0} ℕ (Nat-land 1 (Nat-shift_right 1 (s1 List-nil-con)))
+  1)) (λ _. Falseᵖ) h1.out (≡ᵖ_intro {0} ℕ s2 1 (Nat-eq_of_beq-eq_true s2 1 (λ _. true)))))) (record {
+  out = h })))
+
+abbrev pub remove_neutrals-match_1-splitter {ℓu_1} : (motive : List {0} ℕ → Type ℓu_1) (x : List {0} ℕ)
+    (h_1 : PUnit {0} → motive List-nil-con) (h_2 : (x1 : List {0} ℕ) → El (Allᵖ {0} (El (Eqᵖ {0} (List {0}
+    ℕ) x1 List-nil-con)) (λ _. Falseᵖ)) → motive x1) → motive x
+remove_neutrals-match_1-splitter motive x h_1 h_2 = remove_neutrals-match_1-splitter-sparse_cases_on_2 {ℓu_1, 0}
+  {α = ℕ} {motive = motive} x (h_1 Unit-unit) (λ h. h_2 x (remove_neutrals-match_1-splitter-aux1 {ℓu_1} x
+  h))
+
+pub remove_neutrals-match_1-eq_2 {ℓu_1} : (motive : List {0} ℕ → Type ℓu_1) (ys : List {0} ℕ) (h_1 : PUnit {0} →
+    motive List-nil-con) (h_2 : (ys1 : List {0} ℕ) → motive ys1) (x : ◌≡◌ {0} {A = List {0} ℕ} ys List-nil-con →
+    ⊥) → ◌≡◌ {ℓu_1} {A = motive ys} (remove_neutrals-match_1 {ℓu_1} motive ys h_1 h_2) (h_2 ys)
+unfolding Nat-bitwise
+remove_neutrals-match_1-eq_2 motive ys h_1 h_2 x =
+  let s1 : ℕ = Nat-land 1 (Nat-shift_right 1 1) in
+  remove_neutrals-match_1-splitter-sparse_cases_on_2 {ℓu_1, 0} {α = ℕ} {motive = λ x1. (◌≡◌ {0} {A = List {0}
+  ℕ} x1 List-nil-con → ⊥) → ◌≡◌ {ℓu_1} {A = motive x1} (eval_list-sparse_cases_on_1 {ℓu_1, 0}
+  {α = ℕ} {motive = motive} x1 (h_1 Unit-unit) (λ _. h_2 x1)) (h_2 x1)} ys (λ x1. void {ℓu_1} (◌≡◌ {ℓu_1}
+  {A = motive List-nil-con} (List-rec {ℓu_1, 0} {α = ℕ} {motive = λ ys1. (El (Nat-HasNotBitᵖ 1 (List-ctor_idx {0}
+  {α = ℕ} ys1)) → motive ys1) → motive ys1} (λ _. h_1 Unit-unit) (λ _ _ _ else. else (¬ᵖ_intro (Eqᵖ {0}
+  ℕ s1 1) (λ x2. Nat-ne_of_beq-eq_false s1 1 (λ _. false) (≡ᵖ_elim {0} ℕ ℕ_coded s1 1 x2)))) List-nil-con
+  (λ _. h_2 List-nil-con)) (h_2 List-nil-con)) (x1 (λ _. List-nil-con))) (λ h _. eval_list-sparse_cases_on_1-else_eq {ℓu_1, 0}
+  ℕ motive ys (h_1 Unit-unit) (λ _. h_2 ys) (record { out = h })) x
+
+abbrev pub Context-unwrap_is_neutral-match_1_4 {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ctx : Context {ℓu_1}
+    α) → (x : ℕ) →
+    let s1 = PLift-⁰ (LawfulIdentityᵖ {ℓu_1} {α = α} ctx.op (Context-var {ℓu_1} {α = α} ⦃cα = cα⦄
+    ctx x).value) in
+    let s2 = Option {0} s1 in
+    (motive : s2 → Ω) → (x' : s2) → (h_1 : (hn : s1) → El (motive (Option-some-con hn))) → (h_2 : PUnit {0} →
+    El (motive Option-none-con)) → El (motive x')
+Context-unwrap_is_neutral-match_1_4 = λ α. λ cα. λ ctx. λ x.
+  let s1 = PLift-⁰ (LawfulIdentityᵖ {ℓu_1} {α = α} ctx.op (Context-var {ℓu_1} {α = α} ⦃cα = cα⦄
+  ctx x).value) in
+  let s2 = Option {0} s1 in
+  λ motive. λ x'. λ h_1. λ h_2. Option-cases_on {0, 0} {α = s1} {motive = λ x'1. El (motive x'1)} x' (h_2
+  Unit-unit) h_1
+
+abbrev pub Context-unwrap_is_neutral {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (ctx : Context {ℓu_1}
+    α) → (x : ℕ) →
+    let s1 : Bool = (inst_context_information_context {ℓu_1} {α = α} ⦃cα = cα⦄).is_neutral ctx x in
+    let s2 : Variable {ℓu_1} {α = α} ctx.op = Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx x in
+    let s3 : α = s2.value in
+    (a : ◌≡◌ {0} {A = Bool} s1 true) → LawfulIdentity {ℓu_1} {α = α} ctx.op s3
+Context-unwrap_is_neutral = λ α. λ cα. λ ctx. λ x.
+  let s1 : Bool = (inst_context_information_context {ℓu_1} {α = α} ⦃cα = cα⦄).is_neutral ctx x in
+  let s2 : Variable {ℓu_1} {α = α} ctx.op = Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx x in
+  let s3 : α = s2.value in
+  λ a.
+  let s4 : Ω = LawfulIdentityᵖ {ℓu_1} {α = α} ctx.op s3 in
+  let s5 = PLift-⁰ s4 in
+  let s6 : Option {0} s5 = s2.neutral in
+  let s7 : Bool = Option-is_some-match_1 {0, 0} {α = s5} (λ _. Bool) Option-none-con (λ _. true) (λ _. false) in
+  LawfulIdentity-dec {ℓu_1} {α = α} ctx.op s3 (∀ᵖ_elim {0} (El (Eqᵖ {0} Bool (Option-is_some-match_1 {0, 0}
+  {α = s5} (λ _. Bool) s6 (λ _. true) (λ _. false)) true)) (λ _. s4) (Context-unwrap_is_neutral-match_1_4 {ℓu_1}
+  α cα ctx x (λ x1. Allᵖ {0} (El (Eqᵖ {0} Bool (Option-is_some-match_1 {0, 0} {α = s5} (λ _. Bool) x1 (λ _. true)
+  (λ _. false)) true)) (λ _. s4)) s6 (λ val. ∀ᵖ_intro {0} (El (Eqᵖ {0} Bool (Option-is_some-match_1 {0, 0}
+  {α = s5} (λ _. Bool) (Option-some-con val) (λ _. true) (λ _. false)) true)) (λ _. s4) (λ _. val.down)) (λ _. ∀ᵖ_intro {0}
+  (El (Eqᵖ {0} Bool s7 true)) (λ _. s4) (λ a1. void {0} (El s4) (⊥ᵖ_elim (no_confusion_of_nat {0} {α = Bool}
+  Bool-ctor_idx {a = s7} {b = true} (≡ᵖ_elim {0} Bool Bool-coded s7 true a1)))))) (≡ᵖ_intro {0} Bool s1
+  true a))
+
+abbrev pub Context-eval_list-remove_neutrals {ℓu_1} :
+    let s1 = List {0} ℕ in
+    (α : Type ℓu_1) →
+    let s2 = Context {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : EvalInformation {ℓu_1 + 1, ℓu_1} s2 α = inst_eval_information_context {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s4 = eval_list {ℓu_1, ℓu_1 + 1} {α = s2} α ⦃cβ = cα⦄ ⦃i1 = s3⦄ in
+    let s5 : ContextInformation {ℓu_1 + 1} s2 = inst_context_information_context {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s6 = remove_neutrals {ℓu_1 + 1} {α = s2} ⦃info = s5⦄ in
+    (ctx : s2) → (e : s1) → ◌≡◌ {ℓu_1} {A = α} (s4 ctx (s6 ctx e)) (s4 ctx e)
+Context-eval_list-remove_neutrals =
+  let s1 = List {0} ℕ in
+  λ α.
+  let s2 = Context {ℓu_1} α in
+  λ cα.
+  let s3 : EvalInformation {ℓu_1 + 1, ℓu_1} s2 α = inst_eval_information_context {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s4 = eval_list {ℓu_1, ℓu_1 + 1} {α = s2} α ⦃cβ = cα⦄ ⦃i1 = s3⦄ in
+  let s5 : ContextInformation {ℓu_1 + 1} s2 = inst_context_information_context {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s6 = remove_neutrals {ℓu_1 + 1} {α = s2} ⦃info = s5⦄ in
+  λ ctx. λ e.
+  let s7 = s1 → ℕ in
+  let s8 = λ (f : s7) (a : s1) (e1 : s1). no_confusion_of_nat {0} {α = s1} f {a = a} {b = e1} in
+  let s9 : s7 = List-ctor_idx {0} {α = ℕ} in
+  let s10 = PUnit {0} → s1 in
+  List-two_step_induction {ℓu_1} {motive = λ e1. ◌≡◌ {ℓu_1} {A = α} (s4 ctx (s6 ctx e1)) (s4 ctx e1)}
+  e (λ _. s4 ctx (s6 ctx List-nil-con)) (λ a.
+  let s11 : Bool = s5.is_neutral ctx a in
+  let s12 : s1 = remove_neutrals-loop-match_1 {0} (λ _. s1) s11 (λ _. List-nil-con) (λ _. List-cons-con a List-nil-con) in
+  let s13 : α = s4 ctx (List-cons-con a List-nil-con) in
+  let s14 = ◌≡◌ {ℓu_1} {A = α} (s4 ctx (remove_neutrals-match_1 {0} (λ _. s1) s12 (λ _. List-cons-con
+  a List-nil-con) (λ x. x))) s13 in
+  let s15 = ◌≡◌ {0} {A = s1} s12 List-nil-con → ⊥ in
+  let s16 : s1 = remove_neutrals-loop-match_1 {0} (λ _. s1) true (λ _. List-nil-con) (λ _. List-cons-con a List-nil-con) in
+  remove_neutrals-match_1-splitter {ℓu_1} (λ x. ◌≡◌ {0} {A = s1} s12 x → s14) s12 (λ _ h i. s4 ctx (remove_neutrals-match_1 {0}
+  (λ _. s1) (h i) (λ _. List-cons-con a List-nil-con) (λ x. x))) (λ x x1 h. (coe 0 1 (i. (◌≡◌ {0} {A = s1}
+  (h i) List-nil-con → ⊥) → s14) (λ x2. (coe 1 0 (_. s15 → s14) (λ x3. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (s4 ctx (remove_neutrals-match_1-eq_2 {0} (λ _. s1) s12 (λ _. List-cons-con a List-nil-con) (λ x4. x4)
+  x3 i)) s13) (remove_neutrals-loop-match_1-splitter {ℓu_1} (λ x4. ◌≡◌ {0} {A = Bool} s11 x4 → s15 →
+  ◌≡◌ {ℓu_1} {A = α} (s4 ctx s12) s13) s11 (λ _ h1. coe 1 0 (i.
+  let s17 = remove_neutrals-loop-match_1 {0} (λ _. s1) (h1 i) (λ _. List-nil-con) (λ _. List-cons-con a List-nil-con) in
+  (◌≡◌ {0} {A = s1} s17 List-nil-con → ⊥) → ◌≡◌ {ℓu_1} {A = α} (s4 ctx s17) s13) (λ h2. void {ℓu_1}
+  (◌≡◌ {ℓu_1} {A = α} (s4 ctx s16) s13) (⊥ᵖ_elim (coe 0 1 (i. El (not_true_eq_false i)) (coe 0 1 (i. El
+  (imp_false-simp_1 Trueᵖ i)) (∀ᵖ_intro {0} (El Trueᵖ) (λ _. Falseᵖ) (λ x4. ⊥ᵖ_intro (h2 (≡ᵖ_elim {0}
+  s1 (List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄) s16 List-nil-con (coe 1 0 (i. El (eq_self {0} {α = s1} List-nil-con
+  i)) x4)))))))))) (λ _ h1. coe 1 0 (i.
+  let s17 = remove_neutrals-loop-match_1 {0} (λ _. s1) (h1 i) (λ _. List-nil-con) (λ _. List-cons-con a List-nil-con) in
+  (◌≡◌ {0} {A = s1} s17 List-nil-con → ⊥) → ◌≡◌ {ℓu_1} {A = α} (s4 ctx s17) s13) (λ _ _. s13))
+  (λ _. s11) x3))) x2)) (λ x2. ⊥ᵖ_elim (∀ᵖ_elim {0} (El (Eqᵖ {0} s1 x List-nil-con)) (λ _. Falseᵖ)
+  x1 (≡ᵖ_intro {0} s1 x List-nil-con x2)))) (λ _. s12)) (λ a y ys ih.
+  let s11 : Bool = s5.is_neutral ctx a in
+  let s12 : α = (Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx a).value in
+  let s13 : ◌≡◌ {0} {A = Bool} s11 s11 = λ _. s11 in
+  let s14 : Bool = s5.is_neutral ctx y in
+  let s15 : α = (Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx y).value in
+  let s16 : α = ctx.op s12 s15 in
+  let s17 : ◌≡◌ {0} {A = Bool} s14 s14 = λ _. s14 in
+  let s18 = Context-unwrap_is_neutral {ℓu_1} α cα ctx y in
+  let s19 : α = s4 ctx (s6 ctx (List-cons-con a (List-cons-con y ys))) in
+  let s20 = ◌≡◌ {ℓu_1} {A = α} s19 (s4 ctx (List-cons-con a (List-cons-con y ys))) in
+  let s21 : s1 = remove_neutrals-loop {ℓu_1 + 1} {α = s2} ⦃info = s5⦄ ctx ys in
+  let s22 : s1 = remove_neutrals-loop {ℓu_1 + 1} {α = s2} ⦃info = s5⦄ ctx (List-cons-con y ys) in
+  let s23 : s10 = λ _. s22 in
+  let s24 : s1 = List-cons-con a s22 in
+  let s25 : s1 = remove_neutrals-loop-match_1 {0} (λ _. s1) s11 s23 (λ _. s24) in
+  let s26 = remove_neutrals-loop-match_1 {0} (λ _. s1) true s23 (λ _. s24) in
+  let s27 = ◌≡◌ {0} {A = s1} s26 (List-cons-con y List-nil-con) in
+  let s28 : s10 = λ _. s21 in
+  let s29 : s1 = List-cons-con y s21 in
+  let s30 : s1 = remove_neutrals-loop-match_1 {0} (λ _. s1) s14 s28 (λ _. s29) in
+  let s31 = ◌≡◌ {0} {A = s1} s30 s29 in
+  let s32 : α = s4 ctx (List-cons-con y ys) in
+  let s33 : α = s4 ctx (s6 ctx (List-cons-con y ys)) in
+  let s34 : ◌≡◌ {0} {A = s1} s21 s21 = λ _. s21 in
+  let s35 = ◌≡◌ {0} {A = s1} s26 List-nil-con in
+  let s36 = ◌≡◌ {0} {A = s1} s30 s21 in
+  let s37 = Eq-symm {ℓu_1} {α = α} {a = s33} {b = s32} ih in
+  Bool-cases_on {ℓu_1} {motive = λ x. ◌≡◌ {0} {A = Bool} s11 x → s20} s11 (λ h. (coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} s11 (h i) → s20) (λ h1.
+  let s38 : ◌≡◌ {0} {A = s1} s25 (List-cons-con a s30) = λ i. remove_neutrals-loop-match_1 {0} (λ _. s1)
+  (h1 i) s23 (λ _. s24) in
+  Bool-cases_on {ℓu_1} {motive = λ x. ◌≡◌ {0} {A = Bool} s14 x → s20} s14 (λ h2. (coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} s14 (h2 i) → s20) (λ h3.
+  let s39 : s31 = λ i. remove_neutrals-loop-match_1 {0} (λ _. s1) (h3 i) s28 (λ _. s29) in
+  List-cases_on {ℓu_1, 0} {α = ℕ} {motive = λ x. ◌≡◌ {0} {A = s1} s21 x → s20} s21 (λ h4. (coe 1 0 (i. ◌≡◌ {0}
+  {A = s1} s21 (h4 i) → s20) (λ h5.
+  let s40 : s27 = coe 0 1 (i. ◌≡◌ {0} {A = s1} s30 (List-cons-con y (h5 i))) s39 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s19 (eval_list-eq_3 {ℓu_1, ℓu_1 + 1}
+  s2 α cα s3 ctx a (List-cons-con y List-nil-con) (λ tail_eq. ⊥ᵖ_elim (s8 s9 (List-cons-con y List-nil-con)
+  List-nil-con tail_eq)) i1)) (λ i1. s4 ctx (remove_neutrals-match_1 {0} (λ _. s1) ((coe 0 1 (i2. ◌≡◌ {0}
+  {A = s1} s25 (List-cons-con a (s40 i2))) s38) i1) (λ _. List-cons-con a List-nil-con) (λ x. x)))) i) (ctx.op
+  s12 ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} (ih i1) s15) (coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s33 (eval_list-eq_2 {ℓu_1, ℓu_1 + 1}
+  s2 α cα s3 ctx y i1)) (λ i1. s4 ctx (remove_neutrals-match_1 {0} (λ _. s1) (s40 i1) (λ _. List-cons-con y
+  List-nil-con) (λ x. x))))) i))) (λ _. s16))) s34) (λ head tail h4.
+  let s40 : α = ctx.op s15 (s4 ctx (List-cons-con head tail)) in
+  (coe 1 0 (i. ◌≡◌ {0} {A = s1} s21 (h4 i) → s20) (λ h5.
+  let s41 : ◌≡◌ {0} {A = s1} s26 (List-cons-con y (List-cons-con head tail)) = coe 0 1 (i. ◌≡◌ {0} {A = s1}
+  s30 (List-cons-con y (h5 i))) s39 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s19 (eval_list-eq_3 {ℓu_1, ℓu_1 + 1}
+  s2 α cα s3 ctx a (List-cons-con y (List-cons-con head tail)) (λ tail_eq. ⊥ᵖ_elim (s8 s9 (List-cons-con
+  y (List-cons-con head tail)) List-nil-con tail_eq)) i1)) (λ i1. s4 ctx (remove_neutrals-match_1 {0} (λ _. s1)
+  ((coe 0 1 (i2. ◌≡◌ {0} {A = s1} s25 (List-cons-con a (s41 i2))) s38) i1) (λ _. List-cons-con a List-nil-con)
+  (λ x. x)))) i) (ctx.op s12 ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} (ih i1) s40) (coe 0 1 (i1. ◌≡◌ {ℓu_1}
+  {A = α} s33 (eval_list-eq_3 {ℓu_1, ℓu_1 + 1} s2 α cα s3 ctx y (List-cons-con head tail) (λ tail_eq. ⊥ᵖ_elim
+  (s8 s9 (List-cons-con head tail) List-nil-con tail_eq)) i1)) (λ i1. s4 ctx (remove_neutrals-match_1 {0} (λ _. s1)
+  (s41 i1) (λ _. List-cons-con y List-nil-con) (λ x. x))))) i))) (λ _. ctx.op s12 s40))) s34) s34)) s17) (λ h2. (coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} s14 (h2 i) → s20) (λ h3.
+  let s39 : s36 = λ i. remove_neutrals-loop-match_1 {0} (λ _. s1) (h3 i) s28 (λ _. s29) in
+  List-cases_on {ℓu_1, 0} {α = ℕ} {motive = λ x. ◌≡◌ {0} {A = s1} s21 x → s20} s21 (λ h4. (coe 1 0 (i. ◌≡◌ {0}
+  {A = s1} s21 (h4 i) → s20) (λ h5.
+  let s40 : s35 = coe 0 1 (i. ◌≡◌ {0} {A = s1} s30 (h5 i)) s39 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s19 (eval_list-eq_2 {ℓu_1, ℓu_1 + 1}
+  s2 α cα s3 ctx a i1)) (λ i1. s4 ctx (remove_neutrals-match_1 {0} (λ _. s1) ((coe 0 1 (i2. ◌≡◌ {0} {A = s1}
+  s25 (List-cons-con a (s40 i2))) s38) i1) (λ _. List-cons-con a List-nil-con) (λ x. x)))) i) (ctx.op s12 ((coe 0 1 (i1. ◌≡◌ {ℓu_1}
+  {A = α} (ih i1) s15) (coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s33 (eval_list-eq_2 {ℓu_1, ℓu_1 + 1} s2 α
+  cα s3 ctx y i1)) (λ i1. s4 ctx (remove_neutrals-match_1 {0} (λ _. s1) (s40 i1) (λ _. List-cons-con y List-nil-con)
+  (λ x. x))))) i))) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} s12 (≡ᵖ_elim {ℓu_1} α cα s16 s12 ((s18 h3).to_lawful_right_identity.right_id
+  s12) i)) (λ _. s12)))) s34) (λ head tail h4. (coe 1 0 (i. ◌≡◌ {0} {A = s1} s21 (h4 i) → s20) (λ h5.
+  let s40 : ◌≡◌ {0} {A = s1} s26 (List-cons-con head tail) = coe 0 1 (i. ◌≡◌ {0} {A = s1} s30 (h5 i))
+  s39 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s19 (eval_list-eq_3 {ℓu_1, ℓu_1 + 1}
+  s2 α cα s3 ctx a (List-cons-con head tail) (λ tail_eq. ⊥ᵖ_elim (s8 s9 (List-cons-con head tail) List-nil-con
+  tail_eq)) i1)) (λ i1. s4 ctx (remove_neutrals-match_1 {0} (λ _. s1) ((coe 0 1 (i2. ◌≡◌ {0} {A = s1} s25
+  (List-cons-con a (s40 i2))) s38) i1) (λ _. List-cons-con a List-nil-con) (λ x. x)))) i) (ctx.op s12 ((coe 0 1 (i1. ◌≡◌ {ℓu_1}
+  {A = α} s32 (s4 ctx (remove_neutrals-match_1 {0} (λ _. s1) (s40 i1) (λ _. List-cons-con y List-nil-con) (λ x. x))))
+  s37) i))) (λ _. ctx.op s12 (s4 ctx (List-cons-con head tail))))) s34) s34)) s17) s17)) s13) (λ h. (coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} s11 (h i) → s20) (λ h1.
+  let s38 : (a1 : α) → El (Eqᵖ {ℓu_1} α (ctx.op s12 a1) a1) = (Context-unwrap_is_neutral {ℓu_1} α cα
+  ctx a h1).to_lawful_left_identity.left_id in
+  Bool-cases_on {ℓu_1} {motive = λ x. ◌≡◌ {0} {A = Bool} s14 x → s20} s14 (λ h2. (coe 1 0 (i. ◌≡◌ {0}
+  {A = Bool} s14 (h2 i) → s20) (λ h3.
+  let s39 : s31 = λ i. remove_neutrals-loop-match_1 {0} (λ _. s1) (h3 i) s28 (λ _. s29) in
+  List-cases_on {ℓu_1, 0} {α = ℕ} {motive = λ x. ◌≡◌ {0} {A = s1} s21 x → s20} s21 (λ h4. (coe 1 0 (i. ◌≡◌ {0}
+  {A = s1} s21 (h4 i) → s20) (λ h5.
+  let s40 : s27 = coe 0 1 (i. ◌≡◌ {0} {A = s1} s30 (List-cons-con y (h5 i))) s39 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s19 (eval_list-eq_2 {ℓu_1, ℓu_1 + 1}
+  s2 α cα s3 ctx y i1)) (λ i1. s4 ctx (remove_neutrals-match_1 {0} (λ _. s1) ((coe 1 0 (i2. ◌≡◌ {0} {A = s1}
+  (remove_neutrals-loop-match_1 {0} (λ _. s1) (h1 i2) s23 (λ _. s24)) (List-cons-con y List-nil-con)) s40) i1)
+  (λ _. List-cons-con a List-nil-con) (λ x. x)))) i) (ctx.op s12 ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} (ih
+  i1) s15) (coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s33 (eval_list-eq_2 {ℓu_1, ℓu_1 + 1} s2 α cα s3 ctx y
+  i1)) (λ i1. s4 ctx (remove_neutrals-match_1 {0} (λ _. s1) (s40 i1) (λ _. List-cons-con y List-nil-con) (λ x. x)))))
+  i))) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} s15 (≡ᵖ_elim {ℓu_1} α cα s16 s15 (s38 s15) i)) (λ _. s15))))
+  s34) (λ head tail h4.
+  let s40 : ◌≡◌ {0} {A = s1} (List-cons-con head tail) List-nil-con → ⊥ = λ tail_eq. ⊥ᵖ_elim (s8
+  s9 (List-cons-con head tail) List-nil-con tail_eq) in
+  let s41 : α = ctx.op s15 (s4 ctx (List-cons-con head tail)) in
+  (coe 1 0 (i. ◌≡◌ {0} {A = s1} s21 (h4 i) → s20) (λ h5.
+  let s42 : ◌≡◌ {0} {A = s1} s26 (List-cons-con y (List-cons-con head tail)) = coe 0 1 (i. ◌≡◌ {0} {A = s1}
+  s30 (List-cons-con y (h5 i))) s39 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s19 (eval_list-eq_3 {ℓu_1, ℓu_1 + 1}
+  s2 α cα s3 ctx y (List-cons-con head tail) s40 i1)) (λ i1. s4 ctx (remove_neutrals-match_1 {0} (λ _. s1) ((coe 1 0 (i2. ◌≡◌ {0}
+  {A = s1} (remove_neutrals-loop-match_1 {0} (λ _. s1) (h1 i2) s23 (λ _. s24)) (List-cons-con y (List-cons-con
+  head tail))) s42) i1) (λ _. List-cons-con a List-nil-con) (λ x. x)))) i) (ctx.op s12 ((coe 0 1 (i1. ◌≡◌ {ℓu_1}
+  {A = α} (ih i1) s41) (coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s33 (eval_list-eq_3 {ℓu_1, ℓu_1 + 1} s2 α
+  cα s3 ctx y (List-cons-con head tail) s40 i1)) (λ i1. s4 ctx (remove_neutrals-match_1 {0} (λ _. s1) (s42 i1)
+  (λ _. List-cons-con y List-nil-con) (λ x. x))))) i))) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} s41 (≡ᵖ_elim {ℓu_1}
+  α cα (ctx.op s12 s41) s41 (s38 s41) i)) (λ _. s41)))) s34) s34)) s17) (λ h2. (coe 1 0 (i. ◌≡◌ {0} {A = Bool}
+  s14 (h2 i) → s20) (λ h3.
+  let s39 : s36 = λ i. remove_neutrals-loop-match_1 {0} (λ _. s1) (h3 i) s28 (λ _. s29) in
+  List-cases_on {ℓu_1, 0} {α = ℕ} {motive = λ x. ◌≡◌ {0} {A = s1} s21 x → s20} s21 (λ h4. (coe 1 0 (i. ◌≡◌ {0}
+  {A = s1} s21 (h4 i) → s20) (λ h5.
+  let s40 : s35 = coe 0 1 (i. ◌≡◌ {0} {A = s1} s30 (h5 i)) s39 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s19 (eval_list-eq_2 {ℓu_1, ℓu_1 + 1}
+  s2 α cα s3 ctx a i1)) (λ i1. s4 ctx (remove_neutrals-match_1 {0} (λ _. s1) ((coe 1 0 (i2. ◌≡◌ {0} {A = s1}
+  (remove_neutrals-loop-match_1 {0} (λ _. s1) (h1 i2) s23 (λ _. s24)) List-nil-con) s40) i1) (λ _. List-cons-con
+  a List-nil-con) (λ x. x)))) i) (ctx.op s12 ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} (ih i1) s15) (coe 0 1 (i1. ◌≡◌ {ℓu_1}
+  {A = α} s33 (eval_list-eq_2 {ℓu_1, ℓu_1 + 1} s2 α cα s3 ctx y i1)) (λ i1. s4 ctx (remove_neutrals-match_1 {0}
+  (λ _. s1) (s40 i1) (λ _. List-cons-con y List-nil-con) (λ x. x))))) i))) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α}
+  s12 (≡ᵖ_elim {ℓu_1} α cα s16 s12 ((s18 h3).to_lawful_right_identity.right_id s12) i)) (λ _. s12)))) s34)
+  (λ head tail h4.
+  let s40 : α = s4 ctx (List-cons-con head tail) in
+  (coe 1 0 (i. ◌≡◌ {0} {A = s1} s21 (h4 i) → s20) (λ h5.
+  let s41 : ◌≡◌ {0} {A = s1} s26 (List-cons-con head tail) = coe 0 1 (i. ◌≡◌ {0} {A = s1} s30 (h5 i))
+  s39 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s4 ctx (remove_neutrals-match_1 {0} (λ _. s1) ((coe 1 0 (i1. ◌≡◌ {0}
+  {A = s1} (remove_neutrals-loop-match_1 {0} (λ _. s1) (h1 i1) s23 (λ _. s24)) (List-cons-con head tail)) s41)
+  i) (λ _. List-cons-con a List-nil-con) (λ x. x))) (ctx.op s12 ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s32
+  (s4 ctx (remove_neutrals-match_1 {0} (λ _. s1) (s41 i1) (λ _. List-cons-con y List-nil-con) (λ x. x)))) s37)
+  i))) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} s40 (≡ᵖ_elim {ℓu_1} α cα (ctx.op s12 s40) s40 (s38 s40)
+  i)) (λ _. s40)))) s34) s34)) s17) s17)) s13) s13)
+
+abbrev pub Lean-Data-AC-sort : (xs : List {0} ℕ) → List {0} ℕ
+Lean-Data-AC-sort xs = sort-loop List-nil-con xs
+
+abbrev pub merge_idem-loop : (a : ℕ) (a' : List {0} ℕ) → List {0} ℕ
+merge_idem-loop a a' =
+  let s1 = ℕ → List {0} ℕ in
+  (elim a' as (λ x. PProd {0, 0} s1 (List-Below {0, 0} {α = ℕ} {motive = λ _. s1} ⦃cmotive = λ _. Π_coded' {0, 0}
+  ℕ (λ _. List {0} ℕ) ℕ_coded (λ _. List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄)⦄ x)) [ List-nil-con ↦ record {
+  fst = λ a1. List-cons-con a1 List-nil-con; snd = PUnit-unit {0} } | List-cons-con head (tail → tail_ih) ↦ record {
+  fst = λ a1. ite {0} {α = List {0} ℕ} (Eqᵖ {0} ℕ a1 head) ⦃h = inst_decidable_eq_nat a1 head⦄ (tail_ih.fst
+  a1) (List-cons-con a1 (tail_ih.fst head)); snd = tail_ih } ]).fst a
+
+abbrev pub merge_idem : (xs : List {0} ℕ) → List {0} ℕ
+merge_idem xs = elim xs as (λ _. List {0} ℕ) [ List-nil-con ↦ List-nil-con | List-cons-con head tail ↦ merge_idem-loop
+  head tail ]
+
+abbrev pub Context-merge_idem_non_empty :
+    let s1 = List {0} ℕ in
+    (e : s1) → (h : ◌≡◌ {0} {A = s1} e List-nil-con → ⊥) → ◌≡◌ {0} {A = s1} (merge_idem e) List-nil-con →
+    ⊥
+Context-merge_idem_non_empty =
+  let s1 = List {0} ℕ in
+  λ e. λ h.
+  let s2 : Coded {0} s1 = List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄ in
+  let s3 = s1 → ℕ in
+  let s4 = λ (f : s3) (a : s1) (l : s1). no_confusion_of_nat {0} {α = s1} f {a = a} {b = l} in
+  let s5 : s3 = List-ctor_idx {0} {α = ℕ} in
+  List-two_step_induction {0} {motive = λ e1. (◌≡◌ {0} {A = s1} e1 List-nil-con → ⊥) → ◌≡◌ {0}
+  {A = s1} (merge_idem e1) List-nil-con → ⊥} e (λ h1. void {0} (◌≡◌ {0} {A = s1} (merge_idem List-nil-con)
+  List-nil-con → ⊥) (⊥ᵖ_elim (coe 0 1 (i. El (not_true_eq_false i)) (∀ᵖ_intro {0} (El Trueᵖ) (λ _. Falseᵖ)
+  (λ x. ⊥ᵖ_intro (h1 (≡ᵖ_elim {0} s1 s2 List-nil-con List-nil-con (coe 1 0 (i. El (eq_self {0} {α = s1}
+  List-nil-con i)) x)))))))) (λ a _ x. ⊥ᵖ_elim (s4 s5 (List-cons-con a List-nil-con) List-nil-con x)) (λ a b l a1 _.
+  let s6 : Ω = Eqᵖ {0} ℕ a b in
+  let s7 : Decidable s6 = inst_decidable_eq_nat a b in
+  let s8 : s1 = merge_idem (List-cons-con a (List-cons-con b l)) in
+  let s9 : s1 = merge_idem-loop b l in
+  let s10 : Ω = Eqᵖ {0} s1 s9 List-nil-con in
+  let s11 : Ω = Notᵖ s10 in
+  let s12 : s1 = merge_idem (List-cons-con b l) in
+  let s13 : s1 = merge_idem-loop a l in
+  by_cases {0, 0} (◌≡◌ {0} {A = ℕ} a b) (path-prop {0} ℕ ℕ_coded a b) (◌≡◌ {0} {A = s1} s8 List-nil-con →
+  ⊥) (λ h1 x. ⊥ᵖ_elim (∀ᵖ_elim {0} (El s10) (λ _. Falseᵖ) (coe 0 1 (i. El (forall_const-simp_1 {0}
+  s11 (El Trueᵖ) (inst_nonempty_of_inhabited {0} (El Trueᵖ) inst_inhabited_true) i)) (∀ᵖ_intro {0} (El Trueᵖ)
+  (λ _. s11) (λ x1. ¬ᵖ_intro (Eqᵖ {0} s1 s12 List-nil-con) (λ x2. a1 (λ x3. ⊥ᵖ_elim (∀ᵖ_elim {0}
+  (El Falseᵖ) (λ _. Falseᵖ) (coe 1 0 (i. El (not_false_eq_true i)) x1) (void {0} (El Falseᵖ) (⊥ᵖ_elim
+  (s4 s5 (List-cons-con b l) List-nil-con x3))))) (≡ᵖ_elim {0} s1 s2 s12 List-nil-con x2))))) (coe 0 1 (i. El
+  (Eqᵖ {0} s1 (merge_idem-loop (h1 i) l) List-nil-con)) (coe 0 1 (i. El (Eqᵖ {0} s1 (ite-eq_left {0} s6 s7 (≡ᵖ_intro {0}
+  ℕ a b h1) s1 s2 s13 (List-cons-con a s9) i) List-nil-con)) (≡ᵖ_intro {0} s1 s8 List-nil-con x))))) (λ h1 x. ⊥ᵖ_elim
+  (s4 s5 (List-cons-con a s9) List-nil-con (coe 0 1 (i. ◌≡◌ {0} {A = s1} (ite-eq_right {0} s6 s7 (λ x1. h1
+  (≡ᵖ_elim {0} ℕ ℕ_coded a b x1)) s1 s2 s13 (List-cons-con a s9) i) List-nil-con) x)))) h
+
+abbrev pub Context-eval_list-sort-cons-simp_1_5 : (x : ℕ) → (xs : List {0} ℕ) →
+    let s1 : Ω = Eqᵖ {0} (List {0} ℕ) (insert x xs) List-nil-con in
+    ◌≡◌ {0} {A = Ω} s1 Falseᵖ
+Context-eval_list-sort-cons-simp_1_5 = λ x. λ xs.
+  let s1 : Ω = Eqᵖ {0} (List {0} ℕ) (insert x xs) List-nil-con in
+  eq_false {p = s1} (λ x1. insert_non_empty x xs (≡ᵖ_elim {0} (List {0} ℕ) (List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄)
+  (insert x xs) List-nil-con x1))
+
+abbrev pub Context-eval_list-sort-cons {ℓu_1} :
+    let s1 = List {0} ℕ in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = eval_list {ℓu_1, ℓu_1 + 1} {α = Context {ℓu_1} α} α ⦃cβ = cα⦄ ⦃i1 = inst_eval_information_context {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    (ctx : Context {ℓu_1} α) → (h : Commutative {ℓu_1} {α = α} ctx.op) → (x : ℕ) → (xs : s1) →
+    ◌≡◌ {ℓu_1} {A = α} (s2 ctx (Lean-Data-AC-sort (List-cons-con x xs))) (s2 ctx (List-cons-con x (Lean-Data-AC-sort
+    xs)))
+Context-eval_list-sort-cons =
+  let s1 = List {0} ℕ in
+  λ α. λ cα.
+  let s2 = eval_list {ℓu_1, ℓu_1 + 1} {α = Context {ℓu_1} α} α ⦃cβ = cα⦄ ⦃i1 = inst_eval_information_context {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  λ ctx. λ h. λ x. λ xs.
+  let s3 = λ (x1 : ℕ) (xs1 : s1). Context-eval_list-sort-cons-simp_1_5 x1 xs1 in
+  List-rec {ℓu_1, 0} {α = ℕ} {motive = λ xs1. (x1 : ℕ) → (xs2 : s1) → ◌≡◌ {ℓu_1} {A = α} (s2
+  ctx (sort-loop (insert x1 xs2) xs1)) (s2 ctx (List-cons-con x1 (sort-loop xs2 xs1)))} (λ x1 xs1.
+  let s4 : α = s2 ctx (List-cons-con x1 xs1) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (Context-eval_list-insert {ℓu_1} α cα ctx h x1 xs1 i) s4) (λ _. s4))
+  (λ x1 xs1 ih x2 ys.
+  let s4 : α = s2 ctx (List-cons-con x1 List-nil-con) in
+  let s5 : α = (Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx x1).value in
+  let s6 : α = (Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx x2).value in
+  let s7 : α = ctx.op s5 s6 in
+  let s8 : α = s2 ctx (List-cons-con x1 (insert x2 ys)) in
+  let s9 : α = s2 ctx (List-cons-con x2 (insert x1 ys)) in
+  let s10 : Ω = Eqᵖ {0} s1 (insert x2 ys) List-nil-con in
+  let s11 : Ω = Notᵖ s10 in
+  let s12 : Ω = Eqᵖ {0} s1 (insert x1 ys) List-nil-con in
+  let s13 : Ω = Notᵖ s12 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (Context-eval_list-sort-loop_swap {ℓu_1} α cα x1 ctx h (insert x2
+  ys) xs1 i) (s2 ctx (List-cons-con x2 (sort-loop ys (List-cons-con x1 xs1))))) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (s2 ctx (sort-loop (List-cons-con x1 (insert x2 ys)) xs1)) (Eq-symm {ℓu_1} {α = α} {a = s2 ctx (sort-loop
+  (insert x2 (insert x1 ys)) xs1)} {b = s2 ctx (List-cons-con x2 (sort-loop (insert x1 ys) xs1))} (ih x2 (insert
+  x1 ys)) i)) (Context-eval_list-sort_congr {ℓu_1} α cα (List-cons-con x1 (insert x2 ys)) (insert x2 (insert
+  x1 ys)) xs1 ctx h (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} s8 (Context-eval_list-insert {ℓu_1} α cα ctx h
+  x2 (insert x1 ys) i)) (List-cases_on {ℓu_1, 0} {α = ℕ} {motive = λ t. ◌≡◌ {0} {A = s1} (insert x2
+  ys) t → ◌≡◌ {ℓu_1} {A = α} s8 s9} (insert x2 ys) (λ h1. (coe 1 0 (i. ◌≡◌ {0} {A = s1} (insert
+  x2 ys) (h1 i) → ◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con x1 (h1 i))) s9) (λ h2. void {ℓu_1} (◌≡◌ {ℓu_1}
+  {A = α} s4 s9) (⊥ᵖ_elim (∀ᵖ_elim {0} (El s10) (λ _. Falseᵖ) (of_eq_true {p = s11} (coe 0 1 (i. ◌≡◌ {0}
+  {A = Ω} s11 (not_false_eq_true i)) (λ i. Notᵖ (s3 x2 ys i)))) (≡ᵖ_intro {0} s1 (insert x2 ys) List-nil-con
+  h2))))) (λ _. insert x2 ys)) (λ u us h1.
+  let s14 : α = s2 ctx (List-cons-con x1 (List-cons-con u us)) in
+  (coe 1 0 (i. ◌≡◌ {0} {A = s1} (insert x2 ys) (h1 i) → ◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con
+  x1 (h1 i))) s9) (λ h2. List-cases_on {ℓu_1, 0} {α = ℕ} {motive = λ x3. ◌≡◌ {0} {A = s1} (insert x1
+  ys) x3 → ◌≡◌ {ℓu_1} {A = α} s14 s9} (insert x1 ys) (λ h3. (coe 1 0 (i. ◌≡◌ {0} {A = s1} (insert
+  x1 ys) (h3 i) → ◌≡◌ {ℓu_1} {A = α} s14 (s2 ctx (List-cons-con x2 (h3 i)))) (λ h4. void {ℓu_1} (◌≡◌ {ℓu_1}
+  {A = α} s14 (s2 ctx (List-cons-con x2 List-nil-con))) (⊥ᵖ_elim (∀ᵖ_elim {0} (El s12) (λ _. Falseᵖ)
+  (of_eq_true {p = s13} (coe 0 1 (i. ◌≡◌ {0} {A = Ω} s13 (not_false_eq_true i)) (λ i. Notᵖ (s3 x1 ys i))))
+  (≡ᵖ_intro {0} s1 (insert x1 ys) List-nil-con h4))))) (λ _. insert x1 ys)) (λ v x3 h3. (coe 1 0 (i. ◌≡◌ {0}
+  {A = s1} (insert x1 ys) (h3 i) → ◌≡◌ {ℓu_1} {A = α} s14 (s2 ctx (List-cons-con x2 (h3 i)))) (λ h4. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (ctx.op s5 ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con u us)) (Context-eval_list-insert {ℓu_1}
+  α cα ctx h x2 ys i1)) (λ i1. s2 ctx (Eq-symm {0} {α = s1} {a = insert x2 ys} {b = List-cons-con u us} h2 i1)))
+  i)) (ctx.op s6 ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con v x3)) (Context-eval_list-insert {ℓu_1}
+  α cα ctx h x1 ys i1)) (λ i1. s2 ctx (Eq-symm {0} {α = s1} {a = insert x1 ys} {b = List-cons-con v x3} h4 i1)))
+  i))) (List-cases_on {ℓu_1, 0} {α = ℕ} {motive = λ t. ◌≡◌ {0} {A = s1} ys t → ◌≡◌ {ℓu_1}
+  {A = α} (ctx.op s5 (s2 ctx (List-cons-con x2 ys))) (ctx.op s6 (s2 ctx (List-cons-con x1 ys)))} ys (λ h5. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (ctx.op s5 (s2 ctx (List-cons-con x2 (h5 i)))) (ctx.op s6 (s2 ctx (List-cons-con x1 (h5 i))))) (coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} s7 (≡ᵖ_elim {ℓu_1} α cα (ctx.op s6 s4) s7 (h.comm s6 s5) i)) (λ _. s7))) (λ head x4 h5.
+  let s15 : α = s2 ctx (List-cons-con head x4) in
+  let s16 : α = ctx.op s6 s15 in
+  let s17 : α = ctx.op s16 s5 in
+  let s18 : α = ctx.op s5 s15 in
+  let s19 : α = ctx.op s6 s18 in
+  let s20 : α = ctx.op s15 s5 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (ctx.op s5 (s2 ctx (List-cons-con x2 (h5 i)))) (ctx.op s6 (s2 ctx (List-cons-con
+  x1 (h5 i))))) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (≡ᵖ_elim {ℓu_1} α cα (ctx.op s5 s16) s17 (h.comm
+  s5 s16) i) s19) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (≡ᵖ_elim {ℓu_1} α cα s17 (ctx.op s6 s20) (ctx.assoc.assoc
+  s6 s15 s5) i) s19) (λ i. ctx.op s6 (≡ᵖ_elim {ℓu_1} α cα s20 s18 (h.comm s15 s5) i))))) (λ _. ys))))
+  (λ _. insert x1 ys)) (λ _. insert x1 ys))) (λ _. insert x2 ys)) (λ _. insert x2 ys))) (λ x3. ⊥ᵖ_elim
+  (no_confusion_of_nat {0} {α = s1} (List-ctor_idx {0} {α = ℕ}) {a = List-cons-con x1 (insert x2 ys)} {b = List-nil-con}
+  x3)) (λ x3. ⊥ᵖ_elim (coe 0 1 (i. El (s3 x2 (insert x1 ys) i)) (≡ᵖ_intro {0} s1 (insert x2 (insert x1
+  ys)) List-nil-con x3)))))) xs x List-nil-con
+
+abbrev pub Context-merge_idem-head :
+    let s1 = List {0} ℕ in
+    (x : ℕ) → (xs : s1) → ◌≡◌ {0} {A = s1} (merge_idem (List-cons-con x (List-cons-con x xs))) (merge_idem
+    (List-cons-con x xs))
+Context-merge_idem-head =
+  let s1 = List {0} ℕ in
+  λ x. λ xs.
+  let s2 : s1 = merge_idem-loop x xs in
+  coe 1 0 (i. ◌≡◌ {0} {A = s1} (ite-eq_left_of_eq_true {0} s1 (List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄)
+  (Eqᵖ {0} ℕ x x) (inst_decidable_eq_nat x x) s2 (List-cons-con x s2) (eq_self {0} {α = ℕ} x) i) s2) (λ _. s2)
+
+abbrev pub Context-merge_idem_head2 :
+    let s1 = List {0} ℕ in
+    (x : ℕ) → (y : ℕ) → (ys : s1) → (h : ◌≡◌ {0} {A = ℕ} x y → ⊥) → ◌≡◌ {0} {A = s1}
+    (merge_idem (List-cons-con x (List-cons-con y ys))) (List-cons-con x (merge_idem (List-cons-con y ys)))
+Context-merge_idem_head2 =
+  let s1 = List {0} ℕ in
+  λ x. λ y. λ ys. λ h.
+  let s2 : s1 = merge_idem-loop y ys in
+  coe 1 0 (i. ◌≡◌ {0} {A = s1} (ite-eq_right_of_eq_false {0} s1 (List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄)
+  (Eqᵖ {0} ℕ x y) (inst_decidable_eq_nat x y) (merge_idem-loop x ys) (List-cons-con x s2) (eq_false {p = Eqᵖ {0}
+  ℕ x y} (λ x1. h (≡ᵖ_elim {0} ℕ ℕ_coded x y x1))) i) (List-cons-con x s2)) (λ _. List-cons-con x s2)
+
+abbrev pub Context-eval_list-merge_idem {ℓu_1} :
+    let s1 = List {0} ℕ in
+    (α : Type ℓu_1) →
+    let s2 = Context {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 : EvalInformation {ℓu_1 + 1, ℓu_1} s2 α = inst_eval_information_context {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s4 = eval_list {ℓu_1, ℓu_1 + 1} {α = s2} α ⦃cβ = cα⦄ ⦃i1 = s3⦄ in
+    (ctx : s2) → (h : ◌≡◌ {0} {A = Bool} ((inst_context_information_context {ℓu_1} {α = α} ⦃cα = cα⦄).is_idem
+    ctx) true) → (e : s1) → ◌≡◌ {ℓu_1} {A = α} (s4 ctx (merge_idem e)) (s4 ctx e)
+Context-eval_list-merge_idem =
+  let s1 = List {0} ℕ in
+  λ α.
+  let s2 = Context {ℓu_1} α in
+  λ cα.
+  let s3 : EvalInformation {ℓu_1 + 1, ℓu_1} s2 α = inst_eval_information_context {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s4 = eval_list {ℓu_1, ℓu_1 + 1} {α = s2} α ⦃cβ = cα⦄ ⦃i1 = s3⦄ in
+  λ ctx. λ h. λ e.
+  let s5 : Coded {0} s1 = List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄ in
+  let s6 : s1 → ℕ = List-ctor_idx {0} {α = ℕ} in
+  let s7 : s2 → ℕ → α = s3.eval_var in
+  let s8 : Ω = IdempotentOpᵖ {ℓu_1} {α = α} ctx.op in
+  let h1 : IdempotentOp {ℓu_1} {α = α} ctx.op = IdempotentOp-dec {ℓu_1} {α = α} ctx.op (Context-eval_list-merge_idem-match_1_4 {ℓu_1}
+  α ctx (λ _. s8) ctx.idem (λ h₂. void {0} (El s8) (⊥ᵖ_elim (no_confusion_of_nat {0} {α = Bool} Bool-ctor_idx
+  {a = false} {b = true} (coe 0 1 (i. ◌≡◌ {0} {A = Bool} (Option-is_some-match_1 {0, 0} {α = PLift-⁰ s8}
+  (λ _. Bool) (h₂ i) (λ _. true) (λ _. false)) true) h)))) (λ val _. val.down)) in List-two_step_induction {ℓu_1}
+  {motive = λ e1. ◌≡◌ {ℓu_1} {A = α} (s4 ctx (merge_idem e1)) (s4 ctx e1)} e (λ _. s4 ctx (merge_idem
+  List-nil-con)) (λ a _. s4 ctx (merge_idem (List-cons-con a List-nil-con))) (λ x y ys ih.
+  let s9 : α = (Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx x).value in
+  let s10 = ◌≡◌ {0} {A = ℕ} x y in
+  let s11 = path-prop {0} ℕ ℕ_coded x y in
+  let s12 : α = s4 ctx (List-cons-con x (List-cons-con y List-nil-con)) in
+  let s13 : Ω = Eqᵖ {0} ℕ x y in
+  let s14 : Decidable s13 = inst_decidable_eq_nat x y in
+  let s15 : α = (Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx y).value in
+  let s16 : α = ctx.op s15 s15 in
+  List-cases_on {ℓu_1, 0} {α = ℕ} {motive = λ t. ◌≡◌ {0} {A = s1} ys t → ◌≡◌ {ℓu_1} {A = α}
+  (s4 ctx (merge_idem (List-cons-con x (List-cons-con y ys)))) (s4 ctx (List-cons-con x (List-cons-con y ys)))}
+  ys (λ h2. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s4 ctx (merge_idem (List-cons-con x (List-cons-con y (h2 i)))))
+  (s4 ctx (List-cons-con x (List-cons-con y (h2 i))))) (by_cases {0, ℓu_1} s10 s11 (◌≡◌ {ℓu_1} {A = α}
+  (s4 ctx (merge_idem (List-cons-con x (List-cons-con y List-nil-con)))) s12) (λ h3. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (s4 ctx (ite-eq_left {0} s13 s14 (≡ᵖ_intro {0} ℕ x y h3) s1 s5 (List-cons-con x List-nil-con) (List-cons-con
+  x (List-cons-con y List-nil-con)) i)) s12) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s7 ctx (h3 i)) ((coe 0 1 (i1. ◌≡◌ {ℓu_1}
+  {A = α} (ctx.op s9 s15) (≡ᵖ_elim {ℓu_1} α cα s16 s15 (h1.idempotent s15) i1)) (λ i1. ctx.op (s7 ctx
+  (h3 i1)) s15)) i)) (λ _. s15))) (λ h3 i. s4 ctx (ite-eq_right {0} s13 s14 (λ x1. h3 (≡ᵖ_elim {0} ℕ ℕ_coded
+  x y x1)) s1 s5 (List-cons-con x List-nil-con) (List-cons-con x (List-cons-con y List-nil-con)) i)))) (λ x1 zs h2.
+  let s17 : Ω = Eqᵖ {0} ℕ y x1 in
+  let s18 : Decidable s17 = inst_decidable_eq_nat y x1 in
+  let s19 : α = s4 ctx (List-cons-con x (List-cons-con y (List-cons-con x1 zs))) in
+  let s20 : α = s4 ctx (List-cons-con y (List-cons-con y (List-cons-con x1 zs))) in
+  let s21 : α = s4 ctx (List-cons-con x1 zs) in
+  let s22 : α = ctx.op s15 s21 in
+  let s23 : α = ctx.op s15 s22 in
+  let s24 : α = ctx.op s16 s21 in
+  let s25 : s1 = merge_idem (List-cons-con y (List-cons-con x1 zs)) in
+  let s26 : α = s4 ctx (List-cons-con x s25) in
+  let s27 : s1 = merge_idem (List-cons-con x1 zs) in
+  let s28 : α = ctx.op (Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx x1).value s21 in
+  let s29 : α = ctx.op s9 s28 in
+  let s30 : s1 = merge_idem-loop y zs in
+  let s31 : s1 = merge_idem-loop x1 zs in
+  let s32 = Context-merge_idem_head2 y x1 zs in
+  (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s4 ctx (merge_idem (List-cons-con y (h2 i)))) (s4 ctx (List-cons-con
+  y (h2 i))) → ◌≡◌ {ℓu_1} {A = α} (s4 ctx (merge_idem (List-cons-con x (List-cons-con y (h2 i))))) (s4
+  ctx (List-cons-con x (List-cons-con y (h2 i))))) (λ ih1. by_cases {0, ℓu_1} s10 s11 (◌≡◌ {ℓu_1} {A = α}
+  (s4 ctx (merge_idem (List-cons-con x (List-cons-con y (List-cons-con x1 zs))))) s19) (λ h₂. coe 1 0 (i.
+  let s33 : s1 = List-cons-con (h₂ i) (List-cons-con y (List-cons-con x1 zs)) in
+  ◌≡◌ {ℓu_1} {A = α} (s4 ctx (merge_idem s33)) (s4 ctx s33)) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (s4
+  ctx (Context-merge_idem-head y (List-cons-con x1 zs) i)) s20) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (ih1 i)
+  s20) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} s22 ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s23 (ctx.op (≡ᵖ_elim {ℓu_1}
+  α cα s16 s15 (h1.idempotent s15) i1) s21)) (Eq-symm {ℓu_1} {α = α} {a = s24} {b = s23} (≡ᵖ_elim {ℓu_1}
+  α cα s24 s23 (ctx.assoc.assoc s15 s15 s21)))) i)) (λ _. s22))))) (λ h₂. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α}
+  (s4 ctx (Context-merge_idem_head2 x y (List-cons-con x1 zs) h₂ i)) s19) (by_cases {0, ℓu_1} (◌≡◌ {0}
+  {A = ℕ} y x1) (path-prop {0} ℕ ℕ_coded y x1) (◌≡◌ {ℓu_1} {A = α} s26 s19) (λ h₃. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (s4 ctx (List-cons-con x ((coe 0 1 (i1. ◌≡◌ {0} {A = s1} s25 (Context-merge_idem-head x1 zs i1))
+  (λ i1. merge_idem (List-cons-con (h₃ i1) (List-cons-con x1 zs)))) i))) (ctx.op s9 (ctx.op (s7 ctx (h₃ i))
+  s21))) (List-cases_on {ℓu_1, 0} {α = ℕ} {motive = λ x2. ◌≡◌ {0} {A = s1} s27 x2 → ◌≡◌ {ℓu_1}
+  {A = α} (s4 ctx (List-cons-con x s27)) s29} s27 (λ h3. (coe 1 0 (i. ◌≡◌ {0} {A = s1} s27 (h3 i) → ◌≡◌ {ℓu_1}
+  {A = α} (s4 ctx (List-cons-con x (h3 i))) s29) (λ h4. void {ℓu_1} (◌≡◌ {ℓu_1} {A = α} (s4 ctx (List-cons-con
+  x List-nil-con)) s29) (Context-merge_idem_non_empty (List-cons-con x1 zs) (λ x2. ⊥ᵖ_elim (no_confusion_of_nat {0}
+  {α = s1} s6 {a = List-cons-con x1 zs} {b = List-nil-con} x2)) h4))) (λ _. s27)) (λ _ _ h3. (coe 1 0 (i. ◌≡◌ {0}
+  {A = s1} s27 (h3 i) → ◌≡◌ {ℓu_1} {A = α} (s4 ctx (List-cons-con x (h3 i))) s29) (λ h4. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (ctx.op s9 ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} (s4 ctx (h4 i1)) s28) (coe 0 1 (i1. ◌≡◌ {ℓu_1}
+  {A = α} (s4 ctx ((coe 0 1 (i2. ◌≡◌ {0} {A = s1} (ite {0} {α = s1} s17 ⦃h = s18⦄ s30 (List-cons-con
+  y s31)) (merge_idem-loop (h₃ i2) zs)) (ite-eq_left_of_eq_true {0} s1 s5 s17 s18 s30 (List-cons-con y s31) (coe 0 1 (i2. ◌≡◌ {0}
+  {A = Ω} s17 (eq_self {0} {α = ℕ} x1 i2)) (λ i2. Eqᵖ {0} ℕ (h₃ i2) x1)))) i1)) (ctx.op (s7 ctx (h₃
+  i1)) s21)) ih1)) i)) s29) (λ _. s29))) (λ _. s27)) (λ _. s27))) (λ h₃. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α}
+  ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s26 (eval_list-eq_3 {ℓu_1, ℓu_1 + 1} s2 α cα s3 ctx x (List-cons-con
+  y s27) (λ tail_eq. ⊥ᵖ_elim (no_confusion_of_nat {0} {α = s1} s6 {a = List-cons-con y s27} {b = List-nil-con}
+  tail_eq)) i1)) (λ i1. s4 ctx (List-cons-con x (s32 h₃ i1)))) i) (ctx.op s9 s22)) (λ i. ctx.op s9 ((coe 0 1 (i1. ◌≡◌ {ℓu_1}
+  {A = α} (s4 ctx (s32 h₃ i1)) s22) ih1) i))))))) ih) (λ _. ys))
+
+abbrev pub Context-sort-loop_non_empty :
+    let s1 = List {0} ℕ in
+    (ys : s1) → (xs : s1) → (h : ◌≡◌ {0} {A = s1} xs List-nil-con → ⊥) → ◌≡◌ {0} {A = s1}
+    (sort-loop xs ys) List-nil-con → ⊥
+Context-sort-loop_non_empty =
+  let s1 = List {0} ℕ in
+  λ ys. λ xs. λ h. List-rec {0, 0} {α = ℕ} {motive = λ ys1. (xs1 : s1) → (◌≡◌ {0} {A = s1} xs1 List-nil-con →
+  ⊥) → ◌≡◌ {0} {A = s1} (sort-loop xs1 ys1) List-nil-con → ⊥} (λ _ h1. h1) (λ y _ ih xs1 _. ih (insert
+  y xs1) (insert_non_empty y xs1)) ys xs h
+
+abbrev pub Expr-to_list : (a : Lean-Data-AC-Expr) → List {0} ℕ
+Expr-to_list a = (elim a as (λ t. PProd {0, 0} (List {0} ℕ) (Lean-Data-AC-Expr-Below {0} {motive = λ _. List {0}
+  ℕ} ⦃cmotive = λ _. List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄⦄ t)) [ Expr-var-con x ↦ record { fst = List-cons-con
+  x List-nil-con; snd = PUnit-unit {0} } | Expr-op-con (t → lhs_ih) (rhs → rhs_ih) ↦ record { fst = List-append {0}
+  {α = ℕ} ⦃cα = ℕ_coded⦄ lhs_ih.fst rhs_ih.fst; snd = record { fst = lhs_ih; snd = rhs_ih } } ]).fst
+
+abbrev pub Context-to_list_non_empty :
+    let s1 = List {0} ℕ in
+    (e : Lean-Data-AC-Expr) → ◌≡◌ {0} {A = s1} (Expr-to_list e) List-nil-con → ⊥
+Context-to_list_non_empty =
+  let s1 = List {0} ℕ in
+  λ e.
+  let s2 : s1 → ℕ = List-ctor_idx {0} {α = ℕ} in
+  let s3 = List-append {0} {α = ℕ} ⦃cα = ℕ_coded⦄ in
+  Lean-Data-AC-Expr-rec {0} {motive = λ e1. ◌≡◌ {0} {A = s1} (Expr-to_list e1) List-nil-con → ⊥} (λ x x1. ⊥ᵖ_elim
+  (no_confusion_of_nat {0} {α = s1} s2 {a = List-cons-con x List-nil-con} {b = List-nil-con} x1)) (λ e1 r ih₁ _.
+  let s4 : s1 = Expr-to_list e1 in
+  let s5 : s1 = Expr-to_list r in
+  List-cases_on {0, 0} {α = ℕ} {motive = λ t. ◌≡◌ {0} {A = s1} s4 t → ◌≡◌ {0} {A = s1} (s3 s4
+  s5) List-nil-con → ⊥} s4 (λ h. (coe 1 0 (i. ◌≡◌ {0} {A = s1} s4 (h i) → ◌≡◌ {0} {A = s1} (s3
+  (h i) s5) List-nil-con → ⊥) (λ h1. void {0} (◌≡◌ {0} {A = s1} (s3 List-nil-con s5) List-nil-con →
+  ⊥) (ih₁ h1))) (λ _. s4)) (λ head tail h. coe 1 0 (i. ◌≡◌ {0} {A = s1} (s3 (h i) s5) List-nil-con →
+  ⊥) (λ x. ⊥ᵖ_elim (no_confusion_of_nat {0} {α = s1} s2 {a = List-cons-con head (s3 tail s5)} {b = List-nil-con}
+  x))) (λ _. s4)) e
+
+abbrev pub Context-eval-to_list {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Context {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s2 : EvalInformation {ℓu_1 + 1, ℓu_1} s1 α = inst_eval_information_context {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s3 = eval_list {ℓu_1, ℓu_1 + 1} {α = s1} α ⦃cβ = cα⦄ ⦃i1 = s2⦄ in
+    let s4 = Lean-Data-AC-eval {ℓu_1, ℓu_1 + 1} {α = s1} α ⦃cβ = cα⦄ ⦃i1 = s2⦄ in
+    (ctx : s1) → (e : Lean-Data-AC-Expr) → ◌≡◌ {ℓu_1} {A = α} (s3 ctx (Expr-to_list e)) (s4 ctx e)
+Context-eval-to_list = λ α.
+  let s1 = Context {ℓu_1} α in
+  λ cα.
+  let s2 : EvalInformation {ℓu_1 + 1, ℓu_1} s1 α = inst_eval_information_context {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s3 = eval_list {ℓu_1, ℓu_1 + 1} {α = s1} α ⦃cβ = cα⦄ ⦃i1 = s2⦄ in
+  let s4 = Lean-Data-AC-eval {ℓu_1, ℓu_1 + 1} {α = s1} α ⦃cβ = cα⦄ ⦃i1 = s2⦄ in
+  λ ctx. λ e. Lean-Data-AC-Expr-rec {ℓu_1} {motive = λ e1. ◌≡◌ {ℓu_1} {A = α} (s3 ctx (Expr-to_list
+  e1)) (s4 ctx e1)} (λ x _. s3 ctx (Expr-to_list (Expr-var-con x))) (λ e1 r ih₁ ih₂. coe 0 1 (i. ◌≡◌ {ℓu_1}
+  {A = α} (s3 ctx (List-append {0} {α = ℕ} ⦃cα = ℕ_coded⦄ (Expr-to_list e1) (Expr-to_list r))) (ctx.op
+  (ih₁ i) (ih₂ i))) (Context-eval_list-append {ℓu_1} α cα ctx (Expr-to_list e1) (Expr-to_list r) (Context-to_list_non_empty
+  e1) (Context-to_list_non_empty r))) e
+
+abbrev pub Context-eval_list-sort-match_1_4 {ℓu_1} : (α : Type ℓu_1) → (ctx : Context {ℓu_1} α) →
+    let s1 = PLift-⁰ (Commutativeᵖ {ℓu_1} {α = α} ctx.op) in
+    let s2 = Option {0} s1 in
+    (motive : s2 → Ω) → (x : s2) → (h_1 : ◌≡◌ {0} {A = s2} x Option-none-con → El (motive Option-none-con)) →
+    (h_2 : (val : s1) → ◌≡◌ {0} {A = s2} x (Option-some-con val) → El (motive (Option-some-con val))) →
+    El (motive x)
+Context-eval_list-sort-match_1_4 = λ α. λ ctx.
+  let s1 = PLift-⁰ (Commutativeᵖ {ℓu_1} {α = α} ctx.op) in
+  let s2 = Option {0} s1 in
+  λ motive. λ x. λ h_1. λ h_2. Option-cases_on {0, 0} {α = s1} {motive = λ x1. ◌≡◌ {0} {A = s2} x x1 →
+  El (motive x1)} x h_1 h_2 (λ _. x)
+
+abbrev pub Context-eval_list-sort {ℓu_1} :
+    let s1 = List {0} ℕ in
+    (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) →
+    let s2 = eval_list {ℓu_1, ℓu_1 + 1} {α = Context {ℓu_1} α} α ⦃cβ = cα⦄ ⦃i1 = inst_eval_information_context {ℓu_1}
+    {α = α} ⦃cα = cα⦄⦄ in
+    (ctx : Context {ℓu_1} α) → (h : ◌≡◌ {0} {A = Bool} ((inst_context_information_context {ℓu_1} {α = α}
+    ⦃cα = cα⦄).is_comm ctx) true) → (e : s1) → ◌≡◌ {ℓu_1} {A = α} (s2 ctx (Lean-Data-AC-sort
+    e)) (s2 ctx e)
+Context-eval_list-sort =
+  let s1 = List {0} ℕ in
+  λ α. λ cα.
+  let s2 = eval_list {ℓu_1, ℓu_1 + 1} {α = Context {ℓu_1} α} α ⦃cβ = cα⦄ ⦃i1 = inst_eval_information_context {ℓu_1}
+  {α = α} ⦃cα = cα⦄⦄ in
+  λ ctx. λ h. λ e.
+  let s3 : Ω = Commutativeᵖ {ℓu_1} {α = α} ctx.op in
+  List-two_step_induction {ℓu_1} {motive = λ e1. ◌≡◌ {ℓu_1} {A = α} (s2 ctx (Lean-Data-AC-sort e1))
+  (s2 ctx e1)} e (λ _. s2 ctx (Lean-Data-AC-sort List-nil-con)) (λ a _. s2 ctx (Lean-Data-AC-sort (List-cons-con
+  a List-nil-con))) (λ x y ys ih.
+  let s4 : α = (Context-var {ℓu_1} {α = α} ⦃cα = cα⦄ ctx x).value in
+  let s5 : α = s2 ctx (List-cons-con x (List-cons-con y ys)) in
+  let s6 : s1 = Lean-Data-AC-sort (List-cons-con y ys) in
+  let s7 : α = ctx.op s4 (s2 ctx (List-cons-con y ys)) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} (Context-eval_list-sort-cons {ℓu_1} α cα ctx (Commutative-dec {ℓu_1}
+  {α = α} ctx.op (Context-eval_list-sort-match_1_4 {ℓu_1} α ctx (λ _. s3) ctx.comm (λ h₂. void {0} (El
+  s3) (⊥ᵖ_elim (no_confusion_of_nat {0} {α = Bool} Bool-ctor_idx {a = false} {b = true} (coe 0 1 (i1. ◌≡◌ {0}
+  {A = Bool} (Option-is_some-match_1 {0, 0} {α = PLift-⁰ s3} (λ _. Bool) (h₂ i1) (λ _. true) (λ _. false))
+  true) h)))) (λ val _. val.down))) x (List-cons-con y ys) i) s5) (List-cases_on {ℓu_1, 0} {α = ℕ} {motive = λ t. ◌≡◌ {0}
+  {A = s1} s6 t → ◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con x s6)) s5} s6 (λ h1. (coe 1 0 (i. ◌≡◌ {0}
+  {A = s1} s6 (h1 i) → ◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con x (h1 i))) s5) (λ h2. void {ℓu_1}
+  (◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con x List-nil-con)) s5) (Context-sort-loop_non_empty ys (insert
+  y List-nil-con) (insert_non_empty y List-nil-con) h2))) (λ _. s6)) (λ z x1 h1. (coe 1 0 (i. ◌≡◌ {0} {A = s1}
+  s6 (h1 i) → ◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con x (h1 i))) s5) (λ h2. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (ctx.op s4 ((coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} (s2 ctx (List-cons-con z x1)) (ih i1)) (λ i1. s2
+  ctx (Eq-symm {0} {α = s1} {a = s6} {b = List-cons-con z x1} h2 i1))) i)) s7) (λ _. s7))) (λ _. s6)) (λ _. s6)))
+
+abbrev pub Lean-Data-AC-norm {ℓu_1} : {α : Type ℓu_1} ⦃info : ContextInformation {ℓu_1} α⦄ (ctx : α)
+    (e : Lean-Data-AC-Expr) → List {0} ℕ
+Lean-Data-AC-norm {α} ⦃info⦄ ctx e =
+  let s1 = List {0} ℕ in
+  let s2 : s1 = remove_neutrals {ℓu_1} {α = α} ⦃info = info⦄ ctx (Expr-to_list e) in
+  let s3 : s1 = ite {0} {α = s1} (Eqᵖ {0} Bool (info.is_comm ctx) true) ⦃h = inst_decidable_eq_bool (info.is_comm
+  ctx) true⦄ (Lean-Data-AC-sort s2) s2 in
+  ite {0} {α = s1} (Eqᵖ {0} Bool (info.is_idem ctx) true) ⦃h = inst_decidable_eq_bool (info.is_idem ctx) true⦄
+  (merge_idem s3) s3
+
+abbrev pub Context-eval-norm {ℓu_1} : (α : Type ℓu_1) →
+    let s1 = Context {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s2 : EvalInformation {ℓu_1 + 1, ℓu_1} s1 α = inst_eval_information_context {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s3 = eval_list {ℓu_1, ℓu_1 + 1} {α = s1} α ⦃cβ = cα⦄ ⦃i1 = s2⦄ in
+    let s4 : ContextInformation {ℓu_1 + 1} s1 = inst_context_information_context {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    (ctx : s1) → (e : Lean-Data-AC-Expr) →
+    let s5 : α = Lean-Data-AC-eval {ℓu_1, ℓu_1 + 1} {α = s1} α ⦃cβ = cα⦄ ⦃i1 = s2⦄ ctx e in
+    ◌≡◌ {ℓu_1} {A = α} (s3 ctx (Lean-Data-AC-norm {ℓu_1 + 1} {α = s1} ⦃info = s4⦄ ctx e)) s5
+Context-eval-norm = λ α.
+  let s1 = Context {ℓu_1} α in
+  λ cα.
+  let s2 : EvalInformation {ℓu_1 + 1, ℓu_1} s1 α = inst_eval_information_context {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s3 = eval_list {ℓu_1, ℓu_1 + 1} {α = s1} α ⦃cβ = cα⦄ ⦃i1 = s2⦄ in
+  let s4 : ContextInformation {ℓu_1 + 1} s1 = inst_context_information_context {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  λ ctx. λ e.
+  let s5 : α = Lean-Data-AC-eval {ℓu_1, ℓu_1 + 1} {α = s1} α ⦃cβ = cα⦄ ⦃i1 = s2⦄ ctx e in
+  let s6 = List {0} ℕ in
+  let s7 : Ω = Eqᵖ {0} Bool false true in
+  let s8 : Decidable s7 = inst_decidable_eq_bool false true in
+  let s9 = ite {0} {α = s6} s7 ⦃h = s8⦄ in
+  let s10 : Coded {0} s6 = List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄ in
+  let s11 : ◌≡◌ {0} {A = Ω} s7 Falseᵖ = eq_false {p = s7} (λ h. ⊥ᵖ_elim (no_confusion_of_nat {0} {α = Bool}
+  Bool-ctor_idx {a = false} {b = true} (≡ᵖ_elim {0} Bool Bool-coded false true h))) in
+  let s12 : Ω = Eqᵖ {0} Bool true true in
+  let s13 : Decidable s12 = inst_decidable_eq_bool true true in
+  let s14 = ite {0} {α = s6} s12 ⦃h = s13⦄ in
+  let s15 : ◌≡◌ {0} {A = Ω} s12 Trueᵖ = eq_self {0} {α = Bool} true in
+  let s16 = Context-eval-to_list {ℓu_1} α cα in
+  let s17 = Context-eval_list-remove_neutrals {ℓu_1} α cα in
+  let s18 : Bool = s4.is_idem ctx in
+  let s19 : Bool = s4.is_comm ctx in
+  let s20 : ◌≡◌ {0} {A = Bool} s19 s19 = λ _. s19 in
+  let s21 : s6 = Expr-to_list e in
+  let s22 : s6 = remove_neutrals {ℓu_1 + 1} {α = s1} ⦃info = s4⦄ ctx s21 in
+  let s23 : s6 = Lean-Data-AC-sort s22 in
+  let s24 : s6 = ite {0} {α = s6} (Eqᵖ {0} Bool s19 true) ⦃h = inst_decidable_eq_bool s19 true⦄ s23 s22 in
+  let s25 : s6 = merge_idem s24 in
+  let s26 : s6 = s9 s23 s22 in
+  let s27 : s6 = merge_idem s26 in
+  let s28 : s6 = s9 s27 s26 in
+  let s29 : α = s3 ctx s28 in
+  let s30 : ◌≡◌ {ℓu_1} {A = α} s5 s5 = λ _. s5 in
+  let s31 : s6 = s14 s23 s22 in
+  let s32 : s6 = merge_idem s31 in
+  let s33 : s6 = s9 s32 s31 in
+  let s34 : α = s3 ctx s22 in
+  let s35 : ◌≡◌ {ℓu_1} {A = α} s34 s5 = coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} s34 (s16 ctx e i)) (s17
+  ctx s21) in
+  let s36 : s6 = s14 s27 s26 in
+  let s37 : s6 = s14 s32 s31 in
+  Bool-cases_on {ℓu_1} {motive = λ t. ◌≡◌ {0} {A = Bool} s18 t → ◌≡◌ {ℓu_1} {A = α} (s3 ctx
+  (ite {0} {α = s6} (Eqᵖ {0} Bool s18 true) ⦃h = inst_decidable_eq_bool s18 true⦄ s25 s24)) s5} s18 (λ h. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} (s3 ctx (ite {0} {α = s6} (Eqᵖ {0} Bool (h i) true) ⦃h = inst_decidable_eq_bool (h i) true⦄ s25
+  s24)) s5) (Bool-cases_on {ℓu_1} {motive = λ t. ◌≡◌ {0} {A = Bool} s19 t → ◌≡◌ {ℓu_1} {A = α}
+  (s3 ctx (s9 s25 s24)) s5} s19 (λ h1. coe 1 0 (i.
+  let s38 = ite {0} {α = s6} (Eqᵖ {0} Bool (h1 i) true) ⦃h = inst_decidable_eq_bool (h1 i) true⦄ s23 s22 in
+  ◌≡◌ {ℓu_1} {A = α} (s3 ctx (s9 (merge_idem s38) s38)) s5) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i1. ◌≡◌ {ℓu_1}
+  {A = α} s29 (s16 ctx e i1)) (coe 0 1 (i1. ◌≡◌ {ℓu_1} {A = α} s29 (s17 ctx s21 i1)) (λ i1. s3 ctx ((coe 0 1 (i2. ◌≡◌ {0}
+  {A = s6} s28 (ite-eq_right_of_eq_false {0} s6 s10 s7 s8 s23 s22 s11 i2)) (ite-eq_right_of_eq_false {0} s6 s10
+  s7 s8 s27 s26 s11)) i1)))) i) s5) s30)) (λ h1. (coe 1 0 (i.
+  let s38 = ite {0} {α = s6} (Eqᵖ {0} Bool (h1 i) true) ⦃h = inst_decidable_eq_bool (h1 i) true⦄ s23 s22 in
+  ◌≡◌ {0} {A = Bool} s19 (h1 i) → ◌≡◌ {ℓu_1} {A = α} (s3 ctx (s9 (merge_idem s38) s38)) s5) (λ h2. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} ((coe 1 0 (i1. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} (s3 ctx s33) (Context-eval_list-sort {ℓu_1}
+  α cα ctx (coe 1 0 (i3. ◌≡◌ {0} {A = Bool} (h2 i3) true) (λ _. true)) s22 i2)) (λ i2. s3 ctx ((coe 0 1 (i3. ◌≡◌ {0}
+  {A = s6} s33 (ite-eq_left_of_eq_true {0} s6 s10 s12 s13 s23 s22 s15 i3)) (ite-eq_right_of_eq_false {0} s6 s10
+  s7 s8 s32 s31 s11)) i2))) i1) s5) s35) i) s5) s30)) s20) s20)) (λ h. (coe 1 0 (i. ◌≡◌ {0} {A = Bool} s18
+  (h i) → ◌≡◌ {ℓu_1} {A = α} (s3 ctx (ite {0} {α = s6} (Eqᵖ {0} Bool (h i) true) ⦃h = inst_decidable_eq_bool
+  (h i) true⦄ s25 s24)) s5) (λ h1.
+  let s38 : ◌≡◌ {0} {A = Bool} s18 true = coe 1 0 (i. ◌≡◌ {0} {A = Bool} (h1 i) true) (λ _. true) in
+  Bool-cases_on {ℓu_1} {motive = λ t. ◌≡◌ {0} {A = Bool} s19 t → ◌≡◌ {ℓu_1} {A = α} (s3 ctx
+  (s14 s25 s24)) s5} s19 (λ h2. coe 1 0 (i.
+  let s39 = ite {0} {α = s6} (Eqᵖ {0} Bool (h2 i) true) ⦃h = inst_decidable_eq_bool (h2 i) true⦄ s23 s22 in
+  ◌≡◌ {ℓu_1} {A = α} (s3 ctx (s14 (merge_idem s39) s39)) s5) (coe 1 0 (i. ◌≡◌ {ℓu_1} {A = α} ((coe 1 0 (i1. ◌≡◌ {ℓu_1}
+  {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} (s3 ctx s36) (Context-eval_list-merge_idem {ℓu_1} α cα
+  ctx s38 s22 i2)) (λ i2. s3 ctx ((coe 0 1 (i3. ◌≡◌ {0} {A = s6} s36 (merge_idem (ite-eq_right_of_eq_false {0}
+  s6 s10 s7 s8 s23 s22 s11 i3))) (ite-eq_left_of_eq_true {0} s6 s10 s12 s13 s27 s26 s15)) i2))) i1) s5) s35) i)
+  s5) s30)) (λ h2. (coe 1 0 (i.
+  let s39 = ite {0} {α = s6} (Eqᵖ {0} Bool (h2 i) true) ⦃h = inst_decidable_eq_bool (h2 i) true⦄ s23 s22 in
+  ◌≡◌ {0} {A = Bool} s19 (h2 i) → ◌≡◌ {ℓu_1} {A = α} (s3 ctx (s14 (merge_idem s39) s39)) s5) (λ h3. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = α} ((coe 1 0 (i1. ◌≡◌ {ℓu_1} {A = α} ((coe 0 1 (i2. ◌≡◌ {ℓu_1} {A = α} (s3 ctx s37) (Context-eval_list-merge_idem {ℓu_1}
+  α cα ctx s38 s23 i2)) (λ i2. s3 ctx ((coe 0 1 (i3. ◌≡◌ {0} {A = s6} s37 (merge_idem (ite-eq_left_of_eq_true {0}
+  s6 s10 s12 s13 s23 s22 s15 i3))) (ite-eq_left_of_eq_true {0} s6 s10 s12 s13 s32 s31 s15)) i2))) i1) s5) (coe 1 0 (i1. ◌≡◌ {ℓu_1}
+  {A = α} (Context-eval_list-sort {ℓu_1} α cα ctx (coe 1 0 (i2. ◌≡◌ {0} {A = Bool} (h3 i2) true) (λ _. true))
+  s22 i1) s5) s35)) i) s5) s30)) s20) s20)) (λ _. s18)) (λ _. s18)
+
+abbrev pub Context-eq_of_norm {ℓu_1} :
+    let s1 : BEq {0} ℕ = inst_b_eq_of_decidable_eq {0} {α = ℕ} ⦃i1 = inst_decidable_eq_nat⦄ in
+    (α : Type ℓu_1) →
+    let s2 = Context {ℓu_1} α in
+    (cα : Coded {ℓu_1} α) →
+    let s3 = Lean-Data-AC-norm {ℓu_1 + 1} {α = s2} ⦃info = inst_context_information_context {ℓu_1} {α = α}
+    ⦃cα = cα⦄⦄ in
+    let s4 : EvalInformation {ℓu_1 + 1, ℓu_1} s2 α = inst_eval_information_context {ℓu_1} {α = α} ⦃cα = cα⦄ in
+    let s5 = Lean-Data-AC-eval {ℓu_1, ℓu_1 + 1} {α = s2} α ⦃cβ = cα⦄ ⦃i1 = s4⦄ in
+    (ctx : s2) → (a : Lean-Data-AC-Expr) →
+    let s6 : List {0} ℕ = s3 ctx a in
+    let s7 : α = s5 ctx a in
+    (b : Lean-Data-AC-Expr) →
+    let s8 : List {0} ℕ = s3 ctx b in
+    (h : ◌≡◌ {0} {A = Bool} (List-beq {0} {α = ℕ} ⦃cα = ℕ_coded⦄ ⦃i1 = s1⦄ s6 s8) true) →
+    ◌≡◌ {ℓu_1} {A = α} s7 (s5 ctx b)
+Context-eq_of_norm =
+  let s1 : BEq {0} ℕ = inst_b_eq_of_decidable_eq {0} {α = ℕ} ⦃i1 = inst_decidable_eq_nat⦄ in
+  λ α.
+  let s2 = Context {ℓu_1} α in
+  λ cα.
+  let s3 = Lean-Data-AC-norm {ℓu_1 + 1} {α = s2} ⦃info = inst_context_information_context {ℓu_1} {α = α}
+  ⦃cα = cα⦄⦄ in
+  let s4 : EvalInformation {ℓu_1 + 1, ℓu_1} s2 α = inst_eval_information_context {ℓu_1} {α = α} ⦃cα = cα⦄ in
+  let s5 = Lean-Data-AC-eval {ℓu_1, ℓu_1 + 1} {α = s2} α ⦃cβ = cα⦄ ⦃i1 = s4⦄ in
+  λ ctx. λ a.
+  let s6 : List {0} ℕ = s3 ctx a in
+  let s7 : α = s5 ctx a in
+  λ b.
+  let s8 : List {0} ℕ = s3 ctx b in
+  λ h.
+  let s9 = eval_list {ℓu_1, ℓu_1 + 1} {α = s2} α ⦃cβ = cα⦄ ⦃i1 = s4⦄ in
+  coe 0 1 (i. ◌≡◌ {ℓu_1} {A = α} s7 (Context-eval-norm {ℓu_1} α cα ctx b i)) (coe 0 1 (i. ◌≡◌ {ℓu_1}
+  {A = α} (Context-eval-norm {ℓu_1} α cα ctx a i) (s9 ctx s8)) (λ i. s9 ctx (≡ᵖ_elim {0} (List {0} ℕ)
+  (List-coded {0} {α = ℕ} ⦃cα = ℕ_coded⦄) s6 s8 ((List-inst_lawful_b_eq {0} ℕ ℕ_coded s1 Nat-inst_lawful_b_eq).eq_of_beq
+  s6 s8 h) i)))

@@ -1,0 +1,17 @@
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Core use Std-Refl
+
+pub record IsTrans {ℓu_1} (α : Type ℓu_1) (r : α → α → Ω) : Type ℓu_1 where
+  pub trans : (a : α) → (b : α) → (c : α) → El (r a b) → El (r b c) → El (r a c)
+
+abbrev pub IsTrans-mk {ℓu_1} : {α : Type ℓu_1} {r : α → α → Ω} (trans' : (a : α) → (b : α) → (c : α) →
+    El (r a b) → El (r b c) → El (r a c)) → IsTrans {ℓu_1} α r
+IsTrans-mk {α} {r} trans' = record { trans = trans' }
+
+abbrev pub trans {ℓu_1} : (α : Type ℓu_1) (r : α → α → Ω) (a b c : α) (i1 : IsTrans {ℓu_1} α r)
+    (a' : El (r a b)) (a'' : El (r b c)) → El (r a c)
+trans α r a b c i1 a' a'' = i1.trans a b c a' a''
+
+abbrev pub refl' {ℓu_1} : (α : Type ℓu_1) (r : α → α → Ω) (i1 : Std-Refl {ℓu_1} {α = α} r) (a : α) →
+    El (r a a)
+refl' α r i1 a = i1.refl a

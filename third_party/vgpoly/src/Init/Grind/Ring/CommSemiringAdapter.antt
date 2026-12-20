@@ -1,0 +1,105 @@
+from Vg.Base.Data use Prod, Prod-coded
+from Vg.Base.Iter use Coded
+from Vg.Base.Prop use Ω
+from Vg.Base.Quot use Quot, Quot-coded
+from Vg.Init.Data.Int.Basic use Int-nat_abs
+from Vg.Init.Data.RArray use RArray
+from Vg.Init.Grind.Module.Basic use AddRightCancel
+from Vg.Init.Grind.Ring.Basic use Lean-Grind-Semiring
+from Vg.Init.Grind.Ring.CommSolver use CommRing-Expr, CommRing-Expr-Below, CommRing-Expr-add-con, CommRing-Expr-int_cast-con, CommRing-Expr-mul-con, CommRing-Expr-nat_cast-con, CommRing-Expr-neg-con, CommRing-Expr-num-con, CommRing-Expr-pow-con, CommRing-Expr-rec, CommRing-Expr-sub-con, CommRing-Expr-var-con, CommRing-Var-denote
+from Vg.Init.Grind.Ring.Envelope use Ring-Rᵖ, Ring-add, Ring-mul, Ring-nat_cast, Ring-npow, Ring-to_q, Ring-to_q-add, Ring-to_q-mul, Ring-to_q-of_nat, Ring-to_q-pow, Ring-to_q-zero, Ring-to_q_inj
+from Vg.Init.Prelude use PProd, PUnit-unit
+from std.Path use ◌≡◌
+
+abbrev pub CommRing-Expr-denote_s {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : Lean-Grind-Semiring {ℓu_1}
+    α⦄ (ctx : RArray {ℓu_1} α) (a : CommRing-Expr) → α
+CommRing-Expr-denote_s {α} ⦃cα⦄ ⦃i1⦄ ctx a =
+  let s1 : α = (i1.of_nat 0).of_nat in
+  (elim a as (λ t. PProd {ℓu_1, ℓu_1} α (CommRing-Expr-Below {ℓu_1} {motive = λ _. α} ⦃cmotive = λ _. cα⦄
+  t)) [ CommRing-Expr-num-con k ↦ record { fst = (i1.of_nat (Int-nat_abs k)).of_nat; snd = PUnit-unit {ℓu_1} }
+  | CommRing-Expr-nat_cast-con k ↦ record { fst = (i1.of_nat k).of_nat; snd = PUnit-unit {ℓu_1} } | CommRing-Expr-int_cast-con k ↦ record {
+  fst = s1; snd = PUnit-unit {ℓu_1} } | CommRing-Expr-var-con k ↦ record { fst = CommRing-Var-denote {ℓu_1}
+  {α = α} ctx k; snd = PUnit-unit {ℓu_1} } | CommRing-Expr-neg-con (t → a_ih) ↦ record { fst = s1; snd = a_ih }
+  | CommRing-Expr-add-con (t → a_ih) (b → b_ih) ↦ record { fst = i1.to_add.add a_ih.fst b_ih.fst; snd = record {
+  fst = a_ih; snd = b_ih } } | CommRing-Expr-sub-con (t → a_ih) (b → b_ih) ↦ record { fst = s1; snd = record {
+  fst = a_ih; snd = b_ih } } | CommRing-Expr-mul-con (t → a_ih) (b → b_ih) ↦ record { fst = i1.to_mul.mul
+  a_ih.fst b_ih.fst; snd = record { fst = a_ih; snd = b_ih } } | CommRing-Expr-pow-con (t → a_ih) k ↦ record {
+  fst = i1.npow.h_pow a_ih.fst k; snd = a_ih } ]).fst
+
+abbrev pub CommRing-Expr-denote_s_as_ring {ℓu_1} : {α : Type ℓu_1} ⦃cα : Coded {ℓu_1} α⦄ ⦃i1 : Lean-Grind-Semiring {ℓu_1}
+    α⦄ (ctx : RArray {ℓu_1} α) (a : CommRing-Expr) → Quot {ℓu_1} {α = Prod {ℓu_1, ℓu_1} α α} (Ring-Rᵖ {ℓu_1}
+    α ⦃i1 = i1⦄)
+CommRing-Expr-denote_s_as_ring {α} ⦃cα⦄ ⦃i1⦄ ctx a =
+  let s1 = Prod {ℓu_1, ℓu_1} α α in
+  let s2 : s1 → s1 → Ω = Ring-Rᵖ {ℓu_1} α ⦃i1 = i1⦄ in
+  let s3 = Quot {ℓu_1} {α = s1} s2 in
+  let s4 : s3 = Ring-nat_cast {ℓu_1} {α = α} ⦃i1 = i1⦄ 0 in
+  (elim a as (λ t. PProd {ℓu_1, ℓu_1} s3 (CommRing-Expr-Below {ℓu_1} {motive = λ _. s3} ⦃cmotive = λ _. Quot-coded {ℓu_1}
+  {α = s1} ⦃cα = Prod-coded {ℓu_1, ℓu_1} α ⦃cα = cα⦄ α ⦃cβ = cα⦄⦄ s2⦄ t)) [ CommRing-Expr-num-con k ↦ record {
+  fst = Ring-nat_cast {ℓu_1} {α = α} ⦃i1 = i1⦄ (Int-nat_abs k); snd = PUnit-unit {ℓu_1} } | CommRing-Expr-nat_cast-con k ↦ record {
+  fst = Ring-nat_cast {ℓu_1} {α = α} ⦃i1 = i1⦄ k; snd = PUnit-unit {ℓu_1} } | CommRing-Expr-int_cast-con k ↦ record {
+  fst = s4; snd = PUnit-unit {ℓu_1} } | CommRing-Expr-var-con k ↦ record { fst = Ring-to_q {ℓu_1} {α = α}
+  ⦃i1 = i1⦄ (CommRing-Var-denote {ℓu_1} {α = α} ctx k); snd = PUnit-unit {ℓu_1} } | CommRing-Expr-neg-con (t → a_ih) ↦ record {
+  fst = s4; snd = a_ih } | CommRing-Expr-add-con (t → a_ih) (b → b_ih) ↦ record { fst = Ring-add {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a_ih.fst b_ih.fst; snd = record { fst = a_ih; snd = b_ih } } | CommRing-Expr-sub-con (t → a_ih) (b → b_ih) ↦ record {
+  fst = s4; snd = record { fst = a_ih; snd = b_ih } } | CommRing-Expr-mul-con (t → a_ih) (b → b_ih) ↦ record {
+  fst = Ring-mul {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ a_ih.fst b_ih.fst; snd = record { fst = a_ih;
+  snd = b_ih } } | CommRing-Expr-pow-con (t → a_ih) k ↦ record { fst = Ring-npow {ℓu_1} {α = α} ⦃cα = cα⦄
+  ⦃i1 = i1⦄ a_ih.fst k; snd = a_ih } ]).fst
+
+abbrev pub CommRing-Expr-denote_as_ring_eq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Lean-Grind-Semiring {ℓu_1}
+    α) →
+    let s1 = Quot {ℓu_1} {α = Prod {ℓu_1, ℓu_1} α α} (Ring-Rᵖ {ℓu_1} α ⦃i1 = i1⦄) in
+    let s2 = CommRing-Expr-denote_s_as_ring {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+    let s3 = Ring-to_q {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+    (ctx : RArray {ℓu_1} α) → (e : CommRing-Expr) → ◌≡◌ {ℓu_1} {A = s1} (s2 ctx e) (s3 (CommRing-Expr-denote_s {ℓu_1}
+    {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ctx e))
+CommRing-Expr-denote_as_ring_eq = λ α. λ cα. λ i1.
+  let s1 = Quot {ℓu_1} {α = Prod {ℓu_1, ℓu_1} α α} (Ring-Rᵖ {ℓu_1} α ⦃i1 = i1⦄) in
+  let s2 = CommRing-Expr-denote_s_as_ring {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ in
+  let s3 = Ring-to_q {ℓu_1} {α = α} ⦃i1 = i1⦄ in
+  λ ctx. λ e.
+  let s4 : s1 = Ring-nat_cast {ℓu_1} {α = α} ⦃i1 = i1⦄ 0 in
+  let s5 : ◌≡◌ {ℓu_1} {A = s1} (s3 (i1.of_nat 0).of_nat) s4 = Ring-to_q-zero {ℓu_1} α cα i1 in
+  CommRing-Expr-rec {ℓu_1} {motive = λ e1. ◌≡◌ {ℓu_1} {A = s1} (s2 ctx e1) (s3 (CommRing-Expr-denote_s {ℓu_1}
+  {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ctx e1))} (λ k.
+  let s6 : s1 = Ring-nat_cast {ℓu_1} {α = α} ⦃i1 = i1⦄ (Int-nat_abs k) in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} s6 (Ring-to_q-of_nat {ℓu_1} α cα i1 (Int-nat_abs k) i)) (λ _. s6))
+  (λ k.
+  let s6 : s1 = Ring-nat_cast {ℓu_1} {α = α} ⦃i1 = i1⦄ k in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} s6 (Ring-to_q-of_nat {ℓu_1} α cα i1 k i)) (λ _. s6)) (λ _. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = s1} s4 (s5 i)) (λ _. s4)) (λ k _. s3 (CommRing-Var-denote {ℓu_1} {α = α} ctx k)) (λ _ _. coe 1 0 (i. ◌≡◌ {ℓu_1}
+  {A = s1} s4 (s5 i)) (λ _. s4)) (λ e1 b a_ih b_ih.
+  let s6 : α = CommRing-Expr-denote_s {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ctx e1 in
+  let s7 : α = CommRing-Expr-denote_s {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ctx b in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} (Ring-add {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ (a_ih i) (b_ih
+  i)) (Ring-to_q-add {ℓu_1} α cα i1 s6 s7 i)) (λ _. Ring-add {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄
+  (s3 s6) (s3 s7))) (λ _ _ _ _. coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} s4 (s5 i)) (λ _. s4)) (λ e1 b a_ih b_ih.
+  let s6 : α = CommRing-Expr-denote_s {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ctx e1 in
+  let s7 : α = CommRing-Expr-denote_s {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ctx b in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} (Ring-mul {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ (a_ih i) (b_ih
+  i)) (Ring-to_q-mul {ℓu_1} α cα i1 s6 s7 i)) (λ _. Ring-mul {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄
+  (s3 s6) (s3 s7))) (λ e1 k a_ih.
+  let s6 : α = CommRing-Expr-denote_s {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ctx e1 in
+  coe 1 0 (i. ◌≡◌ {ℓu_1} {A = s1} (Ring-npow {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ (a_ih i) k)
+  (Ring-to_q-pow {ℓu_1} α cα i1 s6 k i)) (λ _. Ring-npow {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ (s3
+  s6) k)) e
+
+abbrev pub Ring-of_diseq {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : Lean-Grind-Semiring {ℓu_1}
+    α) →
+    let s1 = Quot {ℓu_1} {α = Prod {ℓu_1, ℓu_1} α α} (Ring-Rᵖ {ℓu_1} α ⦃i1 = i1⦄) in
+    (i2 : AddRightCancel {ℓu_1} α ⦃i1 = i1.to_add⦄) → (ctx : RArray {ℓu_1} α) → (lhs : CommRing-Expr) →
+    let s2 : α = CommRing-Expr-denote_s {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ctx lhs in
+    (rhs : CommRing-Expr) →
+    let s3 : α = CommRing-Expr-denote_s {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ctx rhs in
+    (a : ◌≡◌ {ℓu_1} {A = α} s2 s3 → ⊥) → ◌≡◌ {ℓu_1} {A = s1} (CommRing-Expr-denote_s_as_ring {ℓu_1}
+    {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ctx lhs) (CommRing-Expr-denote_s_as_ring {ℓu_1} {α = α} ⦃cα = cα⦄
+    ⦃i1 = i1⦄ ctx rhs) → ⊥
+Ring-of_diseq = λ α. λ cα. λ i1.
+  let s1 = Quot {ℓu_1} {α = Prod {ℓu_1, ℓu_1} α α} (Ring-Rᵖ {ℓu_1} α ⦃i1 = i1⦄) in
+  λ i2. λ ctx. λ lhs.
+  let s2 : α = CommRing-Expr-denote_s {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ctx lhs in
+  λ rhs.
+  let s3 : α = CommRing-Expr-denote_s {ℓu_1} {α = α} ⦃cα = cα⦄ ⦃i1 = i1⦄ ctx rhs in
+  λ a. λ h₂. a (Ring-to_q_inj {ℓu_1} α cα i1 i2 s2 s3 (coe 0 1 (i. ◌≡◌ {ℓu_1} {A = s1} (CommRing-Expr-denote_as_ring_eq {ℓu_1}
+  α cα i1 ctx lhs i) (CommRing-Expr-denote_as_ring_eq {ℓu_1} α cα i1 ctx rhs i)) h₂))

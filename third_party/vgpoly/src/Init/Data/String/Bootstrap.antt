@@ -1,0 +1,8 @@
+from Vg.Init.Prelude use Inhabited, List-nil-con, String, String-of_list, inst_inhabited
+
+abbrev pub String-inst_inhabited : Inhabited {0} String
+String-inst_inhabited = record { default = String-of_list List-nil-con }
+
+unfoldable pub String-append : (a a' : String) → String
+String-append a a' = (inst_inhabited {0, 0} {α = String} {β = λ _. String → String} ⦃i1 = λ _. inst_inhabited {0, 0}
+  {α = String} {β = λ _. String} ⦃i1 = λ _. String-inst_inhabited⦄⦄).default a a'

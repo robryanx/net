@@ -1,0 +1,11 @@
+from Vg.Base.Explicit use Existsᵖ
+from Vg.Base.Logic use ◌≢ᵖ◌
+from Vg.Base.Prop use El
+
+pub record Nontrivial {ℓu_3} (α : Type ℓu_3) : Type 0 where
+  pub exists_pair_ne : El (Existsᵖ {ℓu_3} α (λ x. Existsᵖ {ℓu_3} α (λ y. ◌≢ᵖ◌ {ℓu_3} {A = α}
+      x y)))
+
+abbrev pub Nontrivial-mk {ℓu_3} : {α : Type ℓu_3} (exists_pair_ne : El (Existsᵖ {ℓu_3} α (λ x. Existsᵖ {ℓu_3}
+    α (λ y. ◌≢ᵖ◌ {ℓu_3} {A = α} x y)))) → Nontrivial {ℓu_3} α
+Nontrivial-mk {α} exists_pair_ne = record { exists_pair_ne = exists_pair_ne }

@@ -1,0 +1,635 @@
+from Vg.Base.Cases use eq-along, or_rec, void
+from Vg.Base.Codes use U
+from Vg.Base.Data use Bool, Prod, Prod-coded, suc, true, zero, ℕ, ℕ_coded
+from Vg.Base.Explicit use Andᵖ, El-coded', Eqᵖ, Falseᵖ, Orᵖ, Prf-elim, Prf-intro, ∀ᵖ_elim, ∀ᵖ_intro, ∧ᵖ_intro, ∧ᵖ_right, ∨ᵖ_intro, ≡ᵖ_elim, ≡ᵖ_intro, ⊥ᵖ_elim, ⊥ᵖ_intro
+from Vg.Base.Iter use Coded
+from Vg.Base.Lemmas use False-elim, eq_of_heq, no_confusion_of_nat
+from Vg.Base.Logic use Allᵖ, HEqᵖ
+from Vg.Base.Nat use Nat-add, Nat-beq
+from Vg.Base.NatLaws use Nat-beq-nat, Nat-beq-nat_eq
+from Vg.Base.Notation use ◌<◌
+from Vg.Base.Paths use H, H-over, P-funext
+from Vg.Base.Primitives use Acc-intro, Acc-rec, Acc-rec_intro, Accᵖ, And-intro, HEq-refl, Or-inl, Or-inr
+from Vg.Base.Prop use El, Ω, ⟪◌⟫
+from Vg.Init.Core use InvImage, InvImageᵖ
+from Vg.Init.Data.Nat.Basic use Nat-cases_aux_on, Nat-le_of_lt-add-one, Nat-rec_aux
+from Vg.Init.Prelude use Decidable, Decidable-coded, Nat-Le-cases_on, Nat-Le-refl, Nat-Le-step, Nat-Leᵖ, Nat-ctor_idx, Nat-eq_or_lt_of_le, Nat-le_of_succ-le-succ, Nat-lt-add-one, Nat-lt_of_lt_of_le, Nat-not_lt-zero, Nat-not_succ-le-zero, Prod-mk-no_confusion, inst_decidable_eq_bool, inst_lt_nat, ite
+from Vg.Init.SimpLemmas use ite_self
+from Vg.Init.SizeOf use SizeOf
+from std.Logic use ◌∨₁◌
+from std.Path use ◌≡◌
+
+abbrev pub Acc-rec_on {ℓu_1 ℓu} : {α : Type ℓu} {r : α → α → Ω} {motive : (a : α) → El (Accᵖ {ℓu}
+    {α = α} r a) → Type ℓu_1} {a : α} (t : El (Accᵖ {ℓu} {α = α} r a)) (intro : (a1 : α) → (h : El
+    (Allᵖ {ℓu} α (λ y. Allᵖ {0} (El (r y a1)) (λ _. Accᵖ {ℓu} {α = α} r y)))) → ((y : α) → (a2 : El
+    (r y a1)) → motive y (∀ᵖ_elim {0} (El (r y a1)) (λ _. Accᵖ {ℓu} {α = α} r y) (∀ᵖ_elim {ℓu}
+    α (λ y1. Allᵖ {0} (El (r y1 a1)) (λ _. Accᵖ {ℓu} {α = α} r y1)) h y) a2)) → motive a1 (Acc-intro {ℓu}
+    {α = α} {r = r} a1 (λ y a2. ∀ᵖ_elim {0} (El (r y a1)) (λ _. Accᵖ {ℓu} {α = α} r y) (∀ᵖ_elim {ℓu}
+    α (λ y1. Allᵖ {0} (El (r y1 a1)) (λ _. Accᵖ {ℓu} {α = α} r y1)) h y) a2))) → motive a t
+Acc-rec_on {α} {r} {motive} {a} t intro = Acc-rec {ℓu_1, ℓu} {α = α} {r = r} {motive = motive} intro {a = a}
+  t
+
+abbrev pub InvImage-acc_aux {ℓu ℓv} : (α : Type ℓu) → (β : Type ℓv) → (r : β → β → Ω) → (f : α →
+    β) →
+    let s1 : α → α → Ω = InvImageᵖ {ℓu, ℓv} {α = α} {β = β} r f in
+    (b : β) → (ac : El (Accᵖ {ℓv} {α = β} r b)) → (x : α) → (a : ◌≡◌ {ℓv} {A = β} (f x) b) →
+    El (Accᵖ {ℓu} {α = α} s1 x)
+InvImage-acc_aux = λ α. λ β. λ r. λ f.
+  let s1 : α → α → Ω = InvImageᵖ {ℓu, ℓv} {α = α} {β = β} r f in
+  λ b. λ ac. λ x. λ a. Acc-rec_on {ℓu ⊔ ℓv, ℓv} {α = β} {r = r} {motive = λ b1 _. (x1 : α) → ◌≡◌ {ℓv}
+  {A = β} (f x1) b1 → El (Accᵖ {ℓu} {α = α} s1 x1)} {a = b} ac (λ _ _ ih x1 a1. Acc-intro {ℓu} {α = α}
+  {r = s1} x1 (λ y lt'. ih (f y) (coe 0 1 (i. El (r (f y) (a1 i))) lt') y (λ _. f y))) x a
+
+pub record WellFounded {ℓu} {α : Type ℓu} (r : α → α → Ω) : Type ℓu where
+  pub h : (a : α) → El (Accᵖ {ℓu} {α = α} r a)
+
+unfoldable pub WellFoundedᵖ {ℓu} : {α : Type ℓu} (r : α → α → Ω) → Ω
+WellFoundedᵖ {α} r = ⟪◌⟫ {ℓu} (WellFounded {ℓu} {α = α} r)
+
+pub WellFounded-enc {ℓu} : {α : Type ℓu} (r : α → α → Ω) → WellFounded {ℓu} {α = α} r → El (WellFoundedᵖ {ℓu}
+    {α = α} r)
+unfolding WellFoundedᵖ
+WellFounded-enc {α} r = Prf-intro {ℓu} (WellFounded {ℓu} {α = α} r)
+
+pub WellFounded-dec {ℓu} : {α : Type ℓu} (r : α → α → Ω) → El (WellFoundedᵖ {ℓu} {α = α} r) →
+    WellFounded {ℓu} {α = α} r
+unfolding WellFoundedᵖ
+WellFounded-dec {α} r = Prf-elim {ℓu} (WellFounded {ℓu} {α = α} r) (λ h _ _. h)
+
+abbrev pub WellFounded-intro {ℓu} : {α : Type ℓu} {r : α → α → Ω} (h : (a : α) → El (Accᵖ {ℓu}
+    {α = α} r a)) → WellFounded {ℓu} {α = α} r
+WellFounded-intro {α} {r} h = record { h = h }
+
+abbrev pub WellFounded-apply {ℓu} : (α : Type ℓu) (r : α → α → Ω) (wf : WellFounded {ℓu} {α = α}
+    r) (a : α) → El (Accᵖ {ℓu} {α = α} r a)
+WellFounded-apply α r wf a = wf.h a
+
+abbrev pub WellFounded-fix_f {ℓu ℓv} : {α : Type ℓu} {r : α → α → Ω} {C : α → Type ℓv} (F : (a : α) →
+    ((x : α) → El (r x a) → C x) → C a) (x : α) (a : El (Accᵖ {ℓu} {α = α} r x)) → C x
+WellFounded-fix_f {α} {r} {C} F x a = Acc-rec {ℓv, ℓu} {α = α} {r = r} {motive = λ a1 _. C a1} (λ x1 _ ih. F
+  x1 ih) {a = x} a
+
+pub record WellFoundedRelation {ℓu} (α : Type ℓu) : Type ℓu where
+  pub rel : α → α → Ω
+  pub wf : WellFounded {ℓu} {α = α} rel
+
+abbrev pub InvImage-accessible {ℓu ℓv} : (α : Type ℓu) (β : Type ℓv) (r : β → β → Ω) (a : α) (f : α →
+    β) (ac : El (Accᵖ {ℓv} {α = β} r (f a))) → El (Accᵖ {ℓu} {α = α} (InvImageᵖ {ℓu, ℓv} {α = α}
+    {β = β} r f) a)
+InvImage-accessible α β r a f ac = InvImage-acc_aux {ℓu, ℓv} α β r f (f a) ac a (λ _. f a)
+
+abbrev pub InvImage-wf {ℓu ℓv} : (α : Type ℓu) → (β : Type ℓv) → (r : β → β → Ω) → (f : α →
+    β) →
+    let s1 : α → α → Ω = InvImageᵖ {ℓu, ℓv} {α = α} {β = β} r f in
+    (h : WellFounded {ℓv} {α = β} r) → WellFounded {ℓu} {α = α} s1
+InvImage-wf = λ α. λ β. λ r. λ f.
+  let s1 : α → α → Ω = InvImageᵖ {ℓu, ℓv} {α = α} {β = β} r f in
+  λ h. WellFounded-intro {ℓu} {α = α} {r = s1} (λ a. InvImage-accessible {ℓu, ℓv} α β r a f (WellFounded-apply {ℓv}
+  β r h (f a)))
+
+abbrev pub inv_image {ℓu_1 ℓu_2} : {α : Type ℓu_1} {β : Type ℓu_2} (f : α → β) (h : WellFoundedRelation {ℓu_2}
+    β) → WellFoundedRelation {ℓu_1} α
+inv_image {α} {β} f h = record { rel = InvImageᵖ {ℓu_1, ℓu_2} {α = α} {β = β} h.rel f; wf = InvImage-wf {ℓu_1, ℓu_2}
+  α β h.rel f h.wf }
+
+abbrev pub Nat-lt_wf_rel-match_1 : (n : ℕ) → (m : ℕ) →
+    let s1 : Ω = Eqᵖ {0} ℕ m n in
+    let s2 : Ω = (inst_lt_nat).lt m n in
+    let s3 = ◌≡◌ {0} {A = ℕ} m n in
+    let s4 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ m n in
+    let s5 = El s1 in
+    let s6 = El s2 in
+    (motive : El (Orᵖ s1 s2) → Ω) → (this : ◌∨₁◌ {0, 0} s3 s4) →
+    let s7 = El (motive (∨ᵖ_intro {0, 0} s1 s2 s3 s4 (λ x. ≡ᵖ_intro {0} ℕ m n x) (λ x. x.out) this)) in
+    (h_1 : (e : s3) → El (motive (∨ᵖ_intro {0, 0} s1 s2 s5 s6 (λ x. x) (λ x. x) (Or-inl {a = s1} {b = s2}
+    (≡ᵖ_intro {0} ℕ m n e))))) → (h_2 : (e : s4) → El (motive (∨ᵖ_intro {0, 0} s1 s2 s5 s6 (λ x. x)
+    (λ x. x) (Or-inr {a = s1} {b = s2} e.out)))) → s7
+Nat-lt_wf_rel-match_1 = λ n. λ m.
+  let s1 : Ω = Eqᵖ {0} ℕ m n in
+  let s2 : Ω = (inst_lt_nat).lt m n in
+  let s3 = ◌≡◌ {0} {A = ℕ} m n in
+  let s4 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ m n in
+  let s5 = El s1 in
+  let s6 = El s2 in
+  λ motive. λ this.
+  let s7 = El (motive (∨ᵖ_intro {0, 0} s1 s2 s3 s4 (λ x. ≡ᵖ_intro {0} ℕ m n x) (λ x. x.out) this)) in
+  λ h_1. λ h_2. or_rec {0, 0, 0} s3 s4 s7 (λ x _ _. x) this h_1 h_2
+
+abbrev pub Acc-inv {ℓu} : (α : Type ℓu) →
+    let s1 = Accᵖ {ℓu} {α = α} in
+    (r : α → α → Ω) → (x : α) → (y : α) →
+    let s2 : Ω = s1 r y in
+    let s3 = El s2 in
+    (h₁ : El (s1 r x)) → (h₂ : El (r y x)) → s3
+Acc-inv = λ α.
+  let s1 = Accᵖ {ℓu} {α = α} in
+  λ r. λ x. λ y.
+  let s2 : Ω = s1 r y in
+  let s3 = El s2 in
+  λ h₁. λ h₂. Acc-rec_on {0, ℓu} {α = α} {r = r} {motive = λ x1 _. El (r y x1) → s3} {a = x} h₁ (λ x1 ac₁ _. ∀ᵖ_elim {0}
+  (El (r y x1)) (λ _. s2) (∀ᵖ_elim {ℓu} α (λ y1. Allᵖ {0} (El (r y1 x1)) (λ _. s1 r y1)) ac₁ y)) h₂
+
+abbrev pub Nat-lt_wf_rel : WellFoundedRelation {0} ℕ
+Nat-lt_wf_rel =
+  let s1 = (inst_lt_nat).lt in
+  let s2 = Accᵖ {0} {α = ℕ} in
+  record { rel = s1; wf = WellFounded-intro {0} {α = ℕ} {r = s1} (Nat-rec_aux {0} {motive = λ a. El (s2 s1 a)}
+  (Acc-intro {0} {α = ℕ} {r = s1} 0 (λ a h. void {0} (El (s2 s1 a)) (Nat-not_lt-zero a (record { out = h }))))
+  (λ a ih. Acc-intro {0} {α = ℕ} {r = s1} (suc a) (λ m h.
+  let s3 : Ω = s2 s1 m in
+  let this : ◌∨₁◌ {0, 0} (◌≡◌ {0} {A = ℕ} m a) (◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ m a) = Nat-eq_or_lt_of_le
+  m a (Nat-le_of_succ-le-succ m a (record { out = h })) in Nat-lt_wf_rel-match_1 a m (λ _. s3) this (λ e. (coe 0 1 (i. El
+  (s2 s1 (e i)) → El s3) (λ x. x)) ih) (λ e. Acc-inv {0} ℕ s1 a m ih e.out)))) }
+
+abbrev pub measure {ℓu} : {α : Type ℓu} (f : α → ℕ) → WellFoundedRelation {ℓu} α
+measure {α} f = inv_image {ℓu, 0} {α = α} {β = ℕ} f Nat-lt_wf_rel
+
+abbrev pub size_of_wf_rel {ℓu} : {α : Type ℓu} ⦃i1 : SizeOf {ℓu} α⦄ → WellFoundedRelation {ℓu} α
+size_of_wf_rel {α} ⦃i1⦄ = measure {ℓu} {α = α} i1.size_of
+
+unfoldable pub Prod-Lexᵖ {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} (ra : α → α → Ω) (rb : β →
+    β → Ω) (a a' : Prod {ℓu, ℓv} α β) → Ω
+Prod-Lexᵖ {α} {β} ra rb a a' =
+  let s1 = Prod {ℓu, ℓv} α β in
+  Allᵖ {ℓu ⊔ ℓv} (s1 → s1 → Ω) (λ x. Allᵖ {0} (El (Allᵖ {ℓu} α (λ a₁. Allᵖ {ℓv} β (λ b₁. Allᵖ {ℓu}
+  α (λ a₁1. Allᵖ {ℓv} β (λ b₁1. Allᵖ {0} (El (ra a₁ a₁1)) (λ _. x (record { 0 = a₁; 1 = b₁ })
+  (record { 0 = a₁1; 1 = b₁1 })))))))) (λ _. Allᵖ {0} (El (Allᵖ {ℓu} α (λ a₁. Allᵖ {ℓv} β (λ b₁. Allᵖ {ℓv}
+  β (λ b₂. Allᵖ {0} (El (rb b₁ b₂)) (λ _. x (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₁; 1 = b₂ })))))))
+  (λ _. x a a')))
+
+pub record Prod-Lex {ℓu ℓv} {α : Type ℓu} {β : Type ℓv} (ra : α → α → Ω) (rb : β → β → Ω)
+    (a a' : Prod {ℓu, ℓv} α β) : Type 0 where
+  pub out : El (Prod-Lexᵖ {ℓu, ℓv} {α = α} {β = β} ra rb a a')
+
+pub Prod-Lex-fold {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} (ra : α → α → Ω) (rb : β → β → Ω) →
+    (a : Prod {ℓu, ℓv} α β) → (a' : Prod {ℓu, ℓv} α β) → ((x : Prod {ℓu, ℓv} α β → Prod {ℓu, ℓv}
+    α β → Ω) → ((a₁ : α) → (b₁ : β) → (a₁1 : α) → (b₁1 : β) → El (ra a₁ a₁1) →
+    El (x (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₁1; 1 = b₁1 }))) → ((a₁ : α) → (b₁ : β) →
+    (b₂ : β) → El (rb b₁ b₂) → El (x (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₁; 1 = b₂ }))) →
+    El (x a a')) → El (Prod-Lexᵖ {ℓu, ℓv} {α = α} {β = β} ra rb a a')
+unfolding Prod-Lexᵖ
+Prod-Lex-fold {α} {β} ra rb =
+  let s1 = Prod {ℓu, ℓv} α β in
+  λ a a1 x. ∀ᵖ_intro {ℓu ⊔ ℓv} (s1 → s1 → Ω) (λ x1. Allᵖ {0} (El (Allᵖ {ℓu} α (λ a₁. Allᵖ {ℓv}
+  β (λ b₁. Allᵖ {ℓu} α (λ a₂. Allᵖ {ℓv} β (λ b₂. Allᵖ {0} (El (ra a₁ a₂)) (λ _. x1 (record {
+  0 = a₁; 1 = b₁ }) (record { 0 = a₂; 1 = b₂ })))))))) (λ _. Allᵖ {0} (El (Allᵖ {ℓu} α (λ a₁. Allᵖ {ℓv}
+  β (λ b₁. Allᵖ {ℓv} β (λ b₂. Allᵖ {0} (El (rb b₁ b₂)) (λ _. x1 (record { 0 = a₁; 1 = b₁ })
+  (record { 0 = a₁; 1 = b₂ }))))))) (λ _. x1 a a1))) (λ x1.
+  let s2 = El (Allᵖ {ℓu} α (λ a₁. Allᵖ {ℓv} β (λ b₁. Allᵖ {ℓv} β (λ b₂. Allᵖ {0} (El (rb
+  b₁ b₂)) (λ _. x1 (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₁; 1 = b₂ })))))) in
+  ∀ᵖ_intro {0} (El (Allᵖ {ℓu} α (λ a₁. Allᵖ {ℓv} β (λ b₁. Allᵖ {ℓu} α (λ a₂. Allᵖ {ℓv}
+  β (λ b₂. Allᵖ {0} (El (ra a₁ a₂)) (λ _. x1 (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₂; 1 = b₂ }))))))))
+  (λ _. Allᵖ {0} s2 (λ _. x1 a a1)) (λ x2. ∀ᵖ_intro {0} s2 (λ _. x1 a a1) (λ x3. x x1 (λ a₁ b₁ a₂ b₂ h. ∀ᵖ_elim {0}
+  (El (ra a₁ a₂)) (λ _. x1 (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₂; 1 = b₂ })) (∀ᵖ_elim {ℓv}
+  β (λ b₂1. Allᵖ {0} (El (ra a₁ a₂)) (λ _. x1 (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₂; 1 = b₂1 })))
+  (∀ᵖ_elim {ℓu} α (λ a₂1. Allᵖ {ℓv} β (λ b₂1. Allᵖ {0} (El (ra a₁ a₂1)) (λ _. x1 (record {
+  0 = a₁; 1 = b₁ }) (record { 0 = a₂1; 1 = b₂1 })))) (∀ᵖ_elim {ℓv} β (λ b₂1. Allᵖ {ℓu} α
+  (λ a₂1. Allᵖ {ℓv} β (λ b₂2. Allᵖ {0} (El (ra a₁ a₂1)) (λ _. x1 (record { 0 = a₁; 1 = b₂1 })
+  (record { 0 = a₂1; 1 = b₂2 }))))) (∀ᵖ_elim {ℓu} α (λ a₁1. Allᵖ {ℓv} β (λ b₁1. Allᵖ {ℓu}
+  α (λ a₂1. Allᵖ {ℓv} β (λ b₂1. Allᵖ {0} (El (ra a₁1 a₂1)) (λ _. x1 (record { 0 = a₁1; 1 = b₁1 })
+  (record { 0 = a₂1; 1 = b₂1 })))))) x2 a₁) b₁) a₂) b₂) h) (λ a2 b₁ b₂ h. ∀ᵖ_elim {0} (El (rb
+  b₁ b₂)) (λ _. x1 (record { 0 = a2; 1 = b₁ }) (record { 0 = a2; 1 = b₂ })) (∀ᵖ_elim {ℓv} β (λ b₂1. Allᵖ {0}
+  (El (rb b₁ b₂1)) (λ _. x1 (record { 0 = a2; 1 = b₁ }) (record { 0 = a2; 1 = b₂1 }))) (∀ᵖ_elim {ℓv}
+  β (λ b₁1. Allᵖ {ℓv} β (λ b₂1. Allᵖ {0} (El (rb b₁1 b₂1)) (λ _. x1 (record { 0 = a2; 1 = b₁1 })
+  (record { 0 = a2; 1 = b₂1 })))) (∀ᵖ_elim {ℓu} α (λ a₁. Allᵖ {ℓv} β (λ b₁1. Allᵖ {ℓv} β
+  (λ b₂1. Allᵖ {0} (El (rb b₁1 b₂1)) (λ _. x1 (record { 0 = a₁; 1 = b₁1 }) (record { 0 = a₁; 1 = b₂1 })))))
+  x3 a2) b₁) b₂) h))))
+
+pub Prod-Lex-unfold {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} (ra : α → α → Ω) (rb : β → β →
+    Ω) → (a : Prod {ℓu, ℓv} α β) → (a' : Prod {ℓu, ℓv} α β) → El (Prod-Lexᵖ {ℓu, ℓv} {α = α}
+    {β = β} ra rb a a') → (x : Prod {ℓu, ℓv} α β → Prod {ℓu, ℓv} α β → Ω) → ((a₁ : α) →
+    (b₁ : β) → (a₁1 : α) → (b₁1 : β) → El (ra a₁ a₁1) → El (x (record { 0 = a₁; 1 = b₁ })
+    (record { 0 = a₁1; 1 = b₁1 }))) → ((a₁ : α) → (b₁ : β) → (b₂ : β) → El (rb b₁ b₂) →
+    El (x (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₁; 1 = b₂ }))) → El (x a a')
+unfolding Prod-Lexᵖ
+Prod-Lex-unfold {α} {β} ra rb =
+  let s1 = Prod {ℓu, ℓv} α β in
+  λ a a1 x x1 x2 x3.
+  let s2 = El (Allᵖ {ℓu} α (λ a₁. Allᵖ {ℓv} β (λ b₁. Allᵖ {ℓv} β (λ b₂. Allᵖ {0} (El (rb
+  b₁ b₂)) (λ _. x1 (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₁; 1 = b₂ })))))) in
+  ∀ᵖ_elim {0} s2 (λ _. x1 a a1) (∀ᵖ_elim {0} (El (Allᵖ {ℓu} α (λ a₁. Allᵖ {ℓv} β (λ b₁. Allᵖ {ℓu}
+  α (λ a₂. Allᵖ {ℓv} β (λ b₂. Allᵖ {0} (El (ra a₁ a₂)) (λ _. x1 (record { 0 = a₁; 1 = b₁ })
+  (record { 0 = a₂; 1 = b₂ })))))))) (λ _. Allᵖ {0} s2 (λ _. x1 a a1)) (∀ᵖ_elim {ℓu ⊔ ℓv} (s1 →
+  s1 → Ω) (λ x4. Allᵖ {0} (El (Allᵖ {ℓu} α (λ a₁. Allᵖ {ℓv} β (λ b₁. Allᵖ {ℓu} α (λ a₂. Allᵖ {ℓv}
+  β (λ b₂. Allᵖ {0} (El (ra a₁ a₂)) (λ _. x4 (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₂; 1 = b₂ }))))))))
+  (λ _. Allᵖ {0} (El (Allᵖ {ℓu} α (λ a₁. Allᵖ {ℓv} β (λ b₁. Allᵖ {ℓv} β (λ b₂. Allᵖ {0}
+  (El (rb b₁ b₂)) (λ _. x4 (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₁; 1 = b₂ }))))))) (λ _. x4
+  a a1))) x x1) (∀ᵖ_intro {ℓu} α (λ a₁. Allᵖ {ℓv} β (λ b₁. Allᵖ {ℓu} α (λ a₂. Allᵖ {ℓv}
+  β (λ b₂. Allᵖ {0} (El (ra a₁ a₂)) (λ _. x1 (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₂; 1 = b₂ }))))))
+  (λ a₁. ∀ᵖ_intro {ℓv} β (λ b₂. Allᵖ {ℓu} α (λ a₂. Allᵖ {ℓv} β (λ b₂1. Allᵖ {0} (El
+  (ra a₁ a₂)) (λ _. x1 (record { 0 = a₁; 1 = b₂ }) (record { 0 = a₂; 1 = b₂1 }))))) (λ b₂. ∀ᵖ_intro {ℓu}
+  α (λ a₂. Allᵖ {ℓv} β (λ b₂1. Allᵖ {0} (El (ra a₁ a₂)) (λ _. x1 (record { 0 = a₁; 1 = b₂ })
+  (record { 0 = a₂; 1 = b₂1 })))) (λ a₂. ∀ᵖ_intro {ℓv} β (λ b₂1. Allᵖ {0} (El (ra a₁ a₂))
+  (λ _. x1 (record { 0 = a₁; 1 = b₂ }) (record { 0 = a₂; 1 = b₂1 }))) (λ b₂1. ∀ᵖ_intro {0} (El (ra
+  a₁ a₂)) (λ _. x1 (record { 0 = a₁; 1 = b₂ }) (record { 0 = a₂; 1 = b₂1 })) (x2 a₁ b₂ a₂ b₂1)))))))
+  (∀ᵖ_intro {ℓu} α (λ a₁. Allᵖ {ℓv} β (λ b₁. Allᵖ {ℓv} β (λ b₂. Allᵖ {0} (El (rb b₁
+  b₂)) (λ _. x1 (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₁; 1 = b₂ }))))) (λ a2. ∀ᵖ_intro {ℓv}
+  β (λ b₁. Allᵖ {ℓv} β (λ b₂. Allᵖ {0} (El (rb b₁ b₂)) (λ _. x1 (record { 0 = a2; 1 = b₁ })
+  (record { 0 = a2; 1 = b₂ })))) (λ b₁. ∀ᵖ_intro {ℓv} β (λ b₂. Allᵖ {0} (El (rb b₁ b₂)) (λ _. x1
+  (record { 0 = a2; 1 = b₁ }) (record { 0 = a2; 1 = b₂ }))) (λ b₂. ∀ᵖ_intro {0} (El (rb b₁ b₂)) (λ _. x1
+  (record { 0 = a2; 1 = b₁ }) (record { 0 = a2; 1 = b₂ })) (x3 a2 b₁ b₂)))))
+
+abbrev pub Prod-Lex-left {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} {ra : α → α → Ω} {rb : β → β →
+    Ω} {a₁ : α} (b₁ : β) {a₂ : α} (b₂ : β) (h : El (ra a₁ a₂)) → Prod-Lex {ℓu, ℓv} {α = α}
+    {β = β} ra rb (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₂; 1 = b₂ })
+Prod-Lex-left {α} {β} {ra} {rb} {a₁} b₁ {a₂} b₂ h = record { out = Prod-Lex-fold {ℓu, ℓv} {α = α}
+  {β = β} ra rb (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₂; 1 = b₂ }) (λ _ x _. x a₁ b₁ a₂ b₂
+  h) }
+
+abbrev pub Prod-Lex-right {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} {ra : α → α → Ω} {rb : β → β →
+    Ω} (a : α) {b₁ b₂ : β} (h : El (rb b₁ b₂)) → Prod-Lex {ℓu, ℓv} {α = α} {β = β} ra rb (record {
+    0 = a; 1 = b₁ }) (record { 0 = a; 1 = b₂ })
+Prod-Lex-right {α} {β} {ra} {rb} a {b₁} {b₂} h = record { out = Prod-Lex-fold {ℓu, ℓv} {α = α} {β = β}
+  ra rb (record { 0 = a; 1 = b₁ }) (record { 0 = a; 1 = b₂ }) (λ _ _ x. x a b₁ b₂ h) }
+
+abbrev pub Prod-Lex-rec {ℓu ℓv} : {α : Type ℓu} {β : Type ℓv} {ra : α → α → Ω} {rb : β → β →
+    Ω} {motive : (a : Prod {ℓu, ℓv} α β) → (x : Prod {ℓu, ℓv} α β) → El (Prod-Lexᵖ {ℓu, ℓv}
+    {α = α} {β = β} ra rb a x) → Ω} (left : (a₁ : α) → (b₁ : β) → (x : α) → (x1 : β) → (h : El
+    (ra a₁ x)) → El (motive (record { 0 = a₁; 1 = b₁ }) (record { 0 = x; 1 = x1 }) (Prod-Lex-left {ℓu, ℓv}
+    {α = α} {β = β} {ra = ra} {rb = rb} {a₁ = a₁} b₁ {a₂ = x} x1 h).out)) (right : (a₁ : α) → (b₁ : β) →
+    (x : β) → (h : El (rb b₁ x)) → El (motive (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₁; 1 = x })
+    (Prod-Lex-right {ℓu, ℓv} {α = α} {β = β} {ra = ra} {rb = rb} a₁ {b₁ = b₁} {b₂ = x} h).out))
+    {a a' : Prod {ℓu, ℓv} α β} (t : Prod-Lex {ℓu, ℓv} {α = α} {β = β} ra rb a a') → El (motive a
+    a' t.out)
+Prod-Lex-rec {α} {β} {ra} {rb} {motive} left right {a} {a'} t =
+  let s1 = Prod-Lexᵖ {ℓu, ℓv} {α = α} {β = β} in
+  let s2 = s1 ra rb a a' in
+  let s3 = El s2 in
+  ∀ᵖ_elim {0} s3 (λ x. motive a a' x) (∧ᵖ_right s2 (Allᵖ {0} s3 (λ x. motive a a' x)) (Prod-Lex-unfold {ℓu, ℓv}
+  {α = α} {β = β} ra rb a a' t.out (λ x x1.
+  let s4 = s1 ra rb x x1 in
+  Andᵖ s4 (Allᵖ {0} (El s4) (λ x2. motive x x1 x2))) (λ x x1 x2 x3 x4.
+  let s4 = s1 ra rb (record { 0 = x; 1 = x1 }) (record { 0 = x2; 1 = x3 }) in
+  let s5 = El s4 in
+  let s6 = Allᵖ {0} s5 (λ x5. motive (record { 0 = x; 1 = x1 }) (record { 0 = x2; 1 = x3 }) x5) in
+  let s7 = And-intro {a = s4} {b = s6} (Prod-Lex-left {ℓu, ℓv} {α = α} {β = β} {ra = ra} {rb = rb} {a₁ = x}
+  x1 {a₂ = x2} x3 x4).out (∀ᵖ_intro {0} s5 (λ x5. motive (record { 0 = x; 1 = x1 }) (record { 0 = x2; 1 = x3 })
+  x5) (λ _. left x x1 x2 x3 x4)) in
+  ∧ᵖ_intro s4 s6 s7.0 s7.1) (λ x x1 x2 x3.
+  let s4 = s1 ra rb (record { 0 = x; 1 = x1 }) (record { 0 = x; 1 = x2 }) in
+  let s5 = El s4 in
+  let s6 = Allᵖ {0} s5 (λ x4. motive (record { 0 = x; 1 = x1 }) (record { 0 = x; 1 = x2 }) x4) in
+  let s7 = And-intro {a = s4} {b = s6} (Prod-Lex-right {ℓu, ℓv} {α = α} {β = β} {ra = ra} {rb = rb} x {b₁ = x1}
+  {b₂ = x2} x3).out (∀ᵖ_intro {0} s5 (λ x4. motive (record { 0 = x; 1 = x1 }) (record { 0 = x; 1 = x2 })
+  x4) (λ _. right x x1 x2 x3)) in
+  ∧ᵖ_intro s4 s6 s7.0 s7.1))) t.out
+
+abbrev pub WellFounded-Nat-fix-go-proof_1 {ℓu_1} : (α : Type ℓu_1) (h : α → ℕ) (x : α) (hfuel : ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ (h x) zero) → El Falseᵖ
+WellFounded-Nat-fix-go-proof_1 α h x hfuel = ⊥ᵖ_intro (Nat-not_succ-le-zero (h x) (record { out = hfuel.out }))
+
+abbrev pub WellFounded-Nat-fix-proof_1 {ℓu_1} : (α : Type ℓu_1) (h : α → ℕ) (x : ℕ) (x' : α) (hfuel : ◌<◌ {0}
+    {α = ℕ} ⦃i = inst_lt_nat⦄ (h x') (suc x)) (y : α) (hy : InvImage {ℓu_1, 0} {α = α} {β = ℕ} (inst_lt_nat).lt
+    h y x') → ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ (h y) x
+WellFounded-Nat-fix-proof_1 α h x x' hfuel y hy = Nat-lt_of_lt_of_le (h y) (h x') x (record { out = hy.out }) (Nat-le_of_lt-add-one
+  (h x') x hfuel)
+
+abbrev pub WellFounded-Nat-fix-go {ℓu ℓv} : {α : Type ℓu} {motive : α → Type ℓv} (h : α → ℕ) (F : (x : α) →
+    ((y : α) → El (InvImageᵖ {ℓu, 0} {α = α} {β = ℕ} (inst_lt_nat).lt h y x) → motive y) → motive
+    x) (fuel : ℕ) (x : α) (a : ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ (h x) fuel) → motive x
+WellFounded-Nat-fix-go {α} {motive} h F fuel x a = (elim fuel as (λ t. (x1 : α) → El ((inst_lt_nat).lt (h x1)
+  t) → motive x1) [ zero ↦ λ x1 hfuel. False-elim {ℓv} {C = motive x1} (WellFounded-Nat-fix-go-proof_1 {ℓu}
+  α h x1 (record { out = hfuel })) | suc (t → n_ih) ↦ λ x1 hfuel. F x1 (λ y hy. n_ih y (WellFounded-Nat-fix-proof_1 {ℓu}
+  α h t x1 (record { out = hfuel }) y (record { out = hy })).out) ]) x a.out
+
+abbrev pub WellFounded-Nat-eager : (n : ℕ) → ℕ
+WellFounded-Nat-eager n = ite {0} {α = ℕ} (Eqᵖ {0} Bool (Nat-beq n n) true) ⦃h = inst_decidable_eq_bool (Nat-beq
+  n n) true⦄ n n
+
+abbrev pub WellFounded-Nat-eager-eq : (n : ℕ) → ◌≡◌ {0} {A = ℕ} (WellFounded-Nat-eager n) n
+WellFounded-Nat-eager-eq n = ite_self {0} ℕ (Eqᵖ {0} Bool (Nat-beq n n) true) (inst_decidable_eq_bool (Nat-beq
+  n n) true) n
+
+abbrev pub WellFounded-Nat-fix-proof_2 {ℓu_1} : (α : Type ℓu_1) (h : α → ℕ) (x : α) → ◌<◌ {0} {α = ℕ}
+    ⦃i = inst_lt_nat⦄ (h x) (WellFounded-Nat-eager (Nat-add (h x) 1))
+WellFounded-Nat-fix-proof_2 α h x = coe 1 0 (i. ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ (h x) (WellFounded-Nat-eager-eq
+  (Nat-add (h x) 1) i)) (Nat-lt-add-one (h x))
+
+abbrev pub WellFounded-Nat-fix {ℓu ℓv} : {α : Type ℓu} {motive : α → Type ℓv} (h : α → ℕ) (F : (x : α) →
+    ((x1 : α) → El (InvImageᵖ {ℓu, 0} {α = α} {β = ℕ} (inst_lt_nat).lt h x1 x) → motive x1) → motive
+    x) (x : α) → motive x
+WellFounded-Nat-fix {α} {motive} h F x = WellFounded-Nat-fix-go {ℓu, ℓv} {α = α} {motive = motive} h F (WellFounded-Nat-eager
+  (Nat-add (h x) 1)) x (WellFounded-Nat-fix-proof_2 {ℓu} α h x)
+
+abbrev pub WellFounded-fix {ℓu ℓv} : {α : Type ℓu} {C : α → Type ℓv} {r : α → α → Ω} (hwf : WellFounded {ℓu}
+    {α = α} r) (F : (x : α) → ((y : α) → El (r y x) → C y) → C x) (x : α) → C x
+WellFounded-fix {α} {C} {r} hwf F x = WellFounded-fix_f {ℓu, ℓv} {α = α} {r = r} {C = C} F x (WellFounded-apply {ℓu}
+  α r hwf x)
+
+abbrev pub WellFounded-fix_f-eq {ℓu ℓv} : (α : Type ℓu) →
+    let s1 = Accᵖ {ℓu} {α = α} in
+    (r : α → α → Ω) → (C : α → Type ℓv) → (F : (a : α) → ((x1 : α) → El (r x1 a) → C x1) →
+    C a) → (x : α) → (acx : El (s1 r x)) → ◌≡◌ {ℓv} {A = C x} (WellFounded-fix_f {ℓu, ℓv} {α = α}
+    {r = r} {C = C} F x acx) (F x (λ y p. WellFounded-fix_f {ℓu, ℓv} {α = α} {r = r} {C = C} F y (Acc-inv {ℓu}
+    α r x y acx p)))
+WellFounded-fix_f-eq = λ α.
+  let s1 = Accᵖ {ℓu} {α = α} in
+  λ r. λ C. λ F. λ x. λ acx. Acc-rec {ℓv, ℓu} {α = α} {r = r} {motive = λ x1 acx1. ◌≡◌ {ℓv}
+  {A = C x1} (WellFounded-fix_f {ℓu, ℓv} {α = α} {r = r} {C = C} F x1 acx1) (F x1 (λ y p. WellFounded-fix_f {ℓu, ℓv}
+  {α = α} {r = r} {C = C} F y (Acc-inv {ℓu} α r x1 y acx1 p)))} (λ x1 r1 _. Acc-rec_intro {ℓv, ℓu} α
+  r (λ a _. C a) (λ x2 _. F x2) x1 r1 (Acc-intro {ℓu} {α = α} {r = r} x1 (λ y p. ∀ᵖ_elim {0} (El (r y
+  x1)) (λ _. s1 r y) (∀ᵖ_elim {ℓu} α (λ y1. Allᵖ {0} (El (r y1 x1)) (λ _. s1 r y1)) r1 y) p))) {a = x}
+  acx
+
+abbrev pub WellFounded-fix-eq {ℓu ℓv} : (α : Type ℓu) (C : α → Type ℓv) (r : α → α → Ω) (hwf : WellFounded {ℓu}
+    {α = α} r) (F : (x : α) → ((y : α) → El (r y x) → C y) → C x) (x : α) → ◌≡◌ {ℓv} {A = C
+    x} (WellFounded-fix {ℓu, ℓv} {α = α} {C = C} {r = r} hwf F x) (F x (λ y _. WellFounded-fix {ℓu, ℓv}
+    {α = α} {C = C} {r = r} hwf F y))
+WellFounded-fix-eq α C r hwf F x = WellFounded-fix_f-eq {ℓu, ℓv} α r C F x (WellFounded-apply {ℓu} α r
+  hwf x)
+
+abbrev pub Prod-lex-match_1 {ℓu_1 ℓu_2} : (α : Type ℓu_1) (β : Type ℓu_2) (motive : Prod {ℓu_1, ℓu_2}
+    α β → Ω) (x : Prod {ℓu_1, ℓu_2} α β) (h_1 : (a : α) → (b : β) → El (motive (record { 0 = a;
+    1 = b }))) → El (motive x)
+Prod-lex-match_1 α β motive x h_1 = h_1 x.0 x.1
+
+abbrev pub Prod-Lex-cases_on {ℓu ℓv} : (α : Type ℓu) (β : Type ℓv) (ra : α → α → Ω) (rb : β →
+    β → Ω) (motive : (a : Prod {ℓu, ℓv} α β) → (a1 : Prod {ℓu, ℓv} α β) → El (Prod-Lexᵖ {ℓu, ℓv}
+    {α = α} {β = β} ra rb a a1) → Ω) (a a' : Prod {ℓu, ℓv} α β) (t : Prod-Lex {ℓu, ℓv} {α = α}
+    {β = β} ra rb a a') (left : (a₁ : α) → (b₁ : β) → (a₂ : α) → (b₂ : β) → (h : El (ra a₁
+    a₂)) → El (motive (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₂; 1 = b₂ }) (Prod-Lex-left {ℓu, ℓv}
+    {α = α} {β = β} {ra = ra} {rb = rb} {a₁ = a₁} b₁ {a₂ = a₂} b₂ h).out)) (right : (a₁ : α) →
+    (b₁ : β) → (b₂ : β) → (h : El (rb b₁ b₂)) → El (motive (record { 0 = a₁; 1 = b₁ }) (record {
+    0 = a₁; 1 = b₂ }) (Prod-Lex-right {ℓu, ℓv} {α = α} {β = β} {ra = ra} {rb = rb} a₁ {b₁ = b₁}
+    {b₂ = b₂} h).out)) → El (motive a a' t.out)
+Prod-Lex-cases_on α β ra rb motive a a' t left right = Prod-Lex-rec {ℓu, ℓv} {α = α} {β = β} {ra = ra}
+  {rb = rb} {motive = motive} left right {a = a} {a' = a'} t
+
+abbrev pub Prod-lex_accessible {ℓu ℓv} : (α : Type ℓu) →
+    let s1 = α → α → Ω in
+    (cα : Coded {ℓu} α) → (β : Type ℓv) →
+    let s2 = β → β → Ω in
+    let s3 = Prod {ℓu, ℓv} α β in
+    let s4 = Accᵖ {ℓu ⊔ ℓv} {α = s3} in
+    let s5 = Prod-Lexᵖ {ℓu, ℓv} {α = α} {β = β} in
+    (cβ : Coded {ℓv} β) → (ra : s1) → (rb : s2) →
+    let s6 : s3 → s3 → Ω = s5 ra rb in
+    (a : α) → (aca : El (Accᵖ {ℓu} {α = α} ra a)) → (acb : (b1 : β) → El (Accᵖ {ℓv} {α = β}
+    rb b1)) → (b : β) → El (s4 s6 (record { 0 = a; 1 = b }))
+Prod-lex_accessible = λ α.
+  let s1 = α → α → Ω in
+  λ cα. λ β.
+  let s2 = β → β → Ω in
+  let s3 = Prod {ℓu, ℓv} α β in
+  let s4 = Accᵖ {ℓu ⊔ ℓv} {α = s3} in
+  let s5 = Prod-Lexᵖ {ℓu, ℓv} {α = α} {β = β} in
+  λ cβ. λ ra. λ rb.
+  let s6 : s3 → s3 → Ω = s5 ra rb in
+  λ a. λ aca. λ acb. λ b.
+  let s7 = λ (ra1 : s1) (rb1 : s2) (a1 : α) (b1 : β) (a₂ : α). Prod-Lex-left {ℓu, ℓv} {α = α} {β = β}
+  {ra = ra1} {rb = rb1} {a₁ = a1} b1 {a₂ = a₂} in
+  let s8 = λ (ra1 : s1) (rb1 : s2) (a1 : α) (b1 : β) (b₂ : β). Prod-Lex-right {ℓu, ℓv} {α = α} {β = β}
+  {ra = ra1} {rb = rb1} a1 {b₁ = b1} {b₂ = b₂} in
+  let s9 : Coded {ℓu ⊔ ℓv} s3 = Prod-coded {ℓu, ℓv} α ⦃cα = cα⦄ β ⦃cβ = cβ⦄ in
+  Acc-rec {ℓv, ℓu} {α = α} {r = ra} {motive = λ a1 _. (b1 : β) → El (s4 s6 (record { 0 = a1; 1 = b1 }))}
+  (λ xa _ iha b1. Acc-rec {0, ℓv} {α = β} {r = rb} {motive = λ b2 _. El (s4 s6 (record { 0 = xa; 1 = b2 }))}
+  (λ b2 _ ihb.
+  let s10 = El (Eqᵖ {ℓu ⊔ ℓv} s3 (record { 0 = xa; 1 = b2 }) (record { 0 = xa; 1 = b2 })) in
+  let s11 = HEqᵖ {ℓv} {α = β} ⦃c = cβ⦄ b2 {β = β} ⦃d = cβ⦄ in
+  Acc-intro {ℓu ⊔ ℓv} {α = s3} {r = s6} (record { 0 = xa; 1 = b2 }) (λ p lt'.
+  let s12 : Ω = s5 ra rb p (record { 0 = xa; 1 = b2 }) in
+  let s13 = El s12 in
+  let s14 : Coded {0} s13 = El-coded' s12 in
+  let s15 : Ω = s4 s6 p in
+  let s16 = El (HEqᵖ {0} {α = s13} ⦃c = s14⦄ lt' {β = s13} ⦃d = s14⦄ lt') in
+  let s17 : Ω = Allᵖ {0} s16 (λ _. s15) in
+  ∀ᵖ_elim {0} s16 (λ _. s15) (∀ᵖ_elim {0} s10 (λ _. s17) (∀ᵖ_elim {0} (El (Eqᵖ {ℓu ⊔ ℓv} s3
+  p p)) (λ _. Allᵖ {0} s10 (λ _. s17)) (Prod-Lex-cases_on {ℓu, ℓv} α β ra rb (λ a1 a2 t.
+  let s18 : Ω = s5 ra rb a1 a2 in
+  Allᵖ {0} (El (Eqᵖ {ℓu ⊔ ℓv} s3 p a1)) (λ _. Allᵖ {0} (El (Eqᵖ {ℓu ⊔ ℓv} s3 (record { 0 = xa;
+  1 = b2 }) a2)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s13} ⦃c = s14⦄ lt' {β = El s18} ⦃d = El-coded' s18⦄
+  t)) (λ _. s15)))) p (record { 0 = xa; 1 = b2 }) (record { out = lt' }) (λ a₁ b₁ a₂ b₂ h.
+  let s18 : Ω = s5 ra rb (record { 0 = a₁; 1 = b₁ }) (record { 0 = xa; 1 = b2 }) in
+  let s19 = El s18 in
+  let s20 : Coded {0} s19 = El-coded' s18 in
+  let s21 = El (s4 s6 (record { 0 = a₁; 1 = b₁ })) in
+  let s22 = El (Eqᵖ {ℓu ⊔ ℓv} s3 (record { 0 = xa; 1 = b2 }) (record { 0 = a₂; 1 = b₂ })) in
+  let s23 : Ω = s5 ra rb (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₂; 1 = b₂ }) in
+  let s24 = El s23 in
+  let s25 : Coded {0} s24 = El-coded' s23 in
+  let s26 : s24 = (s7 ra rb a₁ b₁ a₂ b₂ h).out in
+  let s27 = El (HEqᵖ {0} {α = s13} ⦃c = s14⦄ lt' {β = s24} ⦃d = s25⦄ s26) in
+  let s28 : Ω = Allᵖ {0} s27 (λ _. s15) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu ⊔ ℓv} s3 p (record { 0 = a₁; 1 = b₁ }))) (λ _. Allᵖ {0} s22 (λ _. s28))
+  (λ h1. ∀ᵖ_intro {0} s22 (λ _. s28) (λ h2. ∀ᵖ_intro {0} s27 (λ _. s15) ((coe 1 0 (i.
+  let s29 = ≡ᵖ_elim {ℓu ⊔ ℓv} s3 s9 p (record { 0 = a₁; 1 = b₁ }) h1 i in
+  let s30 = s5 ra rb s29 (record { 0 = xa; 1 = b2 }) in
+  (lt'1 : Prod-Lex {ℓu, ℓv} {α = α} {β = β} ra rb s29 (record { 0 = xa; 1 = b2 })) → ◌≡◌ {ℓu ⊔ ℓv}
+  {A = s3} (record { 0 = xa; 1 = b2 }) (record { 0 = a₂; 1 = b₂ }) → El (HEqᵖ {0} {α = El s30} ⦃c = El-coded'
+  s30⦄ lt'1.out {β = s24} ⦃d = s25⦄ s26) → El (s4 s6 s29)) (λ lt'1 h3. Prod-mk-no_confusion {0, ℓu, ℓv}
+  {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = El (HEqᵖ {0} {α = s19} ⦃c = s20⦄ lt'1.out {β = s24}
+  ⦃d = s25⦄ s26) → s21} {fst = xa} {snd = b2} {fst' = a₂} {snd' = b₂} (≡ᵖ_intro {ℓu ⊔ ℓv} s3
+  (record { 0 = xa; 1 = b2 }) (record { 0 = a₂; 1 = b₂ }) h3) (λ fst_eq. (coe 0 1 (i.
+  let s29 = eq_of_heq {ℓu} {α = α} ⦃cα = cα⦄ {a = xa} {a' = a₂} fst_eq i in
+  let s30 = s5 ra rb (record { 0 = a₁; 1 = b₁ }) (record { 0 = s29; 1 = b₂ }) in
+  (h4 : El (ra a₁ s29)) → El (s11 b₂) → El (HEqᵖ {0} {α = s19} ⦃c = s20⦄ lt'1.out {β = El s30} ⦃d = El-coded'
+  s30⦄ (s7 ra rb a₁ b₁ s29 b₂ h4).out) → s21) (λ h4 snd_eq. coe 0 1 (i.
+  let s29 = eq_of_heq {ℓv} {α = β} ⦃cα = cβ⦄ {a = b2} {a' = b₂} snd_eq i in
+  let s30 = s5 ra rb (record { 0 = a₁; 1 = b₁ }) (record { 0 = xa; 1 = s29 }) in
+  El (HEqᵖ {0} {α = s19} ⦃c = s20⦄ lt'1.out {β = El s30} ⦃d = El-coded' s30⦄ (s7 ra rb a₁ b₁ xa
+  s29 h4).out) → s21) (λ _. iha a₁ h4 b₁))) h))) (record { out = lt' }) (≡ᵖ_elim {ℓu ⊔ ℓv} s3 s9
+  (record { 0 = xa; 1 = b2 }) (record { 0 = a₂; 1 = b₂ }) h2))))) (λ a₁ b₁ b₂ h.
+  let s18 : Ω = s5 ra rb (record { 0 = a₁; 1 = b₁ }) (record { 0 = xa; 1 = b2 }) in
+  let s19 : Ω = s5 ra rb (record { 0 = xa; 1 = b₁ }) (record { 0 = xa; 1 = b2 }) in
+  let s20 = El (Eqᵖ {ℓu ⊔ ℓv} s3 (record { 0 = xa; 1 = b2 }) (record { 0 = a₁; 1 = b₂ })) in
+  let s21 : Ω = s5 ra rb (record { 0 = a₁; 1 = b₁ }) (record { 0 = a₁; 1 = b₂ }) in
+  let s22 = El s21 in
+  let s23 : Coded {0} s22 = El-coded' s21 in
+  let s24 : s22 = (s8 ra rb a₁ b₁ b₂ h).out in
+  let s25 = El (HEqᵖ {0} {α = s13} ⦃c = s14⦄ lt' {β = s22} ⦃d = s23⦄ s24) in
+  let s26 : Ω = Allᵖ {0} s25 (λ _. s15) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {ℓu ⊔ ℓv} s3 p (record { 0 = a₁; 1 = b₁ }))) (λ _. Allᵖ {0} s20 (λ _. s26))
+  (λ h1. ∀ᵖ_intro {0} s20 (λ _. s26) (λ h2. ∀ᵖ_intro {0} s25 (λ _. s15) ((coe 1 0 (i.
+  let s27 = ≡ᵖ_elim {ℓu ⊔ ℓv} s3 s9 p (record { 0 = a₁; 1 = b₁ }) h1 i in
+  let s28 = s5 ra rb s27 (record { 0 = xa; 1 = b2 }) in
+  (lt'1 : Prod-Lex {ℓu, ℓv} {α = α} {β = β} ra rb s27 (record { 0 = xa; 1 = b2 })) → ◌≡◌ {ℓu ⊔ ℓv}
+  {A = s3} (record { 0 = xa; 1 = b2 }) (record { 0 = a₁; 1 = b₂ }) → El (HEqᵖ {0} {α = El s28} ⦃c = El-coded'
+  s28⦄ lt'1.out {β = s22} ⦃d = s23⦄ s24) → El (s4 s6 s27)) (λ lt'1 h3. Prod-mk-no_confusion {0, ℓu, ℓv}
+  {α = α} ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ {P = El (HEqᵖ {0} {α = El s18} ⦃c = El-coded' s18⦄
+  lt'1.out {β = s22} ⦃d = s23⦄ s24) → El (s4 s6 (record { 0 = a₁; 1 = b₁ }))} {fst = xa} {snd = b2} {fst' = a₁}
+  {snd' = b₂} (≡ᵖ_intro {ℓu ⊔ ℓv} s3 (record { 0 = xa; 1 = b2 }) (record { 0 = a₁; 1 = b₂ }) h3)
+  (λ fst_eq. (coe 0 1 (i.
+  let s27 = eq_of_heq {ℓu} {α = α} ⦃cα = cα⦄ {a = xa} {a' = a₁} fst_eq i in
+  let s28 : s3 = record { 0 = s27; 1 = b₁ } in
+  let s29 = s5 ra rb s28 (record { 0 = xa; 1 = b2 }) in
+  let s30 = s5 ra rb s28 (record { 0 = s27; 1 = b₂ }) in
+  (lt'2 : Prod-Lex {ℓu, ℓv} {α = α} {β = β} ra rb s28 (record { 0 = xa; 1 = b2 })) → El (s11 b₂) →
+  El (HEqᵖ {0} {α = El s29} ⦃c = El-coded' s29⦄ lt'2.out {β = El s30} ⦃d = El-coded' s30⦄ (s8 ra rb
+  s27 b₁ b₂ h).out) → El (s4 s6 s28)) (λ lt'2 snd_eq. (coe 0 1 (i.
+  let s27 = eq_of_heq {ℓv} {α = β} ⦃cα = cβ⦄ {a = b2} {a' = b₂} snd_eq i in
+  let s28 = s5 ra rb (record { 0 = xa; 1 = b₁ }) (record { 0 = xa; 1 = s27 }) in
+  (h4 : El (rb b₁ s27)) → El (HEqᵖ {0} {α = El s19} ⦃c = El-coded' s19⦄ lt'2.out {β = El s28} ⦃d = El-coded'
+  s28⦄ (s8 ra rb xa b₁ s27 h4).out) → El (s4 s6 (record { 0 = xa; 1 = b₁ }))) (λ h4 _. ihb b₁ h4)) h))
+  lt'1))) (record { out = lt' }) (≡ᵖ_elim {ℓu ⊔ ℓv} s3 s9 (record { 0 = xa; 1 = b2 }) (record { 0 = a₁;
+  1 = b₂ }) h2)))))) (≡ᵖ_intro {ℓu ⊔ ℓv} s3 p p (λ _. p))) (≡ᵖ_intro {ℓu ⊔ ℓv} s3 (record {
+  0 = xa; 1 = b2 }) (record { 0 = xa; 1 = b2 }) (λ _. record { 0 = xa; 1 = b2 }))) (HEq-refl {0} {α = s13} ⦃cα = s14⦄
+  lt'))) {a = b1} (acb b1)) {a = a} aca b
+
+abbrev pub Prod-lex {ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {β : Type ℓv} ⦃cβ : Coded {ℓv}
+    β⦄ (ha : WellFoundedRelation {ℓu} α) (hb : WellFoundedRelation {ℓv} β) → WellFoundedRelation {ℓu ⊔ ℓv}
+    (Prod {ℓu, ℓv} α β)
+Prod-lex {α} ⦃cα⦄ {β} ⦃cβ⦄ ha hb =
+  let s1 = Prod {ℓu, ℓv} α β in
+  let s2 = Prod-Lexᵖ {ℓu, ℓv} {α = α} {β = β} in
+  let s3 : s1 → s1 → Ω = s2 ha.rel hb.rel in
+  record { rel = s2 ha.rel hb.rel; wf = WellFounded-intro {ℓu ⊔ ℓv} {α = s1} {r = s3} (λ x. Prod-lex-match_1 {ℓu, ℓv}
+  α β (Accᵖ {ℓu ⊔ ℓv} {α = s1} s3) x (λ a. Prod-lex_accessible {ℓu, ℓv} α cα β cβ ha.rel hb.rel
+  a (WellFounded-apply {ℓu} α ha.rel ha.wf a) (WellFounded-apply {ℓv} β hb.rel hb.wf))) }
+
+abbrev pub Prod-inst_well_founded_relation {ℓu ℓv} : {α : Type ℓu} ⦃cα : Coded {ℓu} α⦄ {β : Type ℓv}
+    ⦃cβ : Coded {ℓv} β⦄ ⦃ha : WellFoundedRelation {ℓu} α⦄ ⦃hb : WellFoundedRelation {ℓv} β⦄ →
+    WellFoundedRelation {ℓu ⊔ ℓv} (Prod {ℓu, ℓv} α β)
+Prod-inst_well_founded_relation {α} ⦃cα⦄ {β} ⦃cβ⦄ ⦃ha⦄ ⦃hb⦄ = Prod-lex {ℓu, ℓv} {α = α}
+  ⦃cα = cα⦄ {β = β} ⦃cβ = cβ⦄ ha hb
+
+abbrev pub WellFounded-Nat-fix-go-congr_simp {ℓu ℓv} :
+    let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (α : Type ℓu) → (motive : α → Type ℓv) → (h : α → ℕ) →
+    let s2 = (x1 : α) → ((y : α) → El (InvImageᵖ {ℓu, 0} {α = α} {β = ℕ} (inst_lt_nat).lt h y x1) →
+    motive y) → motive x1 in
+    (F : s2) → (F' : s2) → (e_F : ◌≡◌ {ℓu ⊔ ℓv} {A = s2} F F') → (fuel : ℕ) → (fuel' : ℕ) →
+    (e_fuel : ◌≡◌ {0} {A = ℕ} fuel fuel') → (x : α) → (a : s1 (h x) fuel) → ◌≡◌ {ℓv} {A = motive
+    x} (WellFounded-Nat-fix-go {ℓu, ℓv} {α = α} {motive = motive} h F fuel x a) (WellFounded-Nat-fix-go {ℓu, ℓv}
+    {α = α} {motive = motive} h F' fuel' x (coe 0 1 (i. s1 (h x) (e_fuel i)) a))
+WellFounded-Nat-fix-go-congr_simp =
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ α. λ motive. λ h.
+  let s2 = (x1 : α) → ((y : α) → El (InvImageᵖ {ℓu, 0} {α = α} {β = ℕ} (inst_lt_nat).lt h y x1) →
+  motive y) → motive x1 in
+  λ F. λ F'. λ e_F. λ fuel. λ fuel'. λ e_fuel. λ x. λ a. (coe 0 1 (i. (fuel1 : ℕ) → (fuel2 : ℕ) →
+  (e_fuel1 : ◌≡◌ {0} {A = ℕ} fuel1 fuel2) → (x1 : α) → (a1 : s1 (h x1) fuel1) → ◌≡◌ {ℓv}
+  {A = motive x1} (WellFounded-Nat-fix-go {ℓu, ℓv} {α = α} {motive = motive} h F fuel1 x1 a1) (WellFounded-Nat-fix-go {ℓu, ℓv}
+  {α = α} {motive = motive} h (e_F i) fuel2 x1 (coe 0 1 (i1. s1 (h x1) (e_fuel1 i1)) a1))) (λ fuel1 fuel2 e_fuel1. coe 0 1 (i. (x1 : α) →
+  (a1 : s1 (h x1) fuel1) → ◌≡◌ {ℓv} {A = motive x1} (WellFounded-Nat-fix-go {ℓu, ℓv} {α = α} {motive = motive}
+  h F fuel1 x1 a1) (WellFounded-Nat-fix-go {ℓu, ℓv} {α = α} {motive = motive} h F (e_fuel1 i) x1 (coe 0 1 (i1. s1
+  (h x1) (≡ᵖ_elim {0} ℕ ℕ_coded fuel1 (e_fuel1 i) (eq-along {0} ℕ fuel1 fuel2 e_fuel1 i) i1)) a1))) (λ x1 a1 _. WellFounded-Nat-fix-go {ℓu, ℓv}
+  {α = α} {motive = motive} h F fuel1 x1 a1))) fuel fuel' e_fuel x a
+
+abbrev pub WellFounded-Nat-fix-go_congr {ℓu ℓv} :
+    let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+    let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+    (α : Type ℓu) → (motive : α → Type ℓv) →
+    let s3 = WellFounded-Nat-fix-go {ℓu, ℓv} {α = α} {motive = motive} in
+    (h : α → ℕ) → (F : (x1 : α) → ((x2 : α) → El (InvImageᵖ {ℓu, 0} {α = α} {β = ℕ} s1 h x2
+    x1) → motive x2) → motive x1) → (x : α) → (fuel₁ : ℕ) → (fuel₂ : ℕ) → (h₁ : s2 (h x)
+    fuel₁) → (h₂ : s2 (h x) fuel₂) → ◌≡◌ {ℓv} {A = motive x} (s3 h F fuel₁ x h₁) (s3 h F fuel₂
+    x h₂)
+WellFounded-Nat-fix-go_congr =
+  let s1 : ℕ → ℕ → Ω = (inst_lt_nat).lt in
+  let s2 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  λ α. λ motive.
+  let s3 = WellFounded-Nat-fix-go {ℓu, ℓv} {α = α} {motive = motive} in
+  λ h. λ F. λ x. λ fuel₁. λ fuel₂. λ h₁. λ h₂.
+  let s4 = El (Eqᵖ {0} ℕ 0 0) in
+  let s5 = λ (f : ℕ → ℕ) (a : ℕ) (b : ℕ). no_confusion_of_nat {0} {α = ℕ} f {a = a} {b = b} in
+  let s6 : s4 = ≡ᵖ_intro {0} ℕ 0 0 (λ _. 0) in
+  Nat-rec_aux {ℓu ⊔ ℓv} {motive = λ fuel₁1. (x1 : α) → (fuel₂1 : ℕ) → (h₁1 : s2 (h x1) fuel₁1) →
+  (h₂1 : s2 (h x1) fuel₂1) → ◌≡◌ {ℓv} {A = motive x1} (s3 h F fuel₁1 x1 h₁1) (s3 h F fuel₂1
+  x1 h₂1)} (λ x1 fuel₁1 h₁1 h₁2.
+  let s7 : Ω = s1 (h x1) 0 in
+  let s8 = El s7 in
+  let s9 : Coded {0} s8 = El-coded' s7 in
+  let s10 : Ω = Nat-Leᵖ (suc (h x1)) 0 in
+  let s11 : Ω = Nat-Leᵖ (suc (h x1)) (suc (h x1)) in
+  let s12 = El (HEqᵖ {0} {α = s8} ⦃c = s9⦄ h₁1.out {β = El s10} ⦃d = El-coded' s10⦄ h₁1.out) in
+  let s13 : Ω = Allᵖ {0} (El (HEqᵖ {0} {α = s8} ⦃c = s9⦄ h₁1.out {β = El s11} ⦃d = El-coded' s11⦄
+  (Nat-Le-refl {n = suc (h x1)}).out)) (λ _. Falseᵖ) in
+  void {ℓv} (◌≡◌ {ℓv} {A = motive x1} (s3 h F 0 x1 h₁1) (s3 h F fuel₁1 x1 h₁2)) (⊥ᵖ_elim (∀ᵖ_elim {0}
+  s12 (λ _. Falseᵖ) (∀ᵖ_elim {0} s4 (λ _. Allᵖ {0} s12 (λ _. Falseᵖ)) (Nat-Le-cases_on (suc (h x1))
+  (λ a x2.
+  let s14 : Ω = Nat-Leᵖ (suc (h x1)) a in
+  Allᵖ {0} (El (Eqᵖ {0} ℕ 0 a)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s8} ⦃c = s9⦄ h₁1.out {β = El
+  s14} ⦃d = El-coded' s14⦄ x2)) (λ _. Falseᵖ))) 0 (record { out = h₁1.out }) (∀ᵖ_intro {0} (El (Eqᵖ {0}
+  ℕ 0 (suc (h x1)))) (λ _. s13) (λ h1. void {0} (El s13) (⊥ᵖ_elim (s5 Nat-ctor_idx 0 (suc (h x1)) (≡ᵖ_elim {0}
+  ℕ ℕ_coded 0 (suc (h x1)) h1))))) (λ a a1.
+  let s14 : Ω = Nat-Leᵖ (suc (h x1)) (suc a) in
+  let s15 : Ω = Allᵖ {0} (El (HEqᵖ {0} {α = s8} ⦃c = s9⦄ h₁1.out {β = El s14} ⦃d = El-coded' s14⦄
+  (Nat-Le-step {n = suc (h x1)} {m = a} a1).out)) (λ _. Falseᵖ) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ 0 (suc a))) (λ _. s15) (λ h1. void {0} (El s15) (⊥ᵖ_elim (s5 Nat-ctor_idx
+  0 (suc a) (≡ᵖ_elim {0} ℕ ℕ_coded 0 (suc a) h1)))))) s6) (HEq-refl {0} {α = s8} ⦃cα = s9⦄ h₁1.out))))
+  (λ fuel₁1 ih x1 a h₁1 h₂1.
+  let s7 : Ω = s1 (h x1) 0 in
+  let s8 = El s7 in
+  let s9 : Coded {0} s8 = El-coded' s7 in
+  let s10 : Ω = Nat-Leᵖ (suc (h x1)) 0 in
+  let s11 : Ω = Nat-Leᵖ (suc (h x1)) (suc (h x1)) in
+  let s12 : motive x1 = s3 h F (Nat-add fuel₁1 1) x1 h₁1 in
+  Nat-cases_aux_on {ℓv} {motive = λ a1. ◌≡◌ {0} {A = ℕ} a a1 → ◌≡◌ {ℓv} {A = motive x1} s12
+  (s3 h F a x1 h₂1)} a (λ h1. (coe 1 0 (i. (h₂2 : s2 (h x1) (h1 i)) → ◌≡◌ {ℓv} {A = motive x1} s12
+  (s3 h F (h1 i) x1 h₂2)) (λ h₂2.
+  let s13 = El (HEqᵖ {0} {α = s8} ⦃c = s9⦄ h₂2.out {β = El s10} ⦃d = El-coded' s10⦄ h₂2.out) in
+  let s14 : Ω = Allᵖ {0} (El (HEqᵖ {0} {α = s8} ⦃c = s9⦄ h₂2.out {β = El s11} ⦃d = El-coded' s11⦄
+  (Nat-Le-refl {n = suc (h x1)}).out)) (λ _. Falseᵖ) in
+  void {ℓv} (◌≡◌ {ℓv} {A = motive x1} s12 (s3 h F 0 x1 h₂2)) (⊥ᵖ_elim (∀ᵖ_elim {0} s13 (λ _. Falseᵖ)
+  (∀ᵖ_elim {0} s4 (λ _. Allᵖ {0} s13 (λ _. Falseᵖ)) (Nat-Le-cases_on (suc (h x1)) (λ a1 x2.
+  let s15 : Ω = Nat-Leᵖ (suc (h x1)) a1 in
+  Allᵖ {0} (El (Eqᵖ {0} ℕ 0 a1)) (λ _. Allᵖ {0} (El (HEqᵖ {0} {α = s8} ⦃c = s9⦄ h₂2.out {β = El
+  s15} ⦃d = El-coded' s15⦄ x2)) (λ _. Falseᵖ))) 0 (record { out = h₂2.out }) (∀ᵖ_intro {0} (El (Eqᵖ {0}
+  ℕ 0 (suc (h x1)))) (λ _. s14) (λ h2. void {0} (El s14) (⊥ᵖ_elim (s5 Nat-ctor_idx 0 (suc (h x1)) (≡ᵖ_elim {0}
+  ℕ ℕ_coded 0 (suc (h x1)) h2))))) (λ a1 a2.
+  let s15 : Ω = Nat-Leᵖ (suc (h x1)) (suc a1) in
+  let s16 : Ω = Allᵖ {0} (El (HEqᵖ {0} {α = s8} ⦃c = s9⦄ h₂2.out {β = El s15} ⦃d = El-coded' s15⦄
+  (Nat-Le-step {n = suc (h x1)} {m = a1} a2).out)) (λ _. Falseᵖ) in
+  ∀ᵖ_intro {0} (El (Eqᵖ {0} ℕ 0 (suc a1))) (λ _. s16) (λ h2. void {0} (El s16) (⊥ᵖ_elim (s5 Nat-ctor_idx
+  0 (suc a1) (≡ᵖ_elim {0} ℕ ℕ_coded 0 (suc a1) h2)))))) s6) (HEq-refl {0} {α = s8} ⦃cα = s9⦄ h₂2.out)))))
+  h₂1) (λ a1 h1. (coe 1 0 (i. (h₂2 : s2 (h x1) (h1 i)) → ◌≡◌ {ℓv} {A = motive x1} s12 (s3 h F (h1
+  i) x1 h₂2)) (λ h₂2 i. F x1 (λ y hy. ih y a1 (WellFounded-Nat-fix-proof_1 {ℓu} α h fuel₁1 x1 h₁1 y
+  (record { out = hy })) (WellFounded-Nat-fix-proof_1 {ℓu} α h a1 x1 h₂2 y (record { out = hy })) i))) h₂1)
+  (λ _. a)) fuel₁ x fuel₂ h₁ h₂
+
+abbrev pub WellFounded-Nat-fix-eq {ℓu ℓv} : (α : Type ℓu) → (motive : α → Type ℓv) → (h : α →
+    ℕ) → (F : (x1 : α) → ((x2 : α) → El (InvImageᵖ {ℓu, 0} {α = α} {β = ℕ} (inst_lt_nat).lt h
+    x2 x1) → motive x2) → motive x1) → (x : α) → ◌≡◌ {ℓv} {A = motive x} (WellFounded-Nat-fix {ℓu, ℓv}
+    {α = α} {motive = motive} h F x) (F x (λ y _. WellFounded-Nat-fix {ℓu, ℓv} {α = α} {motive = motive}
+    h F y))
+WellFounded-Nat-fix-eq = λ α. λ motive. λ h. λ F. λ x.
+  let s1 = ◌<◌ {0} {α = ℕ} ⦃i = inst_lt_nat⦄ in
+  let s2 : ℕ = Nat-add (h x) 1 in
+  let s3 : ℕ = WellFounded-Nat-eager s2 in
+  let s4 : s1 (h x) s3 = WellFounded-Nat-fix-proof_2 {ℓu} α h x in
+  coe 1 0 (i. ◌≡◌ {ℓv} {A = motive x} (WellFounded-Nat-fix-go-congr_simp {ℓu, ℓv} α motive h F F (λ _. F)
+  s3 s2 (WellFounded-Nat-eager-eq s2) x s4 i) (F x (λ y _.
+  let s5 : ℕ = Nat-add (h y) 1 in
+  WellFounded-Nat-fix-go-congr_simp {ℓu, ℓv} α motive h F F (λ _. F) (WellFounded-Nat-eager s5) s5 (WellFounded-Nat-eager-eq
+  s5) y (WellFounded-Nat-fix-proof_2 {ℓu} α h y) i))) (λ i. F x (λ x1 x2. WellFounded-Nat-fix-go_congr {ℓu, ℓv}
+  α motive h F x1 (h x) (Nat-add (h x1) 1) (WellFounded-Nat-fix-proof_1 {ℓu} α h (h x) x (coe 0 1 (i1. s1 (h
+  x) (WellFounded-Nat-eager-eq s2 i1)) s4) x1 (record { out = x2 })) (coe 0 1 (i1. s1 (h x1) (WellFounded-Nat-eager-eq
+  (Nat-add (h x1) 1) i1)) (WellFounded-Nat-fix-proof_2 {ℓu} α h x1)) i))
+
+abbrev pub Nat-strong_rec_on {ℓu} : {motive : ℕ → Type ℓu} (n : ℕ) (ind : (n1 : ℕ) → ((m : ℕ) →
+    El ((inst_lt_nat).lt m n1) → motive m) → motive n1) → motive n
+Nat-strong_rec_on {motive} n ind = WellFounded-fix {0, ℓu} {α = ℕ} {C = motive} {r = (Nat-lt_wf_rel).rel} (Nat-lt_wf_rel).wf
+  ind n
+
+abbrev pub WellFounded-Nat-eager-nat : (n : ℕ) → ℕ
+WellFounded-Nat-eager-nat n = ite {0} {α = ℕ} (Eqᵖ {0} Bool (Nat-beq-nat n n) true) ⦃h = inst_decidable_eq_bool
+  (Nat-beq-nat n n) true⦄ n n
+
+abbrev pub WellFounded-Nat-eager-nat_eq : ◌≡◌ {0} {A = ℕ → ℕ} WellFounded-Nat-eager WellFounded-Nat-eager-nat
+WellFounded-Nat-eager-nat_eq = P-funext {0, 0} ℕ (λ _. ℕ) (λ n. ite {0} {α = ℕ} (Eqᵖ {0} Bool (Nat-beq
+  n n) true) ⦃h = inst_decidable_eq_bool (Nat-beq n n) true⦄ n n) (λ n. ite {0} {α = ℕ} (Eqᵖ {0} Bool
+  (Nat-beq-nat n n) true) ⦃h = inst_decidable_eq_bool (Nat-beq-nat n n) true⦄ n n) (λ n.
+  let s1 : Bool = Nat-beq n n in
+  let s2 : Ω = Eqᵖ {0} Bool s1 true in
+  let s3 = Decidable s2 in
+  let s4 : s3 = inst_decidable_eq_bool s1 true in
+  let s5 : Bool = Nat-beq-nat n n in
+  let s6 : Ω = Eqᵖ {0} Bool s5 true in
+  let s7 = Decidable s6 in
+  let s8 : s7 = inst_decidable_eq_bool s5 true in
+  let s9 : ◌≡◌ {0} {A = Bool} s1 s5 = λ i.
+  let x : ℕ → ℕ → Bool = Nat-beq-nat_eq i in x n n in
+  let s10 : ◌≡◌ {0} {A = Ω} s2 s6 = λ i.
+  let x : Bool = s9 i in Eqᵖ {0} Bool x true in
+  let s11 : U {0} = record { carrier = s3; coded = Decidable-coded {p = s2} } in
+  let s12 : U {0} = record { carrier = s7; coded = Decidable-coded {p = s6} } in
+  let a : ◌≡◌ {0} {A = ℕ} (ite {0} {α = ℕ} s2 ⦃h = s4⦄ n n) (ite {0} {α = ℕ} s6 ⦃h = s8⦄ n
+  n) = λ i.
+  let x : Ω = s10 i in
+  let x1 : Decidable x = H-over {0} s11 s4 s12 s8 (let a1 : ◌≡◌ {1} {A = U {0}} s11 s12 = λ i1.
+  let x2 : Ω = s10 i1 in record { carrier = Decidable x2; coded = Decidable-coded {p = x2} } in a1) (let a1 : H {0}
+  s11 s4 s12 s8 = λ i1.
+  let x2 : Bool = s9 i1 in
+  let s13 : Ω = Eqᵖ {0} Bool x2 true in
+  (record { carrier = Decidable s13; coded = Decidable-coded {p = s13} }, inst_decidable_eq_bool x2 true) in a1)
+  i in ite {0} {α = ℕ} x ⦃h = x1⦄ n n in a)

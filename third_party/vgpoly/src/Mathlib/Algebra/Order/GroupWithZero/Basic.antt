@@ -1,0 +1,117 @@
+from Vg.Base.Cases use or_rec
+from Vg.Base.Explicit use ∀ᵖ_elim, ≡ᵖ_elim, ⊤ᵖ_intro
+from Vg.Base.Iter use Coded
+from Vg.Base.Lemmas use Eq-symm
+from Vg.Base.Logic use Allᵖ
+from Vg.Base.Notation use LE, ◌<◌, ◌≤◌
+from Vg.Base.Prop use El, Ω
+from Vg.Init.Data.Order.Lemmas use Std-le_refl-simp_1
+from Vg.Init.Prelude use Subtype
+from Vg.Mathlib.Algebra.GroupWithZero.Defs use MulZeroClass
+from Vg.Mathlib.Algebra.Order.GroupWithZero.Defs use MulPosMono, MulPosMono-mk, MulPosMono-to_CovariantClass_pos_mul-le, MulPosStrictMono, MulPosStrictMono-to_CovariantClass_pos_mul-le, PosMulMono, PosMulMono-mk, PosMulMono-to_CovariantClass_pos_mul-le, PosMulStrictMono, PosMulStrictMono-to_CovariantClass_pos_mul-le
+from Vg.Mathlib.Algebra.Order.Monoid.Unbundled.Defs use CovariantClass, CovariantClass-le_of_lt
+from Vg.Mathlib.Order.Basic use LE-Le-eq_or_lt
+from Vg.Mathlib.Order.Defs.PartialOrder use PartialOrder, Preorder
+from Vg.Mathlib.Order.RelClasses use inst_refl_le
+from std.Logic use ◌↔◌
+from std.Path use ◌≡◌
+
+abbrev pub PosMulMono_iff_covariant_pos {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : MulZeroClass {ℓu_1}
+    α) →
+    let s1 : α = i1.to_zero.zero in
+    let s2 : α → α → α = i1.to_mul.mul in
+    (i2 : PartialOrder {ℓu_1} α) →
+    let s3 : Preorder {ℓu_1} α = i2.to_preorder in
+    let s4 = PosMulMono {ℓu_1} α ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_zero⦄ ⦃i3 = s3⦄ in
+    let s5 = Subtype {ℓu_1} {α = α} (s3.to_lt.lt s1) in
+    let s6 : LE {ℓu_1} α = s3.to_le in
+    let s7 : α → α → Ω = s6.le in
+    let s8 = CovariantClass {ℓu_1, ℓu_1} s5 α (λ x. s2 x.val) s7 in
+    ◌↔◌ {ℓu_1, 0} s4 s8
+PosMulMono_iff_covariant_pos = λ α. λ cα. λ i1.
+  let s1 : α = i1.to_zero.zero in
+  let s2 : α → α → α = i1.to_mul.mul in
+  λ i2.
+  let s3 : Preorder {ℓu_1} α = i2.to_preorder in
+  let s4 = PosMulMono {ℓu_1} α ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_zero⦄ ⦃i3 = s3⦄ in
+  let s5 = Subtype {ℓu_1} {α = α} (s3.to_lt.lt s1) in
+  let s6 : LE {ℓu_1} α = s3.to_le in
+  let s7 : α → α → Ω = s6.le in
+  let s8 = CovariantClass {ℓu_1, ℓu_1} s5 α (λ x. s2 x.val) s7 in
+  let s9 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s6⦄ in
+  (let a : s4 → s8 = λ inst. PosMulMono-to_CovariantClass_pos_mul-le {ℓu_1} α i1.to_mul i1.to_zero s3 inst in a,
+  λ h. PosMulMono-mk {ℓu_1} {α = α} ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_zero⦄ ⦃i3 = s3⦄ (λ a ha b c hbc.
+  let s10 = Eq-symm {ℓu_1} {α = α} {a = s1} {b = a} in
+  let s11 : α = s2 a b in
+  let s12 : α = s2 a c in
+  or_rec {ℓu_1, 0, 0} (◌≡◌ {ℓu_1} {A = α} s1 a) (◌<◌ {ℓu_1} {α = α} ⦃i = s3.to_lt⦄ s1 a)
+  (s9 s11 s12) (λ x _ _. x) (LE-Le-eq_or_lt {ℓu_1} α cα i2 s1 a ha) (λ ha1. coe 1 0 (i. s9 ((coe 0 1 (i3. ◌≡◌ {ℓu_1}
+  {A = α} s11 (≡ᵖ_elim {ℓu_1} α cα (s2 s1 b) s1 (i1.zero_mul b) i3)) (λ i3. s2 (s10 ha1 i3) b)) i) ((coe 0 1 (i3. ◌≡◌ {ℓu_1}
+  {A = α} s12 (≡ᵖ_elim {ℓu_1} α cα (s2 s1 c) s1 (i1.zero_mul c) i3)) (λ i3. s2 (s10 ha1 i3) c)) i)) (record {
+  out = coe 1 0 (i. El (Std-le_refl-simp_1 {ℓu_1} α s6 (inst_refl_le {ℓu_1} α s3) s1 i)) ⊤ᵖ_intro }))
+  (λ ha1. record { out = ∀ᵖ_elim {0} (El (s7 b c)) (λ _. s7 s11 s12) (∀ᵖ_elim {ℓu_1} α (λ c1. Allᵖ {0}
+  (El (s7 b c1)) (λ _. s7 s11 (s2 a c1))) (∀ᵖ_elim {ℓu_1} α (λ n₂. Allᵖ {ℓu_1} α (λ b1. Allᵖ {0}
+  (El (s7 n₂ b1)) (λ _. s7 (s2 a n₂) (s2 a b1)))) (∀ᵖ_elim {ℓu_1} s5 (λ x. Allᵖ {ℓu_1} α (λ a1. Allᵖ {ℓu_1}
+  α (λ n₂. Allᵖ {0} (El (s7 a1 n₂)) (λ _. s7 (s2 x.val a1) (s2 x.val n₂))))) h.elim'.out (record { val = a;
+  property = ha1.out })) b) c) hbc.out })))
+
+abbrev pub PosMulStrictMono-to_pos_mul_mono {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : MulZeroClass {ℓu_1}
+    α) → (i2 : PartialOrder {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i2.to_preorder in
+    (i3 : PosMulStrictMono {ℓu_1} α ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_zero⦄ ⦃i3 = s1⦄) → PosMulMono {ℓu_1}
+    α ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_zero⦄ ⦃i3 = s1⦄
+PosMulStrictMono-to_pos_mul_mono = λ α. λ cα. λ i1. λ i2.
+  let s1 : Preorder {ℓu_1} α = i2.to_preorder in
+  λ i3. (PosMulMono_iff_covariant_pos {ℓu_1} α cα i1 i2).1 (CovariantClass-le_of_lt {ℓu_1, ℓu_1} (Subtype {ℓu_1}
+  {α = α} (s1.to_lt.lt i1.to_zero.zero)) α cα (λ x. i1.to_mul.mul x.val) i2 (PosMulStrictMono-to_CovariantClass_pos_mul-le {ℓu_1}
+  α i1.to_mul i1.to_zero s1 i3))
+
+abbrev pub MulPosMono_iff_covariant_pos {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : MulZeroClass {ℓu_1}
+    α) →
+    let s1 : α = i1.to_zero.zero in
+    let s2 : α → α → α = i1.to_mul.mul in
+    (i2 : PartialOrder {ℓu_1} α) →
+    let s3 : Preorder {ℓu_1} α = i2.to_preorder in
+    let s4 = MulPosMono {ℓu_1} α ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_zero⦄ ⦃i3 = s3⦄ in
+    let s5 = Subtype {ℓu_1} {α = α} (s3.to_lt.lt s1) in
+    let s6 : LE {ℓu_1} α = s3.to_le in
+    let s7 : α → α → Ω = s6.le in
+    let s8 = CovariantClass {ℓu_1, ℓu_1} s5 α (λ x y. s2 y x.val) s7 in
+    ◌↔◌ {ℓu_1, 0} s4 s8
+MulPosMono_iff_covariant_pos = λ α. λ cα. λ i1.
+  let s1 : α = i1.to_zero.zero in
+  let s2 : α → α → α = i1.to_mul.mul in
+  λ i2.
+  let s3 : Preorder {ℓu_1} α = i2.to_preorder in
+  let s4 = MulPosMono {ℓu_1} α ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_zero⦄ ⦃i3 = s3⦄ in
+  let s5 = Subtype {ℓu_1} {α = α} (s3.to_lt.lt s1) in
+  let s6 : LE {ℓu_1} α = s3.to_le in
+  let s7 : α → α → Ω = s6.le in
+  let s8 = CovariantClass {ℓu_1, ℓu_1} s5 α (λ x y. s2 y x.val) s7 in
+  let s9 = ◌≤◌ {ℓu_1} {α = α} ⦃i = s6⦄ in
+  (let a : s4 → s8 = λ inst. MulPosMono-to_CovariantClass_pos_mul-le {ℓu_1} α i1.to_mul i1.to_zero s3 inst in a,
+  λ h. MulPosMono-mk {ℓu_1} {α = α} ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_zero⦄ ⦃i3 = s3⦄ (λ y ha b c hbc.
+  let s10 = Eq-symm {ℓu_1} {α = α} {a = s1} {b = y} in
+  let s11 : α = s2 b y in
+  let s12 : α = s2 c y in
+  or_rec {ℓu_1, 0, 0} (◌≡◌ {ℓu_1} {A = α} s1 y) (◌<◌ {ℓu_1} {α = α} ⦃i = s3.to_lt⦄ s1 y)
+  (s9 s11 s12) (λ x _ _. x) (LE-Le-eq_or_lt {ℓu_1} α cα i2 s1 y ha) (λ ha1. coe 1 0 (i. s9 ((coe 0 1 (i3. ◌≡◌ {ℓu_1}
+  {A = α} s11 (≡ᵖ_elim {ℓu_1} α cα (s2 b s1) s1 (i1.mul_zero b) i3)) (λ i3. s2 b (s10 ha1 i3))) i) ((coe 0 1 (i3. ◌≡◌ {ℓu_1}
+  {A = α} s12 (≡ᵖ_elim {ℓu_1} α cα (s2 c s1) s1 (i1.mul_zero c) i3)) (λ i3. s2 c (s10 ha1 i3))) i)) (record {
+  out = coe 1 0 (i. El (Std-le_refl-simp_1 {ℓu_1} α s6 (inst_refl_le {ℓu_1} α s3) s1 i)) ⊤ᵖ_intro }))
+  (λ ha1. record { out = ∀ᵖ_elim {0} (El (s7 b c)) (λ _. s7 s11 s12) (∀ᵖ_elim {ℓu_1} α (λ c1. Allᵖ {0}
+  (El (s7 b c1)) (λ _. s7 s11 (s2 c1 y))) (∀ᵖ_elim {ℓu_1} α (λ n₂. Allᵖ {ℓu_1} α (λ b1. Allᵖ {0}
+  (El (s7 n₂ b1)) (λ _. s7 (s2 n₂ y) (s2 b1 y)))) (∀ᵖ_elim {ℓu_1} s5 (λ x. Allᵖ {ℓu_1} α (λ y1. Allᵖ {ℓu_1}
+  α (λ n₂. Allᵖ {0} (El (s7 y1 n₂)) (λ _. s7 (s2 y1 x.val) (s2 n₂ x.val))))) h.elim'.out (record { val = y;
+  property = ha1.out })) b) c) hbc.out })))
+
+abbrev pub MulPosStrictMono-to_mul_pos_mono {ℓu_1} : (α : Type ℓu_1) → (cα : Coded {ℓu_1} α) → (i1 : MulZeroClass {ℓu_1}
+    α) → (i2 : PartialOrder {ℓu_1} α) →
+    let s1 : Preorder {ℓu_1} α = i2.to_preorder in
+    (i3 : MulPosStrictMono {ℓu_1} α ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_zero⦄ ⦃i3 = s1⦄) → MulPosMono {ℓu_1}
+    α ⦃i1 = i1.to_mul⦄ ⦃i2 = i1.to_zero⦄ ⦃i3 = s1⦄
+MulPosStrictMono-to_mul_pos_mono = λ α. λ cα. λ i1. λ i2.
+  let s1 : Preorder {ℓu_1} α = i2.to_preorder in
+  λ i3. (MulPosMono_iff_covariant_pos {ℓu_1} α cα i1 i2).1 (CovariantClass-le_of_lt {ℓu_1, ℓu_1} (Subtype {ℓu_1}
+  {α = α} (s1.to_lt.lt i1.to_zero.zero)) α cα (λ x y. i1.to_mul.mul y x.val) i2 (MulPosStrictMono-to_CovariantClass_pos_mul-le {ℓu_1}
+  α i1.to_mul i1.to_zero s1 i3))

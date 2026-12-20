@@ -1,0 +1,16 @@
+from Vg.Base.Data use ℕ
+from Vg.Base.Explicit use ≡ᵖ_intro
+from Vg.Base.Nat use Nat-mul
+from Vg.Init.Data.Nat.Basic use Nat-mul-zero, Nat-zero-mul
+from Vg.Init.Prelude use inst_mul_nat
+from Vg.Mathlib.Algebra.Group.Nat.Defs use Nat-inst_add_monoid, Nat-inst_mul_one_class
+from Vg.Mathlib.Algebra.GroupWithZero.Defs use MulZeroClass, MulZeroOneClass
+
+abbrev pub Nat-inst_mul_zero_class : MulZeroClass {0} ℕ
+Nat-inst_mul_zero_class = record { to_mul = inst_mul_nat; to_zero = (Nat-inst_add_monoid).to_zero; zero_mul = λ a. ≡ᵖ_intro {0}
+  ℕ (Nat-mul 0 a) 0 (Nat-zero-mul a); mul_zero = λ a. ≡ᵖ_intro {0} ℕ (Nat-mul a 0) 0 (Nat-mul-zero a) }
+
+abbrev pub Nat-inst_mul_zero_one_class : MulZeroOneClass {0} ℕ
+Nat-inst_mul_zero_one_class = record { to_mul_one_class = record { to_one = (Nat-inst_mul_one_class).to_one; to_mul = inst_mul_nat;
+  one_mul = (Nat-inst_mul_one_class).one_mul; mul_one = (Nat-inst_mul_one_class).mul_one }; to_zero = (Nat-inst_add_monoid).to_zero;
+  zero_mul = (Nat-inst_mul_zero_class).zero_mul; mul_zero = (Nat-inst_mul_zero_class).mul_zero }
